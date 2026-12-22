@@ -4,15 +4,55 @@ import qs
 import qs.kit
 import qs.island
 
-// The time, on the centre line.
-Mono {
-    font.pixelSize: Math.max(Spec.clock, Spec.typeMin / k)
-    font.weight: Spec.clockWeight
-    color: Dark.textPrimary
-    text: Dates.two(clock.hours) + ":" + Dates.two(clock.minutes)
+// The time. With the pointer on it, the seconds too: they come out on its right,
+// and it ticks by the second only while they show.
+Item {
+    id: root
+
+    property var type: Livery.typeLabelPointer
+    property real size: type.size
+    property int weight: type.weight
+    property real tracking: type.tracking
+    readonly property bool seconds: pointer.hovered
+
+    implicitWidth: time.implicitWidth + tail.width
+    implicitHeight: time.implicitHeight
+
+    component Part: Words {
+        type: root.type
+        font.pixelSize: root.size
+        font.weight: root.weight
+        font.letterSpacing: root.tracking * root.size
+        font.features: ({ tnum: 1 }) // every digit as wide as the next
+        color: Dark.textPrimary
+    }
+    Part {
+        id: time
+        text: Dates.two(clock.hours) + ":" + Dates.two(clock.minutes)
+    }
+    Item {
+        id: tail
+        x: time.implicitWidth
+        width: root.seconds ? second.implicitWidth : 0
+        height: parent.height
+        opacity: root.seconds ? 1 : 0
+        clip: true
+        Behavior on width { NumberAnimation { duration: Motion.fade; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Motion.fade } }
+
+        Part {
+            id: second
+            text: ":" + Dates.two(clock.seconds)
+        }
+    }
 
     SystemClock {
         id: clock
-        precision: SystemClock.Minutes
+        precision: root.seconds || tail.width > 0 ? SystemClock.Seconds : SystemClock.Minutes
+    }
+    HoverHandler {
+        id: pointer
+        margin: Spec.clockSlack
+        enabled: root.enabled
     }
 }

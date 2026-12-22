@@ -436,6 +436,10 @@ PanelWindow {
                 }
                 Clock {
                     anchors.centerIn: parent
+                    size: Math.max(Spec.clock, Spec.typeMin / root.k)
+                    weight: Spec.clockWeight
+                    tracking: 0
+                    enabled: root.shown === restView
                     opacity: root.shown === restView && hover.near ? inside.opacity : 0
                     Behavior on opacity { NumberAnimation { duration: Motion.fade } }
                 }
