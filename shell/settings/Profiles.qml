@@ -57,6 +57,23 @@ Singleton {
         resting = [...held];
     }
 
+    // the first whose time has come, but for those that rest
+    function first(but: var): string {
+        return names.filter(n => reason(n) !== "" && !but.includes(n)).sort((a, b) => rank(a) - rank(b))[0] ?? "";
+    }
+    // A change to when or rank. If it would bring the profile on right now, the
+    // profile rests until its conditions end, and comes on the next time they start.
+    function edit(name: string, change: var): void {
+        const others = resting.filter(n => n !== name);
+        const rested = resting.includes(name), was = reason(name) !== "", led = first(others) === name;
+        if (active !== name)
+            resting = [...others, name]; // before the change, so that it never flashes on
+        Config.setProfile(name, change);
+        const due = reason(name) !== "";
+        if (active !== name && !(due && (rested || !was || !led && first(others) === name)))
+            resting = others;
+    }
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
