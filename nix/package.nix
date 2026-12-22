@@ -7,6 +7,7 @@
   dbus,
   fd,
   ffmpeg-headless,
+  geist-font,
   gnused,
   gpu-screen-recorder,
   grim,
@@ -42,6 +43,13 @@ stdenvNoCC.mkDerivation {
     mkdir -p $out/share/pole
     cp -r shell $out/share/pole/shell
     cp -r share/pole/. $out/share/pole/
+
+    # the weights livery uses, read by shell/Fonts.qml. No system font needed
+    for face in Geist GeistMono; do
+      for weight in Light Regular Medium; do
+        install -Dm644 ${geist-font}/share/fonts/opentype/$face-$weight.otf -t $out/share/pole/shell/fonts
+      done
+    done
 
     install -Dm755 bin/pole $out/bin/pole
     # coreutils: bin/pole itself, and ls. dbus: dbus-monitor. systemd: busctl, udevadm.

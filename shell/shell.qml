@@ -15,6 +15,7 @@ import qs.wallpaper
 // file only lists them.
 ShellRoot {
     Wallpaper {}
+    Fonts {}
     Island {}
     Pills {}
     Panels {}

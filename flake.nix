@@ -13,9 +13,14 @@
         );
     in
     {
-      packages = forAllSystems (pkgs: {
-        default = pkgs.callPackage ./nix/package.nix { };
+      packages = forAllSystems (pkgs: rec {
+        pole = pkgs.callPackage ./nix/package.nix { };
+        default = pole;
       });
+
+      overlays.default = final: _prev: {
+        pole = final.callPackage ./nix/package.nix { };
+      };
 
       nixosModules.default = import ./nix/nixos-module.nix self;
       homeModules.default = ./nix/home-module.nix;

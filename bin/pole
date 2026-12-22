@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# pole                                 run the shell (reloads when a file changes)
-# pole ipc <target> [call] [args...]   call the running shell; the call is run when left out
-# pole ipc show                        list targets and their calls
+# pole                                    run the shell (reloads when a file changes)
+# pole call <target> [action] [args...]   ask the running shell; the action is run when left out
+# pole call show                          list targets and their actions
 set -euo pipefail
 
 here="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
@@ -13,9 +13,9 @@ shell="$(readlink -f "$shell")"
 
 usage() {
     cat <<'EOF'
-pole                                 run the shell (reloads when a file changes)
-pole ipc <target> [call] [args...]   call the running shell; the call is run when left out
-pole ipc show                        list targets and their calls
+pole                                    run the shell (reloads when a file changes)
+pole call <target> [action] [args...]   ask the running shell; the action is run when left out
+pole call show                          list targets and their actions
 EOF
 }
 
@@ -23,7 +23,7 @@ case "${1:-}" in
     "")
         exec quickshell --no-duplicate --path "$shell"
         ;;
-    ipc)
+    call | ipc) # ipc: its first name, kept until nothing uses it
         shift
         if [[ "${1:-}" == show && $# -eq 1 ]]; then
             exec quickshell --path "$shell" ipc show
