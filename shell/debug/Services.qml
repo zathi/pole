@@ -50,8 +50,8 @@ Item {
                 ["centres a single column", root.yes(Pole.Niri.centersSingle)],
                 ["overview", Pole.Niri.overview ? "open" : "closed"],
                 ["keyboard", Pole.Niri.layouts[Pole.Niri.layout] ?? "unknown"],
-                ["screen streams", `${Pole.Niri.casts.filter(c => c.is_active).length} active of ${Pole.Niri.casts.length}`]
-            ]
+                ["screen streams", `${Pole.Casts.list.length} active of ${Pole.Niri.casts.length}`]
+            ].concat(Pole.Casts.list.map(c => [c.app || "unknown app", c.live ? "live" : "not live"]))
 
             Button {
                 text: "toggle overview"
