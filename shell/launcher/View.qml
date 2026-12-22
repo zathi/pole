@@ -14,6 +14,7 @@ FocusScope {
     property alias cursor: input.cursorPosition
     property string picked // the selected result's key; "" is the first
     property bool ctrl: false
+    property bool low: false // over the dock: the results on top, the field under them
     property bool arriving: true // the rows come in after the island has its size
 
     readonly property string sign: Search.prefix(query)
@@ -108,11 +109,14 @@ FocusScope {
         onTriggered: root.arriving = false
     }
 
-    Column {
+    Item {
         id: column
         width: parent.width
+        implicitHeight: field.height + Kit.Spec.line + list.height + Kit.Spec.line + footer.height
 
         Item {
+            id: field
+            y: root.low ? list.height + Kit.Spec.line : 0
             width: parent.width
             height: Kit.Spec.paletteField
 
@@ -234,13 +238,16 @@ FocusScope {
             }
         }
         Rectangle {
+            y: root.low ? list.height : field.height
             width: parent.width
             height: Kit.Spec.line
             color: Dark.lineSubtle
+            visible: !root.low || list.height > 0
         }
 
         ScrollArea {
             id: list
+            y: root.low ? 0 : field.height + Kit.Spec.line
             width: parent.width
             height: Math.min(contentHeight, 2 * Kit.Spec.menuPadding + 2 * Kit.Spec.paletteLabel
                 + (root.pinning ? pins.height : 0) + Kit.Spec.menuVisible * (Kit.Spec.paletteRow + Kit.Spec.menuGap))
@@ -323,11 +330,14 @@ FocusScope {
         }
 
         Rectangle {
+            y: footer.y - height
             width: parent.width
             height: Kit.Spec.line
             color: Dark.lineSubtle
         }
         Item {
+            id: footer
+            y: parent.implicitHeight - height
             width: parent.width
             height: Kit.Spec.paletteFooter
 

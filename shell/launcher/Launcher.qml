@@ -11,6 +11,15 @@ Scope {
     // esc never clears what was typed: it is there next time
     property string query
     property int cursor
+
+    // Where the launcher opens, decided only here: "island", the island turning into
+    // it, or "dock", over the dock that opened it. The other modes of the shell add
+    // their place in this function.
+    function place(page: string): string {
+        return page === "dock" ? "dock" : "island";
+    }
+    readonly property string at: Shared.open === "launcher" ? place(Shared.page) : ""
+
     // keeps what is copied from the start, not from the first look
     readonly property int copied: Copies.all.length
 
@@ -35,7 +44,7 @@ Scope {
     component Grown: Guest {
         id: grown
 
-        readonly property bool open: Shared.open === name
+        property bool open: Shared.open === name
 
         onOpenChanged: open ? Shared.lend(grown) : Shared.takeBack(grown)
         width: Spec.width
@@ -48,11 +57,21 @@ Scope {
     Grown {
         id: launcher
         name: "launcher"
-        content: View {
-            property bool finished: false
+        open: root.at === "island"
+        content: view
+    }
+    OverDock {
+        open: root.at === "dock"
+        content: view
+    }
+    Component {
+        id: view
 
+        View {
+            property bool finished: false
             onImplicitHeightChanged: launcher.height = implicitHeight
             Component.onCompleted: {
+                low = root.at === "dock"; // and it stays so while it folds
                 query = root.query;
                 cursor = root.cursor;
                 launcher.height = implicitHeight;
