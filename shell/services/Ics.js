@@ -33,7 +33,7 @@ function systemName(zone) {
     const name = zone.startsWith("/") ? zone.split("/").slice(-2).join("/") : zone;
     return /^[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+)*$/.test(name) ? name : "";
 }
-// "zone <name>", then a line "<seconds> <+hhmm>" for every hour around now
+// "zone <name>", then a line "<seconds> <+hhmm>" each time its distance changes
 function readZones(text) {
     const all = {};
     let now = null;
