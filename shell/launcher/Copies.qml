@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 // What was copied, the latest first: { id, kind, text, width, height, at, pinned }.
 // It is kept where a logout clears it; only the pinned are written to disk, where
@@ -94,9 +95,9 @@ Singleton {
         blockLoading: true
         printErrors: false
     }
-    Process {
+    Tied {
         id: listener
-        command: ["wl-paste", "--watch", "sh", Quickshell.shellPath("launcher/keep-clipboard.sh"), root.passing]
+        program: ["wl-paste", "--watch", "sh", Quickshell.shellPath("launcher/keep-clipboard.sh"), root.passing]
         running: root.available
         stdout: SplitParser {
             onRead: line => root.take(line)
