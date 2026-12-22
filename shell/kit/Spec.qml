@@ -53,9 +53,10 @@ Singleton {
     readonly property int kerbHeight: 4
     readonly property int kerbStripe: 3
     readonly property int kerbMax: 14
-    readonly property int kerbStep: 3 // one key press past the end
-    // slung back, not eased or bounced
-    readonly property int kerbSling: 160
+    // hard to pull, then let go all at once, never bounced
+    readonly property int kerbPull: 56 // the pull that gives half of it
+    readonly property int kerbStep: 14 // the pull of one key press or wheel notch
+    readonly property int kerbSnap: 100
 
     // 08, Pill
     readonly property int pillPadding: 9
