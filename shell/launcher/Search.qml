@@ -30,6 +30,11 @@ Singleton {
         const at = plain(text).indexOf(looking);
         return at < 0 ? 0 : at === 0 ? 3 : /[\s\-_./]/.test(plain(text)[at - 1]) ? 2 : 1;
     }
+    // every word typed starts one of its words, in any order: "prev wa"
+    function starts(text: string, looking: string): bool {
+        const its = plain(text).split(/[\s\-_./]+/);
+        return looking.split(/\s+/).every(word => its.some(w => w.startsWith(word)));
+    }
     // the best first; what was opened more often wins between equals
     function rank(items: var, looking: string, score: var): var {
         return items.map((item, at) => ({ item, at, score: looking === "" ? 1 : score(item) }))
@@ -114,10 +119,11 @@ Singleton {
     }
     // settings come first, so only the start of a word counts
     function settings(looking: string): var {
-        return rank(Dials.all.map(dialResult), looking, r => fit(r.text, looking) > 1 ? 2 : fit(r.words, looking) > 1 ? 1 : 0);
+        return rank(Dials.all.map(dialResult), looking, r => fit(r.text, looking) > 1 ? 2 : fit(r.words, looking) > 1 || starts(`${r.text} ${r.words}`, looking) ? 1 : 0);
     }
     function actions(looking: string): var {
-        return rank(Actions.all.map(actionResult), looking, r => fit(r.text, looking) * 2 || (fit(r.words, looking) > 1 ? 1 : 0));
+        return rank(Actions.all.map(actionResult), looking, r => fit(r.text, looking) * 2
+            || (fit(r.words, looking) > 1 || starts(`${r.text} ${r.words}`, looking) ? 1 : 0));
     }
 
     // the word itself, or enough of its letters
@@ -129,10 +135,10 @@ Singleton {
         const all = images.map(wallpaperResult), rest = looking.match(/^wallpapers?(?:\s+(.*))?$/);
         if (rest) {
             const name = rest[1] ?? "";
-            return name === "" ? all : all.filter(r => fit(r.text, name) > 0);
+            return name === "" ? all : all.filter(r => fit(r.text, name) > 0 || starts(r.text, name));
         }
         const word = isWallpaper(looking);
-        return rank(all, looking, r => fit(r.text, looking) * 2 || (word ? 1 : 0)).slice(0, Spec.perGroup);
+        return rank(all, looking, r => fit(r.text, looking) * 2 || (word || starts(r.text, looking) ? 1 : 0)).slice(0, Spec.perGroup);
     }
 
     // what was opened last, with how it is now
