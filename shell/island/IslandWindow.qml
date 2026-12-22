@@ -133,7 +133,7 @@ PanelWindow {
         width: Spec.gameWidth
         height: Spec.gameHeight
         radius: Spec.gameHeight / 2
-        content: Item { GameView {} }
+        content: Item { GameView { app: under.game ? under.active.app_id : "" } }
     }
 
     // Shape first, words second: the old words leave, the shape moves, the new

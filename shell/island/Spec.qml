@@ -142,7 +142,7 @@ Singleton {
     // Game mode
     readonly property int gameWidth: 260
     readonly property int gameHeight: 22
-    readonly property int gpuEvery: 5 // ours, in seconds
+    readonly property int cpuEvery: 2000 // ours
 
     // Startup; the strokes are ours
     readonly property int startWidth: 120
