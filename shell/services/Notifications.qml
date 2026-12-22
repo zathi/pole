@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import qs.config
 
 // The notification server. Only one program can be it, and it must show what it
 // gets, so nothing happens until the part of Pole that shows them calls claim().
@@ -20,11 +21,17 @@ Singleton {
         : owner ? "another program shows the notifications"
         : "nothing shows the notifications yet"
 
-    readonly property list<Notification> list: server.item?.trackedNotifications.values ?? []
+    readonly property list<Notification> here: server.item?.trackedNotifications.values ?? []
+    // Those that wait for you. A transient one is only shown, never kept.
+    readonly property list<Notification> list: here.filter(n => !n.transient)
     property var times: ({}) // when each one arrived, by id
 
     signal arrived(Notification notification)
 
+    // the name the settings know its app by
+    function app(notification: Notification): string {
+        return notification.desktopEntry || notification.appName;
+    }
     function clear(): void {
         for (const notification of [...list])
             notification.dismiss();
@@ -49,6 +56,8 @@ Singleton {
             imageSupported: true
             inlineReplySupported: true
             onNotification: notification => {
+                if (Config.now.mutedApps.includes(root.app(notification)))
+                    return;
                 root.times = Object.assign({}, root.times, { [notification.id]: new Date() });
                 notification.tracked = true;
                 root.arrived(notification);
