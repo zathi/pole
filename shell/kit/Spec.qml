@@ -51,10 +51,13 @@ Singleton {
 
     // 08, Kerb; the longest one is from 11 References, slider limits
     readonly property int kerbHeight: 4
-    readonly property int kerbRadius: 2
     readonly property int kerbStripe: 3
     readonly property int kerbMax: 14
     readonly property int kerbStep: 3 // one key press past the end
+    // livery's easing has no bounce
+    readonly property real kerbSpring: 4
+    readonly property real kerbDamping: 0.18
+    readonly property real kerbSettle: 0.05
 
     // 08, Pill
     readonly property int pillPadding: 9

@@ -216,7 +216,7 @@ Rectangle {
                             id: strip
                             width: parent.width
                             height: parent.height
-                            radius: Spec.kerbRadius
+                            radius: Spec.sectorRadius
                         }
                     }
                 }
@@ -252,7 +252,7 @@ Rectangle {
 
                         Sectors {
                             id: slider
-                            width: root.sliderSample
+                            width: root.sliderSample - kerb.recoil
                             anchors.verticalCenter: parent.verticalCenter
                             value: root.level
                         }
