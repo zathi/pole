@@ -3,15 +3,17 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 import "Ics.js" as Ics
 
 // Your calendars, from .ics files and vdir folders on this computer.
 Singleton {
     id: root
 
-    // What Settings will change (Phase 8)
-    property list<string> calendars: [`${Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share"}/pole/calendars`]
-    property list<string> addresses: [] // yours: an invite comes from someone else
+    readonly property list<string> calendars: Config.now.calendars
+    readonly property list<string> addresses: Config.now.addresses // yours: an invite comes from someone else
+    onCalendarsChanged: read()
+    onAddressesChanged: read()
 
     property var events: [] // as the files have them
     property bool ready: false // read once

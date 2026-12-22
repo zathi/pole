@@ -1,9 +1,10 @@
 pragma Singleton
 
 import Quickshell
+import qs.config
 
-// What Settings will change in Phase 8, with the defaults of the design.
+// What Settings changes. The defaults are in Config.
 Singleton {
-    property string bottom: "reserve" // or "auto", or "off"
-    property bool identity: false // "show user and host"
+    readonly property string bottom: Config.now.bottomPills // reserve, auto, off
+    readonly property bool identity: Config.now.showIdentity // "show user and host"
 }

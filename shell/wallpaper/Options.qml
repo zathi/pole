@@ -1,8 +1,9 @@
 pragma Singleton
 
 import Quickshell
+import qs.config
 
-// What Settings will change (Phase 8: appearance).
+// What Settings changes. The defaults are in Config.
 Singleton {
-    property string folder: Quickshell.env("HOME") + "/Pictures/wallpapers"
+    readonly property string folder: Config.now.wallpaperFolder
 }
