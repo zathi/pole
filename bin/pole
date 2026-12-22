@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # pole                                 run the shell (reloads when a file changes)
-# pole ipc <target> <call> [args...]   call the running shell
+# pole ipc <target> [call] [args...]   call the running shell; the call is run when left out
 # pole ipc show                        list targets and their calls
 set -euo pipefail
 
@@ -14,7 +14,7 @@ shell="$(readlink -f "$shell")"
 usage() {
     cat <<'EOF'
 pole                                 run the shell (reloads when a file changes)
-pole ipc <target> <call> [args...]   call the running shell
+pole ipc <target> [call] [args...]   call the running shell; the call is run when left out
 pole ipc show                        list targets and their calls
 EOF
 }
@@ -27,7 +27,14 @@ case "${1:-}" in
         shift
         if [[ "${1:-}" == show && $# -eq 1 ]]; then
             exec quickshell --path "$shell" ipc show
-        elif [[ $# -ge 2 ]]; then
+        fi
+        # Quickshell's calls have no optional arguments: "lock" is "lock run", and
+        # these three get an empty one.
+        [[ $# -eq 1 ]] && set -- "$1" run
+        case "${1:-} ${2:-}" in
+            "island open" | "focus start" | "settings open") [[ $# -eq 2 ]] && set -- "$1" "$2" "" ;;
+        esac
+        if [[ $# -ge 2 ]]; then
             exec quickshell --path "$shell" ipc call "$@"
         fi
         usage >&2

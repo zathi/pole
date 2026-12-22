@@ -1,10 +1,25 @@
 import Quickshell
 import Quickshell.Io
 import qs.debug
+import qs.dialogs
 import qs.gallery
+import qs.island
+import qs.launcher
+import qs.lock
+import qs.panels
+import qs.pills
 import qs.services
 
+// Each surface lives in its own folder and declares its own IPC there, so this
+// file only lists them.
 ShellRoot {
+    Island {}
+    Pills {}
+    Panels {}
+    Launcher {}
+    Dialogs {}
+    Lock {}
+
     Gallery {}
     Debug {}
 

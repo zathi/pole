@@ -1,0 +1,57 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import qs.services
+
+// The only things the surfaces know about each other.
+Singleton {
+    id: root
+
+    // One surface you opened at a time: "island", "launcher", "clipboard",
+    // "quick settings", "notifications", "calendar", "power", "background apps".
+    // Its owner shows it while its name is here; another one opening replaces it.
+    property string open
+    property string page // where inside it, or ""
+    property string output // the screen it opened on
+
+    function follow(): void {
+        output = Niri.focusedWorkspace?.output ?? Quickshell.screens[0]?.name ?? "";
+    }
+    function show(name: string, at: string): void {
+        follow();
+        page = at;
+        open = name;
+    }
+    function hide(name: string): void {
+        if (open === name)
+            open = "";
+    }
+    function toggle(name: string): void {
+        if (open === name)
+            hide(name);
+        else
+            show(name, "");
+    }
+
+    // What borrows the island's shape: the launcher, the clipboard, a system
+    // dialog. The last to ask has it, and the one before gets it back.
+    property list<Guest> guests
+    readonly property Guest guest: guests[guests.length - 1] ?? null
+
+    function lend(to: Guest): void {
+        takeBack(to);
+        if (open === "")
+            follow();
+        guests = [...guests, to];
+    }
+    function takeBack(from: Guest): void {
+        guests = guests.filter(g => g !== from);
+    }
+
+    property var hanging: ({}) // by output: true while the island is a notch. Written by the island
+    property bool locked: false // written by the lock
+
+    // something you waited for is ready: the island shows the chequer once
+    signal finished(string text)
+}
