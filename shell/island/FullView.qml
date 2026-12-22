@@ -37,7 +37,8 @@ FocusScope {
         if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
             return;
         const n = event.key - Qt.Key_1;
-        const by = event.key === Qt.Key_Tab ? 1 : event.key === Qt.Key_Backtab ? tabs.length - 1 : 0;
+        const by = event.key === Qt.Key_Backtab || (event.key === Qt.Key_Tab && event.modifiers & Qt.ShiftModifier) ? tabs.length - 1
+            : event.key === Qt.Key_Tab ? 1 : 0;
         if (n >= 0 && n < tabs.length)
             go(tabs[n]);
         else if (by)

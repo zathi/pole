@@ -88,7 +88,6 @@ Singleton {
     readonly property int trackTitle: 22
     readonly property int transport: 36
     readonly property int controlsTop: 174
-    readonly property int glyphSolid: 14
     readonly property int bars: 96
     readonly property int barWidth: 20
     readonly property int smallCover: 32
