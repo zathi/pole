@@ -260,7 +260,7 @@ PanelWindow {
                         visible: text !== ""
                     }
                     Repeater {
-                        model: root.shot.windows
+                        model: root.shot.listed
 
                         ResultRow {
                             required property int index
@@ -298,6 +298,13 @@ PanelWindow {
 
                 Segmented {
                     anchors.verticalCenter: parent.verticalCenter
+                    model: ["photo", "video"]
+                    current: root.shot.video ? 1 : 0
+                    onChosen: i => root.shot.video = i === 1
+                    onPicked: root.shot.start("save")
+                }
+                Segmented {
+                    anchors.verticalCenter: parent.verticalCenter
                     model: root.shot.modes
                     current: root.shot.modes.indexOf(root.shot.mode)
                     onChosen: i => root.shot.mode = root.shot.modes[i]
@@ -309,11 +316,26 @@ PanelWindow {
                     text: `delay ${root.shot.delay} s`
                     onClicked: root.shot.nextDelay()
                 }
+                Button {
+                    anchors.verticalCenter: parent.verticalCenter
+                    kind: "ghost"
+                    text: root.shot.sound ? "sound on" : "sound off"
+                    visible: root.shot.video
+                    onClicked: root.shot.sound = !root.shot.sound
+                }
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    type: Livery.typeCaptionPointer
+                    color: Dark.textTertiary
+                    text: "asks for your password"
+                    visible: root.shot.video && root.shot.recorder.asks && root.shot.mode !== "window" && root.shot.problem === ""
+                }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     type: Livery.typeCaptionPointer
                     color: Dark.signalCaution
-                    text: root.shot.mode === "window" ? root.shot.problem : root.shot.blind || root.shot.problem
+                    text: root.shot.video && !root.shot.recorder.found ? "it needs gpu-screen-recorder"
+                        : root.shot.video || root.shot.mode === "window" ? root.shot.problem : root.shot.blind || root.shot.problem
                     visible: text !== ""
                 }
                 Button {
@@ -322,12 +344,13 @@ PanelWindow {
                     tip: "copy"
                     tipKey: "ctrl c"
                     enabled: root.shot.ready
+                    visible: !root.shot.video
                     onClicked: root.shot.start("copy")
                 }
                 Button {
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "primary"
-                    text: "save"
+                    text: !root.shot.video ? "save" : root.shot.recorder.on ? "stop" : "record"
                     key: "↵"
                     enabled: root.shot.ready
                     onClicked: root.shot.start("save")
