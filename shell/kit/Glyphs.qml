@@ -4,8 +4,8 @@ import QtQuick
 import Quickshell
 
 // livery's glyphs on their 20 px grid: [stroke, fill]. Copied from board 07; the
-// eight after them are the ones boards 09 and 09b draw inside their parts. Play
-// and pause are not on any board yet: Lucide's, redrawn to the grid as board 07
+// eight after them are the ones boards 09 and 09b draw inside their parts. The
+// player's five are not on any board yet: Lucide's, redrawn to the grid as board 07
 // says, until livery has its own.
 Singleton {
     readonly property var paths: ({
@@ -53,6 +53,9 @@ Singleton {
         "mail": ["M3.5 6.5l6.5 4 6.5-4M4.5 4.5h11a1 1 0 0 1 1 1v9a1 1 0 0 1 -1 1h-11a1 1 0 0 1 -1 -1v-9a1 1 0 0 1 1 -1z", ""],
         "sound": ["M4 8v4M7.5 5.5v9M11 7v6M14.5 4v12", ""],
         "play": ["M6 5v10a1 1 0 0 0 1.5 0.9l8.5-5a1 1 0 0 0 0-1.8l-8.5-5A1 1 0 0 0 6 5z", ""],
-        "pause": ["M7 4.5v11M13 4.5v11", ""]
+        "pause": ["M7 4.5v11M13 4.5v11", ""],
+        "skipNext": ["M4.5 5.3v9.4a0.9 0.9 0 0 0 1.4 0.75l7.2-4.7a0.9 0.9 0 0 0 0-1.5L5.9 4.55A0.9 0.9 0 0 0 4.5 5.3zM16 4.5v11", ""],
+        "skipPrevious": ["M15.5 5.3v9.4a0.9 0.9 0 0 1-1.4 0.75l-7.2-4.7a0.9 0.9 0 0 1 0-1.5l7.2-4.7A0.9 0.9 0 0 1 15.5 5.3zM4 4.5v11", ""],
+        "shuffle": ["M3 5.5h3l7 9h4M3 14.5h3l7-9h4M14.5 3L17 5.5L14.5 8M14.5 12L17 14.5L14.5 17", ""]
     })
 }
