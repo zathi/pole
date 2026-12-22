@@ -18,7 +18,8 @@ Singleton {
     property var events: [] // as the files have them
     property bool ready: false // read once
     onEventsChanged: ready = true
-    property string text // the files, while their time zones are looked up
+    property string text // the files, as last read
+    property string made // what else the events were made from, see basis()
     readonly property bool available: events.length > 0
     readonly property string why: available ? "" : "no calendar"
 
@@ -52,6 +53,16 @@ Singleton {
         const h = Math.floor(minutes / 60), m = minutes % 60;
         return h >= 24 ? weekdays[d.getDay()] : "in " + [h ? `${h} h` : "", m ? `${m} min` : ""].filter(t => t).join(" ");
     }
+    // Besides the files, the events depend on whose invites they are, on the computer's
+    // time zone, and on the day: the zones are looked up around it.
+    function basis(): string {
+        const day = new Date();
+        return [day.toDateString(), day.getTimezoneOffset(), ...addresses].join("\n");
+    }
+    function make(zones: var): void {
+        made = basis();
+        events = Ics.parse(text, addresses, zones);
+    }
     function read(): void {
         files.running = true;
     }
@@ -74,10 +85,14 @@ Singleton {
             "sh", ...root.calendars]
         stdout: StdioCollector {
             onStreamFinished: {
+                // thousands of events hold the screen for a quarter of a second
+                if (text === root.text && root.made === root.basis())
+                    return;
+                root.made = "";
                 root.text = text;
                 const names = Ics.zonesIn(text);
                 if (names.length === 0)
-                    root.events = Ics.parse(text, root.addresses, {});
+                    root.make({});
                 else
                     zones.exec(["sh", "-c", zones.script, "sh", ...names]);
             }
@@ -96,7 +111,7 @@ Singleton {
             done`
 
         stdout: StdioCollector {
-            onStreamFinished: root.events = Ics.parse(root.text, root.addresses, Ics.readZones(text))
+            onStreamFinished: root.make(Ics.readZones(text))
         }
     }
 }
