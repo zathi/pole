@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 // What the system asks of the lock: "loginctl lock-session", and to be ready
 // before the machine sleeps. While hold is on, sleep waits until release().
@@ -26,12 +27,12 @@ Scope {
             held = false;
     }
 
-    Process {
+    Tied {
         id: watch
         property bool sleepNext: false
 
         running: true
-        command: ["dbus-monitor", "--system",
+        program: ["dbus-monitor", "--system",
             "type='signal',sender='org.freedesktop.login1',interface='org.freedesktop.login1.Session'",
             "type='signal',sender='org.freedesktop.login1',member='PrepareForSleep'"]
         stdout: SplitParser {
@@ -55,9 +56,9 @@ Scope {
             }
         }
     }
-    Process {
+    Tied {
         running: root.hold && root.held
-        command: ["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=pole",
+        program: ["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=pole",
             "--why=locks the screen first", "sleep", "infinity"]
     }
 }
