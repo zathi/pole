@@ -69,7 +69,7 @@ ScrollArea {
                     verb: "reset"
                     visible: root.changed.length > 0
                     onConfirmed: {
-                        root.before = root.changed.reduce((all, n) => Object.assign(all, { [n]: Config.now[n] }), {});
+                        root.before = root.changed.reduce((all, n) => Object.assign(all, { [n]: Config.base[n] }), {});
                         undo.restart();
                         Config.reset(root.changed);
                     }

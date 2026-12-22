@@ -78,6 +78,16 @@ Singleton {
     readonly property int recorder: 420
     readonly property int recorderKeys: 96
 
+    // Privacy, apps, about and profiles: ours
+    readonly property int hourWidth: 88
+    readonly property int nameWidth: 200
+    readonly property int mark: 112 // livery's, in the hero
+    readonly property int meterWidth: 160
+    readonly property int meterEvery: 3000 // ms
+    readonly property int valueWidth: 148
+    readonly property int generations: 6
+    readonly property int chips: 640 // the line of what a profile changes
+
     // Motion: the easing, drawn
     readonly property int curveWidth: 320
     readonly property int curveHeight: 128

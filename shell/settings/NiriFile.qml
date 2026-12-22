@@ -28,6 +28,7 @@ Singleton {
     property var displays: ({})
     property var input: ({})
     property var binds: ({})
+    property list<string> hidden // app ids to keep out of what others see
 
     function refresh(): void {
         why = "";
@@ -226,12 +227,39 @@ Singleton {
         binds = next;
     }
 
+    // --- windows kept out of a shared screen
+
+    readonly property var blocks: nodes.filter(n => n.name === "window-rule" && Kdl.read(n, ["block-out-from"]) !== undefined)
+    // whether the config hides this app already, whatever its title
+    function blocked(app: string): bool {
+        const meets = (m, app) => {
+            if (Object.keys(m.props).some(k => k !== "app-id"))
+                return false; // only some of its windows
+            try {
+                return new RegExp(m.props["app-id"] ?? "").test(app);
+            } catch (error) {
+                return false; // a pattern only niri understands
+            }
+        };
+        return blocks.some(n => {
+            const all = n.children.filter(c => c.name === "match");
+            return (all.length === 0 || all.some(m => meets(m, app))) && !n.children.some(c => c.name === "exclude");
+        });
+    }
+    function hide(app: string, on: bool): void {
+        hidden = [...hidden.filter(a => a !== app), ...(on ? [app] : [])];
+    }
+    readonly property var blockLines: hidden.map(app => Kdl.node("window-rule", [], [
+        Kdl.node("match", [], [], { "app-id": `^${app.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$` }),
+        Kdl.node("block-out-from", ["screencast"])
+    ]))
+
     // --- the lines
 
     function write(lines: var): string {
         if (!nix)
             return Kdl.kdl(lines);
-        // a set has each name once, and there is one output for each screen
-        return lines[0]?.name === "output" ? lines.map(n => `{\n${Kdl.nix([n], "  ")}\n}`).join("\n") : Kdl.nix(lines);
+        // a set has each name once, and there may be many of these
+        return ["output", "window-rule"].includes(lines[0]?.name) ? lines.map(n => `{\n${Kdl.nix([n], "  ")}\n}`).join("\n") : Kdl.nix(lines);
     }
 }

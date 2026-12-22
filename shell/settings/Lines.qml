@@ -12,27 +12,31 @@ Column {
     property string home // where they go in home-manager's module
     property string file // where they go in config.kdl
     property string note
-    readonly property string text: lines.length > 0 ? NiriFile.write(lines) : ""
+    property string label: "for niri's config"
+    property string idle: "what you pick above turns into lines here; pole does not change niri's config"
+    property string other: "kdl" // the format that is not Nix
+    property string path: NiriFile.shortPath
+    property string text: lines.length > 0 ? NiriFile.write(lines) : ""
 
     signal startOver
 
     spacing: Spec.labelGap
 
-    SmallLabel { text: "for niri's config" }
+    SmallLabel { text: root.label }
     Group {
         width: parent.width
 
         SettingRow {
             title: root.text === "" ? "nothing to copy" : "copy these lines"
-            text: root.text === "" ? "what you pick above turns into lines here; pole does not change niri's config"
-                : [NiriFile.nix ? `they go in ${root.home}; then rebuild` : `they go in ${root.file} of ${NiriFile.shortPath}`,
+            text: root.text === "" ? root.idle
+                : [NiriFile.nix ? `they go in ${root.home}; then rebuild` : `they go in ${root.file} of ${root.path}`,
                     root.note].filter(t => t !== "").join(". ")
 
             Row {
                 spacing: Livery.spaceControls
 
                 Segmented {
-                    model: ["nix", "kdl"]
+                    model: ["nix", root.other]
                     current: NiriFile.nix ? 0 : 1
                     Accessible.name: "format"
                     onChosen: i => NiriFile.nix = i === 0
