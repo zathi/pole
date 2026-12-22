@@ -109,7 +109,7 @@ PanelWindow {
         id: recordView
         key: "recording"
         // the pointer on it: a step wider, with who it is
-        width: root.pinning ? Spec.glanceWidth : Spec.restWidth
+        width: root.pinning ? Spec.glanceWidth : Spec.recordingWidth
         flag: "critical"
         content: RecordView { open: root.pinning }
     }
