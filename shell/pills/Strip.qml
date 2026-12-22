@@ -20,8 +20,8 @@ PanelWindow {
     readonly property bool hanging: Shared.hanging[output] ?? false
     readonly property bool hides: Options.bottom === "auto"
 
-    // never while this screen is being shared
-    readonly property bool allowed: Options.bottom !== "off" && !Sharing.shows(output)
+    // after the start, and never while this screen is being shared
+    readonly property bool allowed: Shared.started && Options.bottom !== "off" && !Sharing.shows(output)
     readonly property bool wanted: !hides || !covered || called || moved || Niri.overview
         || (Shared.open === "background apps" && Shared.output === output)
         || (Over.item !== null && Over.output === output)
