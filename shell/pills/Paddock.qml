@@ -105,6 +105,7 @@ Base {
             visible: root.named
         }
         Rectangle {
+            id: rule
             anchors.verticalCenter: parent.verticalCenter
             width: Spec.hairline
             height: Spec.paddockLine
@@ -128,6 +129,21 @@ Base {
             color: more.containsMouse ? Dark.textPrimary : Dark.textTertiary
             text: Tray.items.length
             visible: Tray.items.length > 0
+        }
+    }
+
+    // the status says how the computer is; a click opens where it is changed
+    MouseArea {
+        parent: root.touch
+        x: 0
+        width: Tray.items.length > 0 ? row.x + rule.x : parent.width
+        height: parent.height
+        enabled: root.speaks || root.named
+        cursorShape: Qt.PointingHandCursor
+        onClicked: {
+            Modality.keys = false;
+            Shared.toggle("quick settings");
+            Shared.output = root.output;
         }
     }
 

@@ -1,0 +1,233 @@
+import QtQuick
+import Quickshell
+import qs
+import qs.kit
+import qs.kit as Kit
+import qs.panels
+
+// A month, the day you point it at, and the hours of today. Arrows move days,
+// pgup and pgdn months, home comes back to today.
+Panel {
+    id: root
+
+    readonly property date today: clock.date
+    property date at: new Date()
+    readonly property bool isToday: Dates.same(at, today)
+    readonly property var weekdays: ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+    // Monday of the week the month starts in
+    readonly property date start: {
+        const first = new Date(at.getFullYear(), at.getMonth(), 1);
+        return new Date(at.getFullYear(), at.getMonth(), 1 - (first.getDay() + 6) % 7);
+    }
+    readonly property int weeks: {
+        const last = new Date(at.getFullYear(), at.getMonth() + 1, 0);
+        return Math.ceil((Math.round((last - start) / 864e5) + 1) / 7);
+    }
+    readonly property var events: Days.on(at)
+
+    function day(by: int): void {
+        at = new Date(at.getFullYear(), at.getMonth(), at.getDate() + by);
+    }
+    // the same day, or the last one that month has
+    function month(by: int): void {
+        const last = new Date(at.getFullYear(), at.getMonth() + by + 1, 0).getDate();
+        at = new Date(at.getFullYear(), at.getMonth() + by, Math.min(at.getDate(), last));
+    }
+
+    edge: Qt.TopEdge
+    width: Spec.width
+    height: column.height + 2 * Livery.spacePanel
+    onOpenChanged: {
+        if (!open)
+            return;
+        at = new Date();
+        grid.forceActiveFocus();
+    }
+    Keys.onEscapePressed: Shared.hide("calendar")
+
+    MouseArea { anchors.fill: parent } // clicks on it stay on it
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
+
+    Column {
+        id: column
+        x: Livery.spacePanel
+        y: Livery.spacePanel
+        width: parent.width - 2 * x
+        spacing: Livery.spaceControls
+
+        Item {
+            width: parent.width
+            height: title.height
+
+            Row {
+                id: title
+                spacing: Livery.spaceIconLabel
+
+                Label {
+                    type: Livery.typeDisplaySPointer
+                    text: Dates.months[root.at.getMonth()]
+                }
+                Label {
+                    type: Livery.typeDisplaySPointer
+                    color: root.look.textTertiary
+                    text: root.at.getFullYear()
+                }
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Livery.spaceChip
+
+                Button { icon: "previous"; iconSize: Kit.Spec.iconSmall; tip: "earlier"; tipKey: "pgup"; onClicked: root.month(-1) }
+                Button { icon: "next"; iconSize: Kit.Spec.iconSmall; tip: "later"; tipKey: "pgdn"; onClicked: root.month(1) }
+            }
+        }
+
+        Grid {
+            id: grid
+            readonly property real cell: width / 7
+            readonly property bool ringed: activeFocus && Modality.keys
+            width: parent.width
+            columns: 7
+            rowSpacing: Spec.dayGap
+            activeFocusOnTab: true
+
+            Keys.onPressed: event => {
+                Modality.keys = true;
+                const act = {
+                    [Qt.Key_Left]: () => root.day(-1),
+                    [Qt.Key_Right]: () => root.day(1),
+                    [Qt.Key_Up]: () => root.day(-7),
+                    [Qt.Key_Down]: () => root.day(7),
+                    [Qt.Key_PageUp]: () => root.month(-1),
+                    [Qt.Key_PageDown]: () => root.month(1),
+                    [Qt.Key_Home]: () => root.at = new Date()
+                };
+                if (!act[event.key])
+                    return;
+                act[event.key]();
+                event.accepted = true;
+            }
+
+            Repeater {
+                model: Dates.days
+
+                SmallLabel {
+                    required property string modelData
+                    width: grid.cell
+                    height: Kit.Spec.calendarHead
+                    horizontalAlignment: Text.AlignHCenter
+                    text: modelData
+                }
+            }
+            Repeater {
+                model: root.weeks * 7
+
+                Control {
+                    id: cell
+
+                    required property int index
+                    readonly property date day: new Date(root.start.getFullYear(), root.start.getMonth(), root.start.getDate() + index)
+                    readonly property bool now: Dates.same(day, root.today)
+                    readonly property bool picked: Dates.same(day, root.at)
+                    readonly property bool outside: day.getMonth() !== root.at.getMonth()
+                    readonly property var events: Days.on(day)
+
+                    implicitWidth: grid.cell
+                    implicitHeight: Spec.dayHeight
+                    radius: height / 2
+                    focusItem: grid
+                    focused: false
+                    Accessible.role: Accessible.Button
+                    Accessible.name: Dates.write(day, false)
+                    onClicked: root.at = day
+
+                    Rectangle {
+                        id: circle
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: Spec.dayCircle
+                        height: Spec.dayCircle
+                        radius: height / 2
+                        color: cell.now ? root.look.bgInverse : cell.picked || cell.hovered ? root.look.bgHover : "transparent"
+
+                        FocusRing {
+                            on: grid.ringed && cell.picked
+                            around: circle.radius
+                        }
+                    }
+                    Label {
+                        anchors.centerIn: circle
+                        font.weight: cell.now ? Kit.Spec.partWeight : type.weight
+                        color: cell.now ? root.look.textInverse : cell.outside ? root.look.textDisabled : root.look.textPrimary
+                        text: cell.day.getDate()
+                    }
+                    Point {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: circle.height + Spec.dayDot
+                        implicitWidth: Spec.dayDot
+                        implicitHeight: Spec.dayDot
+                        flag: cell.events.some(e => e.kind === "invite") ? root.look.signalAsk : root.look.textTertiary
+                        visible: cell.events.length > 0
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            width: parent.width
+            height: Kit.Spec.line
+            color: root.look.lineSubtle
+        }
+        SmallLabel {
+            text: `${root.weekdays[root.at.getDay()]} ${root.at.getDate()}` + (root.isToday ? " · today" : "")
+        }
+        Label {
+            type: Livery.typeCaptionPointer
+            color: root.look.textTertiary
+            text: Days.available ? "nothing" : Days.why
+            visible: root.events.length === 0
+        }
+        Repeater {
+            model: root.events.slice(0, Spec.agendaRows)
+
+            Item {
+                id: event
+                required property var modelData
+                readonly property bool invite: modelData.kind === "invite"
+
+                width: column.width
+                height: name.height
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    type: Livery.typeLabelPointer
+                    font.letterSpacing: 0
+                    color: event.invite ? root.look.signalAsk : root.look.textTertiary
+                    text: event.modelData.allDay ? "all day" : event.modelData.unsure ? "?"
+                        : `${Dates.two(event.modelData.start.getHours())}:${Dates.two(event.modelData.start.getMinutes())}`
+                }
+                Label {
+                    id: name
+                    x: Spec.time
+                    width: parent.width - x
+                    elide: Text.ElideRight
+                    font.weight: event.modelData.kind === "important" ? Kit.Spec.partWeight : type.weight
+                    text: event.modelData.title
+                }
+            }
+        }
+        Label {
+            type: Livery.typeCaptionPointer
+            color: root.look.textTertiary
+            text: `${root.events.length - Spec.agendaRows} more`
+            visible: root.events.length > Spec.agendaRows
+        }
+        Ruler {
+            width: parent.width
+            to: root.isToday ? root.today.getHours() + root.today.getMinutes() / 60 : 0
+        }
+    }
+}

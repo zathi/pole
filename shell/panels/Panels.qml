@@ -1,13 +1,33 @@
+import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import qs
+import qs.kit
+import qs.pills as Pills
+import qs.panels
 
-// Quick settings, notifications, calendar and power come in Phase 5, the Desktop
-// thread. The background apps panel is in qs.pills, with the pill it belongs to.
+// Quick settings, notifications, calendar and power: one window over the desktop
+// for the one that is open. It takes the keyboard, and a click outside closes it.
+// The background apps panel is in qs.pills, with the pill it belongs to.
 Scope {
     id: root
 
-    readonly property list<string> names: ["background apps"] // the ones that exist so far
+    readonly property list<string> own: ["quick settings", "notifications", "calendar", "power"]
+    readonly property list<string> names: [...own, "background apps"]
+    readonly property string showing: own.includes(Shared.open) ? Shared.open : ""
+    property bool leaving: false // one is still sliding out
+    readonly property bool fullscreen: Pills.Fullscreen.on(Shared.output)
+
+    onShowingChanged: if (showing !== "") leaving = true
+    // a window just took the whole screen, by a key of niri
+    onFullscreenChanged: if (fullscreen) close()
+    Component.onCompleted: own.forEach(name => Shared.offer(name))
+
+    function close(): void {
+        if (showing !== "")
+            Shared.hide(showing);
+    }
 
     IpcHandler {
         target: "panels"
@@ -17,6 +37,81 @@ Scope {
                 return "no panel with that name: " + root.names.join(", ");
             Shared.toggle(name);
             return name;
+        }
+    }
+
+    LazyLoader {
+        active: root.showing !== "" || root.leaving
+
+        PanelWindow {
+            id: window
+
+            readonly property real k: Math.min(screen.width, screen.height) / Pills.Spec.design
+            readonly property bool hanging: Shared.hanging[Shared.output] ?? false
+            readonly property real side: (hanging ? 0 : Pills.Spec.edge) * k
+            // above the paddock, and under the island
+            readonly property real low: side + (Pills.Spec.paddockHeight + Pills.Spec.panelGap) * k
+            readonly property real high: ((hanging ? 0 : Spec.islandTop) + Spec.islandHeight + Pills.Spec.panelGap) * k
+            readonly property real room: (page.height - low - high) / k
+            readonly property bool wide: screen.width > Spec.ultrawide
+            property bool ready: false // so the first one slides in too
+
+            readonly property real shown: Math.max(quick.shown, notes.shown, month.shown, power.shown)
+            onShownChanged: if (shown === 0 && root.showing === "") root.leaving = false
+
+            screen: Quickshell.screens.find(s => s.name === Shared.output) ?? Quickshell.screens[0]
+            anchors { top: true; bottom: true; left: true; right: true }
+            exclusionMode: ExclusionMode.Ignore
+            color: "transparent"
+            WlrLayershell.namespace: "pole-panels"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: root.showing !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            mask: Region { item: root.showing !== "" ? page : null }
+
+            Component.onCompleted: ready = true
+
+            Item {
+                id: page
+                anchors.fill: parent
+
+                MouseArea {
+                    anchors.fill: parent
+                    onReleased: root.close()
+                }
+                Quick {
+                    id: quick
+                    anchors { right: parent.right; bottom: parent.bottom; rightMargin: window.side; bottomMargin: window.low }
+                    transformOrigin: Item.BottomRight
+                    scale: window.k
+                    most: window.room
+                    open: window.ready && root.showing === "quick settings"
+                }
+                Notes {
+                    id: notes
+                    anchors { right: parent.right; bottom: parent.bottom; rightMargin: window.side; bottomMargin: window.low }
+                    transformOrigin: Item.BottomRight
+                    scale: window.k
+                    most: window.room
+                    open: window.ready && root.showing === "notifications"
+                }
+                Month {
+                    id: month
+                    // from the clock; on an ultrawide screen, on the right
+                    x: window.wide ? parent.width - width - window.side : Math.round((parent.width - width) / 2)
+                    y: window.high
+                    transformOrigin: window.wide ? Item.TopRight : Item.Top
+                    scale: window.k
+                    open: window.ready && root.showing === "calendar"
+                }
+                PowerMenu {
+                    id: power
+                    x: Math.round((parent.width - width) / 2)
+                    y: window.high
+                    transformOrigin: Item.Top
+                    scale: window.k
+                    open: window.ready && root.showing === "power"
+                }
+            }
         }
     }
 }
