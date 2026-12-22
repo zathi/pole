@@ -30,7 +30,6 @@ PanelWindow {
     // what you opened: by a click, a key or a command, or only by resting the pointer
     readonly property bool full: Shared.open === "island" && Shared.output === output
     property bool soft: false // the pointer opened it, so it leaves with the pointer
-    property bool touched: false // and it takes the keyboard once you click it
     readonly property View wanted: guest ? guestView
         : full ? fullView
         : owner?.kind === "notification" ? noteView
@@ -50,7 +49,7 @@ PanelWindow {
     readonly property bool resting: shown === restView && !change.running
     readonly property bool catching: guest !== null || replying || full
 
-    onFullChanged: if (!full) soft = touched = false
+    onFullChanged: if (!full) soft = hover.moved = false // a pointer left there does not open it again
     function openFull(page: string, byPointer: bool): void {
         soft = byPointer;
         Shared.page = page;
@@ -197,7 +196,8 @@ PanelWindow {
     function rest(): void {
         wait.stop();
         trace = 0;
-        still = hover.at;
+        if (hover.hovered)
+            still = hover.at;
         // only a pointer that moved in: not one that was there when it closed
         if (waits && hover.moved)
             wait.start();
@@ -279,7 +279,7 @@ PanelWindow {
     // over a fullscreen window only what must be seen there
     WlrLayershell.layer: under.fullscreen && (guest !== null || owner?.kind === "level" || owner?.kind === "critical" || under.game)
         ? WlrLayer.Overlay : WlrLayer.Top
-    WlrLayershell.keyboardFocus: guest?.keyboard || replying || (full && (!soft || touched)) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: guest?.keyboard || replying || full ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     Item {
         id: all
@@ -290,13 +290,21 @@ PanelWindow {
 
             readonly property point at: point.position
             property bool moved: false
-            onAtChanged: {
+            onAtChanged: follow()
+            // coming back is a move, even to the same place
+            onHoveredChanged: {
+                if (hovered)
+                    follow();
+                else
+                    root.still = Qt.point(-all.width, -all.height);
+                moved = moved && hovered;
+            }
+            function follow(): void {
                 if (Math.hypot(at.x - root.still.x, at.y - root.still.y) < Spec.still * root.k)
                     return;
                 moved = true;
                 root.rest();
             }
-            onHoveredChanged: if (!hovered) moved = false
 
             // the pointer, in the island's own measures, from the body's corner
             readonly property real px: (point.position.x - stage.x) / root.k - body.x
@@ -324,7 +332,8 @@ PanelWindow {
         MouseArea {
             anchors.fill: parent
             enabled: root.catching
-            onPressed: if (!root.guest?.holds) root.leave()
+            // not on the press: closing in the middle of a click loses the next ones
+            onReleased: if (!root.guest?.holds) root.leave()
         }
 
         // laid out for a 1080 px tall screen, then scaled as one
@@ -441,11 +450,6 @@ PanelWindow {
                         sourceComponent: root.shown.content
                         onLoaded: item.focus = true
                     }
-                }
-                // sees every press on the island and takes none of them
-                Item {
-                    anchors.fill: parent
-                    PointHandler { onActiveChanged: if (active) root.touched = true }
                 }
             }
         }
