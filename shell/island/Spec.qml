@@ -119,6 +119,7 @@ Singleton {
     readonly property int pausedFor: 600000
     readonly property int levelEvery: 100 // ours: the bars follow the sound ten times a second
     readonly property int recordingHold: 3000
+    readonly property int castSettle: 1000 // ours: how long a stream may outlive our recording
 
     // Small news, board 02, tiles 08 and 09
     readonly property int newsWidth: 220
