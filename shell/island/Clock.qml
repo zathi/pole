@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import qs
 import qs.kit
 import qs.island
 

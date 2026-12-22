@@ -34,7 +34,7 @@ Singleton {
     }
 
     function claim(): void {
-        if (on && !Notifications.claimed && Bus.ready && !Notifications.owner)
+        if (on && !Notifications.claimed)
             Notifications.claim();
     }
 
@@ -52,6 +52,8 @@ Singleton {
 
         // One place per app: a newer one takes the place of the one still waiting.
         function onArrived(note: Notification): void {
+            if (note.lastGeneration)
+                return; // kept through a reload, and already seen
             const app = "note " + (note.desktopEntry || note.appName);
             // not under the pointer, or while you answer it
             const busy = Moments.pinned && Moments.current?.key === app && Moments.current.id !== note.id;

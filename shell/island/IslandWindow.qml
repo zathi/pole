@@ -53,7 +53,7 @@ PanelWindow {
         radius: Spec.openRadius
         flag: "ask"
         content: NoteView {
-            note: root.moment?.what ?? null
+            note: root.moment?.kind === "notification" ? root.moment.what : null
             replying: root.replying
             onDone: root.leave()
         }
@@ -62,7 +62,7 @@ PanelWindow {
         id: levelView
         key: "level " + (root.owner?.what ?? "")
         width: Spec.glanceWidth
-        content: LevelView { what: root.moment?.what ?? "volume" }
+        content: LevelView { what: root.moment?.kind === "level" ? root.moment.what : "volume" }
     }
 
     // Shape first, words second: the old words leave, the shape moves, the new
@@ -255,6 +255,7 @@ PanelWindow {
                         height: root.shown.height
                         focus: true
                         sourceComponent: root.shown.content
+                        onLoaded: item.focus = true
                     }
                 }
             }
