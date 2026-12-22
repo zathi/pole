@@ -14,7 +14,9 @@ Scope {
     required property bool locked // the lock shows it itself, above everything
     property bool woken: false
 
-    readonly property bool busy: Niri.casts.some(cast => cast.is_active) || (Players.playing && fullscreen)
+    // niri does not tell about what Pole records itself
+    readonly property bool busy: Niri.casts.some(cast => cast.is_active) || Shared.recording > 0
+        || (Players.playing && fullscreen)
     readonly property bool fullscreen: {
         const window = Niri.focusedWindow;
         const screen = Quickshell.screens.find(s => s.name === Niri.focusedWorkspace?.output);
