@@ -70,11 +70,21 @@ Singleton {
         onTriggered: root.started = true
     }
 
+    // Screens with a dock, by name: true also while it hides itself. Written by the
+    // dock; the launcher opens over it.
+    property var docks: ({})
+
     // Pole's own recording: Date.now() when it started, or 0. Written by the
     // launcher, which also stops it when asked. niri does not see a recording of a
     // region or of a screen, so Casts.live is false in those.
     property real recording: 0
     signal stopRecording()
+
+    // The images there are, by name, and the one on the screen, or "": full paths,
+    // written by the wallpaper. Whoever offers them asks for one here.
+    property list<string> wallpapers
+    property string wallpaper
+    signal setWallpaper(string path)
 
     // something you waited for is ready: the island shows the chequer once
     signal finished(string text)
