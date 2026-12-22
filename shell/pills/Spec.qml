@@ -14,6 +14,7 @@ Singleton {
     // "Bottom pills"
     readonly property int edge: 4
     readonly property int reserved: 48
+    readonly property int windowGap: 2 // what is seen between a window and the dock
     readonly property int hairline: 1
     readonly property int most: 3 // pinned background apps
 
