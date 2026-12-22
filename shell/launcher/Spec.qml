@@ -27,6 +27,8 @@ Singleton {
     readonly property int perGroup: 5
     readonly property int recents: 5
     readonly property int numbered: 9
+    readonly property int sums: 50 // past sums it remembers
+    readonly property int pasteWait: 150 // for the window to have the keyboard again
     readonly property int fileLetters: 2
     readonly property int fileWait: 120
     readonly property int filesFound: 200

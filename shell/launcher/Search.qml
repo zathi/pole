@@ -9,7 +9,7 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property var prefixes: [">", "/", "@"]
+    readonly property var prefixes: ["=", ">", "/", "@"]
 
     function prefix(query: string): string {
         return prefixes.includes(query[0]) ? query[0] : "";
@@ -140,6 +140,8 @@ Singleton {
     function results(query: string): var {
         const looking = plain(words(query));
         const sign = prefix(query);
+        if (sign === "=")
+            return [];
         if (sign === ">")
             return actions(looking);
         if (sign === "/")

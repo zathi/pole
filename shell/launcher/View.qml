@@ -3,6 +3,7 @@ import qs
 import qs.kit
 import qs.kit as Kit
 import qs.launcher
+import "calc.js" as Calc
 
 // What the island shows while it is the launcher.
 FocusScope {
@@ -21,6 +22,8 @@ FocusScope {
     readonly property int current: Math.max(0, results.findIndex(r => r.key === picked))
     readonly property var result: results[current] ?? null
     readonly property int offset: pinning ? Apps.pinned.length : 0
+    readonly property bool summing: sign === "="
+    property int back: -1 // which past sum is on show
     readonly property bool nothing: results.length === 0 || results[0].key === "web"
 
     readonly property bool grouped: results.some(r => r.group !== results[0].group)
@@ -70,9 +73,28 @@ FocusScope {
             open(results[i]);
     }
 
+    // the answer goes to the clipboard, and with paste to the window too
+    function answer(paste: bool): void {
+        if (!sheet.ready)
+            return;
+        const text = sheet.bare;
+        Sums.keep(words, sheet.result.value);
+        done();
+        Paster.copy(text);
+        if (paste)
+            Paster.paste();
+    }
+    function recall(by: int): void {
+        const next = Math.max(-1, Math.min(Sums.past.length - 1, back + by));
+        if (next === back)
+            return;
+        query = "=" + (Sums.past[next] ?? "");
+        back = next;
+    }
+
     focus: true
     implicitHeight: column.implicitHeight
-    onQueryChanged: picked = ""
+    onQueryChanged: { picked = ""; back = -1; }
 
     Binding {
         target: Files
@@ -125,6 +147,16 @@ FocusScope {
                 cursorDelegate: Caret {}
                 Accessible.name: "apps, files, settings, actions"
 
+                // × ÷ − √ as they are typed
+                onTextEdited: {
+                    if (!root.summing)
+                        return;
+                    const nice = Calc.pretty(text, cursorPosition);
+                    if (nice.text === text)
+                        return;
+                    text = nice.text;
+                    cursorPosition = nice.cursor;
+                }
                 Keys.onPressed: event => {
                     Modality.keys = true;
                     const ctrl = event.modifiers & Qt.ControlModifier;
@@ -134,6 +166,13 @@ FocusScope {
 
                     if (event.key === Qt.Key_Control) {
                         root.ctrl = true;
+                    } else if (root.summing && enter) {
+                        if (!event.isAutoRepeat)
+                            root.answer(shift !== 0);
+                    } else if (root.summing && event.key === Qt.Key_Up) {
+                        root.recall(1);
+                    } else if (root.summing && event.key === Qt.Key_Down) {
+                        root.recall(-1);
                     } else if (event.key === Qt.Key_Up) {
                         root.move(-1);
                     } else if (event.key === Qt.Key_Down) {
@@ -169,6 +208,34 @@ FocusScope {
                     event.accepted = false;
                 }
                 onActiveFocusChanged: if (!activeFocus) root.ctrl = false
+
+                // where a letter starts; reading contentWidth asks again when the text changes
+                function at(i: int): real {
+                    return contentWidth > 0 ? positionToRectangle(i).x : 0;
+                }
+                // what is still missing, and the brackets around the caret
+                readonly property var pair: root.summing ? Calc.pair(text, cursorPosition) : null
+                Label {
+                    id: ghosts
+                    x: input.at(input.length)
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: input.font.pixelSize
+                    font.letterSpacing: 0
+                    color: Dark.textDisabled
+                    text: root.summing ? ")".repeat(sheet.result.ghosts) : ""
+                }
+                Repeater {
+                    model: input.pair ?? []
+
+                    Rectangle {
+                        required property int modelData
+                        x: input.at(modelData < 0 ? input.length : modelData)
+                        y: input.height - height
+                        width: modelData < 0 ? ghosts.implicitWidth / Math.max(1, ghosts.text.length) : input.at(modelData + 1) - x
+                        height: Kit.Spec.focusLine
+                        color: Dark.signalSelect
+                    }
+                }
             }
             Row {
                 id: tail
@@ -210,6 +277,12 @@ FocusScope {
                     focusItem: input
                     onChosen: app => root.open(Search.appResult(app))
                 }
+                Answer {
+                    id: sheet
+                    width: parent.width
+                    sum: root.summing ? root.words : ""
+                    visible: root.summing
+                }
                 Label {
                     x: Kit.Spec.menuItemPadding
                     height: Kit.Spec.paletteRow
@@ -218,7 +291,7 @@ FocusScope {
                         : root.sign === "@" && root.words === "" ? "no open windows"
                         : root.sign === "/" && root.words.length < Spec.fileLetters ? "type the name of a file"
                         : Files.looking ? "searching" : `no matches for “${root.words}”`
-                    visible: root.nothing && root.query.trim() !== ""
+                    visible: root.nothing && !root.summing && root.query.trim() !== ""
                 }
                 Repeater {
                     id: rows
@@ -280,7 +353,7 @@ FocusScope {
                 font.letterSpacing: 0
                 color: Dark.textTertiary
                 text: root.nothing ? "no results" : root.results.length === 1 ? "1 result" : `${root.results.length} results`
-                visible: root.query.trim() !== ""
+                visible: root.query.trim() !== "" && !root.summing
             }
             Row {
                 x: Livery.spacePanel
@@ -289,7 +362,7 @@ FocusScope {
                 visible: root.query.trim() === ""
 
                 Repeater {
-                    model: [{ key: ">", text: "actions" }, { key: "/", text: "files" }, { key: "@", text: "windows" }]
+                    model: [{ key: "=", text: "calculate" }, { key: ">", text: "actions" }, { key: "/", text: "files" }, { key: "@", text: "windows" }]
 
                     KeyHint {
                         required property var modelData
@@ -309,6 +382,9 @@ FocusScope {
                 KeyHint { keys: ["←", "→"]; text: "adjust"; visible: (root.result?.dial ?? null) !== null }
                 KeyHint { keys: ["ctrl", "↵"]; text: "go to its window"; visible: root.result?.live ?? false }
                 KeyHint { keys: ["↵"]; text: root.result?.hold ? "hold" : "open"; visible: (root.result?.run ?? null) !== null }
+                KeyHint { keys: ["↑"]; text: "earlier"; visible: root.summing && Sums.past.length > 0 }
+                KeyHint { keys: ["↵"]; text: "copy"; visible: root.summing && sheet.ready }
+                KeyHint { keys: ["shift", "↵"]; text: "paste"; visible: root.summing && sheet.ready }
                 KeyHint { keys: ["esc"]; text: "close" }
             }
         }
