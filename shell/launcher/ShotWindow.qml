@@ -46,7 +46,7 @@ PanelWindow {
         id: view
         anchors.fill: parent
         cache: false
-        source: root.shot.stillOf(root.screen?.name ?? "")
+        source: root.shot.sees ? root.shot.stillOf(root.screen?.name ?? "") : ""
         visible: root.picking
     }
     ShaderEffectSource {
@@ -313,7 +313,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     type: Livery.typeCaptionPointer
                     color: Dark.signalCaution
-                    text: root.shot.problem
+                    text: root.shot.mode === "window" ? root.shot.problem : root.shot.blind || root.shot.problem
                     visible: text !== ""
                 }
                 Button {
