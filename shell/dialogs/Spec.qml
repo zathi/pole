@@ -44,5 +44,5 @@ Singleton {
     readonly property int pictureGap: 14
     readonly property int pictureLine: 2
     readonly property int pictureIcon: 40 // ours: until the picture arrives
-    readonly property int shareTall: 420 // ours: then it scrolls
+    readonly property int shareTall: 450 // ours: three rows of windows, then it scrolls
 }

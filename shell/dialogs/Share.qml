@@ -15,7 +15,9 @@ Scope {
     property var shown: ({ types: 0, app: "" }) // stays while the dialog folds
     property int turn: 0
 
-    readonly property var entry: shown.app === "" ? null : DesktopEntries.byId(shown.app) ?? DesktopEntries.heuristicLookup(shown.app)
+    // read again when the list of apps changes
+    readonly property bool listed: DesktopEntries.applications.values.length > 0
+    readonly property var entry: !listed || shown.app === "" ? null : DesktopEntries.byId(shown.app) ?? DesktopEntries.heuristicLookup(shown.app)
     readonly property string name: entry?.name || shown.app || "an app"
     readonly property bool screens: (shown.types & 1) !== 0
     readonly property bool windows: (shown.types & 2) !== 0

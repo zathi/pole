@@ -31,8 +31,11 @@ FocusScope {
     readonly property var picked: windowed ? Niri.windows[win] ?? null : screens.find(s => s.name === screen) ?? null
     readonly property string target: !picked ? "" : windowed ? nameOf(picked) : screen
 
+    function entryOf(window: var): var {
+        return root.share.listed ? DesktopEntries.heuristicLookup(window.app_id ?? "") : null;
+    }
     function nameOf(window: var): string {
-        return DesktopEntries.heuristicLookup(window.app_id ?? "")?.name || window.app_id || "window";
+        return entryOf(window)?.name || window.app_id || "window";
     }
     function start(): void {
         windowed = !share.screens;
@@ -164,7 +167,7 @@ FocusScope {
                             target: modelData
                             // only what is in sight is streamed
                             live: y + height > list.contentY && y < list.contentY + list.height
-                            icon: window ? DesktopEntries.heuristicLookup(window.app_id ?? "")?.icon ?? "" : ""
+                            icon: window ? root.entryOf(window)?.icon ?? "" : ""
                             glyph: window ? "window" : "display"
                             title: window ? window.title || root.nameOf(window) : of
                             detail: monitor ? `${Math.round(monitor.width * monitor.devicePixelRatio)} × ${Math.round(monitor.height * monitor.devicePixelRatio)} · ${holds} ${holds === 1 ? "window" : "windows"}`
