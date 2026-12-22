@@ -25,6 +25,7 @@ Singleton {
     readonly property int gap: 24
     readonly property int labelGap: 10
     readonly property int titleGap: 8
+    readonly property int deltaWidth: 720 // ours: a narrower row of choices leaves out what changed
     readonly property int empty: 160 // ours: the height of "nothing matches"
 
     // Hero

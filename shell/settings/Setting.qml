@@ -15,7 +15,8 @@ SettingRow {
     title: Pages.settings[name].title
     text: Pages.settings[name].text
     changed: Config.changed(name)
-    delta: typed ? "" : `${Pages.say(name, kind.is)} → ${Pages.say(name, value)}`
+    // the choices already take the room of a narrow row; the point stays
+    delta: typed || kind.of && width < Spec.deltaWidth ? "" : `${Pages.say(name, kind.is)} → ${Pages.say(name, value)}`
 
     Loader {
         sourceComponent: root.typed ? words : root.kind.of ? choice : flip

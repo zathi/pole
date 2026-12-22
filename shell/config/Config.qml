@@ -114,7 +114,7 @@ Singleton {
         file.setText(written);
     }
     function read(text: string): void {
-        if (text === written)
+        if (text === written && !broken)
             return;
         try {
             const kept = JSON.parse(text);
