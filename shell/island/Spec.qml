@@ -28,6 +28,7 @@ Singleton {
     readonly property int clockWeight: 500
 
     // The rim: livery's, except the critical one
+    readonly property int fine: 4 // ours: how many times larger the outline is drawn
     readonly property real criticalLine: 1.5
     readonly property real criticalGlow: 0.4 // board 02, tile 08
 

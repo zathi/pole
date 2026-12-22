@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
+import Quickshell
 import qs
 import qs.kit
 import qs.kit as Kit
@@ -31,6 +32,45 @@ Item {
         width: root.width
         height: root.height
         preferredRendererType: Shape.CurveRenderer
+    }
+
+    // A line that looks as heavy on a curve as on a straight side. Drawn at its
+    // own size a 1 px curve comes out thinner, so it is drawn large and brought
+    // down. A curve also shares its light between two pixels, and a screen shows
+    // two halves darker than one whole: the second pass gives that back.
+    component Fine: Item {
+        id: fine
+
+        default property alias lines: large.data
+        readonly property real room: 2 // for what lies outside the body
+        readonly property real k: QsWindow.window?.k ?? 1
+
+        x: -Spec.ear - room
+        y: root.hang > 0 ? 0 : -room
+        width: root.width + 2 * (Spec.ear + room)
+        height: root.height + room - y
+        layer.enabled: visible
+        layer.textureSize: Qt.size(Math.ceil(width * k), Math.ceil(height * k))
+
+        Item {
+            id: once
+            anchors.fill: parent
+            layer.enabled: fine.visible
+            layer.textureSize: Qt.size(fine.layer.textureSize.width * Spec.fine, fine.layer.textureSize.height * Spec.fine)
+            layer.mipmap: true
+            layer.smooth: true
+
+            Layer {
+                id: large
+                x: -fine.x
+                y: -fine.y
+            }
+        }
+        ShaderEffectSource {
+            anchors.fill: parent
+            sourceItem: once
+            textureSize: fine.layer.textureSize
+        }
     }
 
     // The flag is drawn opaque on a layer of its own, and the layer gets the
@@ -79,36 +119,30 @@ Item {
                 Line { fillColor: rim.color; strokeWidth: -1; grow: rim.line }
             }
         }
-        Item {
-            x: -rim.room
-            y: root.hang > 0 ? 0 : -rim.room
-            width: root.width + 2 * rim.room
-            height: root.height + rim.room - y
-            opacity: root.alarm ? 1 : Kit.Spec.rimOpacity
-            layer.enabled: true
-            layer.samples: 4
-
-            Layer {
-                x: -parent.x
-                y: -parent.y
-                Line { strokeColor: rim.color; strokeWidth: rim.line; grow: rim.line / 2 }
-            }
-        }
     }
 
-    Layer {
-        Line { fillColor: Dark.bgFloat }
+    Layer { Line { fillColor: Dark.bgFloat } }
+    Fine {
+        visible: root.hang < 1
+        opacity: Dark.lineHairline.a * (1 - root.hang)
         Line {
-            strokeColor: Qt.alpha(Dark.lineHairline, Dark.lineHairline.a * (1 - root.hang))
+            strokeColor: Qt.alpha(Dark.lineHairline, 1)
             strokeWidth: Kit.Spec.line
             grow: -Kit.Spec.line / 2
         }
     }
+    // over the black, whose soft edge would eat into it
+    Fine {
+        visible: opacity > 0
+        opacity: rim.opacity * (root.alarm ? 1 : Kit.Spec.rimOpacity)
+        Line { strokeColor: rim.color; strokeWidth: rim.line; grow: rim.line / 2 }
+    }
 
-    Layer {
+    Fine {
         visible: root.saver && root.flag === ""
+        opacity: Kit.Spec.rimOpacity
         Line {
-            strokeColor: Qt.alpha(Dark.textPrimary, Kit.Spec.rimOpacity)
+            strokeColor: Dark.textPrimary
             strokeWidth: Kit.Spec.line
             grow: -Kit.Spec.line / 2
         }
@@ -135,7 +169,7 @@ Item {
         }
     }
 
-    Layer {
+    Fine {
         visible: root.trace > 0
         Line {
             strokeColor: Dark.textPrimary
