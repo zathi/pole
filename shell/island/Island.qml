@@ -13,6 +13,12 @@ Scope {
 
     Component.onCompleted: Notes.on = Levels.on = Listening.on = Beside.on = News.on = true
 
+    Binding {
+        target: Shared
+        property: "resting"
+        value: ({ width: Spec.restWidth, height: Spec.restHeight, radius: Spec.restRadius, top: Spec.top, ear: Spec.ear })
+    }
+
     // what you opened comes first: moments wait until it closes
     Binding {
         target: Moments

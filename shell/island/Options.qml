@@ -12,8 +12,4 @@ Singleton {
     property int breakEvery: 7200000 // 0 is off
     property list<string> games: [] // app ids that are games too
     property bool followSaver: true // power saver also stops the animations
-
-    // Calendar
-    property list<string> calendars: [`${Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share"}/pole/calendars`]
-    property list<string> addresses: [] // yours: an invite comes from someone else
 }
