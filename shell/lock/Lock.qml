@@ -136,6 +136,10 @@ Scope {
                 release();
         }
     }
+    Connections { // the power menu
+        target: Shared
+        function onLockNow(): void { root.lock(); }
+    }
     Connections {
         target: session
         function onSecureChanged(): void {

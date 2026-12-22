@@ -9,7 +9,7 @@ import Quickshell
 Singleton {
     readonly property int height: 1080 // "proportional size"
 
-    // Only until the island says it itself, in Shared.resting
+    // Only where there is no island to say it itself, in Shared.resting
     readonly property var island: ({ width: 130, height: 36, radius: 18, top: 12, ear: 10 })
 
     // the way out: the lock is sucked into the island. Twice
