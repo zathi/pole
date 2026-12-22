@@ -9,36 +9,6 @@ import qs.island
 Item {
     id: root
 
-    signal leave
-
-    // true when the key was one of ours
-    function key(event: var): bool {
-        const surface = { [Qt.Key_S]: "screenshot", [Qt.Key_V]: "clipboard", [Qt.Key_Comma]: "settings" }[event.key];
-        if (!surface || !offers(surface))
-            return false;
-        go(surface);
-        return true;
-    }
-    function offers(surface: string): bool {
-        return (Shared.offered[surface] ?? false) || (surface === "screenshot" && Niri.available);
-    }
-    // niri's own screenshot stands in until Pole has one
-    function go(surface: string): void {
-        if (Shared.offered[surface]) {
-            Shared.show(surface, "");
-        } else {
-            leave();
-            later.start();
-        }
-    }
-
-    // the island is out of the picture first
-    Timer {
-        id: later
-        interval: Motion.delay + Motion.morph
-        onTriggered: Niri.act({ Screenshot: { show_pointer: false, path: null } })
-    }
-
     Column {
         spacing: Spec.dateGap
 
@@ -123,12 +93,12 @@ Item {
         Button {
             text: "screenshot"
             key: "s"
-            enabled: root.offers("screenshot")
-            onClicked: root.go("screenshot")
+            enabled: Actions.offers("screenshot")
+            onClicked: Actions.go("screenshot")
         }
         // each lights up when the phase that builds it lands
-        Button { text: "record"; key: "r"; enabled: false }
-        Button { text: "clipboard"; key: "v"; enabled: root.offers("clipboard"); onClicked: root.go("clipboard") }
-        Button { text: "settings"; key: ","; enabled: root.offers("settings"); onClicked: root.go("settings") }
+        Button { text: "record"; key: "r"; enabled: Actions.offers("record"); onClicked: Actions.go("record") }
+        Button { text: "clipboard"; key: "v"; enabled: Actions.offers("clipboard"); onClicked: Actions.go("clipboard") }
+        Button { text: "settings"; key: ","; enabled: Actions.offers("settings"); onClicked: Actions.go("settings") }
     }
 }

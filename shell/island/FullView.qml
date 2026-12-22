@@ -43,6 +43,8 @@ FocusScope {
             go(tabs[n]);
         else if (by)
             go(tabs[(tab + by) % tabs.length]);
+        else if (Actions.offers(Actions.keys[event.key] ?? ""))
+            Actions.go(Actions.keys[event.key]);
         else if (!body.item?.key || !body.item.key(event))
             return;
         event.accepted = true;
@@ -95,7 +97,7 @@ FocusScope {
             : root.page === "music/lyrics" ? lyrics : root.page === "calendar" ? calendar : space
     }
 
-    Component { id: space; SpacePage { onLeave: root.leave() } }
+    Component { id: space; SpacePage {} }
     Component { id: music; MusicPage { onGo: page => root.go(page) } }
     Component { id: week; WeekPage {} }
     Component { id: lyrics; LyricsPage {} }
