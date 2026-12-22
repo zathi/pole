@@ -1,0 +1,54 @@
+pragma Singleton
+
+import Quickshell
+
+// The settings window's geometry, in px. From , unless a
+// line says otherwise; "ours" marks what no board shows.
+Singleton {
+    // Window
+    readonly property int width: 1200
+    readonly property int height: 760
+    readonly property int minWidth: 960
+    readonly property int minHeight: 640
+    readonly property int corner: 12 // ours: where a drag resizes it
+    readonly property int fold: 900 // ours: narrower than this the sidebar keeps only its icons
+
+    // Sidebar
+    readonly property int sidebar: 248
+    readonly property int sidebarPaddingX: 12 // Pole on livery, Settings
+    readonly property int sidebarPaddingY: 20
+
+    // Page
+    readonly property int padding: 40 // Pole on livery, Settings
+    readonly property int gap: 24
+    readonly property int labelGap: 10
+    readonly property int titleGap: 8
+    readonly property int empty: 160 // ours: the height of "nothing matches"
+
+    // Hero
+    readonly property int hero: 280
+    readonly property int heroPadding: 20
+    readonly property real heroShade: 0.55 // where the ground under its caption starts
+    readonly property real heroShadeOpacity: 0.85
+
+    // The island it draws: its own sizes
+    readonly property int islandTop: 12
+    readonly property int ear: 10
+    readonly property int restWidth: 130
+    readonly property int restHeight: 36
+    readonly property int restRadius: 18
+    readonly property int openWidth: 360
+    readonly property int openHeight: 88
+    readonly property int openRadius: 22
+    readonly property int line: 1
+    readonly property int dash: 3
+    readonly property int labelBeside: 16
+    readonly property int openPadding: 18
+
+    // Motion: the easing, drawn
+    readonly property int curveWidth: 320
+    readonly property int curveHeight: 128
+    readonly property int curveDash: 4
+    readonly property real curveLine: 1.5
+    readonly property int curveDot: 12
+}
