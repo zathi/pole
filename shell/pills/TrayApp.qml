@@ -36,7 +36,7 @@ Item {
             if (event.button === Qt.MiddleButton)
                 root.item.secondaryActivate();
             else if (event.button === Qt.RightButton || root.item.onlyMenu)
-                Over.ask(root.item, root.output, root.mapToGlobal(root.width, 0).x);
+                Over.ask(root.item, root.output, root.mapToItem(null, root.width, 0).x);
             else
                 root.item.activate();
         }

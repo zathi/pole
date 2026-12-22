@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Templates as T
 import Quickshell
 import Quickshell.Services.SystemTray
 import qs.kit
@@ -36,7 +35,6 @@ Menu {
     }
 
     model: rows
-    closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnReleaseOutsideParent // a press would lose the next clicks
     onChosen: index => {
         const row = rows[index];
         if (row.back)
