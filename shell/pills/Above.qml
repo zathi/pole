@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.kit
+import qs.services
 import qs.pills
 
 // The window over the desktop for what the paddock opens: the background apps
@@ -14,7 +15,23 @@ Scope {
     readonly property bool menu: Over.item !== null
     property bool leaving: false // the panel is still sliding out
 
+    // a window just took this whole screen, by a key of niri. niri does not say so:
+    // its tile is as large as the screen. Opening the panel over one is fine
+    readonly property string output: menu ? Over.output : Shared.output
+    readonly property bool fullscreen: {
+        const screen = Quickshell.screens.find(s => s.name === output);
+        const id = Niri.on(output).find(w => w.is_active)?.active_window_id;
+        const size = Niri.windows[id]?.layout.tile_size;
+        return !!screen && !!size && size[0] >= screen.width && size[1] >= screen.height;
+    }
+
     onPanelChanged: if (panel) leaving = true
+    onFullscreenChanged: if (fullscreen) close()
+
+    function close(): void {
+        Shared.hide("background apps");
+        Over.item = null;
+    }
 
     LazyLoader {
         active: root.panel || root.menu || root.leaving
@@ -22,7 +39,7 @@ Scope {
         PanelWindow {
             id: window
 
-            readonly property string output: root.menu ? Over.output : Shared.output
+            readonly property string output: root.output
             readonly property real k: Math.min(screen.width, screen.height) / Spec.design
             readonly property real hang: Shared.hanging[output] ? 0 : Spec.edge
 
@@ -41,10 +58,7 @@ Scope {
 
                 MouseArea {
                     anchors.fill: parent
-                    onPressed: {
-                        Shared.hide("background apps");
-                        Over.item = null;
-                    }
+                    onPressed: root.close()
                 }
                 Background {
                     id: apps
