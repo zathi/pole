@@ -4,7 +4,9 @@ import QtQuick
 import Quickshell
 
 // livery's glyphs on their 20 px grid: [stroke, fill]. Copied from board 07; the
-// last eight are the ones boards 09 and 09b draw inside their parts.
+// eight after them are the ones boards 09 and 09b draw inside their parts. Play
+// and pause are not on any board yet: Lucide's, redrawn to the grid as board 07
+// says, until livery has its own.
 Singleton {
     readonly property var paths: ({
         "search": ["M3.5 9a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0zM13 13l4 4", ""],
@@ -49,6 +51,8 @@ Singleton {
         "upload": ["M10 13V4M6 8l4-4 4 4M4 15.5h12", ""],
         "filter": ["M4 6h12M6.5 10h7M9 14h2", ""],
         "mail": ["M3.5 6.5l6.5 4 6.5-4M4.5 4.5h11a1 1 0 0 1 1 1v9a1 1 0 0 1 -1 1h-11a1 1 0 0 1 -1 -1v-9a1 1 0 0 1 1 -1z", ""],
-        "sound": ["M4 8v4M7.5 5.5v9M11 7v6M14.5 4v12", ""]
+        "sound": ["M4 8v4M7.5 5.5v9M11 7v6M14.5 4v12", ""],
+        "play": ["M6 5v10a1 1 0 0 0 1.5 0.9l8.5-5a1 1 0 0 0 0-1.8l-8.5-5A1 1 0 0 0 6 5z", ""],
+        "pause": ["M7 4.5v11M13 4.5v11", ""]
     })
 }

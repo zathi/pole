@@ -6,7 +6,9 @@ After=graphical-session.target
 
 [Service]
 ExecStart=@bindir@/pole
-Restart=on-failure
+# always: systemd counts SIGTERM as a clean end, and a Pole that ends while the
+# screen is locked must come back to ask for the password. systemctl stop still stops it.
+Restart=always
 
 [Install]
 WantedBy=graphical-session.target
