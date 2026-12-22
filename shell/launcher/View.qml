@@ -340,7 +340,9 @@ FocusScope {
                 text: root.nothing ? "no results" : root.results.length === 1 ? "1 result" : `${root.results.length} results`
                 visible: root.query.trim() !== "" && !root.summing
             }
+            // the prefixes; only their keys when the way to a window needs the room
             Row {
+                id: prefixes
                 x: Livery.spacePanel
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Kit.Spec.paletteFooterGap
@@ -352,7 +354,7 @@ FocusScope {
                     KeyHint {
                         required property var modelData
                         keys: [modelData.key]
-                        text: modelData.text
+                        text: root.result?.live ? "" : modelData.text
                     }
                 }
             }
@@ -362,7 +364,7 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Kit.Spec.paletteFooterGap
 
-                KeyHint { keys: ["↑", "↓"]; text: "move"; visible: root.results.length > 1 }
+                KeyHint { keys: ["↑", "↓"]; text: "move"; visible: root.results.length > 1 && !prefixes.visible }
                 KeyHint { keys: ["tab"]; text: "group"; visible: root.grouped }
                 KeyHint { keys: ["←", "→"]; text: "adjust"; visible: (root.result?.dial ?? null) !== null }
                 KeyHint { keys: ["ctrl", "↵"]; text: "go to its window"; visible: root.result?.live ?? false }
