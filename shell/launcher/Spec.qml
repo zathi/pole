@@ -52,6 +52,7 @@ Singleton {
     readonly property int copyLetters: 200 // of a long text, in its row
     readonly property int copies: 100 // what the clipboard keeps, besides the pinned
     readonly property int pasteWait: 150 // for the window to have the keyboard again
+    readonly property int pasteTries: 7 // then it is only on the clipboard
     readonly property int fileLetters: 2
     readonly property int fileWait: 120
     readonly property int filesFound: 200

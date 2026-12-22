@@ -3,6 +3,7 @@ import QtCore
 import Quickshell
 import Quickshell.Io
 import qs
+import qs.kit
 import qs.services
 import qs.launcher
 
@@ -32,10 +33,18 @@ Scope {
     readonly property string whyNoWindows: !Niri.available ? Niri.why : windows.length === 0 ? "no windows open" : ""
     readonly property bool ready: mode === "window" ? whyNoWindows === "" : sees
 
+    readonly property string opened: Shared.open
+    property string before // what was open until then
+    onOpenedChanged: {
+        if (opened === "screenshot")
+            open();
+        else if (stage !== "")
+            leave();
+        before = opened;
+    }
+    Component.onCompleted: Shared.offer("screenshot")
+
     function open(): void {
-        if (stage !== "")
-            return;
-        Shared.follow();
         const screen = Quickshell.screens.find(s => s.name === Shared.output) ?? Quickshell.screens[0];
         if (output !== screen.name || region.width === 0)
             region = Qt.rect(Math.round(screen.width / 4), Math.round(screen.height / 4), Math.round(screen.width / 2), Math.round(screen.height / 2));
@@ -47,11 +56,20 @@ Scope {
         const used = w => w.is_focused ? Infinity : (w.focus_timestamp?.secs ?? 0) + (w.focus_timestamp?.nanos ?? 0) / 1e9;
         windows = Object.values(Niri.windows).sort((a, b) => used(b) - used(a)).map(Search.windowResult);
         window = 0;
-        look("looking");
+        stage = "looking";
+        folding.interval = before === "" ? 0 : Motion.delay + Motion.morph + Spec.shotClear;
+        folding.start();
     }
     function close(): void {
+        Shared.hide("screenshot");
+    }
+    function leave(): void {
         stage = "";
-        // what was on the screens does not stay behind
+        folding.stop();
+        clean();
+    }
+    // what was on the screens does not stay behind
+    function clean(): void {
         Quickshell.execDetached(["rm", "-rf", stills]);
     }
     // a still of every screen, before anything of ours is on them
@@ -133,7 +151,7 @@ Scope {
             root.times++;
             root.sees = code === 0;
             if (root.stage === "") // left meanwhile
-                root.close();
+                root.clean();
             if (code !== 0)
                 root.problem = code === 127 ? "it needs grim" : "the screen could not be read";
             if (root.stage === "taking" && root.sees)
@@ -159,6 +177,11 @@ Scope {
         repeat: true
         running: root.stage === "waiting" && root.left > 0
         onTriggered: root.left--
+    }
+    // what was open folds first, so it is not in the picture
+    Timer {
+        id: folding
+        onTriggered: root.look("looking")
     }
     // the count has to leave the screen first
     Timer {
@@ -187,7 +210,7 @@ Scope {
         target: "screenshot"
 
         function run(): void {
-            root.open();
+            Shared.toggle("screenshot");
         }
     }
 }

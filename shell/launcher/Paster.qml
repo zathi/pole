@@ -10,7 +10,7 @@ import qs.services
 Singleton {
     id: root
 
-    property var keys: []
+    property int tries: 0
 
     // through its input: a long text does not fit in a command
     function copy(text: string): void {
@@ -20,15 +20,21 @@ Singleton {
     function copyImage(path: string): void {
         Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", path]);
     }
-    // call it after closing: the window needs a moment to have the keyboard
+    // call it after closing: niri says no window has the keyboard until ours let go
     function paste(): void {
+        tries = 0;
+        wait.restart();
+    }
+    function press(): void {
         const window = Niri.focusedWindow;
-        if (!window)
+        if (!window) {
+            if (++tries < Spec.pasteTries)
+                wait.restart();
             return;
+        }
         // in a terminal ctrl v is something else
         const terminal = Apps.of(window)?.categories.includes("TerminalEmulator") ?? false;
-        keys = terminal ? ["-M", "ctrl", "-M", "shift", "-k", "v"] : ["-M", "ctrl", "-k", "v"];
-        wait.restart();
+        Quickshell.execDetached(["wtype", ...(terminal ? ["-M", "ctrl", "-M", "shift", "-k", "v"] : ["-M", "ctrl", "-k", "v"])]);
     }
 
     Process {
@@ -45,6 +51,6 @@ Singleton {
     Timer {
         id: wait
         interval: Spec.pasteWait
-        onTriggered: Quickshell.execDetached(["wtype", ...root.keys])
+        onTriggered: root.press()
     }
 }

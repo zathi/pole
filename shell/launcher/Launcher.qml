@@ -42,6 +42,7 @@ Scope {
         radius: Spec.radius
         dims: Spec.dims
         onDismissed: Shared.hide(name)
+        Component.onCompleted: Shared.offer(name)
     }
 
     Grown {
