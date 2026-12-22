@@ -12,7 +12,7 @@ Scope {
     id: root
 
     readonly property bool panel: Shared.open === "background apps"
-    readonly property bool menu: Over.item !== null
+    readonly property bool menu: Over.open
     property bool leaving: false // the panel is still sliding out
 
     // a window just took this whole screen, by a key of niri. niri does not say so:
@@ -30,7 +30,7 @@ Scope {
 
     function close(): void {
         Shared.hide("background apps");
-        Over.item = null;
+        Over.close();
     }
 
     LazyLoader {
@@ -74,7 +74,7 @@ Scope {
 
                 // where the menu hangs from: the top of the pill, under the app
                 Item {
-                    x: Over.right - width
+                    x: Over.at - width
                     y: page.height - (window.hang + Spec.paddockHeight) * window.k
                     height: Spec.paddockHeight * window.k
 
@@ -84,15 +84,26 @@ Scope {
                         onClosed: Over.item = null
                     }
                 }
-                Component.onCompleted: if (root.menu) menu.ask(Over.item)
+                // over the middle of a dock app
+                Item {
+                    x: Over.at
+                    y: page.height - (window.hang + Spec.dockHeight) * window.k
+                    height: Spec.dockHeight * window.k
+
+                    DockMenu {
+                        id: dock
+                        onClosed: Over.app = ""
+                    }
+                }
+                Component.onCompleted: page.show()
                 Connections {
                     target: Over
-                    function onItemChanged(): void {
-                        if (Over.item)
-                            menu.ask(Over.item);
-                        else
-                            menu.close();
-                    }
+                    function onItemChanged(): void { page.show(); }
+                    function onAppChanged(): void { page.show(); }
+                }
+                function show(): void {
+                    Over.item ? menu.ask(Over.item) : menu.close();
+                    Over.app ? dock.ask(Over.app, Over.output) : dock.close();
                 }
             }
         }

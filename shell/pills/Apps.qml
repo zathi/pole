@@ -33,9 +33,8 @@ Singleton {
 
     readonly property var installed: [...DesktopEntries.applications.values].sort((a, b) => a.id.localeCompare(b.id))
     readonly property var pinned: {
-        const own = Options.dock.map(id => installed.find(e => e.id === id)).filter(e => e);
-        if (own.length > 0)
-            return own;
+        if (Pins.dock)
+            return Pins.dock.map(id => installed.find(e => e.id === id)).filter(e => e);
         const usual = [handler("x-scheme-handler/https", "WebBrowser"), terminal,
             handler("inode/directory", "FileManager")];
         return usual.filter((e, i) => e && usual.indexOf(e) === i);
@@ -66,12 +65,34 @@ Singleton {
         else
             Niri.focusWindow(recent.find(id => app.windows.includes(id)) ?? app.windows[0]);
     }
-    // niri starts it, so it does not end with Pole
     function open(entry: DesktopEntry): void {
         if (Niri.available)
-            Niri.act({ Spawn: { command: [...entry.command] } });
+            start(entry.command);
         else
             entry.execute();
+    }
+    // niri starts it, so it does not end with Pole
+    function start(command: var): void {
+        Niri.act({ Spawn: { command: [...command] } });
+    }
+    function close(id: int): void {
+        Niri.act({ CloseWindow: { id } });
+    }
+    // to another workspace, and the last one you used there gets the focus
+    function bring(windows: var, workspace: int): void {
+        for (const id of windows)
+            Niri.act({ MoveWindowToWorkspace: { window_id: id, reference: { Id: workspace }, focus: false } });
+        Niri.focusWindow(recent.find(id => windows.includes(id)) ?? windows[0]);
+    }
+
+    function isPinned(key: string): bool {
+        return pinned.some(e => e.id === key);
+    }
+    function pin(key: string): void {
+        Pins.saveDock([...pinned.map(e => e.id), key]);
+    }
+    function unpin(key: string): void {
+        Pins.saveDock(pinned.map(e => e.id).filter(id => id !== key));
     }
 
     Connections {

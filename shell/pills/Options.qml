@@ -6,5 +6,4 @@ import Quickshell
 Singleton {
     property string bottom: "reserve" // or "auto", or "off"
     property bool identity: false // "show user and host"
-    property list<string> dock: [] // pinned apps, by desktop id
 }

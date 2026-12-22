@@ -12,5 +12,8 @@ Scope {
     }
     Above {}
 
-    Component.onCompleted: Shared.offer("background apps")
+    Component.onCompleted: {
+        Shared.offer("background apps");
+        Sounds.streams; // known before the first menu asks
+    }
 }

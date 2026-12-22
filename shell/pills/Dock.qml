@@ -8,6 +8,7 @@ import qs.pills
 Base {
     id: root
 
+    property string output
     property string pointed // the app under the pointer
     readonly property int at: Apps.keys.indexOf(pointed)
 
@@ -38,7 +39,13 @@ Base {
                 enabled: Shared.offered.launcher ?? false // until it exists
                 hoverEnabled: true
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: Shared.toggle("launcher")
+                onClicked: {
+                    if (Shared.open === "launcher")
+                        return Shared.hide("launcher");
+                    // it opens over the dock it was asked from
+                    Shared.show("launcher", "dock");
+                    Shared.output = root.output;
+                }
             }
         }
         Item {
@@ -62,6 +69,7 @@ Base {
                 required property int index
 
                 app: Apps.all[modelData] ?? null
+                output: root.output
                 near: root.at < 0 ? -1 : Math.abs(index - root.at)
                 onPointed: on => {
                     if (on)

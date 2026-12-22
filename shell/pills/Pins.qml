@@ -7,12 +7,14 @@ import Quickshell.Services.SystemTray
 import qs.services
 import qs.pills
 
-// The background apps on the pill, in ~/.config/pole/pills.json. An app keeps its
-// place while it is closed, until another one needs it.
+// What you pinned, in ~/.config/pole/pills.json: the background apps on the
+// pill, and the apps of the dock. A background app keeps its place while it is
+// closed, until another one needs it.
 Singleton {
     id: root
 
     property var ids: []
+    property var dock: null // desktop ids; null until you pin or unpin one
     readonly property var pinned: ids.map(id => Tray.items.find(i => i.id === id)).filter(i => i).slice(0, Spec.most)
     readonly property var others: Tray.items.filter(i => !pinned.includes(i))
     readonly property bool full: pinned.length >= Spec.most
@@ -36,7 +38,14 @@ Singleton {
     }
     function save(next: var): void {
         ids = next;
-        file.setText(JSON.stringify({ background: next }, null, 2) + "\n");
+        write();
+    }
+    function saveDock(next: var): void {
+        dock = next;
+        write();
+    }
+    function write(): void {
+        file.setText(JSON.stringify(Object.assign({ background: ids }, dock ? { dock } : {}), null, 2) + "\n");
     }
 
     FileView {
@@ -46,7 +55,9 @@ Singleton {
         printErrors: false
         onLoaded: {
             try {
-                root.ids = JSON.parse(text()).background ?? [];
+                const saved = JSON.parse(text());
+                root.ids = saved.background ?? [];
+                root.dock = saved.dock ?? null;
             } catch (error) {
                 console.warn("pills.json cannot be read:", error);
             }

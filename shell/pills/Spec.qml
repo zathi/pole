@@ -71,6 +71,8 @@ Singleton {
     readonly property int nameDelay: 600
     readonly property int nameText: 10
 
+    readonly property int menuWidest: 320 // ours: a window title longer than this is cut
+
     // "Paddock"; the measures are from the board
     readonly property int paddockHeight: 40
     readonly property int paddockPadding: 14

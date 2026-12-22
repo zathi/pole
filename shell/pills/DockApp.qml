@@ -11,6 +11,7 @@ Item {
     id: root
 
     property var app
+    property string output
     property int near: -1 // how far the pointed app is; -1 when there is none
 
     signal pointed(bool on)
@@ -49,7 +50,14 @@ Item {
             wait.passed = false;
             root.pointed(containsMouse);
         }
-        onClicked: Apps.press(root.app?.key ?? "")
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: event => {
+            Modality.keys = false;
+            if (event.button === Qt.RightButton)
+                Over.askApp(root.app?.key ?? "", root.output, root.mapToGlobal(root.width / 2, 0).x);
+            else
+                Apps.press(root.app?.key ?? "");
+        }
     }
 
     // its name, as the app writes it
