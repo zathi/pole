@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Templates as T
 import qs
 import qs.kit
 import qs.kit as Kit
@@ -51,6 +52,7 @@ Menu {
     }
 
     model: rows
+    closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnReleaseOutsideParent // a press would lose the next clicks
     onChosen: index => rows[index].run()
 
     x: ((parent?.width ?? 0) - width) / 2

@@ -58,7 +58,7 @@ Scope {
 
                 MouseArea {
                     anchors.fill: parent
-                    onPressed: root.close()
+                    onReleased: root.close()
                 }
                 Background {
                     id: apps
