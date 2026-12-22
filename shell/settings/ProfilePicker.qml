@@ -41,22 +41,11 @@ Roving {
                 Accessible.checked: chosen
                 onClicked: Power.setProfile(modelData)
 
-                Item {
+                Ring {
                     id: ring
-                    width: full.implicitWidth
-                    height: parent.height
-
-                    Ring {
-                        id: full
-                        anchors.centerIn: parent
-                        flag: Profile.flag(item.modelData, item.look)
-                        visible: item.chosen
-                    }
-                    Ring {
-                        anchors.centerIn: parent
-                        empty: true
-                        visible: !item.chosen
-                    }
+                    anchors.verticalCenter: parent.verticalCenter
+                    banded: item.chosen
+                    flag: Profile.flag(item.modelData, item.look)
                 }
                 Label {
                     id: name
