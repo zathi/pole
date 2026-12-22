@@ -14,6 +14,7 @@ Item {
     property real radius: Spec.restRadius
     property real hang: 0
     property string flag: "" // "", "ask", "critical" (a state that must be seen)
+    property bool saver: false // power saver: a thin white line, no glow
     property bool alarm: false // critical: a solid line and a stronger glow
     property point near: Qt.point(0, 0) // the point of the outline the pointer passes
     property bool passing: false
@@ -99,6 +100,15 @@ Item {
         Line { fillColor: Dark.bgFloat }
         Line {
             strokeColor: Qt.alpha(Dark.lineHairline, Dark.lineHairline.a * (1 - root.hang))
+            strokeWidth: Kit.Spec.line
+            grow: -Kit.Spec.line / 2
+        }
+    }
+
+    Layer {
+        visible: root.saver && root.flag === ""
+        Line {
+            strokeColor: Qt.alpha(Dark.textPrimary, Kit.Spec.rimOpacity)
             strokeWidth: Kit.Spec.line
             grow: -Kit.Spec.line / 2
         }

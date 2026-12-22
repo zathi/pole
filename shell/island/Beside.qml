@@ -45,7 +45,7 @@ Singleton {
     }
 
     // ── right ────────────────────────────────────────────────────────────
-    readonly property bool recording: Casts.live
+    readonly property bool recording: cast !== null
     readonly property var cast: Casts.list.find(c => c.live) ?? null
     readonly property string who: cast?.app ?? ""
     property real since: 0
@@ -77,8 +77,13 @@ Singleton {
         if (!on)
             return;
         if (recording) {
-            since = Date.now();
-            Moments.show({ key: "recording", kind: "recording", hold: Spec.recordingHold });
+            // the same stream as before a restart keeps its time
+            const kept = Kept.data.recording;
+            const stream = cast.stream_id;
+            const known = kept?.stream === stream && kept.session === Kept.session;
+            since = known ? kept.since : Date.now();
+            Kept.set("recording", { stream, since, session: Kept.session });
+            if (!known) Moments.show({ key: "recording", kind: "recording", hold: Spec.recordingHold });
         } else {
             Moments.end("recording");
         }

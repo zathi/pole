@@ -119,6 +119,41 @@ Singleton {
     readonly property int levelEvery: 100 // ours: the bars follow the sound ten times a second
     readonly property int recordingHold: 3000
 
+    // Small news, board 02, tiles 08 and 09
+    readonly property int newsWidth: 220
+    readonly property int breakWidth: 240
+    readonly property int finishedHold: 2000
+    readonly property int finishedHeight: 12
+    readonly property int chargingHold: 3000
+    readonly property int batteryCritical: 5
+    readonly property real diskLow: 1e9 // ours: less than 1 GB free
+    readonly property int diskEvery: 60000 // ours
+
+    // Break reminder
+    readonly property int breakIdle: 300000
+    readonly property int breakHold: 10000
+    readonly property int snooze: 1200000
+    readonly property int breakCount: 60000 // ours: how often use is added up
+
+    // Game mode
+    readonly property int gameWidth: 260
+    readonly property int gameHeight: 22
+    readonly property int gpuEvery: 5 // ours, in seconds
+
+    // Startup; the strokes are ours
+    readonly property int startWidth: 120
+    readonly property int startLimit: 5000
+    readonly property int stroke: 90
+    readonly property int strokeWidth: 3
+    readonly property int strokeHeight: 12
+    readonly property int strokeGap: 9
+
     // Top of the screen
     readonly property int reserve: 35
+    readonly property int hideFor: 200
+    readonly property int markWidth: 26
+    readonly property int markHeight: 3
+    readonly property int callFor: 300 // a rest on the top edge
+    readonly property int callOut: 1000 // and away from it
+    readonly property int peekFor: 2000
 }
