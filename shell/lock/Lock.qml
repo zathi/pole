@@ -61,7 +61,15 @@ Scope {
     Timer { // the lamps are seen going out
         id: leave
         interval: Motion.delay
-        onTriggered: root.unlock()
+        onTriggered: {
+            way.go();
+            root.unlock();
+        }
+    }
+    Leave {
+        id: way
+        auth: auth
+        wanted: session.locked && (auth.checking || auth.open)
     }
 
     WlSessionLock {
@@ -69,11 +77,13 @@ Scope {
         onLockedChanged: root.follow()
 
         WlSessionLockSurface {
+            id: surface
             color: Dark.bgGround
 
             LockScreen {
                 anchors.fill: parent
                 auth: root.auth
+                output: surface.screen?.name ?? ""
                 asleep: standby.on
             }
         }
@@ -90,6 +100,7 @@ Scope {
     }
     // Never asks whether it can be opened: a session that was locked stays locked.
     Component.onCompleted: {
+        Wall.look();
         const [where, waiting] = mark.text().split("\n");
         if (mark.ours === "" || where !== mark.ours)
             return;

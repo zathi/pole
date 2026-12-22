@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs
 import qs.kit
+import qs.kit as Kit
 import qs.services
 import qs.lock
 
@@ -11,8 +12,26 @@ FocusScope {
     id: root
 
     required property QtObject auth
+    required property string output // the screen's name
+    property bool island: true
     property bool asleep: false // standby, over the lock
     readonly property real k: Math.min(width, height) / Spec.height
+
+    // the kit's KeyHint, with text that holds on a picture
+    component Hint: Row {
+        property alias key: cap.text
+        property alias text: does.text
+
+        spacing: Kit.Spec.keyLabelGap
+
+        Keycap { id: cap }
+        Label {
+            id: does
+            anchors.verticalCenter: parent.verticalCenter
+            type: Livery.typeCaptionPointer
+            color: Dark.textBody
+        }
+    }
 
     focus: true
     Keys.onEscapePressed: Niri.act({ PowerOffMonitors: {} })
@@ -24,9 +43,9 @@ FocusScope {
             event.accepted = false;
     }
 
-    Rectangle {
+    Backdrop {
         anchors.fill: parent
-        color: Dark.bgGround
+        k: root.k
     }
     MouseArea {
         anchors.fill: parent
@@ -35,14 +54,11 @@ FocusScope {
 
     Item {
         anchors.fill: parent
-        opacity: root.auth.open ? 0 : 1
-        Behavior on opacity {
-            NumberAnimation { duration: Motion.delay }
-        }
 
         Lamps {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: Spec.islandTop * root.k
+            visible: root.island
+            output: root.output
             lit: root.auth.lit
             k: root.k
         }
@@ -68,11 +84,12 @@ FocusScope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Spec.ruler * root.k
                 to: Now.hours
+                unlit: Dark.textTertiary // a line's own grey is lost on a picture
             }
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 type: Livery.typeBodyTouch
-                color: Dark.textSecondary
+                color: Dark.textBody
                 text: Now.day
             }
         }
@@ -109,12 +126,12 @@ FocusScope {
                     spacing: Livery.spacePanel
                     visible: root.auth.problem === ""
 
-                    KeyHint {
-                        keys: ["↵"]
+                    Hint {
+                        key: "↵"
                         text: "unlock"
                     }
-                    KeyHint {
-                        keys: ["esc"]
+                    Hint {
+                        key: "esc"
                         text: "screen off"
                         visible: Niri.available
                     }
