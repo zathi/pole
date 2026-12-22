@@ -5,7 +5,7 @@ import Quickshell
 
 // livery's glyphs on their 20 px grid: [stroke, fill]. Copied from board 07; the
 // eight after them are the ones boards 09 and 09b draw inside their parts. The
-// player's five are not on any board yet: Lucide's, redrawn to the grid as board 07
+// player's five and charging are not on any board yet: Lucide's, redrawn to the grid as board 07
 // says, until livery has its own.
 Singleton {
     readonly property var paths: ({
@@ -56,6 +56,7 @@ Singleton {
         "pause": ["M7 4.5v11M13 4.5v11", ""],
         "skipNext": ["M4.5 5.3v9.4a0.9 0.9 0 0 0 1.4 0.75l7.2-4.7a0.9 0.9 0 0 0 0-1.5L5.9 4.55A0.9 0.9 0 0 0 4.5 5.3zM16 4.5v11", ""],
         "skipPrevious": ["M15.5 5.3v9.4a0.9 0.9 0 0 1-1.4 0.75l-7.2-4.7a0.9 0.9 0 0 1 0-1.5l7.2-4.7A0.9 0.9 0 0 1 15.5 5.3zM4 4.5v11", ""],
-        "shuffle": ["M3 5.5h3l7 9h4M3 14.5h3l7-9h4M14.5 3L17 5.5L14.5 8M14.5 12L17 14.5L14.5 17", ""]
+        "shuffle": ["M3 5.5h3l7 9h4M3 14.5h3l7-9h4M14.5 3L17 5.5L14.5 8M14.5 12L17 14.5L14.5 17", ""],
+        "charging": ["M11 2.5L4.5 11.5h5l-0.5 6l6.5-9h-5z", ""]
     })
 }
