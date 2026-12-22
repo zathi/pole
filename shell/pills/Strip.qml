@@ -23,7 +23,7 @@ PanelWindow {
     // after the start, and never while this screen is being shared
     readonly property bool allowed: Shared.started && Options.bottom !== "off" && !Sharing.shows(output)
     readonly property bool wanted: !hides || !covered || called || moved || Niri.overview
-        || (Shared.open === "background apps" && Shared.output === output)
+        || (["background apps", "quick settings", "notifications"].includes(Shared.open) && Shared.output === output)
         || (Shared.open === "launcher" && Shared.output === output)
         || (Over.open && Over.output === output)
         || (Previews.open && Previews.output === output)
