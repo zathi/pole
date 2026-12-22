@@ -1,12 +1,15 @@
 import QtQuick
 import QtQuick.Shapes
+import Quickshell
 import qs
 
 // One dashed line around a surface.
 Shape {
     id: root
 
-    property color color: Livery.textDisabled
+    readonly property var look: Look.of(QsWindow.window)
+
+    property color color: root.look.textDisabled
     property real radius: Spec.menuRadius
 
     preferredRendererType: Shape.CurveRenderer

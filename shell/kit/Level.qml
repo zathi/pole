@@ -1,9 +1,12 @@
 import QtQuick
+import Quickshell
 import qs
 
 // Sound, right now. Each value is 0 to 1.
 Row {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property var values: [0.5, 1, 0.65, 0.85]
 
@@ -20,7 +23,7 @@ Row {
             width: Spec.levelWidth
             height: Math.max(width, Spec.levelHeight * root.values[index])
             radius: width / 2
-            color: root.enabled ? Livery.textPrimary : Livery.textDisabled
+            color: root.enabled ? root.look.textPrimary : root.look.textDisabled
         }
     }
 }

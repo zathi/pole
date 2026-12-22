@@ -71,7 +71,7 @@ Control {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.armed || root.held ? Livery.bgDanger : root.hovered ? Livery.bgHover : Livery.bgDanger
+        color: root.armed || root.held ? root.look.bgDanger : root.hovered ? root.look.bgHover : root.look.bgDanger
     }
     Item {
         width: parent.width * root.progress
@@ -82,13 +82,13 @@ Control {
             width: root.width
             height: root.height
             radius: root.radius
-            color: Qt.alpha(Livery.signalCritical, Spec.holdOpacity)
+            color: Qt.alpha(root.look.signalCritical, Spec.holdOpacity)
         }
         Rectangle {
             anchors.right: parent.right
             width: Spec.holdEdge
             height: parent.height
-            color: Livery.signalCritical
+            color: root.look.signalCritical
         }
     }
     Label {
@@ -97,7 +97,7 @@ Control {
         type: Livery.typeCaptionPointer
         font.weight: Spec.partWeight
         // livery: never red text on a hover surface
-        color: !root.enabled ? Livery.textDisabled : root.hovered && !root.armed && !root.held ? Livery.textPrimary : Livery.textDanger
+        color: !root.enabled ? root.look.textDisabled : root.hovered && !root.armed && !root.held ? root.look.textPrimary : root.look.textDanger
         text: root.armed ? armedText.text : root.text
     }
     TextMetrics {

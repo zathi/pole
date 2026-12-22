@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Quickshell
 import qs
 
 // A flag on whoever owns the state, one at a time. Put it before the opaque
@@ -7,7 +8,9 @@ import qs
 Item {
     id: root
 
-    property color flag: Livery.signalAsk
+    readonly property var look: Look.of(QsWindow.window)
+
+    property color flag: root.look.signalAsk
     property real radius: height / 2
     property bool on: true
 

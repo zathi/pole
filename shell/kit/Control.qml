@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs
 
 // What every part you can touch shares: hover, press, the focus ring and the
@@ -7,6 +8,8 @@ import qs
 // and says itself when it is focused.
 Item {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property string demo: "" // gallery only: hold "hover", "press" or "focus"
     property bool loading: false
@@ -26,7 +29,7 @@ Item {
 
     // hover is one step up from rest, held one step down
     function surface(rest: color): color {
-        return held ? Livery.bgGroup : hovered ? Livery.bgHover : rest;
+        return held ? root.look.bgGroup : hovered ? root.look.bgHover : rest;
     }
 
     activeFocusOnTab: interactive && focusItem === root

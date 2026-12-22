@@ -8,6 +8,7 @@ Control {
 
     property bool on: false
     readonly property bool sunk: on || held
+    property bool settled: false // a colour moves only once it is on screen
 
     signal toggled(bool on)
 
@@ -21,18 +22,25 @@ Control {
 
     onClicked: toggled(!on)
 
+    Timer {
+        interval: 0
+        running: root.Window.window !== null
+        onTriggered: root.settled = true
+    }
+
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: !root.enabled ? Livery.bgGroup
-            : root.on ? (root.hovered ? Livery.lineDefault : Livery.bgHover)
-            : root.hovered ? Livery.bgHover : Livery.bgControl
+        color: !root.enabled ? root.look.bgGroup
+            : root.on ? (root.hovered ? root.look.lineDefault : root.look.bgHover)
+            : root.hovered ? root.look.bgHover : root.look.bgControl
         border.width: Spec.line
-        border.color: Livery.lineDefault
-        Behavior on color { ColorAnimation { duration: Motion.morph } }
+        border.color: root.look.lineDefault
+        Behavior on color { enabled: root.settled; ColorAnimation { duration: Motion.morph } }
     }
 
-    // the lip shows under the face, thinner when the key is down
+    // the lip shows under the face, thinner when the key is down. No token for the
+    // lit one: the nearest livery has
     Rectangle {
         id: key
         x: root.on ? root.width - width - Spec.toggleInset : Spec.toggleInset
@@ -40,16 +48,16 @@ Control {
         width: Spec.toggleKeyWidth
         height: Spec.toggleKeyHeight - (root.sunk ? Spec.toggleLipDown : 0)
         radius: Spec.toggleKeyRadius
-        color: !root.enabled ? Livery.lineDefault : root.on ? Tone.primaryLip : Livery.textDisabled
+        color: !root.enabled ? root.look.lineDefault : root.on ? root.look.textSecondary : root.look.textDisabled
         Behavior on x { Morph {} }
-        Behavior on color { ColorAnimation { duration: Motion.morph } }
+        Behavior on color { enabled: root.settled; ColorAnimation { duration: Motion.morph } }
 
         Rectangle {
             width: parent.width
             height: parent.height - (!root.enabled ? 0 : root.sunk ? Spec.toggleLipDown : Spec.toggleLip)
             radius: parent.radius
-            color: !root.enabled ? Livery.lineDefault : root.on ? Livery.textPrimary : Livery.textTertiary
-            Behavior on color { ColorAnimation { duration: Motion.morph } }
+            color: !root.enabled ? root.look.lineDefault : root.on ? root.look.textPrimary : root.look.textTertiary
+            Behavior on color { enabled: root.settled; ColorAnimation { duration: Motion.morph } }
         }
     }
 }

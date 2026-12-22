@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs
 
 // Live: recording, listening. A double beat once a second, the only thing that
@@ -6,8 +7,10 @@ import qs
 Item {
     id: root
 
+    readonly property var look: Look.of(QsWindow.window)
+
     property bool beating: true
-    property color flag: Livery.signalCritical
+    property color flag: root.look.signalCritical
 
     implicitWidth: Spec.heart
     implicitHeight: Spec.heart

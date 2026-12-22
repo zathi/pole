@@ -32,7 +32,7 @@ Field {
 
         Icon {
             name: "calendar"
-            color: opener.hovered ? Livery.textPrimary : Livery.textTertiary
+            color: opener.hovered ? root.look.textPrimary : root.look.textTertiary
         }
     }
 

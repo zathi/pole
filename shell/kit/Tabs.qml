@@ -51,14 +51,14 @@ Roving {
                 Rectangle {
                     anchors.fill: parent
                     radius: item.radius
-                    color: item.chosen && item.enabled ? Livery.bgInverse : item.surface("transparent")
+                    color: item.chosen && item.enabled ? root.look.bgInverse : item.surface("transparent")
                 }
                 Label {
                     id: name
                     anchors.centerIn: parent
-                    color: !item.enabled ? Livery.textDisabled
-                        : item.chosen ? Livery.textInverse
-                        : item.hovered || item.held || item.ringed ? Livery.textPrimary : Livery.textSecondary
+                    color: !item.enabled ? root.look.textDisabled
+                        : item.chosen ? root.look.textInverse
+                        : item.hovered || item.held || item.ringed ? root.look.textPrimary : root.look.textSecondary
                     text: item.modelData
                 }
             }

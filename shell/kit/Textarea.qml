@@ -1,10 +1,13 @@
 import QtQuick
+import Quickshell
 import qs
 
 // A field that wraps. It grows, then scrolls. The counter shows only with a
 // limit, and going over it is said, never blocked.
 FocusScope {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property alias label: frame.label
     property alias help: frame.help
@@ -64,11 +67,11 @@ FocusScope {
                 activeFocusOnTab: true
                 wrapMode: TextEdit.Wrap
                 selectByMouse: true
-                color: root.enabled ? Livery.textPrimary : Livery.textDisabled
+                color: root.enabled ? root.look.textPrimary : root.look.textDisabled
                 font.family: Livery.typeBodyPointer.family
                 font.pixelSize: Livery.typeBodyPointer.size
-                selectionColor: Livery.lineDefault
-                selectedTextColor: Livery.textPrimary
+                selectionColor: root.look.lineDefault
+                selectedTextColor: root.look.textPrimary
                 cursorDelegate: Caret {}
                 Accessible.role: Accessible.EditableText
                 Accessible.name: root.label

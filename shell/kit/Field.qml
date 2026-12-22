@@ -1,9 +1,12 @@
 import QtQuick
+import Quickshell
 import qs
 
 // One line of text in. rule is a function: the text in, how to fix it out, or "".
 FocusScope {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property alias label: frame.label
     property alias help: frame.help
@@ -64,11 +67,11 @@ FocusScope {
             clip: true
             selectByMouse: true
             visible: !root.loading
-            color: root.enabled ? Livery.textPrimary : Livery.textDisabled
+            color: root.enabled ? root.look.textPrimary : root.look.textDisabled
             font.family: root.mono ? Livery.typeLabelPointer.family : Livery.typeBodyPointer.family
             font.pixelSize: root.mono ? Spec.monoField : Livery.typeBodyPointer.size
-            selectionColor: Livery.lineDefault
-            selectedTextColor: Livery.textPrimary
+            selectionColor: root.look.lineDefault
+            selectedTextColor: root.look.textPrimary
             cursorDelegate: Caret {}
             Accessible.role: Accessible.EditableText
             Accessible.name: root.label

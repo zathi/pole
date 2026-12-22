@@ -69,7 +69,7 @@ Roving {
     Rectangle {
         anchors.fill: parent
         radius: Spec.menuRadius
-        color: Livery.bgGroup
+        color: root.look.bgGroup
     }
 
     Row {
@@ -119,7 +119,7 @@ Roving {
 
                     SmallLabel {
                         anchors.verticalCenter: parent.verticalCenter
-                        color: head.sorting || head.ringed || area.containsMouse ? Livery.textPrimary : Livery.textTertiary
+                        color: head.sorting || head.ringed || area.containsMouse ? root.look.textPrimary : root.look.textTertiary
                         text: head.modelData.text
                     }
                     Icon {
@@ -175,12 +175,12 @@ Roving {
                 topLeftRadius: 0
                 bottomLeftRadius: line.index === root.rows.length - 1 ? Spec.menuRadius : 0
                 bottomRightRadius: bottomLeftRadius
-                color: line.ticked && !line.held ? Livery.bgHover : line.surface("transparent")
+                color: line.ticked && !line.held ? root.look.bgHover : line.surface("transparent")
             }
             Rectangle {
                 width: parent.width
                 height: Spec.line
-                color: Livery.lineSubtle
+                color: root.look.lineSubtle
             }
             Row {
                 x: Spec.tablePadding
@@ -225,7 +225,7 @@ Roving {
                             type: cell.mono ? Livery.typeLabelPointer : Livery.typeBodyPointer
                             font.pixelSize: cell.mono ? Spec.monoField : type.size
                             font.letterSpacing: 0
-                            color: !line.enabled ? Livery.textDisabled : cell.index === 0 ? Livery.textPrimary : Livery.textSecondary
+                            color: !line.enabled ? root.look.textDisabled : cell.index === 0 ? root.look.textPrimary : root.look.textSecondary
                             text: cell.modelData.status ? "" : cell.value ?? ""
                             visible: !cell.modelData.status
                         }
@@ -237,7 +237,7 @@ Roving {
                         Component {
                             id: steady
                             Status {
-                                flag: cell.value?.flag ?? Livery.signalOk
+                                flag: cell.value?.flag ?? root.look.signalOk
                                 text: cell.value?.text ?? ""
                             }
                         }
@@ -252,7 +252,7 @@ Roving {
                                 }
                                 Label {
                                     type: Livery.typeCaptionPointer
-                                    color: Livery.textBody
+                                    color: root.look.textBody
                                     text: cell.value?.text ?? ""
                                 }
                             }
@@ -269,7 +269,7 @@ Roving {
         height: Spec.tableRow
         horizontalAlignment: Text.AlignHCenter
         type: Livery.typeCaptionPointer
-        color: Livery.textTertiary
+        color: root.look.textTertiary
         text: root.empty
         visible: root.rows.length === 0
     }

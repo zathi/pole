@@ -27,7 +27,7 @@ Roving {
     Rectangle {
         anchors.fill: parent
         radius: Livery.radiusControl
-        color: Livery.bgControl
+        color: root.look.bgControl
     }
 
     Row {
@@ -60,16 +60,16 @@ Roving {
                 Rectangle {
                     anchors.fill: parent
                     radius: item.radius
-                    color: item.chosen ? (item.enabled ? Livery.bgInverse : Livery.bgHover) : item.surface("transparent")
+                    color: item.chosen ? (item.enabled ? root.look.bgInverse : root.look.bgHover) : item.surface("transparent")
                 }
                 Label {
                     id: name
                     anchors.centerIn: parent
                     type: Livery.typeCaptionPointer
                     font.weight: Spec.partWeight
-                    color: !item.enabled ? Livery.textDisabled
-                        : item.chosen ? Livery.textInverse
-                        : item.hovered || item.held || item.ringed ? Livery.textPrimary : Livery.textTertiary
+                    color: !item.enabled ? root.look.textDisabled
+                        : item.chosen ? root.look.textInverse
+                        : item.hovered || item.held || item.ringed ? root.look.textPrimary : root.look.textTertiary
                     text: item.modelData
                 }
             }
