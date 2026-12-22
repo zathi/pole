@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Shapes
-import Quickshell
 import qs
 import qs.kit
 import qs.config
@@ -12,12 +11,10 @@ import qs.settings
 Hero {
     id: root
 
-    readonly property bool hangs: Config.now.islandShape === "notch"
-        || Config.now.islandShape === "auto" && (Shared.hanging[QsWindow.window?.screen?.name ?? ""] ?? false)
-
     title: "island & bar"
+    rise: Spec.heroRiseIsland
     pictured: Shared.wallpaper !== ""
-    caption: `${sketch.open ? "open" : "at rest"} · ${hangs ? "hanging" : "floating"}`
+    caption: `${sketch.open ? "open" : "at rest"} · ${sketch.hangs ? "hanging" : "floating"}`
     buttons: [
         Button {
             text: "try a notification"
@@ -68,7 +65,6 @@ Hero {
     Sketch {
         id: sketch
         anchors.horizontalCenter: parent.horizontalCenter
-        hangs: root.hangs
         open: back.running
 
         Label {

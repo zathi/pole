@@ -4,7 +4,7 @@ import qs.kit
 import qs.config
 import qs.settings
 
-// The wallpaper on the screen, the ones beside it in the folder, and a window in
+// The wallpaper on the screen with the island on it, the ones beside it in the folder, and a window in
 // the theme you picked.
 Hero {
     id: root
@@ -26,6 +26,7 @@ Hero {
     ]
 
     Backdrop {}
+    Sketch { anchors.horizontalCenter: parent.horizontalCenter }
 
     front: Surface {
         anchors.right: parent?.right

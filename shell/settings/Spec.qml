@@ -23,6 +23,7 @@ Singleton {
     readonly property int sidebarPoint: 6
     readonly property int sidebarHint: 96 // ours
     readonly property int sidebarIconsPadding: 14
+    readonly property int sidebarIconsPoint: 9 // left of the button
     readonly property int sidebarLine: 13
 
     // Page
@@ -49,6 +50,7 @@ Singleton {
     readonly property int heroRise: 58
     readonly property int heroValueRise: 58 // ours: board A3 has 78, with nothing under it either way
     readonly property int heroRiseCard: 46 // ours: with a notification over it
+    readonly property int heroRiseIsland: 38 // about 20 between the dashes and the letters, as in A4
     readonly property int heroRiseSmall: 18
     readonly property real heroBearing: 0.05 // of the size: the room a letter keeps on its left
     readonly property real heroRing: 0.68 // of the size

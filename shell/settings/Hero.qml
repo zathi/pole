@@ -39,7 +39,7 @@ ClippingRectangle {
 
     implicitHeight: Math.round(mix(Spec.hero, Spec.heroSmall))
     radius: Livery.radiusCard
-    color: Dark.bgPanel
+    color: Dark.bgGroup // the rows' own, so that its edge shows on the window
 
     // the window moves with it
     DragHandler {
@@ -65,8 +65,8 @@ ClippingRectangle {
                 focalX: centerX
                 focalY: 0
                 GradientStop { position: 0; color: Dark.bgHover }
-                GradientStop { position: Spec.heroMiddle; color: Dark.bgGround }
-                GradientStop { position: 1; color: Dark.bgPanel }
+                GradientStop { position: Spec.heroMiddle; color: Dark.bgGroup }
+                GradientStop { position: 1; color: Dark.bgGroup }
             }
             PathRectangle { width: light.width; height: light.height }
         }
@@ -81,7 +81,7 @@ ClippingRectangle {
         gradient: Gradient {
             GradientStop { position: 0; color: Qt.alpha(Dark.bgGround, Spec.heroShadeTop) }
             GradientStop { position: Spec.heroMiddle; color: Qt.alpha(Dark.bgGround, Spec.heroShadeMiddle) }
-            GradientStop { position: 1; color: Qt.alpha(Dark.bgPanel, Spec.heroShadeBottom) }
+            GradientStop { position: 1; color: Qt.alpha(Dark.bgGroup, Spec.heroShadeBottom) }
         }
     }
     Item {
