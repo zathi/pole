@@ -5,7 +5,7 @@ import qs.kit
 import qs.services
 import qs.lock
 
-// What plays. A click pauses it or lets it go on; the bars dim while it is paused.
+// What plays. A click pauses it or lets it go on; the glyph is what a click does.
 Control {
     id: root
 
@@ -38,9 +38,11 @@ Control {
                 asynchronous: true
             }
         }
-        Level {
+        Icon {
             anchors.verticalCenter: parent.verticalCenter
-            enabled: Players.playing
+            visible: root.enabled
+            name: Players.playing ? "pause" : "play"
+            color: Dark.textPrimary
         }
         Label {
             anchors.verticalCenter: parent.verticalCenter
