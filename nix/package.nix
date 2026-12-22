@@ -2,14 +2,18 @@
   lib,
   stdenvNoCC,
   makeWrapper,
+  bash,
   coreutils,
   dbus,
   fd,
+  gnused,
+  grim,
   quickshell,
   systemd,
   util-linux,
   wl-clipboard,
   wtype,
+  xdg-utils,
 }:
 
 stdenvNoCC.mkDerivation {
@@ -39,17 +43,23 @@ stdenvNoCC.mkDerivation {
     install -Dm755 bin/pole $out/bin/pole
     # coreutils: bin/pole itself, and ls. dbus: dbus-monitor. systemd: busctl, udevadm.
     # util-linux: setpriv, so what the services start ends with Pole (Tied.qml).
-    # The launcher: fd finds files, wl-clipboard copies, wtype pastes.
+    # bash: sh, for the short scripts. The launcher: fd finds files, wl-clipboard
+    # and gnused keep what is copied, wtype pastes, grim takes screenshots, and
+    # xdg-utils says which browser and file manager are yours.
     wrapProgram $out/bin/pole --prefix PATH : ${
       lib.makeBinPath [
+        bash
         coreutils
         dbus
         fd
+        gnused
+        grim
         quickshell
         systemd
         util-linux
         wl-clipboard
         wtype
+        xdg-utils
       ]
     }
 
