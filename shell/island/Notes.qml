@@ -1,0 +1,69 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Services.Notifications
+import qs.services
+import qs.island
+
+// Notifications as moments. The list itself stays in the service, for the
+// notification centre.
+Singleton {
+    id: root
+
+    property bool on: false // the island is up and can show them
+
+    // a click on it: a reply, the app's own action, or nothing
+    function answers(note: Notification): string {
+        return !note ? "" : note.hasInlineReply ? "reply" : open(note) ? "open" : "";
+    }
+    function open(note: Notification): NotificationAction {
+        return note?.actions.find(a => a.identifier === "default") ?? null;
+    }
+
+    // one line of plain words, whatever the app sent
+    function plain(text: string): string {
+        return text.replace(/<br\s*\/?>/gi, " ").replace(/<\/?[a-z][^>]*>/gi, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+            .replace(/&quot;/g, "\"").replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+    }
+
+    // "now", then how long ago, for one that waited behind something
+    function when(note: Notification): string {
+        const minutes = Math.floor((Date.now() - (Notifications.times[note?.id] ?? Date.now())) / 60000);
+        return minutes < 1 ? "now" : minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h`;
+    }
+
+    function claim(): void {
+        if (on && !Notifications.claimed)
+            Notifications.claim();
+    }
+
+    onOnChanged: claim()
+
+    Connections {
+        target: Bus
+        function onReadyChanged(): void { root.claim(); }
+    }
+    Connections {
+        target: Notifications
+
+        // the program that had the place left
+        function onOwnerChanged(): void { root.claim(); }
+
+        // One place per app: a newer one takes the place of the one still waiting.
+        function onArrived(note: Notification): void {
+            if (note.lastGeneration)
+                return; // kept through a reload, and already seen
+            const app = "note " + (note.desktopEntry || note.appName);
+            // not under the pointer, or while you answer it
+            const busy = Moments.pinned && Moments.current?.key === app && Moments.current.id !== note.id;
+            Moments.show({ key: busy ? `${app} ${note.id}` : app, kind: "notification",
+                what: note, id: note.id, hold: Options.closeAfter });
+        }
+        function onListChanged(): void {
+            const here = Notifications.list;
+            for (const m of Moments.list.filter(m => m.kind === "notification" && !here.includes(m.what)))
+                Moments.end(m.key);
+        }
+    }
+}

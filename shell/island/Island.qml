@@ -1,70 +1,75 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs
-import qs.kit
 import qs.island
 
-// A stand-in until Phase 3: it only lends its shape to a guest, so the launcher
-// and the dialogs can be built before the island is.
+// The island: one on every screen, and the strip it keeps free at the top.
 Scope {
-    LazyLoader {
-        active: Shared.guest !== null
+    Component.onCompleted: Notes.on = Levels.on = Listening.on = true
+
+    // what you opened comes first: moments wait until it closes
+    Binding {
+        target: Moments
+        property: "held"
+        value: Shared.open === "island" || Shared.guest !== null
+    }
+
+    Variants {
+        model: Quickshell.screens
+        IslandWindow {}
+    }
+
+    // Windows start below the top strip. The island itself is not in it: it
+    // reaches a little further down.
+    Variants {
+        model: Options.reserves ? Quickshell.screens : []
 
         PanelWindow {
-            id: window
+            required property ShellScreen modelData
 
-            readonly property Guest guest: Shared.guest
-            property bool dark: true // black in every theme, and the kit follows
-
-            screen: Quickshell.screens.find(s => s.name === Shared.output) ?? Quickshell.screens[0]
-            anchors { top: true; bottom: true; left: true; right: true }
-            exclusionMode: ExclusionMode.Ignore
+            screen: modelData
+            anchors { top: true; left: true; right: true }
+            implicitHeight: 1
+            exclusiveZone: Math.round(Spec.reserve * Math.min(modelData.width, modelData.height) / Spec.tall)
             color: "transparent"
-            WlrLayershell.namespace: "pole-island"
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: guest?.keyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-            Rectangle {
-                anchors.fill: parent
-                color: Dark.bgFloat
-                opacity: window.guest?.dims ?? 0
-            }
-            MouseArea {
-                anchors.fill: parent
-                onClicked: if (window.guest && !window.guest.holds) window.guest.dismissed()
-            }
-            FocusScope {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: Spec.top
-                width: body.width
-                height: body.height
-                focus: true
-                Keys.onEscapePressed: window.guest?.dismissed()
-
-                Rectangle {
-                    id: body
-
-                    property bool grown: false
-
-                    width: grown && window.guest ? window.guest.width : Spec.restWidth
-                    height: grown && window.guest ? window.guest.height : Spec.restHeight
-                    radius: grown && window.guest ? window.guest.radius : Spec.restRadius
-                    color: Dark.bgFloat
-                    clip: true
-                    Component.onCompleted: grown = true
-                    Behavior on width { Morph {} }
-                    Behavior on height { Morph {} }
-                    Behavior on radius { Morph {} }
-
-                    MouseArea { anchors.fill: parent } // clicks on it stay on it
-                    Loader {
-                        anchors.fill: parent
-                        focus: true
-                        sourceComponent: window.guest?.content ?? null
-                    }
-                }
-            }
+            mask: Region {}
+            WlrLayershell.namespace: "pole-top"
+            WlrLayershell.layer: WlrLayer.Bottom
         }
+    }
+
+    IpcHandler {
+        target: "island"
+
+        // space, music or calendar; nothing is space
+        function open(page: string): string {
+            const pages = ["space", "music", "calendar"];
+            if (page !== "" && !pages.includes(page))
+                return "the pages are " + pages.join(", ");
+            Shared.show("island", page || "space");
+            return "";
+        }
+    }
+    IpcHandler {
+        target: "music"
+
+        function open(): void { Shared.show("island", "music"); }
+    }
+
+    // proposed: the design lists no call for the volume and brightness keys
+    IpcHandler {
+        target: "volume"
+
+        function up(): void { Levels.volume(true, false); }
+        function down(): void { Levels.volume(false, false); }
+        function mute(): void { Levels.mute(); }
+    }
+    IpcHandler {
+        target: "brightness"
+
+        function up(): void { Levels.brightness(true, false); }
+        function down(): void { Levels.brightness(false, false); }
     }
 }
