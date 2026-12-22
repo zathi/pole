@@ -48,7 +48,7 @@ PanelWindow {
     property bool replying: false
 
     readonly property bool resting: shown === restView && !change.running
-    readonly property bool catching: guest !== null || replying || (full && !soft)
+    readonly property bool catching: guest !== null || replying || full
 
     onFullChanged: if (!full) soft = touched = false
     function openFull(page: string, byPointer: bool): void {
