@@ -4,6 +4,7 @@ import Quickshell.Io
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.config
 import qs.services
 import qs.panels
 
@@ -57,7 +58,7 @@ Panel {
         "light theme": {
             name: "light theme", text: Livery.theme === "light" ? "on" : "off",
             lit: Livery.theme === "light", able: true, acts: true, page: "",
-            act: () => Livery.theme = Livery.theme === "light" ? "dark" : "light"
+            act: () => Config.set("theme", Livery.theme === "light" ? "dark" : "light")
         },
         "colour picker": {
             name: "colour picker", text: "copies a colour",

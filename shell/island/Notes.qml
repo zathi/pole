@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import qs.config
 import qs.services
 import qs.island
 
@@ -40,6 +41,16 @@ Singleton {
 
     onOnChanged: claim()
 
+    // a transient one leaves for good once the island has shown it and closed
+    Timer {
+        id: gone
+        interval: 1000
+        onTriggered: Notifications.here.filter(n => n.transient && !Moments.list.some(m => m.what === n)).forEach(n => n.expire())
+    }
+    Connections {
+        target: Moments
+        function onListChanged(): void { gone.restart(); }
+    }
     Connections {
         target: Bus
         function onReadyChanged(): void { root.claim(); }
@@ -54,14 +65,18 @@ Singleton {
         function onArrived(note: Notification): void {
             if (note.lastGeneration)
                 return; // kept through a reload, and already seen
-            const app = "note " + (note.desktopEntry || note.appName);
+            if (note.transient)
+                gone.restart();
+            if (Config.now.quietApps.includes(Notifications.app(note)))
+                return;
+            const app = "note " + Notifications.app(note);
             // not under the pointer, or while you answer it
             const busy = Moments.pinned && Moments.current?.key === app && Moments.current.id !== note.id;
             Moments.show({ key: busy ? `${app} ${note.id}` : app, kind: "notification",
                 what: note, id: note.id, hold: Options.closeAfter });
         }
-        function onListChanged(): void {
-            const here = Notifications.list;
+        function onHereChanged(): void {
+            const here = Notifications.here;
             for (const m of Moments.list.filter(m => m.kind === "notification" && !here.includes(m.what)))
                 Moments.end(m.key);
         }
