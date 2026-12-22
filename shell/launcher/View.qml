@@ -2,6 +2,7 @@ import QtQuick
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.services
 import qs.launcher
 import "calc.js" as Calc
 
@@ -243,7 +244,8 @@ FocusScope {
             width: parent.width
             height: Math.min(contentHeight, 2 * Kit.Spec.menuPadding + 2 * Kit.Spec.paletteLabel
                 + (root.pinning ? pins.height : 0) + Kit.Spec.menuVisible * (Kit.Spec.paletteRow + Kit.Spec.menuGap))
-            contentHeight: body.implicitHeight + 2 * Kit.Spec.menuPadding
+            // nothing pinned and nothing recent: only the field and its keys
+            contentHeight: body.implicitHeight > 0 ? body.implicitHeight + 2 * Kit.Spec.menuPadding : 0
 
             Column {
                 id: body
@@ -271,7 +273,7 @@ FocusScope {
                     height: Kit.Spec.paletteRow
                     color: Dark.textBody
                     text: root.sign === "/" && !Files.available ? Files.why
-                        : root.sign === "@" && root.words === "" ? "no open windows"
+                        : root.sign === "@" && root.words === "" ? Niri.why || "no open windows"
                         : root.sign === "/" && root.words.length < Spec.fileLetters ? "type the name of a file"
                         : Files.looking ? "searching" : `no matches for “${root.words}”`
                     visible: root.nothing && !root.summing && root.query.trim() !== ""

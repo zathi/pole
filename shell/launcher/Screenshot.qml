@@ -27,6 +27,7 @@ Scope {
     property bool sees: false // the stills are there
     property string then // save or copy
     property string problem
+    property string blind // why there are no stills
 
     property var windows: []
     property int window: 0
@@ -152,8 +153,7 @@ Scope {
             root.sees = code === 0;
             if (root.stage === "") // left meanwhile
                 root.clean();
-            if (code !== 0)
-                root.problem = code === 127 ? "it needs grim" : "the screen could not be read";
+            root.blind = code === 0 ? "" : code === 127 ? "it needs grim" : "the screen could not be read";
             if (root.stage === "taking" && root.sees)
                 root.take(shots.instances.find(w => w.here));
             else if (root.stage !== "")

@@ -32,6 +32,8 @@ function known(unit) {
     return unit in heat || units.some(kind => unit in kind);
 }
 function convert(value, from, to) {
+    if (from === to)
+        return value;
     if (from in heat && to in heat)
         return heat[to][1](heat[from][0](value));
     const kind = units.find(k => from in k && to in k);
@@ -44,7 +46,7 @@ function fail(error, from, to) {
 
 function read(text) {
     const tokens = [];
-    const shape = /\s+|(\d{1,3}(?: \d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)*|[.,]\d+)|([+\-−*×/÷^%()√°])|([a-zµπ]+)|(.)/gi;
+    const shape = /\s+|(\d{1,3}(?: \d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)*|[.,]\d+)|([+\-−*×/÷^%()√]|°(?![cf]))|(°[cf]|km\/h|m\/s|[a-zµ]+[²³]|(?:km|cm|ft)2|m[23]|[a-zµπ]+)|(.)/gi;
     for (let m; (m = shape.exec(text));) {
         const at = { from: m.index, to: m.index + m[0].length };
         if (m[1] !== undefined) {
@@ -78,6 +80,24 @@ function sum(text, ans) {
     const next = sign => tokens[i] && tokens[i].sign === sign;
     const ended = () => i >= tokens.length;
 
+    const isUnit = t => t.word !== undefined && known(t.word) && !(t.word in constants);
+    const name = t => text.slice(t.from, t.to);
+    // the right side in the unit of the left one
+    function match(left, right) {
+        if (!left.unit && !right.unit)
+            return;
+        const bare = !left.unit ? left : !right.unit ? right : null;
+        if (bare)
+            fail("this needs a unit too", bare.from, bare.to);
+        const from = right.unit.toLowerCase(), to = left.unit.toLowerCase();
+        if (from !== to && from in heat)
+            fail("temperatures need the same unit", right.from, right.to);
+        const value = convert(right.value, from, to);
+        if (value === null)
+            fail(`${right.unit} and ${left.unit} don't mix`, right.from, right.to);
+        right.value = value;
+    }
+
     function plus() {
         let left = times();
         while (next("+") || next("-")) {
@@ -87,9 +107,13 @@ function sum(text, ans) {
                 break;
             }
             const right = times();
+            if (right.percent)
+                right.unit = left.unit;
+            else
+                match(left, right);
             // 200 + 10% is a tenth more
             const by = right.percent ? left.value * right.value : right.value;
-            left = { value: down ? left.value - by : left.value + by, from: left.from, to: right.to };
+            left = { value: down ? left.value - by : left.value + by, unit: left.unit, from: left.from, to: right.to };
         }
         return left;
     }
@@ -107,9 +131,23 @@ function sum(text, ans) {
                 break;
             }
             const right = minus();
+            // 1 h 30 min
+            if (joined && left.unit && right.unit) {
+                match(left, right);
+                left = { value: left.value + right.value, unit: left.unit, from: left.from, to: right.to };
+                continue;
+            }
+            if (right.unit && !over && left.unit)
+                fail("two units can't be multiplied", left.from, right.to);
+            if (over && right.unit) {
+                if (!left.unit)
+                    fail("can't divide by a unit", right.from, right.to);
+                match(left, right);
+            }
             if (over && right.value === 0)
                 fail("can't divide by zero", right.from, right.to);
-            left = { value: over ? left.value / right.value : left.value * right.value, from: left.from, to: right.to };
+            left = { value: over ? left.value / right.value : left.value * right.value,
+                unit: over && right.unit ? undefined : left.unit || right.unit, from: left.from, to: right.to };
         }
         return left;
     }
@@ -122,7 +160,7 @@ function sum(text, ans) {
             return { value: 0, from: sign.from, to: sign.to };
         }
         const inner = minus();
-        return { value: sign.sign === "-" ? -inner.value : inner.value, percent: inner.percent, from: sign.from, to: inner.to };
+        return { value: sign.sign === "-" ? -inner.value : inner.value, percent: inner.percent, unit: inner.unit, from: sign.from, to: inner.to };
     }
     function power() {
         const base = after();
@@ -134,6 +172,8 @@ function sum(text, ans) {
             return base;
         }
         const up = minus();
+        if (base.unit || up.unit)
+            fail("a unit can't have a power", base.from, up.to);
         const value = Math.pow(base.value, up.value);
         if (isNaN(value))
             fail("that power has no real answer", base.from, up.to);
@@ -146,6 +186,8 @@ function sum(text, ans) {
                 at = { value: at.value / 100, percent: true, from: at.from, to: tokens[i].to };
             else if (tokens[i].word === "deg")
                 at = { value: at.value * Math.PI / 180, from: at.from, to: tokens[i].to };
+            else if (isUnit(tokens[i]) && !at.unit && !at.percent)
+                at = { value: at.value, unit: name(tokens[i]), from: at.from, to: tokens[i].to };
             else
                 break;
         }
@@ -165,10 +207,13 @@ function sum(text, ans) {
                 return { value: constants[t.word], from: t.from, to: t.to };
             if (!(t.word in functions)) {
                 // half of a name is not a mistake yet
-                if (ended() && Object.keys(functions).concat("ans", "pi").some(n => n.startsWith(t.word))) {
+                if (ended() && Object.keys(functions).concat("ans", "pi", "in", "to", "para").some(n => n.startsWith(t.word))) {
                     whole = false;
                     return { value: 1, from: t.from, to: t.to };
                 }
+                // km in mi: one of it
+                if (isUnit(t))
+                    return { value: 1, unit: name(t), from: t.from, to: t.to };
                 fail(`don't know “${text.slice(t.from, t.to)}”`, t.from, t.to);
             }
             if (ended()) {
@@ -176,12 +221,15 @@ function sum(text, ans) {
                 return { value: 0, from: t.from, to: t.to };
             }
             const inner = after();
+            const keeps = ["abs", "round", "floor", "ceil"].includes(t.word);
+            if (inner.unit && !keeps)
+                fail(`${t.word} takes no unit`, inner.from, inner.to);
             const value = functions[t.word](inner.value);
             if (t.word === "√" || t.word === "sqrt" ? inner.value < 0 : isNaN(value))
                 fail(t.word === "√" || t.word === "sqrt" ? "a negative number has no real root" : `${t.word} has no answer there`, inner.from, inner.to);
             if (!isFinite(value))
                 fail(`${t.word} has no answer there`, inner.from, inner.to);
-            return { value, from: t.from, to: inner.to };
+            return { value, unit: inner.unit, from: t.from, to: inner.to };
         }
         if (t.sign === "(") {
             if (ended()) {
@@ -191,12 +239,12 @@ function sum(text, ans) {
             }
             const inner = plus();
             if (next(")"))
-                return { value: inner.value, from: t.from, to: tokens[i++].to };
+                return { value: inner.value, unit: inner.unit, from: t.from, to: tokens[i++].to };
             if (!ended())
                 fail("something is missing here", tokens[i].from, tokens[i].to);
             ghosts++;
             whole = false;
-            return { value: inner.value, from: t.from, to: inner.to };
+            return { value: inner.value, unit: inner.unit, from: t.from, to: inner.to };
         }
         fail(t.sign === ")" ? "nothing opens this bracket" : "something is missing here", t.from, t.to);
     }
@@ -206,34 +254,32 @@ function sum(text, ans) {
         fail(next(")") ? "nothing opens this bracket" : "something is missing here", tokens[i].from, tokens[i].to);
     if (!isFinite(at.value))
         fail("that is too big to write", at.from, at.to);
-    return { value: at.value, whole, ghosts };
+    // 18 km alone says nothing yet
+    return { value: at.value, unit: at.unit, whole: whole && !(at.unit && tokens.length === 2), ghosts };
 }
 
 function solve(text, ans) {
     if (text.trim() === "")
         return { empty: true, ghosts: 0 };
     try {
-        // 10 km in mi
-        const asked = /^(.*?)\s*([a-zµ°][a-zµ°²³]*(?:\/[a-zµ]+)?\d?)\s+(?:in|to|em|para)(?:\s+(\S*))?\s*$/i.exec(text);
-        if (asked && known(asked[2].toLowerCase())) {
-            const amount = asked[1].trim() === "" ? { value: 1 } : sum(asked[1], ans);
-            const from = asked[2].toLowerCase();
-            const to = (asked[3] || "").toLowerCase();
-            const start = text.lastIndexOf(asked[3] || "");
+        // 10 km in mi, or 5 in: an inch alone is no question
+        const asked = /^(.*?)\s+(?:in|to|em|para)(?:\s+([a-zµ°]\S*)?)?\s*$/i.exec(text);
+        const angle = asked && /^(.*[\d.)])\s*(deg|°|rad)$/i.exec(asked[1]);
+        const amount = angle ? Object.assign(sum(angle[1], ans), { unit: angle[2] }) : asked ? sum(asked[1], ans) : null;
+        if (amount && amount.unit) {
+            const from = amount.unit, to = (asked[2] || "").toLowerCase();
+            const start = text.lastIndexOf(asked[2] || "");
             if (!known(to)) {
                 const half = to === "" || Object.keys(heat).concat(...units.map(Object.keys)).some(n => n.startsWith(to));
                 if (!half)
-                    fail(`don't know “${asked[3]}”`, start, start + to.length);
-                return { value: amount.value, unit: asked[2], whole: false, ghosts: 0 };
+                    fail(`don't know “${asked[2]}”`, start, start + to.length);
+                return { value: amount.value, unit: from, whole: false, ghosts: 0 };
             }
-            const value = convert(amount.value, from, to);
+            const value = convert(amount.value, from.toLowerCase(), to);
             if (value === null)
-                fail(`${asked[2]} can't become ${asked[3]}`, start, start + to.length);
-            return { value, unit: asked[3], whole: true, ghosts: 0 };
+                fail(`${from} can't become ${asked[2]}`, start, start + to.length);
+            return { value, unit: asked[2], whole: true, ghosts: 0 };
         }
-        const alone = /^(.*[\d)])\s*([a-zµ°][a-zµ°²³]*(?:\/[a-zµ]+)?\d?)\s*$/i.exec(text);
-        if (alone && known(alone[2].toLowerCase()) && !/^(deg|°|e)$/i.test(alone[2]))
-            return Object.assign(sum(alone[1], ans), { unit: alone[2], whole: false });
         return sum(text, ans);
     } catch (e) {
         if (e.error === undefined)
