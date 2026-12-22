@@ -70,6 +70,12 @@ Singleton {
         onTriggered: root.started = true
     }
 
+    // Pole's own recording: Date.now() when it started, or 0. Written by the
+    // launcher, which also stops it when asked. niri does not see a recording of a
+    // region or of a screen, so Casts.live is false in those.
+    property real recording: 0
+    signal stopRecording()
+
     // something you waited for is ready: the island shows the chequer once
     signal finished(string text)
 }

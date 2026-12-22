@@ -7,6 +7,7 @@
   dbus,
   fd,
   gnused,
+  gpu-screen-recorder,
   grim,
   quickshell,
   systemd,
@@ -61,7 +62,9 @@ stdenvNoCC.mkDerivation {
         wtype
         xdg-utils
       ]
-    }
+    } --suffix PATH : ${lib.makeBinPath [ gpu-screen-recorder ]}
+    # The recorder comes last: it has to match the helper NixOS installs with it
+    # (programs.gpu-screen-recorder), so the system's own wins where there is one.
 
     install -Dm644 share/systemd/pole.service $out/lib/systemd/user/pole.service
     substituteInPlace $out/lib/systemd/user/pole.service --replace-fail @bindir@ $out/bin
