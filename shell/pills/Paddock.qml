@@ -121,28 +121,13 @@ Base {
                 output: root.output
             }
         }
-        // always there, so the panel opens also when every app is on the pill
-        Row {
+        // all of them, on the pill or not. It opens the panel
+        Mono {
             id: count
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Livery.spaceChip
+            color: more.containsMouse ? Dark.textPrimary : Dark.textTertiary
+            text: Tray.items.length
             visible: Tray.items.length > 0
-
-            readonly property color ink: more.containsMouse ? Dark.textPrimary : Dark.textTertiary
-
-            Mono {
-                anchors.verticalCenter: parent.verticalCenter
-                color: count.ink
-                text: "+" + Pins.others.length
-                visible: Pins.others.length > 0
-            }
-            Icon {
-                anchors.verticalCenter: parent.verticalCenter
-                name: "down"
-                rotation: 180
-                size: Kit.Spec.iconSmall
-                color: count.ink
-            }
         }
     }
 
