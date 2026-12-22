@@ -1,15 +1,18 @@
 pragma Singleton
 
 import Quickshell
+import qs
 import qs.services
 
 // From what was typed to what is shown. A result is
-// { key, text, group, sub, state, live, icon, app, run, other, dial, hold }:
-// app is a theme icon, icon one of livery's glyphs, other what ctrl ↵ does.
+// { key, text, group, sub, state, live, icon, app, picture, run, other, dial, hold }:
+// app is a theme icon, icon one of livery's glyphs, picture the path of an image,
+// other what ctrl ↵ does.
 Singleton {
     id: root
 
     readonly property var prefixes: ["=", ">", "/", "@"]
+    readonly property var images: Shared.wallpapers ?? [] // none until something shows them
 
     function prefix(query: string): string {
         return prefixes.includes(query[0]) ? query[0] : "";
@@ -83,6 +86,12 @@ Singleton {
             icon: path.endsWith("/") ? "folder" : "file", run: () => Apps.start(["xdg-open", path])
         };
     }
+    function wallpaperResult(path: string): var {
+        return {
+            key: "wallpaper:" + path, text: Files.nameOf(path).replace(/\.[^.]+$/, "").replace(/-/g, " "), group: "wallpapers", sub: "",
+            state: path === Shared.wallpaper ? "now" : "", picture: path, run: () => Shared.setWallpaper(path)
+        };
+    }
     function dialResult(dial: var): var {
         return { key: "setting:" + dial.key, text: dial.text, words: dial.words, group: "settings", icon: dial.icon, sub: "", dial };
     }
@@ -101,7 +110,7 @@ Singleton {
             || (fit(r.source.genericName, looking) > 1 || r.source.keywords.some(k => fit(k, looking) > 1) ? 1 : 0));
     }
     function files(looking: string): var {
-        return rank(Files.found.map(fileResult), looking, r => fit(r.text, looking));
+        return rank(Files.found.filter(path => !images.includes(path)).map(fileResult), looking, r => fit(r.text, looking));
     }
     // settings come first, so only the start of a word counts
     function settings(looking: string): var {
@@ -109,6 +118,21 @@ Singleton {
     }
     function actions(looking: string): var {
         return rank(Actions.all.map(actionResult), looking, r => fit(r.text, looking) * 2 || (fit(r.words, looking) > 1 ? 1 : 0));
+    }
+
+    // the word itself, or enough of its letters
+    function isWallpaper(looking: string): bool {
+        return /^wallpapers?(\s|$)/.test(looking) || (looking.length >= Spec.wallpaperLetters && fit("wallpaper", looking) === 3);
+    }
+    // some by name; after the word "wallpaper", every one, or those the rest names
+    function wallpapers(looking: string): var {
+        const all = images.map(wallpaperResult), rest = looking.match(/^wallpapers?(?:\s+(.*))?$/);
+        if (rest) {
+            const name = rest[1] ?? "";
+            return name === "" ? all : all.filter(r => fit(r.text, name) > 0);
+        }
+        const word = isWallpaper(looking);
+        return rank(all, looking, r => fit(r.text, looking) * 2 || (word ? 1 : 0)).slice(0, Spec.perGroup);
     }
 
     // what was opened last, with how it is now
@@ -150,7 +174,10 @@ Singleton {
             return byWorkspace(looking);
         if (looking === "")
             return recent();
-        const found = [].concat(...[settings, windows, apps, files, actions].map(group => group(looking).slice(0, Spec.perGroup)));
+        // the wallpaper itself comes before its file, and what turns it before the list
+        const pictures = wallpapers(looking), asked = isWallpaper(looking);
+        const few = group => group(looking).slice(0, Spec.perGroup);
+        const found = [].concat(few(settings), few(windows), few(apps), asked ? few(actions) : [], pictures, few(files), asked ? [] : few(actions));
         if (found.length > 0 || Files.looking)
             return found;
         return [{

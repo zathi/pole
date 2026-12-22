@@ -311,7 +311,8 @@ FocusScope {
                             width: parent.width
                             focusItem: input
                             result: slot.modelData
-                            query: root.words
+                            query: slot.modelData.picture ? root.words.replace(/^wallpapers?\s*/i, "") : root.words
+                            near: slot.y + slot.height > list.contentY - list.height && slot.y < list.contentY + 2 * list.height
                             selected: slot.index === root.current
                             number: root.ctrl && slot.number <= Spec.numbered ? String(slot.number) : ""
                             onClicked: root.use(slot.index)

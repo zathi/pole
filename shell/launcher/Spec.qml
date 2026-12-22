@@ -29,7 +29,7 @@ Singleton {
     // old board 25, L2, a setting's slider with its number
     readonly property int control: 200
 
-    // old board 17, D3, an image in the clipboard
+    // old board 17, D3, an image in the clipboard; a wallpaper in the launcher too
     readonly property int imageRow: 56
     readonly property int imageWidth: 64
     readonly property int imageHeight: 40
@@ -63,6 +63,7 @@ Singleton {
     readonly property int pasteWait: 150 // for the window to have the keyboard again
     readonly property int pasteTries: 7 // then it is only on the clipboard
     readonly property int fileLetters: 2
+    readonly property int wallpaperLetters: 4 // of the word, to show some
     readonly property int fileWait: 120
     readonly property int filesFound: 200
 }

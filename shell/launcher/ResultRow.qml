@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Widgets
 import qs
 import qs.kit
 import qs.kit as Kit
@@ -13,6 +14,10 @@ Control {
     property var result
     property string query
     property bool selected: false
+    property bool near: true // in view, or about to be
+    property bool seen: false
+    onNearChanged: if (near) seen = true
+    Component.onCompleted: if (near) seen = true
     property string number // its key while ctrl is down, or ""
     readonly property bool armed: hold.item?.armed ?? false
 
@@ -39,7 +44,7 @@ Control {
     }
     onSelectedChanged: if (!selected) { letGo(); hold.item?.disarm(); }
 
-    implicitHeight: Kit.Spec.paletteRow
+    implicitHeight: result.picture ? Spec.imageRow : Kit.Spec.paletteRow
     focused: false
     Accessible.role: Accessible.ListItem
     Accessible.name: result.text
@@ -55,8 +60,26 @@ Control {
         id: picture
         x: Kit.Spec.menuItemPadding
         anchors.verticalCenter: parent.verticalCenter
-        width: Spec.icon
-        height: Spec.icon
+        width: root.result.picture ? Spec.imageWidth : Spec.icon
+        height: root.result.picture ? Spec.imageHeight : Spec.icon
+
+        // they are large, and there can be many: read only once in view
+        Loader {
+            anchors.fill: parent
+            active: root.result.picture !== undefined && root.seen
+            sourceComponent: ClippingRectangle {
+                radius: Spec.imageRadius
+                color: Dark.bgGroup
+
+                Image {
+                    anchors.fill: parent
+                    asynchronous: true
+                    fillMode: Image.PreserveAspectCrop
+                    sourceSize.width: 2 * Spec.imageWidth
+                    source: "file://" + root.result.picture.split("/").map(encodeURIComponent).join("/")
+                }
+            }
+        }
 
         AppIcon {
             anchors.fill: parent
