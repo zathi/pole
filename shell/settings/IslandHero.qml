@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
-import Quickshell.Io
 import qs
 import qs.kit
 import qs.config
@@ -29,13 +28,7 @@ Hero {
         }
     ]
 
-    // the same way any app sends one; transient, so it asks not to be kept
-    Process {
-        id: note
-        command: ["busctl", "--user", "call", "--", "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
-            "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", "pole", "0", "", "this is how a notification arrives", "",
-            "0", "1", "transient", "b", "true", "-1"]
-    }
+    TryNote { id: note }
     Timer {
         id: back
         interval: Config.now.closeAfter * 1000
@@ -88,7 +81,7 @@ Hero {
             width: Math.min(implicitWidth, Spec.openWidth - 2 * Spec.openPadding)
             type: Livery.typeTitlePointer
             color: Dark.textPrimary
-            text: "this is how a notification arrives"
+            text: note.text
             opacity: sketch.open ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: sketch.open ? Motion.fade : Motion.delay } }
         }

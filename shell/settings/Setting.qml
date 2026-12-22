@@ -13,7 +13,9 @@ SettingRow {
     readonly property bool typed: typeof kind.is === "string" && !kind.of || Array.isArray(kind.is)
 
     title: Pages.settings[name].title
-    text: Pages.settings[name].text
+    readonly property string why: Pages.settings[name].why?.() ?? "" // it cannot be used now
+    text: why || Pages.settings[name].text
+    enabled: why === ""
     changed: Config.changed(name)
     // the choices already take the room of a narrow row; the point stays
     delta: typed || kind.of && width < Spec.deltaWidth ? "" : `${Pages.say(name, kind.is)} → ${Pages.say(name, value)}`
