@@ -14,7 +14,8 @@ Modal {
     width: Spec.drawerWidth
     height: parent.height
     padding: Spec.drawerPadding
-    closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
+    // on the release, as Popover
+    closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnReleaseOutside
 
     enter: Transition { Morph { property: "x"; from: root.parent.width; to: root.parent.width - root.width } }
     exit: Transition { Morph { property: "x"; from: root.parent.width - root.width; to: root.parent.width } }
