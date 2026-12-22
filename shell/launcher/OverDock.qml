@@ -51,7 +51,9 @@ Scope {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    onPressed: Shared.hide("launcher")
+                    // on release: closed on the press, niri loses the next clicks on the dock
+                    // until the pointer moves
+                    onReleased: Shared.hide("launcher")
                 }
                 Rectangle {
                     id: body
