@@ -1,0 +1,95 @@
+import QtQuick
+import qs
+import qs.kit
+import qs.pills
+
+// The black shape of a bottom pill. It floats, or hangs from the edge with ears
+// when the island is a notch, and slides out of the screen when it is not up.
+Item {
+    id: root
+
+    property int side: Qt.AlignHCenter // or AlignLeft, AlignRight: the corner it belongs to
+    property bool up: true
+    property bool hanging: false
+    property bool outlined: true
+    property real below: Spec.edge
+    default property alias content: body.data
+
+    // the pill and the gap to the edge, so the pointer can rest against the screen
+    readonly property alias touch: around
+
+    property real hang: hanging ? 1 : 0
+    property real rise: 0 // 0 is out of the screen
+    readonly property real beside: Spec.edge * (1 - hang)
+    readonly property real under: below * (1 - hang)
+    readonly property real ear: Spec.ear * hang
+
+    function between(floats: real, hangs: real): real {
+        return floats + (hangs - floats) * hang;
+    }
+    function move(): void {
+        slide.stop();
+        slide.to = up ? 1 : 0;
+        slide.duration = up ? Motion.morph : Motion.fade;
+        slide.start();
+    }
+
+    onUpChanged: move()
+    Component.onCompleted: move()
+
+    width: implicitWidth
+    height: implicitHeight
+    x: side === Qt.AlignLeft ? beside
+        : side === Qt.AlignRight ? parent.width - width - beside : Math.round((parent.width - width) / 2)
+    y: parent.height - height - under + (1 - rise) * (height + under + ear)
+    visible: rise > 0
+
+    Behavior on hang { Morph {} }
+    Morph { id: slide; target: root; property: "rise" }
+
+    Item {
+        id: around
+        x: root.side === Qt.AlignLeft ? -root.beside : 0
+        width: root.width + (root.side === Qt.AlignHCenter ? 0 : root.beside)
+        height: root.height + root.under
+    }
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -Spec.hairline
+        radius: height / 2
+        color: "transparent"
+        border.width: Spec.hairline
+        border.color: Dark.lineHairline
+        opacity: 1 - root.hang
+        visible: root.outlined
+    }
+    Rectangle {
+        anchors.fill: parent
+        color: Dark.bgFloat
+        topLeftRadius: root.between(height / 2, root.side === Qt.AlignLeft ? 0 : height / 2)
+        topRightRadius: root.between(height / 2, root.side === Qt.AlignRight ? 0 : height / 2)
+        bottomLeftRadius: root.between(height / 2, 0)
+        bottomRightRadius: root.between(height / 2, 0)
+    }
+
+    // one on each side that is free; in a corner, one on the edge above instead
+    Ear {
+        width: root.ear
+        height: root.ear
+        x: root.side === Qt.AlignRight ? root.width - width : root.width
+        y: root.side === Qt.AlignRight ? -height : root.height - height
+        mirrored: root.side === Qt.AlignRight
+    }
+    Ear {
+        width: root.ear
+        height: root.ear
+        x: root.side === Qt.AlignLeft ? 0 : -width
+        y: root.side === Qt.AlignLeft ? -height : root.height - height
+        mirrored: root.side !== Qt.AlignLeft
+    }
+
+    Item {
+        id: body
+        anchors.fill: parent
+    }
+}
