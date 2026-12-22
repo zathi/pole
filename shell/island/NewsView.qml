@@ -27,10 +27,9 @@ Item {
             flag: Dark.signalOk
             visible: root.kind === "finished"
         }
-        // no glyph for the bolt yet
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            name: "battery"
+            name: "charging"
             visible: root.kind === "charging"
         }
         Words {

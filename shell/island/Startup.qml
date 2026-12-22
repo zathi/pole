@@ -33,11 +33,14 @@ Singleton {
     }
 
     Component.onCompleted: {
-        if (Kept.session === "" || Kept.data.session === Kept.session)
-            return;
-        Kept.set("session", Kept.session);
-        if (!Motion.reduced)
-            play();
+        if (Kept.session !== "" && Kept.data.session !== Kept.session) {
+            Kept.set("session", Kept.session);
+            if (!Motion.reduced)
+                play();
+        }
+        // the bottom pills wait for this
+        if (!playing)
+            Shared.started = true;
     }
 
     Timer {
@@ -56,6 +59,6 @@ Singleton {
         PauseAnimation { duration: Spec.stroke }
         ScriptAction { script: root.flash = true }
         PauseAnimation { duration: Livery.durationMorph }
-        ScriptAction { script: root.playing = false }
+        ScriptAction { script: { root.playing = false; Shared.started = true; } }
     }
 }
