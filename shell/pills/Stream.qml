@@ -39,9 +39,9 @@ Scope {
         stdout: SplitParser {
             onRead: line => {
                 root.session = Number(line);
-                Casts.own = [...Casts.own, root.session];
+                Casts.hide(root.session);
             }
         }
     }
-    Component.onDestruction: Casts.own = Casts.own.filter(s => s !== session)
+    Component.onDestruction: if (session >= 0) Casts.release(session)
 }

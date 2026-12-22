@@ -37,7 +37,7 @@ LazyLoader {
             x: Math.floor(board.x * window.k)
             y: Math.floor(board.y * window.k)
             width: Math.ceil(board.width * window.k)
-            height: Math.ceil(board.height * window.k)
+            height: Math.ceil(reach.height * window.k)
         }
 
         Item {
@@ -47,6 +47,21 @@ LazyLoader {
             scale: window.k
             transformOrigin: Item.TopLeft
 
+            // the previews and the way down to the apps, so they stay however slowly
+            // the pointer goes from one to the other
+            Item {
+                id: reach
+                z: 1
+                x: board.x
+                y: board.y
+                width: board.width
+                height: board.height + Kit.Spec.anchorGap + (Spec.dockHeight - Spec.cell) / 2
+
+                HoverHandler {
+                    onHoveredChanged: Previews.held = hovered
+                    Component.onDestruction: Previews.held = false
+                }
+            }
             Surface {
                 id: board
 
@@ -66,10 +81,6 @@ LazyLoader {
                     from: 0
                     to: 1
                     duration: Motion.fade
-                }
-                HoverHandler {
-                    onHoveredChanged: Previews.held = hovered
-                    Component.onDestruction: Previews.held = false
                 }
                 Row {
                     id: row
