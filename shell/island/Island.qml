@@ -43,10 +43,18 @@ Scope {
             required property ShellScreen modelData
             readonly property bool holds: Options.reserves || !(root.away[modelData.name] ?? false)
 
+            Under {
+                id: under
+                output: modelData.name
+                screenWidth: modelData.width
+                screenHeight: modelData.height
+                k: Math.min(modelData.width, modelData.height) / Spec.tall
+            }
+
             screen: modelData
             anchors { top: true; left: true; right: true }
             implicitHeight: 1
-            exclusiveZone: !holds ? 0 : Math.round(Spec.reserve * Math.min(modelData.width, modelData.height) / Spec.tall)
+            exclusiveZone: !holds ? 0 : under.reserve
             color: "transparent"
             mask: Region {}
             WlrLayershell.namespace: "pole-top"

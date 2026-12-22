@@ -34,5 +34,19 @@ QtObject {
             });
     }
 
+    // What the windows keep clear of the top, for 2 px between them and the island at
+    // rest. In Auto it hangs whenever a window is under it, so that is the one that
+    // counts, and no window moves when it changes shape.
+    readonly property real reserve: Math.max(0, Math.ceil(
+        ((Options.shape === "island" ? Spec.top : 0) + Spec.restHeight) * k + Spec.windowGap - gap))
+    // niri adds its own gap to that, except around a window maximized to the edges, the
+    // only one as wide as the screen that is not fullscreen
+    readonly property real gap: {
+        const view = Niri.views[workspace?.id]?.x ?? 0;
+        const edges = workspace && Niri.columns(workspace.id).some(c => c.width >= screenWidth
+            && c.tiles[0].layout.tile_size[1] < screenHeight && c.x + c.width > view && c.x < view + screenWidth);
+        return edges ? 0 : Niri.gap;
+    }
+
     readonly property bool hangs: Options.shape === "notch" || (Options.shape === "auto" && (window || fullscreen))
 }
