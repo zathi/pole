@@ -280,7 +280,8 @@ PanelWindow {
     }
     WlrLayershell.namespace: "pole-island"
     // over a fullscreen window only what must be seen there
-    WlrLayershell.layer: under.fullscreen && (guest !== null || owner?.kind === "level" || owner?.kind === "critical" || under.game)
+    WlrLayershell.layer: Shared.output === output && Shared.panels.includes(Shared.open)
+        || under.fullscreen && (guest !== null || owner?.kind === "level" || owner?.kind === "critical" || under.game)
         ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.keyboardFocus: guest?.keyboard || replying || full ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 

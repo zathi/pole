@@ -13,16 +13,15 @@ import qs.panels
 Scope {
     id: root
 
-    readonly property list<string> own: ["quick settings", "notifications", "calendar", "power"]
-    readonly property list<string> names: [...own, "background apps"]
-    readonly property string showing: own.includes(Shared.open) ? Shared.open : ""
+    readonly property list<string> names: [...Shared.panels, "background apps"]
+    readonly property string showing: Shared.panels.includes(Shared.open) ? Shared.open : ""
     property bool leaving: false // one is still sliding out
     readonly property bool fullscreen: Pills.Fullscreen.on(Shared.output)
 
     onShowingChanged: if (showing !== "") leaving = true
     // a window just took the whole screen, by a key of niri
     onFullscreenChanged: if (fullscreen) close()
-    Component.onCompleted: own.forEach(name => Shared.offer(name))
+    Component.onCompleted: Shared.panels.forEach(name => Shared.offer(name))
 
     function close(): void {
         if (showing !== "")
@@ -64,7 +63,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.namespace: "pole-panels"
-            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.layer: WlrLayer.Top // the island goes above it
             WlrLayershell.keyboardFocus: root.showing !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             mask: Region { item: root.showing !== "" ? page : null }
 

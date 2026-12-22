@@ -14,6 +14,9 @@ Singleton {
     // opening replaces it. "settings" is a window of its own: its owner opens it
     // at page, then hides the name again.
     property string open
+    // the panels that lie on the windows: the island comes above them, so that a
+    // notification is not behind one
+    readonly property list<string> panels: ["quick settings", "notifications", "calendar", "power"]
     property string page // where inside it, or ""
     property string output // the screen it opened on
 
