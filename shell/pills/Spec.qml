@@ -85,6 +85,7 @@ Singleton {
     readonly property int paddockPadding: 14
     readonly property int paddockGap: 10
     readonly property int paddockIcon: 16
+    readonly property int bellPoint: 6 // ours: something waits in the notifications
     readonly property int paddockTickBelow: 6
     readonly property int paddockLine: 16
     readonly property int offlineAfter: 1000 // ours: the network takes a moment to answer at start

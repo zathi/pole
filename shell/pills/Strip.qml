@@ -23,7 +23,7 @@ PanelWindow {
     // after the start, and never while this screen is being shared
     readonly property bool allowed: Shared.started && Options.bottom !== "off" && !Sharing.shows(output)
     readonly property bool wanted: !hides || !covered || called || moved || Niri.overview
-        || (["background apps", "quick settings", "notifications"].includes(Shared.open) && Shared.output === output)
+        || (["background apps", "quick settings", "notifications", "calendar"].includes(Shared.open) && Shared.output === output)
         || (Shared.open === "launcher" && Shared.output === output)
         || (Over.open && Over.output === output)
         || (Previews.open && Previews.output === output)
@@ -160,7 +160,7 @@ PanelWindow {
                 height: Spec.markHeight
                 radius: height / 2
                 color: Dark.textTertiary
-                opacity: root.hides && root.allowed && !modelData.up && (modelData !== paddock || paddock.filled) ? 1 : 0
+                opacity: root.hides && root.allowed && !modelData.up ? 1 : 0
 
                 Behavior on opacity { NumberAnimation { duration: Motion.fade } }
             }
@@ -184,7 +184,10 @@ PanelWindow {
             id: paddock
             output: root.output
             hanging: root.hanging
-            up: root.up && filled
+            up: root.up
+            readonly property size taken: up ? Qt.size(touch.width * root.k, touch.height * root.k) : Qt.size(0, 0)
+            onTakenChanged: Corner.tell(root.output, taken)
+            Component.onDestruction: Corner.tell(root.output, Qt.size(0, 0))
         }
     }
 }

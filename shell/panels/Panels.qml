@@ -66,7 +66,18 @@ Scope {
             // the island goes above it; over a fullscreen window only the overlay shows
             WlrLayershell.layer: root.fullscreen ? WlrLayer.Overlay : WlrLayer.Top
             WlrLayershell.keyboardFocus: root.showing !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-            mask: Region { item: root.showing !== "" ? page : null }
+            mask: Region {
+                item: root.showing !== "" ? page : null
+
+                Region {
+                    readonly property size corner: Pills.Corner.on(Shared.output)
+                    intersection: Intersection.Subtract
+                    x: page.width - width
+                    y: page.height - height
+                    width: corner.width
+                    height: corner.height
+                }
+            }
 
             Component.onCompleted: ready = true
 
@@ -96,10 +107,12 @@ Scope {
                 }
                 Month {
                     id: month
-                    // from the clock; on an ultrawide screen, on the right
-                    x: window.wide ? parent.width - width - window.side : Math.round((parent.width - width) / 2)
-                    y: window.high
-                    transformOrigin: window.wide ? Item.TopRight : Item.Top
+                    // above the clock in the corner; without the pills, under the island
+                    readonly property bool corner: Pills.Options.bottom !== "off"
+                    edge: corner ? Qt.RightEdge : Qt.TopEdge
+                    x: corner || window.wide ? parent.width - width - window.side : Math.round((parent.width - width) / 2)
+                    y: corner ? parent.height - height - window.low : window.high
+                    transformOrigin: corner ? Item.BottomRight : window.wide ? Item.TopRight : Item.Top
                     scale: window.k
                     open: window.ready && root.showing === "calendar"
                 }
