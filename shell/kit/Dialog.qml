@@ -48,7 +48,7 @@ Modal {
 
             Keycap {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Esc"
+                text: "esc"
             }
             Button {
                 id: out

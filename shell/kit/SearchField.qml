@@ -100,8 +100,8 @@ FocusScope {
             }
             Keycap {
                 enabled: root.enabled
-                text: input.activeFocus && input.text !== "" ? "Esc" : "/"
-                visible: text === "Esc" || (root.slash && !input.activeFocus)
+                text: input.activeFocus && input.text !== "" ? "esc" : "/"
+                visible: text === "esc" || (root.slash && !input.activeFocus)
             }
         }
     }

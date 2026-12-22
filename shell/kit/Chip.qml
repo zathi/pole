@@ -23,7 +23,6 @@ Rectangle {
         font.pixelSize: root.tag ? Spec.labelSmall : type.size
         font.weight: Spec.partWeight
         font.letterSpacing: root.tag ? Spec.labelSmallTracking * Spec.labelSmall : 0
-        font.capitalization: root.tag ? Font.AllUppercase : Font.MixedCase
         color: root.tag ? Livery.textTertiary : Livery.textBody
         text: root.text
     }

@@ -15,7 +15,6 @@ Column {
 
     Label {
         type: Livery.typeLabelPointer
-        font.capitalization: Font.AllUppercase
         color: Livery.textTertiary
         text: root.name
     }

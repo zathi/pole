@@ -6,7 +6,7 @@ Control {
     id: root
 
     property string text: "drop files or "
-    property string problem // "over 50 MB"
+    property string problem // "over 50 mb"
     readonly property bool over: demo === "hover" || area.containsDrag
     readonly property color ink: !enabled ? Livery.textDisabled : over || ringed ? Livery.textPrimary : Livery.textBody
 

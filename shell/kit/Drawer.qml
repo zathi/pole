@@ -47,7 +47,7 @@ Modal {
             id: close
             anchors.right: parent.right
             focus: true
-            text: "Esc"
+            text: "esc"
             Accessible.name: "close"
             onClicked: root.close()
         }

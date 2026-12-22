@@ -12,7 +12,7 @@ Field {
 
     mono: true
     text: Dates.write(date, time)
-    rule: text => Dates.read(text, time) ? "" : time ? "write it like 18 Dec 2026 · 09:30" : "write it like 18 Dec 2026"
+    rule: text => Dates.read(text, time) ? "" : time ? "write it like 18 dec 2026 · 09:30" : "write it like 18 dec 2026"
     onEdited: {
         const d = Dates.read(text, time);
         if (d)

@@ -96,7 +96,7 @@ Modal {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.loading
                 }
-                Keycap { text: "Esc" }
+                Keycap { text: "esc" }
             }
         }
         Rectangle {
@@ -196,7 +196,7 @@ Modal {
             spacing: Spec.paletteFooterGap
 
             Repeater {
-                model: [{ keys: ["↑", "↓"], text: "move" }, { keys: ["↵"], text: "open" }, { keys: ["Esc"], text: "close" }]
+                model: [{ keys: ["↑", "↓"], text: "move" }, { keys: ["↵"], text: "open" }, { keys: ["esc"], text: "close" }]
 
                 KeyHint {
                     required property var modelData

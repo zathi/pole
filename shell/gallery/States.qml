@@ -50,9 +50,9 @@ Item {
     Component { id: slider; Slider { width: root.partWidth; showValue: false; ground: Livery.bgGround; value: 66; demo: root.demos[state0] ?? ""; enabled: state0 !== "disabled" } }
     Component { id: settingRow; SettingRow { width: root.partWidth; opens: true; title: "scale"; selected: state0 === "selected"; loading: state0 === "loading"; error: state0 === "error"; demo: root.demos[state0] ?? ""; enabled: state0 !== "disabled" } }
     Component { id: tab; Tabs { model: ["lyrics"]; current: state0 === "selected" ? 0 : -1; demoIndex: 0; demo: root.demos[state0] ?? ""; enabled: state0 !== "disabled" } }
-    Component { id: keycap; KeyButton { text: "Esc"; demo: root.demos[state0] ?? ""; enabled: state0 !== "disabled" } }
+    Component { id: keycap; KeyButton { text: "esc"; demo: root.demos[state0] ?? ""; enabled: state0 !== "disabled" } }
     Component { id: textarea; Textarea { width: root.partWidth; text: "swap the grain"; demo: root.demos[state0] ?? ""; loading: state0 === "loading"; problem: state0 === "error" ? "shorten it" : ""; enabled: state0 !== "disabled" } }
-    Component { id: dropZone; DropZone { width: root.partWidth; text: "drop or "; demo: root.demos[state0] ?? ""; loading: state0 === "loading"; problem: state0 === "error" ? "over 50 MB" : ""; enabled: state0 !== "disabled" } }
+    Component { id: dropZone; DropZone { width: root.partWidth; text: "drop or "; demo: root.demos[state0] ?? ""; loading: state0 === "loading"; problem: state0 === "error" ? "over 50 mb" : ""; enabled: state0 !== "disabled" } }
     Component { id: sidebarItem; Entry { width: root.partWidth; quiet: true; text: "projects"; selected: state0 === "selected"; loading: state0 === "loading"; error: state0 === "error"; demo: root.demos[state0] ?? ""; enabled: state0 !== "disabled" } }
     Component { id: link; Link { text: "system"; underlined: false; demo: root.demos[state0] ?? "" } }
 

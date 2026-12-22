@@ -1,7 +1,8 @@
 import QtQuick
 import qs
 
-// A key that works right here. The main modifier is always written Mod.
+// A key that works right here. The main modifier is always written mod, and
+// every key is in lowercase, however it is passed.
 Item {
     id: root
 
@@ -31,6 +32,7 @@ Item {
         type: Livery.typeLabelPointer
         font.weight: Spec.partWeight
         font.letterSpacing: 0
+        font.capitalization: Font.AllLowercase
         // the inverse cap is chalk in every theme, so its letter is ink in every theme
         color: root.inverse ? Livery.palettes.dark["text.inverse"] : root.enabled ? Livery.textPrimary : Livery.textDisabled
         text: root.text

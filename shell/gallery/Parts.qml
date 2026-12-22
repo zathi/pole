@@ -24,7 +24,7 @@ Page {
             Button { kind: "primary"; text: "keep"; key: "↵"; onClicked: saved.finish() }
             Button { id: saved; text: "save"; onClicked: finish() }
             Button { kind: "ghost"; text: "details" }
-            Button { icon: "add"; tip: "add"; tipKey: "A" }
+            Button { icon: "add"; tip: "add"; tipKey: "a" }
         }
         HoldButton { text: "delete"; onConfirmed: root.rate = 0 }
         Row {
@@ -37,7 +37,7 @@ Page {
     Sample {
         width: root.cell
         name: "toggle"
-        note: "applies at once. Space flips it"
+        note: "applies at once. space flips it"
         Row {
             spacing: Livery.spacePanel
             Toggle { on: root.light; onToggled: on => root.light = on }
@@ -55,7 +55,7 @@ Page {
     Sample {
         width: root.cell
         name: "checkbox and radio"
-        note: "both need Save"
+        note: "both need save"
         Row {
             spacing: Livery.spaceGroup
             Checkbox { text: "off"; on: !root.sync; onToggled: root.sync = !root.sync }
@@ -86,7 +86,7 @@ Page {
     Sample {
         width: root.cell
         name: "search"
-        note: "/ focuses it, Esc clears it, letters you typed go bold"
+        note: "/ focuses it, esc clears it, letters you typed go bold"
         SearchField { id: finder; width: parent.width }
         Column {
             width: parent.width
@@ -104,7 +104,7 @@ Page {
     Sample {
         width: root.cell
         name: "select"
-        note: "five or more. Enter or ↓ opens it on the current item"
+        note: "five or more. enter or ↓ opens it on the current item"
         Select {
             width: parent.width
             label: "resolution"
@@ -117,7 +117,7 @@ Page {
     Sample {
         width: root.cell
         name: "menu"
-        note: "arrows, Home and End move, Enter picks, Esc gives the keyboard back"
+        note: "arrows, home and end move, enter picks, esc gives the keyboard back"
         Button {
             text: "actions"
             open: actions.opened
@@ -139,8 +139,8 @@ Page {
                 height: implicitHeight
                 model: [
                     { text: "open", shortcut: ["↵"] },
-                    { text: "copy path", shortcut: ["C"] },
-                    { text: "rename", shortcut: ["F2"] },
+                    { text: "copy path", shortcut: ["c"] },
+                    { text: "rename", shortcut: ["f2"] },
                     { separator: true },
                     { text: "delete for good", danger: true }
                 ]
@@ -150,7 +150,7 @@ Page {
     Sample {
         width: root.cell
         name: "slider"
-        note: "drag, scroll, ← →, Shift for ten. past an end it stretches"
+        note: "drag, scroll, ← →, shift for ten. past an end it stretches"
         Slider { width: parent.width; value: root.volume; onMoved: v => root.volume = v }
         Slider { width: parent.width; value: 100 }
         Slider { width: parent.width; value: 40; enabled: false }
@@ -200,7 +200,7 @@ Page {
     Sample {
         width: root.cell
         name: "tabs"
-        note: "change what you see. ← → move, Enter shows"
+        note: "change what you see. ← → move, enter shows"
         Tabs {
             model: ["now playing", "lyrics", "queue"]
             current: root.view
@@ -215,9 +215,9 @@ Page {
             width: tip.implicitWidth
             height: tip.implicitHeight
             Surface { anchors.fill: parent; radius: Livery.radiusControlS }
-            TooltipBody { id: tip; text: "screenshot"; key: "Print" }
+            TooltipBody { id: tip; text: "screenshot"; key: "print" }
         }
-        Button { icon: "screenshot"; tip: "screenshot"; tipKey: "Print" }
+        Button { icon: "screenshot"; tip: "screenshot"; tipKey: "print" }
     }
     Sample {
         width: root.cell
@@ -227,7 +227,7 @@ Page {
             id: toast
             width: parent.width
             title: "download finished"
-            text: "nixos-26.11.iso · 2.4 GB"
+            text: "nixos-26.11.iso · 2.4 gb"
             action: "open"
             finished: true
             Component.onCompleted: { stays = true; open = true; }
@@ -262,9 +262,9 @@ Page {
         note: "only keys that work right there"
         Row {
             spacing: Livery.spacePanel
-            KeyHint { keys: ["Mod", "Space"] }
+            KeyHint { keys: ["mod", "space"] }
             KeyHint { keys: ["↵"]; text: "open" }
-            KeyHint { keys: ["Esc"]; text: "close" }
+            KeyHint { keys: ["esc"]; text: "close" }
             KeyHint { keys: ["↑", "↓"]; text: "move" }
         }
     }

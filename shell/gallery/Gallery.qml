@@ -112,7 +112,7 @@ Scope {
                         anchors.verticalCenter: parent.verticalCenter
                         type: Livery.typeLabelPointer
                         color: Livery.textTertiary
-                        text: `T theme ${Livery.theme} · M motion ${Motion.reduced ? "reduced" : "full"} · Esc close`
+                        text: `t theme ${Livery.theme} · m motion ${Motion.reduced ? "reduced" : "full"} · esc close`
                     }
                 }
 

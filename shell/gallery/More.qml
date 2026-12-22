@@ -15,10 +15,10 @@ Page {
     property bool narrow: false
     property int changes: 2
     readonly property var files: [
-        { name: "brand-mark.svg", size: "4.2 KB", bytes: 4300, modified: "12-14 · 22:10", status: { text: "synced" } },
-        { name: "grain.png", size: "1.8 MB", bytes: 1887436, modified: "12-15 · 09:42", status: { text: "synced" } },
-        { name: "tokens.json", size: "12 KB", bytes: 12288, modified: "12-15 · 17:31", status: { text: "uploading", progress: 2 / 3 } },
-        { name: "notch.kdl", size: "860 B", bytes: 860, modified: "12-11 · 14:05", status: { text: "conflict", flag: Livery.signalCaution } }
+        { name: "brand-mark.svg", size: "4.2 kb", bytes: 4300, modified: "12-14 · 22:10", status: { text: "synced" } },
+        { name: "grain.png", size: "1.8 mb", bytes: 1887436, modified: "12-15 · 09:42", status: { text: "synced" } },
+        { name: "tokens.json", size: "12 kb", bytes: 12288, modified: "12-15 · 17:31", status: { text: "uploading", progress: 2 / 3 } },
+        { name: "notch.kdl", size: "860 b", bytes: 860, modified: "12-11 · 14:05", status: { text: "conflict", flag: Livery.signalCaution } }
     ]
     readonly property var ordered: {
         const by = f => sortKey === "size" ? f.bytes : sortKey === "status" ? f.status.text : f[sortKey];
@@ -29,7 +29,7 @@ Page {
     Sample {
         width: root.cell
         name: "data table"
-        note: "↑ ↓ rows, Space selects, Enter opens. click a header to sort, again to reverse"
+        note: "↑ ↓ rows, space selects, enter opens. click a header to sort, again to reverse"
         Table {
             width: parent.width
             columns: [
@@ -72,7 +72,7 @@ Page {
     Sample {
         width: root.cell
         name: "date and time"
-        note: "type it, or ↓ opens the calendar. arrows move days, PgUp PgDn months"
+        note: "type it, or ↓ opens the calendar. arrows move days, pgup pgdn months"
         DateField { width: parent.width; label: "starts"; date: root.when; onChosen: d => root.when = d }
         Calendar { today: new Date(2026, 11, 15); picked: root.when; onChosen: d => root.when = d }
     }
@@ -81,13 +81,13 @@ Page {
         name: "file upload"
         note: "steps up while a file is over it. each file has its own sectors"
         DropZone { width: parent.width }
-        FileRow { width: parent.width; name: "palette.ase"; size: "48 KB"; progress: 1 / 3 }
+        FileRow { width: parent.width; name: "palette.ase"; size: "48 kb"; progress: 1 / 3 }
         FileRow { width: parent.width; name: "mark.svg"; progress: 1 }
     }
     Sample {
         width: root.cell
         name: "sidebar"
-        note: "↑ ↓ move, Enter goes. narrow keeps the icons"
+        note: "↑ ↓ move, enter goes. narrow keeps the icons"
         Sidebar {
             width: root.narrow ? implicitWidth : Math.min(implicitWidth, parent.width)
             compact: root.narrow
@@ -124,7 +124,7 @@ Page {
     Sample {
         width: root.cell
         name: "popover"
-        note: "Esc or a click outside closes it, and Tab moves on"
+        note: "esc or a click outside closes it, and tab moves on"
         Button {
             icon: "filter"
             iconSize: Spec.buttonIconPopover
@@ -158,7 +158,7 @@ Page {
             Drawer {
                 id: drawer
                 title: "grain.png"
-                Detail { name: "size"; value: "1.8 MB" }
+                Detail { name: "size"; value: "1.8 mb" }
                 Detail { name: "pixels"; value: "2048²" }
                 Detail { name: "used in"; value: "3 boards"; mono: false }
             }
@@ -258,10 +258,10 @@ Page {
     Sample {
         width: root.cell
         name: "command palette"
-        note: "Ctrl K here. Esc keeps what you typed for next time"
+        note: "ctrl k here. esc keeps what you typed for next time"
         Button {
             text: "open"
-            key: "Ctrl K"
+            key: "ctrl k"
             onClicked: palette.open()
             Shortcut {
                 sequence: "Ctrl+K"
@@ -270,7 +270,7 @@ Page {
             Palette {
                 id: palette
                 readonly property var all: [
-                    { group: "settings", text: "night light", icon: "nightLight", shortcut: ["Mod", "N"] },
+                    { group: "settings", text: "night light", icon: "nightLight", shortcut: ["mod", "n"] },
                     { group: "settings", text: "sound: now playing", icon: "volume" },
                     { group: "settings", text: "display", icon: "brightness" },
                     { group: "files", text: "nixos-26.11.iso", icon: "file", where: "downloads" },

@@ -82,7 +82,7 @@ Rectangle {
         Label {
             type: Livery.typeLabelPointer
             color: Livery.textTertiary
-            text: "R replay · ← → kerb"
+            text: "r replay · ← → kerb"
         }
 
         Grid {
