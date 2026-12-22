@@ -1,0 +1,161 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import qs
+import qs.kit
+import qs.services
+import qs.pills
+
+// The bottom of one screen: the minimap, the dock and the paddock, the space they
+// keep, and when they step aside. It sits on the top layer, so niri draws a
+// fullscreen window over it.
+PanelWindow {
+    id: root
+
+    required property var modelData
+    property bool dark: true // black in every theme, and the kit inside follows
+
+    readonly property string output: modelData.name
+    readonly property real k: Math.min(modelData.width, modelData.height) / Spec.design
+    readonly property bool hanging: Shared.hanging[output] ?? false
+    readonly property bool hides: Options.bottom === "auto"
+
+    // never while this screen is being shared
+    readonly property bool allowed: Options.bottom !== "off" && !Sharing.shows(output)
+    readonly property bool wanted: !hides || !covered || called || moved || Niri.overview
+        || (Shared.open === "background apps" && Shared.output === output)
+        || (Over.item !== null && Over.output === output)
+    readonly property bool up: allowed && wanted
+
+    property bool called: false // by the pointer
+    property bool moved: false // to another workspace, a moment ago
+
+    readonly property var workspace: Niri.on(output).find(w => w.is_active) ?? null
+    // a window reaches down to where the pills are
+    readonly property bool covered: {
+        if (!workspace)
+            return false;
+        const limit = modelData.height - Spec.reserved * k;
+        const view = Niri.views[workspace.id]?.x ?? 0;
+        const tall = c => c.tiles.reduce((sum, t) => sum + t.layout.tile_size[1] + Niri.gap, Niri.gap + Spec.top * k);
+        return Niri.columns(workspace.id).some(c =>
+                c.x + c.width > view && c.x < view + modelData.width && tall(c) > limit)
+            || Niri.floating(workspace.id).some(w =>
+                w.layout.tile_pos_in_workspace_view[1] + w.layout.tile_size[1] > limit);
+    }
+
+    screen: modelData
+    color: "transparent"
+    anchors {
+        bottom: true
+        left: true
+        right: true
+    }
+    implicitHeight: Math.ceil(2 * Spec.reserved * k) // the pills, and an app's name above them
+    exclusiveZone: Options.bottom === "reserve" ? Math.round(Spec.reserved * k) : 0
+
+    WlrLayershell.namespace: "pole-pills"
+    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+    // only the pills feel the pointer; while they are away, the edge does
+    mask: Region {
+        Felt { pill: map; k: root.k }
+        Felt { pill: dock; k: root.k }
+        Felt { pill: paddock; k: root.k }
+        Region { item: root.hides && root.allowed && !root.up ? edge : null }
+    }
+
+    onWorkspaceChanged: {
+        const id = workspace?.id ?? -1;
+        if (still.last !== -1 && id !== still.last) {
+            moved = true;
+            still.restart();
+        }
+        still.last = id;
+    }
+    Timer {
+        id: still
+        property int last: -1
+        interval: Spec.changed
+        onTriggered: root.moved = false
+    }
+
+    Item {
+        id: page
+        width: root.width / root.k
+        height: root.height / root.k
+        scale: root.k
+        transformOrigin: Item.TopLeft
+
+        HoverHandler {
+            id: pointer
+            onHoveredChanged: {
+                if (!hovered) {
+                    rest.stop();
+                    leave.restart();
+                    return;
+                }
+                leave.stop();
+                if (root.up)
+                    root.called = true;
+                else
+                    rest.restart();
+            }
+        }
+        Timer {
+            id: rest
+            interval: Spec.rest
+            onTriggered: root.called = true
+        }
+        Timer {
+            id: leave
+            interval: Spec.linger
+            onTriggered: root.called = false
+        }
+
+        Item {
+            id: edge
+            y: parent.height - height
+            width: parent.width
+            height: Spec.reach
+        }
+        Repeater {
+            model: [map, dock, paddock]
+
+            Rectangle {
+                required property Base modelData
+
+                x: modelData.x + (modelData.width - width) / 2
+                y: parent.height - height
+                width: Spec.markWidth
+                height: Spec.markHeight
+                radius: height / 2
+                color: Dark.textTertiary
+                opacity: root.hides && root.allowed && !modelData.up && (modelData !== paddock || paddock.filled) ? 1 : 0
+
+                Behavior on opacity { NumberAnimation { duration: Motion.fade } }
+            }
+        }
+
+        Minimap {
+            id: map
+            output: root.output
+            screenWidth: root.modelData.width
+            screenHeight: root.modelData.height
+            hanging: root.hanging
+            up: root.up && Niri.available
+        }
+        Dock {
+            id: dock
+            hanging: root.hanging
+            up: root.up
+        }
+        Paddock {
+            id: paddock
+            output: root.output
+            hanging: root.hanging
+            up: root.up && filled
+        }
+    }
+}
