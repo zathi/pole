@@ -13,7 +13,8 @@ Singleton {
     property int pushes: 0 // steps past an end, for the kerb
 
     function show(what: string): void {
-        if (on)
+        // it would come too late if it waited for what you opened
+        if (on && !Moments.held)
             Moments.show({ key: "level", kind: "level", what, hold: Spec.levelHold });
     }
     // false at an end: the kerb takes it

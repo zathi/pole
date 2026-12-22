@@ -20,7 +20,12 @@ PanelWindow {
     // ── what it shows ────────────────────────────────────────────────────
     readonly property Guest guest: Shared.output === output ? Shared.guest : null
     readonly property var owner: Moments.current?.output === output ? Moments.current : null
+    // what you opened: by a click, a key or a command, or only by resting the pointer
+    readonly property bool full: Shared.open === "island" && Shared.output === output
+    property bool soft: false // the pointer opened it, so it leaves with the pointer
+    property bool touched: false // and it takes the keyboard once you click it
     readonly property View wanted: guest ? guestView
+        : full ? fullView
         : owner?.kind === "notification" ? noteView
         : owner?.kind === "level" ? levelView
         : restView
@@ -32,7 +37,15 @@ PanelWindow {
     property bool replying: false
 
     readonly property bool resting: shown === restView && !change.running
-    readonly property bool catching: guest !== null || replying
+    readonly property bool catching: guest !== null || replying || (full && !soft)
+
+    onFullChanged: if (!full) soft = touched = false
+    function openFull(page: string, byPointer: bool): void {
+        soft = byPointer;
+        Shared.page = page;
+        Shared.output = output;
+        Shared.open = "island";
+    }
 
     onWantedKeyChanged: change.restart()
 
@@ -44,6 +57,18 @@ PanelWindow {
         height: root.host?.height ?? Spec.restHeight
         radius: root.host?.radius ?? Spec.restRadius
         content: root.host?.content ?? null
+    }
+    View {
+        id: fullView
+        key: "full"
+        width: Spec.fullWidth
+        height: root.shown === fullView && inside.item?.page === "music" ? Spec.fullHeightNow : Spec.fullHeight
+        radius: Spec.fullRadius
+        content: FullView {
+            wanted: root.full ? Shared.page || "space" : page
+            onGo: page => Shared.page = page
+            onLeave: root.leave()
+        }
     }
     View {
         id: noteView
@@ -90,6 +115,8 @@ PanelWindow {
 
     // what a click on it, or Esc, does
     function press(): void {
+        if (resting)
+            openFull("space", false);
         if (shown !== noteView || !moment)
             return;
         const note = moment.what;
@@ -105,6 +132,8 @@ PanelWindow {
     function leave(): void {
         if (guest)
             guest.dismissed();
+        else if (full)
+            Shared.hide("island");
         else if (moment)
             Moments.end(moment.key);
     }
@@ -112,6 +141,33 @@ PanelWindow {
     // the clock stops while you read it or answer it
     readonly property bool pinning: owner !== null && owner.kind === "notification" && (hover.over || replying)
     onPinningChanged: Moments.pinned = pinning
+
+    // ── a resting pointer opens it ───────────────────────────────────────
+    readonly property bool waits: resting && hover.near && owner === null
+    property point still // where the pointer stopped
+    property real trace: 0
+    onWaitsChanged: rest()
+
+    function rest(): void {
+        wait.stop();
+        trace = 0;
+        still = hover.at;
+        // only a pointer that moved in: not one that was there when it closed
+        if (waits && hover.moved)
+            wait.start();
+    }
+    SequentialAnimation {
+        id: wait
+        PauseAnimation { duration: Spec.stillFor }
+        // with reduced motion the wait is the same, and nothing runs
+        NumberAnimation { target: root; property: "trace"; from: 0; to: 1; duration: Spec.dwell }
+        ScriptAction { script: root.openFull("space", true) }
+    }
+    Timer {
+        interval: Spec.leaveFor
+        running: root.full && root.soft && !hover.within(Spec.leaveSlack)
+        onTriggered: Shared.hide("island")
+    }
 
     // ── its shape on the screen ──────────────────────────────────────────
     Under {
@@ -144,7 +200,7 @@ PanelWindow {
     // over a fullscreen window only what must be seen there
     WlrLayershell.layer: under.fullscreen && (guest !== null || owner?.kind === "level" || owner?.kind === "critical")
         ? WlrLayer.Overlay : WlrLayer.Top
-    WlrLayershell.keyboardFocus: guest?.keyboard || replying ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: guest?.keyboard || replying || (full && (!soft || touched)) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     Item {
         id: all
@@ -152,6 +208,16 @@ PanelWindow {
 
         HoverHandler {
             id: hover
+
+            readonly property point at: point.position
+            property bool moved: false
+            onAtChanged: {
+                if (Math.hypot(at.x - root.still.x, at.y - root.still.y) < Spec.still * root.k)
+                    return;
+                moved = true;
+                root.rest();
+            }
+            onHoveredChanged: if (!hovered) moved = false
 
             // the pointer, in the island's own measures, from the body's corner
             readonly property real px: (point.position.x - stage.x) / root.k - body.x
@@ -191,11 +257,11 @@ PanelWindow {
 
             Item {
                 id: zone
-                readonly property real margin: root.hangs ? 0 : Spec.near
+                readonly property real margin: root.full ? Spec.leaveSlack : root.hangs ? 0 : Spec.near
                 x: body.x - margin - hover.ear
                 y: 0
                 width: body.width + 2 * (margin + hover.ear)
-                height: body.y + body.height + (root.hangs ? Spec.nearHanging : Spec.near)
+                height: body.y + body.height + (root.full ? Spec.leaveSlack : root.hangs ? Spec.nearHanging : Spec.near)
             }
 
             Body {
@@ -224,6 +290,7 @@ PanelWindow {
                 flag: root.shown.flag
                 alarm: root.owner?.kind === "critical"
                 passing: leaning
+                trace: Motion.reduced ? 0 : root.trace
                 near: Qt.point(Math.max(0, Math.min(width, hover.px)), Math.max(0, Math.min(height, hover.py)))
 
                 Behavior on width { Morph {} }
@@ -257,6 +324,11 @@ PanelWindow {
                         sourceComponent: root.shown.content
                         onLoaded: item.focus = true
                     }
+                }
+                // sees every press on the island and takes none of them
+                Item {
+                    anchors.fill: parent
+                    PointHandler { onActiveChanged: if (active) root.touched = true }
                 }
             }
         }

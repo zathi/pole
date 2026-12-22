@@ -2,11 +2,19 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import qs
 import qs.island
 
 // The island: one on every screen, and the strip it keeps free at the top.
 Scope {
-    Component.onCompleted: Notes.on = Levels.on = true
+    Component.onCompleted: Notes.on = Levels.on = Listening.on = true
+
+    // what you opened comes first: moments wait until it closes
+    Binding {
+        target: Moments
+        property: "held"
+        value: Shared.open === "island" || Shared.guest !== null
+    }
 
     Variants {
         model: Quickshell.screens
@@ -30,6 +38,24 @@ Scope {
             WlrLayershell.namespace: "pole-top"
             WlrLayershell.layer: WlrLayer.Bottom
         }
+    }
+
+    IpcHandler {
+        target: "island"
+
+        // space, music or calendar; nothing is space
+        function open(page: string): string {
+            const pages = ["space", "music", "calendar"];
+            if (page !== "" && !pages.includes(page))
+                return "the pages are " + pages.join(", ");
+            Shared.show("island", page || "space");
+            return "";
+        }
+    }
+    IpcHandler {
+        target: "music"
+
+        function open(): void { Shared.show("island", "music"); }
     }
 
     // proposed: the design lists no call for the volume and brightness keys
