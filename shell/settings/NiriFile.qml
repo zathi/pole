@@ -1,0 +1,237 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.services
+import qs.settings
+import "Kdl.js" as Kdl
+import "Screens.js" as Screens
+
+// niri's config, read and never written, and what was chosen here in its place.
+// The choices do nothing until the person copies the lines they make.
+Singleton {
+    id: root
+
+    readonly property string path: Quickshell.env("NIRI_CONFIG") || Quickshell.env("HOME") + "/.config/niri/config.kdl"
+    readonly property string shortPath: path.replace(Quickshell.env("HOME") + "/", "~/")
+    property var nodes: []
+    property string why: "" // why it could not be read
+    property bool nix: true // the lines are for home-manager, or for config.kdl
+
+    property var outputs: [] // as niri sends them
+    property string outputsWhy: ""
+    property bool touchpad: false
+
+    // the choices: { name: { mode, rate, scale, transform, vrr, x, y } },
+    // { "mouse/accel-speed": value } and { "launcher toggle": "Mod+Space" }
+    property var displays: ({})
+    property var input: ({})
+    property var binds: ({})
+
+    function refresh(): void {
+        why = "";
+        try {
+            nodes = load(path, 0);
+        } catch (error) {
+            nodes = [];
+            why = error.message;
+        }
+        devices.reload();
+        ask.running = true;
+    }
+    // with what it includes in its place
+    function load(file: string, depth: int): var {
+        const view = reader.createObject(root, { path: file });
+        const text = view.text();
+        const found = view.loaded;
+        view.destroy();
+        if (!found && depth === 0)
+            throw new Error("there is no file at " + shortPath);
+        const folder = file.slice(0, file.lastIndexOf("/") + 1);
+        return Kdl.parse(text).reduce((all, n) => {
+            if (n.name !== "include" || depth > Spec.includes)
+                return all.concat([n]);
+            const next = String(n.args[0]).replace(/^~(?=\/)/, Quickshell.env("HOME"));
+            return all.concat(load(next.startsWith("/") ? next : folder + next, depth + 1));
+        }, []);
+    }
+
+    Component {
+        id: reader
+        FileView {
+            blockLoading: true
+            printErrors: false
+        }
+    }
+    FileView {
+        id: devices
+        path: "/proc/bus/input/devices"
+        printErrors: false
+        // PROP 5 is a pointer that is one big button; bcm5974 is Apple's
+        onLoaded: root.touchpad = /touchpad|trackpad|bcm5974|PROP=5$/im.test(text())
+    }
+    Process {
+        id: ask
+        command: ["niri", "msg", "-j", "outputs"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.outputs = Object.values(JSON.parse(text)).sort((a, b) => a.name.localeCompare(b.name));
+                    root.outputsWhy = "";
+                } catch (error) {
+                    root.outputs = [];
+                    root.outputsWhy = Niri.why || "niri did not say which screens there are";
+                }
+            }
+        }
+    }
+
+    // --- displays
+
+    // the block of a screen, by its connector or by its make, model and serial
+    function block(output: var): var {
+        const names = [output.name, [output.make, output.model, output.serial ?? "Unknown"].join(" ")].map(n => n.toLowerCase());
+        return nodes.find(n => n.name === "output" && names.includes(String(n.args[0]).toLowerCase())) ?? null;
+    }
+    // Flipped90 is flipped-90 in the config
+    function turned(name: string): string {
+        return name.replace(/^_/, "").toLowerCase().replace(/^flipped(?=\d)/, "flipped-");
+    }
+
+    // the screens that are on, as they are
+    readonly property var kept: outputs.filter(o => o.logical && o.modes[o.current_mode]).map(o => {
+        const mode = o.modes[o.current_mode];
+        const vrr = Kdl.child(block(o), "variable-refresh-rate");
+        return {
+            name: o.name,
+            label: o.model && o.model !== "Unknown" ? `${o.name} · ${o.model}` : o.name,
+            modes: o.modes,
+            vrrReady: o.vrr_supported,
+            mode: `${mode.width}x${mode.height}`,
+            rate: mode.refresh_rate,
+            scale: o.logical.scale,
+            transform: turned(o.logical.transform),
+            vrr: vrr ? (vrr.props["on-demand"] ? "on demand" : "on") : o.vrr_enabled ? "on" : "off",
+            x: o.logical.x,
+            y: o.logical.y
+        };
+    })
+    readonly property var screens: kept.map(s => sized(Object.assign({}, s, displays[s.name] ?? {})))
+    readonly property var off: outputs.filter(o => !o.logical)
+
+    function sized(screen: var): var {
+        const [w, h] = screen.mode.split("x").map(n => Math.round(Number(n) / screen.scale));
+        const side = /90|270/.test(screen.transform);
+        return Object.assign(screen, { w: side ? h : w, h: side ? w : h });
+    }
+    readonly property var facts: ["mode", "rate", "scale", "transform", "vrr", "x", "y"]
+    function differs(name: string, fact: string): bool {
+        const [now, was] = [screens, kept].map(all => all.find(s => s.name === name));
+        return now[fact] !== was[fact];
+    }
+
+    // only what differs from now is kept as a choice
+    function choose(next: var): void {
+        displays = next.reduce((all, s) => {
+            const was = kept.find(k => k.name === s.name);
+            const changed = facts.filter(f => s[f] !== was[f]);
+            if (changed.length > 0)
+                all[s.name] = changed.reduce((one, f) => Object.assign(one, { [f]: s[f] }), {});
+            return all;
+        }, {});
+    }
+    // a screen that changes size keeps its corner, and the others move to touch it
+    function setScreen(name: string, change: var): void {
+        const next = sized(Object.assign({}, screens.find(s => s.name === name), change));
+        const rest = screens.filter(s => s.name !== name);
+        const was = screens.find(s => s.name === name);
+        choose(next.w === was.w && next.h === was.h ? [next, ...rest] : Screens.settle(next, rest, Spec.shareLeast));
+    }
+    function moveScreen(name: string, x: int, y: int): void {
+        const moved = Object.assign({}, screens.find(s => s.name === name), { x, y });
+        choose(Screens.settle(moved, screens.filter(s => s.name !== name), Spec.shareLeast));
+    }
+
+    readonly property var displayLines: screens.filter(s => displays[s.name]).map(s => {
+        const output = outputs.find(o => o.name === s.name);
+        const put = (n, name, args, props) => Kdl.put(n, name, Kdl.node(name, args, [], props));
+        let n = block(output) ?? Kdl.node("output", [s.name]);
+        // what did not change stays as it was written
+        if (differs(s.name, "mode") || differs(s.name, "rate") || !Kdl.child(n, "mode"))
+            n = put(n, "mode", [`${s.mode}@${(s.rate / 1000).toFixed(3)}`]);
+        if (differs(s.name, "scale") || !Kdl.child(n, "scale"))
+            n = put(n, "scale", [s.scale]);
+        n = put(n, "transform", [s.transform]);
+        n = put(n, "position", [], { x: s.x, y: s.y });
+        if (differs(s.name, "vrr"))
+            n = s.vrr === "off" ? Kdl.put(n, "variable-refresh-rate", null)
+                : put(n, "variable-refresh-rate", [], s.vrr === "on" ? {} : { "on-demand": true });
+        return n;
+    })
+
+    // --- keyboard, mouse and touchpad
+
+    // what the config says at "mouse/accel-speed", or undefined
+    function written(name: string): var {
+        return nodes.filter(n => n.name === "input").map(n => Kdl.read(n, name.split("/"))).filter(v => v !== undefined).pop();
+    }
+    function inputValue(name: string, usual: var): var {
+        return input[name] ?? written(name) ?? usual;
+    }
+    function setInput(name: string, value: var, usual: var): void {
+        const next = Object.assign({}, input);
+        delete next[name];
+        if (value !== (written(name) ?? usual))
+            next[name] = value;
+        input = next;
+    }
+    readonly property var inputLines: {
+        const names = Object.keys(input);
+        if (names.length === 0)
+            return [];
+        // niri takes the keyboard's layout and options together
+        const xkb = nodes.filter(n => n.name === "input").map(n => Kdl.child(Kdl.child(n, "keyboard"), "xkb")).filter(n => n).pop();
+        let all = Kdl.node("input");
+        for (const name of names) {
+            const [device, ...path] = name.split("/");
+            let place = Kdl.child(all, device) ?? Kdl.node(device);
+            if (path[0] === "xkb") {
+                const set = Kdl.child(place, "xkb") ?? xkb ?? Kdl.node("xkb");
+                place = Kdl.put(place, "xkb", Kdl.put(set, path[1], input[name] === "" ? null : Kdl.node(path[1], [input[name]])));
+            } else
+                // a bare name is on
+                place = Kdl.put(place, path[0], Kdl.node(path[0], input[name] === true ? [] : [input[name]]));
+            all = Kdl.put(all, device, place);
+        }
+        return [all];
+    }
+
+    // --- binds
+
+    readonly property var bound: nodes.filter(n => n.name === "binds").reduce((all, n) => all.concat(n.children), [])
+    readonly property var bindLines: {
+        const made = Binds.all.filter(a => binds[a.id]).map(a => {
+            const old = Binds.of(a.id);
+            const props = old ? old.props : a.locked ? { "allow-when-locked": true } : {};
+            return Kdl.node(binds[a.id], [], [Kdl.node("spawn", ["pole", "call", ...a.args])], props);
+        });
+        return made.length > 0 ? [Kdl.node("binds", [], made)] : [];
+    }
+    function setBind(id: string, key: string): void {
+        const next = Object.assign({}, binds);
+        delete next[id];
+        if (key !== "" && Binds.same(key) !== Binds.same(Binds.of(id)?.name ?? ""))
+            next[id] = key;
+        binds = next;
+    }
+
+    // --- the lines
+
+    function write(lines: var): string {
+        if (!nix)
+            return Kdl.kdl(lines);
+        // a set has each name once, and there is one output for each screen
+        return lines[0]?.name === "output" ? lines.map(n => `{\n${Kdl.nix([n], "  ")}\n}`).join("\n") : Kdl.nix(lines);
+    }
+}

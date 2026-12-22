@@ -64,6 +64,10 @@ Singleton {
             text: "the connection in use, and the networks around", groups: [], rows: "NetworkRows.qml" },
         { name: "bluetooth", section: "connections", icon: "bluetooth", hero: "BluetoothHero.qml",
             text: "this computer is seen, and looks for devices, only while this page is open", groups: [], rows: "BluetoothRows.qml" },
+        { name: "displays", section: "system", icon: "display", hero: "DisplaysHero.qml",
+            text: "pick here and copy the lines at the end of the page; pole does not change niri's config", groups: [], rows: "DisplayRows.qml" },
+        { name: "keyboard & mouse", section: "system", icon: "settings", hero: "InputHero.qml",
+            text: "pick here and copy the lines at the end of the page; pole does not change niri's config", groups: [], rows: "InputRows.qml" },
         { name: "notifications", section: "system", icon: "notifications", hero: "NotificationsHero.qml",
             text: "what may show on the island, and for how long",
             groups: [["", ["closeAfter", "lockCount"]]], rows: "AppRows.qml", own: ["quietApps", "mutedApps"] },
@@ -75,7 +79,9 @@ Singleton {
             text: "where sound goes, and where it comes from", groups: [], rows: "SoundRows.qml" },
         { name: "lock & login", section: "system", icon: "lock", hero: "LockHero.qml",
             text: "when the screen locks, and what it shows then",
-            groups: [["when", ["lockByItself", "lockAfter", "lockOnSuspend"]], ["on the lock", ["lockMedia", "lockCount"]]] }
+            groups: [["when", ["lockByItself", "lockAfter", "lockOnSuspend"]], ["on the lock", ["lockMedia", "lockCount"]]] },
+        { name: "keybinds", section: "system", icon: "terminal", hero: "BindsHero.qml",
+            text: "what pole does when asked, and the key that asks; pole does not change niri's config", groups: [], rows: "BindRows.qml" }
     ]
 
     function find(name: string): var {

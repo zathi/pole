@@ -54,6 +54,30 @@ Singleton {
     readonly property int awayTick: 12
     readonly property int awayWidth: 360
 
+    // What niri needs, as lines to copy: ours
+    readonly property int includes: 8 // how deep niri's config may include others
+    readonly property int codePadding: 16
+    readonly property int pickWidth: 200
+
+    // Displays: ours, but for the dot grid and the lit edge
+    readonly property real screensPart: 0.62 // of the hero, so there is room to drag
+    readonly property int gridStep: 20
+    readonly property int gridDot: 1
+    readonly property int edgeLight: 2
+    readonly property int magnet: 12 // where edges and middles pull
+    readonly property int shareLeast: 100 // of an edge, in the screens' own px
+
+    // Keyboard: what niri does when its config says nothing
+    readonly property int repeatDelay: 600
+    readonly property int repeatRate: 25
+
+    // Keybinds: ours
+    readonly property int statusWidth: 84
+    readonly property real capScale: 2.4 // the big keycaps
+    readonly property int capGap: 10
+    readonly property int recorder: 420
+    readonly property int recorderKeys: 96
+
     // Motion: the easing, drawn
     readonly property int curveWidth: 320
     readonly property int curveHeight: 128
