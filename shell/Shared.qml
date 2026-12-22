@@ -59,6 +59,9 @@ Singleton {
     }
 
     property var hanging: ({}) // by output: true while the island is a notch. Written by the island
+    // The island is set to always float, never to hang. Written by the island once
+    // Phase 8 brings the choice; the dock keeps its space by it.
+    property bool floats: false
     property bool locked: false // written by the lock
 
     // The start is over, or there was none to show: what waits for it comes in.
