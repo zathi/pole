@@ -7,7 +7,7 @@ import qs.island
 Mono {
     font.pixelSize: Math.max(Spec.clock, Spec.typeMin / k)
     font.weight: Spec.clockWeight
-    color: Ink.text
+    color: Dark.textPrimary
     text: Dates.two(clock.hours) + ":" + Dates.two(clock.minutes)
 
     SystemClock {

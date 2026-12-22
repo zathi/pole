@@ -14,7 +14,7 @@ Singleton {
     readonly property int ear: 10
     readonly property int settle: 600 // after the windows stop, before it changes shape
 
-    // Sizes: the widths of a notch include its ears
+    // Sizes: at rest the width of a notch includes its ears
     readonly property int restWidth: 200
     readonly property int restHeight: 36
     readonly property int restRadius: 18

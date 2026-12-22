@@ -6,7 +6,7 @@ import qs
 Panel {
     id: root
 
-    property color flag: Livery.signalAsk
+    property color flag: root.look.signalAsk
     property string title
     property string text
     property string action
@@ -65,7 +65,7 @@ Panel {
             width: parent.width
             elide: Text.ElideRight
             type: Livery.typeCaptionPointer
-            color: Livery.textSecondary
+            color: root.look.textSecondary
             text: root.text
             visible: text !== ""
         }

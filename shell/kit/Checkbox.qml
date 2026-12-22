@@ -30,13 +30,13 @@ Control {
         on: root.on
         some: root.some
         error: root.error
-        rest: root.surface(Livery.bgControl)
+        rest: root.surface(root.look.bgControl)
     }
     Label {
         id: label
         x: tick.width + Spec.boxGap
         anchors.verticalCenter: parent.verticalCenter
-        color: root.enabled ? Livery.textPrimary : Livery.textDisabled
+        color: root.enabled ? root.look.textPrimary : root.look.textDisabled
         text: root.text
     }
 }

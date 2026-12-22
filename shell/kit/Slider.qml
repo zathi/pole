@@ -1,10 +1,13 @@
 import QtQuick
+import Quickshell
 import qs
 
 // An amount. Drag or scroll anywhere on it, arrows step, Shift steps ten. Past
 // an end it stretches into the kerb. The number is always on show.
 Item {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property real value: 0
     property real from: 0
@@ -13,7 +16,7 @@ Item {
     property string text: value >= to ? "MAX" : String(Math.round(value))
     property bool showValue: true
     property string demo: "" // gallery only
-    property color ground: Livery.bgPanel // cut around the handle
+    property color ground: root.look.bgPanel // cut around the handle
 
     readonly property real part: Math.max(0, Math.min(1, (value - from) / (to - from)))
     readonly property bool ringed: demo === "focus" || (activeFocus && Modality.keys)
@@ -81,8 +84,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             radius: Spec.sliderTrackRadius
             value: root.part
-            lit: root.enabled ? Livery.textPrimary : Livery.textDisabled
-            unlit: root.enabled ? Livery.lineDefault : Livery.bgHover
+            lit: root.enabled ? root.look.textPrimary : root.look.textDisabled
+            unlit: root.enabled ? root.look.lineDefault : root.look.bgHover
         }
         Rectangle {
             anchors.centerIn: handle
@@ -99,7 +102,7 @@ Item {
             width: Spec.sliderHandleWidth
             height: root.held ? Spec.sliderHandlePressed : Spec.sliderHandleHeight
             radius: width / 2
-            color: Livery.textPrimary
+            color: root.look.textPrimary
             visible: root.handled
 
             FocusRing {
@@ -165,7 +168,7 @@ Item {
         font.pixelSize: Spec.monoField
         font.weight: Spec.partWeight
         font.letterSpacing: 0
-        color: root.enabled ? Livery.textPrimary : Livery.textDisabled
+        color: root.enabled ? root.look.textPrimary : root.look.textDisabled
         text: root.text
         visible: root.showValue
     }

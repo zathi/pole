@@ -19,9 +19,9 @@ Control {
     default property alias trailing: extra.data
 
     readonly property bool lit: selected || hovered || held || ringed
-    readonly property color ink: !enabled ? Livery.textDisabled
-        : danger && !hovered && !selected ? Livery.textDanger
-        : lit ? Livery.textPrimary : quiet ? Livery.textSecondary : Livery.textBody
+    readonly property color ink: !enabled ? root.look.textDisabled
+        : danger && !hovered && !selected ? root.look.textDanger
+        : lit ? root.look.textPrimary : quiet ? root.look.textSecondary : root.look.textBody
 
     implicitWidth: compact ? implicitHeight
         : 2 * Spec.menuItemPadding + lead.implicitWidth + (tail.implicitWidth > 0 ? Livery.spacePanel + tail.implicitWidth : 0)
@@ -34,7 +34,7 @@ Control {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.selected && !root.held ? Livery.bgHover : root.surface("transparent")
+        color: root.selected && !root.held ? root.look.bgHover : root.surface("transparent")
     }
 
     Row {
@@ -47,13 +47,13 @@ Control {
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: Spec.fieldPoint
             implicitHeight: Spec.fieldPoint
-            flag: Livery.signalSelect
+            flag: root.look.signalSelect
             visible: root.selected && root.pointFirst
         }
         Icon {
             anchors.verticalCenter: parent.verticalCenter
             name: root.icon
-            color: !root.enabled ? Livery.textDisabled : root.quiet && root.lit ? Livery.textPrimary : Livery.textSecondary
+            color: !root.enabled ? root.look.textDisabled : root.quiet && root.lit ? root.look.textPrimary : root.look.textSecondary
             visible: name !== ""
         }
         Match {
@@ -85,7 +85,7 @@ Control {
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeLabelPointer
             font.letterSpacing: 0
-            color: Livery.textTertiary
+            color: root.look.textTertiary
             text: root.detail
             visible: text !== ""
         }
@@ -97,7 +97,7 @@ Control {
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: Spec.fieldPoint
             implicitHeight: Spec.fieldPoint
-            flag: root.error ? Livery.signalCaution : Livery.signalSelect
+            flag: root.error ? root.look.signalCaution : root.look.signalSelect
             visible: root.error || (root.selected && !root.pointFirst)
         }
         Repeater {

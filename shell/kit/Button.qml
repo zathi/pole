@@ -19,10 +19,10 @@ Control {
     readonly property bool primary: kind === "primary"
     readonly property bool touch: size >= Livery.sizeHeightTouch
     readonly property bool dense: size <= Livery.sizeHeightDense
-    readonly property color ink: !enabled ? Livery.textDisabled
-        : primary ? Livery.buttonPrimaryText
-        : kind === "ghost" && !hovered && !held && !ringed ? Livery.textSecondary
-        : Livery.buttonSecondaryText
+    readonly property color ink: !enabled ? root.look.textDisabled
+        : primary ? root.look.buttonPrimaryText
+        : kind === "ghost" && !hovered && !held && !ringed ? root.look.textSecondary
+        : root.look.buttonSecondaryText
 
     // the result, in place: the chequer once
     function finish(): void {
@@ -40,14 +40,15 @@ Control {
         anchors.fill: parent
         radius: root.radius
         color: {
+            // no token for the primary under the pointer: the nearest livery has
             if (root.primary && root.enabled)
-                return root.held ? Tone.primaryPressed : root.hovered ? Tone.primaryHover : Livery.buttonPrimaryBg;
+                return root.held || root.hovered ? root.look.textBody : root.look.buttonPrimaryBg;
             if (root.open)
-                return Livery.bgHover;
-            return root.surface(root.kind === "ghost" ? "transparent" : Livery.buttonSecondaryBg);
+                return root.look.bgHover;
+            return root.surface(root.kind === "ghost" ? "transparent" : root.look.buttonSecondaryBg);
         }
         border.width: root.error ? Spec.line : 0
-        border.color: Livery.signalCaution
+        border.color: root.look.signalCaution
     }
 
     Row {
@@ -91,8 +92,8 @@ Control {
     Loading {
         anchors.centerIn: parent
         visible: root.loading
-        lit: root.primary ? Livery.buttonPrimaryText : Livery.textPrimary
-        unlit: root.primary ? Tone.primaryLip : Livery.lineDefault
+        lit: root.primary ? root.look.buttonPrimaryText : root.look.textPrimary
+        unlit: root.primary ? root.look.textSecondary : root.look.lineDefault
     }
 
     Tooltip {

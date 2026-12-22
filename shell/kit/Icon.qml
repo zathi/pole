@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import Quickshell
 import qs
 
 // One of livery's glyphs, by the name in Glyphs.qml. It names a thing; its state
@@ -7,8 +8,10 @@ import qs
 Item {
     id: root
 
+    readonly property var look: Look.of(QsWindow.window)
+
     property string name
-    property color color: Livery.textPrimary
+    property color color: root.look.textPrimary
     property real size: Spec.icon
     property real line: size > Spec.icon ? Spec.glyphLine : Spec.glyphLineSmall
     readonly property var glyph: Glyphs.paths[name] ?? ["", ""]

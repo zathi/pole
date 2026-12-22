@@ -35,7 +35,7 @@ Control {
             width: parent.width - 2 * x - chevron.width - Livery.spaceIconLabel
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
-            color: root.enabled ? Livery.textPrimary : Livery.textDisabled
+            color: root.enabled ? root.look.textPrimary : root.look.textDisabled
             text: root.model[root.current] ?? ""
             visible: !root.loading
         }
@@ -47,7 +47,7 @@ Control {
             name: "down"
             size: Spec.iconSmall
             line: Spec.boxTickLine
-            color: root.enabled ? Livery.textTertiary : Livery.textDisabled
+            color: root.enabled ? root.look.textTertiary : root.look.textDisabled
         }
         Loading {
             anchors.centerIn: parent

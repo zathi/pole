@@ -18,6 +18,6 @@ Label {
         if (at < 0)
             return escaped(plain);
         const end = at + query.length;
-        return `${escaped(plain.slice(0, at))}<font color="${Livery.textPrimary}"><b>${escaped(plain.slice(at, end))}</b></font>${escaped(plain.slice(end))}`;
+        return `${escaped(plain.slice(0, at))}<font color="${root.look.textPrimary}"><b>${escaped(plain.slice(at, end))}</b></font>${escaped(plain.slice(end))}`;
     }
 }

@@ -1,10 +1,13 @@
 import QtQuick
+import Quickshell
 import qs
 
 // Around every kind of input: its name above, always there, the box, and one
 // line of help below that an error replaces.
 Item {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property string label
     property bool optional: false
@@ -27,14 +30,14 @@ Item {
     Label {
         id: name
         type: Livery.typeCaptionPointer
-        color: root.enabled ? Livery.textTertiary : Livery.textDisabled
+        color: root.enabled ? root.look.textTertiary : root.look.textDisabled
         text: root.label
         visible: text !== ""
     }
     Label {
         anchors.right: parent.right
         type: Livery.typeCaptionPointer
-        color: Livery.textTertiary
+        color: root.look.textTertiary
         text: "optional"
         visible: root.optional
     }
@@ -45,9 +48,9 @@ Item {
         width: parent.width
         height: root.boxHeight
         radius: Livery.radiusControl
-        color: root.readOnly ? "transparent" : root.held ? Livery.bgGroup : root.hovered ? Livery.bgHover : Livery.bgControl
+        color: root.readOnly ? "transparent" : root.held ? root.look.bgGroup : root.hovered ? root.look.bgHover : root.look.bgControl
         border.width: root.readOnly || root.problem !== "" ? Spec.line : 0
-        border.color: root.problem !== "" ? Livery.signalCaution : Livery.lineDefault
+        border.color: root.problem !== "" ? root.look.signalCaution : root.look.lineDefault
 
         FocusRing {
             on: root.ringed
@@ -65,12 +68,12 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: Spec.fieldPoint
             implicitHeight: Spec.fieldPoint
-            flag: Livery.signalCaution
+            flag: root.look.signalCaution
             visible: root.problem !== ""
         }
         Label {
             type: Livery.typeCaptionPointer
-            color: root.problem !== "" ? Livery.textBody : Livery.textSecondary
+            color: root.problem !== "" ? root.look.textBody : root.look.textSecondary
             text: root.problem || root.help
         }
     }
@@ -79,7 +82,7 @@ Item {
         y: line.y
         type: Livery.typeLabelPointer
         font.letterSpacing: 0
-        color: Livery.textTertiary
+        color: root.look.textTertiary
         text: root.counter
         visible: text !== ""
     }

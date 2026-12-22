@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs
 
 // A count: chalk when it waits for you, carbon when it only counts. fresh is the
@@ -6,11 +7,13 @@ import qs
 Item {
     id: root
 
+    readonly property var look: Look.of(QsWindow.window)
+
     property int count: 0
     property bool waiting: false
     property bool fresh: false
     property bool cut: false // on top of something
-    property color ground: Livery.bgPanel
+    property color ground: root.look.bgPanel
 
     implicitWidth: fresh ? Spec.presence : Math.max(Spec.badge, label.implicitWidth + 2 * Spec.badgePadding)
     implicitHeight: fresh ? Spec.presence : Spec.badge
@@ -26,7 +29,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: root.fresh ? Livery.signalAsk : root.waiting ? Livery.bgInverse : Livery.bgControl
+        color: root.fresh ? root.look.signalAsk : root.waiting ? root.look.bgInverse : root.look.bgControl
     }
     Label {
         id: label
@@ -35,7 +38,7 @@ Item {
         font.pixelSize: Spec.labelSmall
         font.weight: Spec.partWeight
         font.letterSpacing: 0
-        color: root.waiting ? Livery.textInverse : Livery.textSecondary
+        color: root.waiting ? root.look.textInverse : root.look.textSecondary
         text: root.waiting && root.count > Spec.badgeMax ? Spec.badgeMax + "+" : root.count
         visible: !root.fresh
     }

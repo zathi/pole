@@ -28,7 +28,7 @@ Modal {
             anchors.fill: parent
             topLeftRadius: Livery.radiusCard
             bottomLeftRadius: Livery.radiusCard
-            color: Livery.bgPanel
+            color: root.look.bgPanel
         }
     }
 

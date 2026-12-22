@@ -1,13 +1,16 @@
 import QtQuick
+import Quickshell
 import qs
 
 // Several people, overlapping, then how many more.
 Row {
     id: root
 
+    readonly property var look: Look.of(QsWindow.window)
+
     property var people: [] // initials
     property int more: 0
-    property color ground: Livery.bgPanel
+    property color ground: root.look.bgPanel
 
     spacing: -Spec.avatarOverlap
 

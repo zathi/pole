@@ -39,7 +39,7 @@ Item {
 
         readonly property real room: 2 * Kit.Spec.rimGlow
         readonly property real line: root.alarm ? Spec.criticalLine : Kit.Spec.line
-        property color color: Ink.ask
+        property color color: Dark.signalAsk
 
         visible: opacity > 0
         opacity: root.flag !== "" ? 1 : 0
@@ -52,7 +52,7 @@ Item {
         }
         function take(): void {
             if (root.flag !== "")
-                color = root.flag === "critical" ? Ink.critical : Ink.ask;
+                color = root.flag === "critical" ? Dark.signalCritical : Dark.signalAsk;
         }
         Component.onCompleted: take()
 
@@ -96,9 +96,9 @@ Item {
     }
 
     Layer {
-        Line { fillColor: Ink.ground }
+        Line { fillColor: Dark.bgFloat }
         Line {
-            strokeColor: Qt.alpha(Ink.hairline, Ink.hairline.a * (1 - root.hang))
+            strokeColor: Qt.alpha(Dark.lineHairline, Dark.lineHairline.a * (1 - root.hang))
             strokeWidth: Kit.Spec.line
             grow: -Kit.Spec.line / 2
         }
@@ -110,7 +110,7 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Motion.fade } }
 
         Line {
-            strokeColor: Ink.text
+            strokeColor: Dark.textPrimary
             strokeWidth: Kit.Spec.line
             grow: -Kit.Spec.line / 2
             strokeGradient: RadialGradient {
@@ -119,8 +119,8 @@ Item {
                 focalX: centerX
                 focalY: centerY
                 centerRadius: Spec.edgeReach
-                GradientStop { position: 0; color: Qt.alpha(Ink.text, Spec.edgeLight) }
-                GradientStop { position: 1; color: Qt.alpha(Ink.text, 0) }
+                GradientStop { position: 0; color: Qt.alpha(Dark.textPrimary, Spec.edgeLight) }
+                GradientStop { position: 1; color: Qt.alpha(Dark.textPrimary, 0) }
             }
         }
     }
@@ -128,7 +128,7 @@ Item {
     Layer {
         visible: root.trace > 0
         Line {
-            strokeColor: Ink.text
+            strokeColor: Dark.textPrimary
             strokeWidth: Spec.traceLine
             grow: -Spec.traceLine / 2
             trim.end: root.trace

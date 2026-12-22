@@ -5,5 +5,5 @@ import qs
 Words {
     type: Livery.typeLabelPointer
     font.letterSpacing: 0
-    color: Ink.quiet
+    color: Dark.textTertiary
 }

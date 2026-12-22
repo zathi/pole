@@ -11,6 +11,7 @@ PanelWindow {
     id: root
 
     required property ShellScreen modelData
+    readonly property bool dark: true // black in every theme: the kit inside follows
 
     readonly property string output: modelData.name
     // every measure is for a 1080 px tall screen; portrait uses its shorter side
@@ -169,7 +170,7 @@ PanelWindow {
 
         Rectangle {
             anchors.fill: parent
-            color: Livery.palettes.dark["bg.float"]
+            color: Dark.bgFloat
             opacity: root.guest?.dims ?? 0
             Behavior on opacity { NumberAnimation { duration: Motion.fade } }
         }
@@ -213,8 +214,8 @@ PanelWindow {
                 property real leanX: pull.x
                 property real leanY: pull.y
 
-                property real total: root.shown.width // ears included
-                width: total - 2 * Spec.ear * hang
+                // at rest a notch is as wide as the pill, ears included
+                width: root.shown.width - (root.hangs && root.shown === restView ? 2 * Spec.ear : 0)
                 height: root.shown.height
                 radius: root.shown.radius
                 hang: root.hangs ? 1 : 0
@@ -225,7 +226,7 @@ PanelWindow {
                 passing: leaning
                 near: Qt.point(Math.max(0, Math.min(width, hover.px)), Math.max(0, Math.min(height, hover.py)))
 
-                Behavior on total { Morph {} }
+                Behavior on width { Morph {} }
                 Behavior on height { Morph {} }
                 Behavior on radius { Morph {} }
                 Behavior on hang { Morph {} }

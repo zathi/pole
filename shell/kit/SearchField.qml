@@ -1,10 +1,13 @@
 import QtQuick
+import Quickshell
 import qs
 
 // Finds as you type. The keycap is the key that focuses it, Esc while typing.
 // Esc clears it.
 FocusScope {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property alias text: input.text
     property alias input: input
@@ -48,14 +51,14 @@ FocusScope {
             x: Spec.fieldPadding
             anchors.verticalCenter: parent.verticalCenter
             name: "search"
-            color: root.enabled ? Livery.textTertiary : Livery.textDisabled
+            color: root.enabled ? root.look.textTertiary : root.look.textDisabled
         }
         Label {
             anchors.left: input.left
             anchors.right: input.right
             elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
-            color: !root.enabled ? Livery.textDisabled : hover.hovered || root.demo !== "" ? Livery.textPrimary : Livery.textTertiary
+            color: !root.enabled ? root.look.textDisabled : hover.hovered || root.demo !== "" ? root.look.textPrimary : root.look.textTertiary
             text: root.placeholder
             visible: input.text === ""
         }
@@ -69,11 +72,11 @@ FocusScope {
             activeFocusOnTab: true
             clip: true
             selectByMouse: true
-            color: root.enabled ? Livery.textPrimary : Livery.textDisabled
+            color: root.enabled ? root.look.textPrimary : root.look.textDisabled
             font.family: Livery.typeBodyPointer.family
             font.pixelSize: Livery.typeBodyPointer.size
-            selectionColor: Livery.lineDefault
-            selectedTextColor: Livery.textPrimary
+            selectionColor: root.look.lineDefault
+            selectedTextColor: root.look.textPrimary
             cursorDelegate: Caret {}
             Accessible.role: Accessible.EditableText
             Accessible.name: root.placeholder
