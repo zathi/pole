@@ -61,6 +61,15 @@ Singleton {
     property var hanging: ({}) // by output: true while the island is a notch. Written by the island
     property bool locked: false // written by the lock
 
+    // The start is over, or there was none to show: what waits for it comes in.
+    // Written by the island. Nothing waits longer than the start may take.
+    property bool started: false
+    Timer {
+        interval: 7000
+        running: !root.started
+        onTriggered: root.started = true
+    }
+
     // something you waited for is ready: the island shows the chequer once
     signal finished(string text)
 }
