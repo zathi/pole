@@ -53,13 +53,9 @@ Scope {
 
     readonly property string videos: StandardPaths.writableLocation(StandardPaths.MoviesLocation).toString().replace("file://", "") + "/Recordings"
 
-    onStageChanged: {
-        if (Shared.recording !== undefined) // until Shared has it
-            Shared.recording = stage === "recording" ? Date.now() : 0;
-    }
+    onStageChanged: Shared.recording = stage === "recording" ? Date.now() : 0
     Connections {
         target: Shared
-        ignoreUnknownSignals: true
         function onStopRecording(): void { root.stop(); }
     }
 
@@ -80,11 +76,11 @@ Scope {
         interval: Spec.shotClear
         onTriggered: recorder.running = true
     }
-    // nothing is recorded yet, so nothing is lost
+    // while a password is asked it does not listen; nothing is recorded yet to lose
     Timer {
         id: stuck
         interval: Spec.recordStuck
-        onTriggered: recorder.signal(9)
+        onTriggered: recorder.signal(10) // SIGUSR1, see record.sh
     }
     Tied {
         id: recorder
@@ -105,8 +101,8 @@ Scope {
             stuck.stop();
             root.stage = "";
             if (was === "starting") {
-                // 60: you closed the system's question
-                if (root.wanted && code !== 60)
+                // you closed the question: 60 for which window, 126 for the password
+                if (root.wanted && code !== 60 && code !== 126)
                     root.failed("the recording did not start");
             } else if (code === 0) {
                 Shared.finished("saved to videos");

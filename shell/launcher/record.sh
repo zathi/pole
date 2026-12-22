@@ -13,6 +13,7 @@ recorder=$!
 { while read -r _; do :; done; kill -TERM "$recorder"; } <&3 2> /dev/null &
 watch=$!
 trap 'kill -TERM "$recorder" 2> /dev/null' TERM
+trap 'kill -KILL "$recorder" 2> /dev/null' USR1 # it does not listen
 
 wait "$recorder"
 code=$?
