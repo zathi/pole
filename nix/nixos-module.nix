@@ -10,6 +10,8 @@ let
   cfg = config.programs.pole;
 in
 {
+  imports = [ ../shell/greeter/nixos.nix ]; # programs.pole.greeter
+
   options.programs.pole = {
     enable = lib.mkEnableOption "Pole, a desktop shell for Niri";
 

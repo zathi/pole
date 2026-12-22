@@ -14,6 +14,13 @@ FocusScope {
     required property QtObject auth
     required property string output // the screen's name
     property bool island: true
+    property string who: Quickshell.env("USER") ?? ""
+    property string verb: "unlock"
+    property var first: null // sees each key before the password does, and says if it took it
+    // the login, before any session
+    property bool greets: false
+    property Component accounts: null // in place of who, when there are several
+    property string session // the desktop it goes to, when there is a choice
     property bool asleep: false // standby, over the lock
     readonly property real k: Math.min(width, height) / Spec.height
 
@@ -99,22 +106,30 @@ FocusScope {
             y: Spec.fieldTop * parent.height
             spacing: Spec.formGap
 
+            Loader {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.accounts !== null
+                sourceComponent: root.accounts
+            }
             Avatar {
                 anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.accounts === null
                 step: 2
-                initials: who.text.slice(0, 1)
+                initials: root.who.slice(0, 1)
             }
             Label {
-                id: who
                 anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.accounts === null
                 type: Livery.typeTitleTouch
-                text: Quickshell.env("USER") ?? ""
+                text: root.who
             }
             PasswordField {
                 id: field
                 anchors.horizontalCenter: parent.horizontalCenter
                 focus: true
                 auth: root.auth
+                first: root.first
+                verb: root.verb
             }
             Item {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -128,12 +143,22 @@ FocusScope {
 
                     Hint {
                         key: "↵"
-                        text: "unlock"
+                        text: root.verb
+                    }
+                    Hint {
+                        key: "← →"
+                        text: "account"
+                        visible: root.accounts !== null
+                    }
+                    Hint {
+                        key: "tab"
+                        text: root.session
+                        visible: root.session !== ""
                     }
                     Hint {
                         key: "esc"
                         text: "screen off"
-                        visible: Niri.available
+                        visible: Niri.available && !root.greets
                     }
                 }
                 Row {
@@ -158,13 +183,13 @@ FocusScope {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             anchors.margins: Spec.pillMargin
-            visible: Options.media && Players.available
+            visible: Options.media && !root.greets && Players.available
         }
         LockPill {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Spec.pillMargin
-            visible: Options.count && Now.waiting > 0
+            visible: Options.count && !root.greets && Now.waiting > 0
 
             Point {
                 anchors.verticalCenter: parent.verticalCenter
@@ -180,6 +205,7 @@ FocusScope {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: Spec.pillMargin
+            keyboard: root.greets
             onClosed: field.take("")
         }
     }

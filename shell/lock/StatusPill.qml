@@ -11,6 +11,8 @@ LockPill {
 
     readonly property alias menuOpen: menu.opened
 
+    property bool keyboard: false // which layout types the password
+
     signal closed
 
     Row {
@@ -44,6 +46,13 @@ LockPill {
             color: Dark.textSecondary
             text: Power.percent + "%"
         }
+    }
+    Label {
+        anchors.verticalCenter: parent.verticalCenter
+        visible: root.keyboard && text !== ""
+        type: Livery.typeLabelPointer
+        color: Dark.textSecondary
+        text: (Niri.layouts[Niri.layout] ?? "").toLowerCase()
     }
     Button {
         id: button

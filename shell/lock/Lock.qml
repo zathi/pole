@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs
 import qs.kit
 import qs.services
+import qs.greeter as Login
 import qs.lock
 
 // The lock and standby. The compositor keeps the desktop hidden while it is
@@ -115,6 +116,7 @@ Scope {
         }
     }
 
+    Login.Share {}
     Standby {
         id: standby
         locked: session.secure

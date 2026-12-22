@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# pole-greeter   Pole's login screen: what greetd runs (shell/greeter/README.md)
+set -euo pipefail
+
+here="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+
+# Installed layout first, then the repo.
+shell="$here/../share/pole/shell"
+[[ -f "$shell/greeter.qml" ]] || shell="$here/../shell"
+exec bash "$(readlink -f "$shell")/greeter/start.sh"

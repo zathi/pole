@@ -10,6 +10,8 @@ FocusScope {
     id: root
 
     required property QtObject auth
+    property string verb: "unlock"
+    property var first: null // see LockScreen
     readonly property bool failed: auth.problem !== "" && auth.typed === ""
     readonly property int dots: auth.typed.length > 0 ? auth.typed.length
         : auth.checking || auth.open || lockUp.running ? auth.shown : 0
@@ -76,7 +78,7 @@ FocusScope {
         Keys.onPressed: event => {
             Modality.keys = true;
             Caps.follow(event);
-            event.accepted = false;
+            event.accepted = root.first?.(event) ?? false;
         }
     }
     // one password, on every screen
@@ -159,7 +161,7 @@ FocusScope {
         icon: "next"
         size: Spec.submit
         radius: size / 2
-        Accessible.name: "unlock"
+        Accessible.name: root.verb
         onClicked: {
             input.forceActiveFocus();
             root.auth.submit();

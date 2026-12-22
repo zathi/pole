@@ -8,6 +8,7 @@ Pole is a flake for NixOS. It brings everything it runs, fonts included; the few
 - [Shortcuts](#shortcuts)
 - [Password prompts](#password-prompts)
 - [Screen sharing](#screen-sharing)
+- [Login screen](#login-screen)
 - [Wallpaper and calendar](#wallpaper-and-calendar)
 - [Update](#update)
 - [Uninstall](#uninstall)
@@ -67,6 +68,7 @@ Close any other bar, dock or notification program. Two of them would fight for n
 | `programs.pole.autostart` | `false` | Starts Pole with the graphical session |
 | `programs.pole.polkitAgent` | `false` | Pole asks for the administrator password; see [Password prompts](#password-prompts) |
 | `programs.pole.screenSharing` | `false` | Pole asks what an app may share; see [Screen sharing](#screen-sharing) |
+| `programs.pole.greeter.enable` | `false` | Pole's own login screen, in place of the one you have; see [Login screen](#login-screen) |
 | `programs.pole.package` | this flake's | The package to use |
 
 Only want the package? It is `pole.packages.<system>.default`, or `pkgs.pole` with `pole.overlays.default`.
@@ -138,6 +140,16 @@ programs.pole.screenSharing = true;
 ```
 
 Log out and in again after the rebuild. Pole then asks every time and remembers nothing. While Pole is not running, sharing is refused.
+
+## Login screen
+
+Pole has a login screen that looks like its lock, on greetd:
+
+```nix
+programs.pole.greeter.enable = true;
+```
+
+It takes the place of the login manager you have, so read [how to turn it on, and the way back](shell/greeter/README.md) before you rebuild.
 
 ## Wallpaper and calendar
 
