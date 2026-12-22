@@ -24,10 +24,21 @@ PanelWindow {
     readonly property bool allowed: Shared.started && Options.bottom !== "off" && !Sharing.shows(output)
     readonly property bool wanted: !hides || !covered || called || moved || Niri.overview
         || (Shared.open === "background apps" && Shared.output === output)
-        || (Shared.open === "launcher" && Shared.page === "dock" && Shared.output === output)
+        || (Shared.open === "launcher" && Shared.output === output)
         || (Over.open && Over.output === output)
         || (Previews.open && Previews.output === output)
     readonly property bool up: allowed && wanted
+
+    // there is a dock here, also while it is hidden: what opens over it asks this
+    readonly property bool there: allowed && !Fullscreen.on(output)
+
+    onThereChanged: tell(there)
+    Component.onCompleted: tell(there)
+    Component.onDestruction: tell(false)
+
+    function tell(there: bool): void {
+        Shared.docks = Object.assign({}, Shared.docks, { [output]: there });
+    }
 
     property bool called: false // by the pointer
     property bool moved: false // to another workspace, a moment ago

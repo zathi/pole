@@ -15,15 +15,10 @@ Scope {
     readonly property bool menu: Over.open
     property bool leaving: false // the panel is still sliding out
 
-    // a window just took this whole screen, by a key of niri. niri does not say so:
-    // its tile is as large as the screen. Opening the panel over one is fine
+    // a window just took this whole screen, by a key of niri. Opening the panel over
+    // one is fine
     readonly property string output: menu ? Over.output : Shared.output
-    readonly property bool fullscreen: {
-        const screen = Quickshell.screens.find(s => s.name === output);
-        const id = Niri.on(output).find(w => w.is_active)?.active_window_id;
-        const size = Niri.windows[id]?.layout.tile_size;
-        return !!screen && !!size && size[0] >= screen.width && size[1] >= screen.height;
-    }
+    readonly property bool fullscreen: Fullscreen.on(output)
 
     onPanelChanged: if (panel) leaving = true
     onFullscreenChanged: if (fullscreen) close()
