@@ -122,30 +122,13 @@ FocusScope {
                 name: "search"
                 color: Dark.textTertiary
             }
-            Label {
-                anchors.left: input.left
-                anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: Kit.Spec.paletteText
-                color: Dark.textTertiary
-                text: "apps, files, settings, actions"
-                visible: input.text === ""
-            }
-            TextInput {
+            QueryInput {
                 id: input
                 anchors.left: glass.right
                 anchors.right: tail.left
                 anchors.margins: Livery.spaceControls
                 anchors.verticalCenter: parent.verticalCenter
-                focus: true
-                clip: true
-                selectByMouse: true
-                color: Dark.textPrimary
-                font.family: Livery.typeBodyPointer.family
-                font.pixelSize: Kit.Spec.paletteText
-                selectionColor: Dark.lineDefault
-                selectedTextColor: Dark.textPrimary
-                cursorDelegate: Caret {}
-                Accessible.name: "apps, files, settings, actions"
+                placeholder: "apps, files, settings, actions"
 
                 // × ÷ − √ as they are typed
                 onTextEdited: {
