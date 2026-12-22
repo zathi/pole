@@ -54,10 +54,8 @@ Singleton {
     readonly property int kerbStripe: 3
     readonly property int kerbMax: 14
     readonly property int kerbStep: 3 // one key press past the end
-    // livery's easing has no bounce
-    readonly property real kerbSpring: 4
-    readonly property real kerbDamping: 0.18
-    readonly property real kerbSettle: 0.05
+    // slung back, not eased or bounced
+    readonly property int kerbSling: 160
 
     // 08, Pill
     readonly property int pillPadding: 9

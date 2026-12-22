@@ -2,17 +2,16 @@ import QtQuick
 import Quickshell.Widgets
 import qs
 
-// You hit a limit. A small striped pill that grows only while something pushes
-// past an end, and springs back on release(). Every slider and scroll end uses
-// this one. On the way back it passes zero: whatever it sits against shortens by
-// recoil, so the end gives a little and settles.
+// You hit a limit. Pushing past an end stretches the bar like elastic, and the
+// stretched part is the kerb, a small striped pill. The further it goes, the
+// harder it pulls. release() slings it back in one go, with no bounce. Every
+// slider and scroll end uses this one.
 Item {
     id: root
 
     property real over: 0 // px pushed past the end
-    readonly property real target: Math.max(0, Math.min(Spec.kerbMax, over))
-    property real reach: target
-    readonly property real recoil: Math.max(0, -reach)
+    // elastic: half the longest kerb after pulling as far as its length
+    property real reach: over > 0 ? Spec.kerbMax * over / (over + Spec.kerbMax) : 0
     property bool pushing: false
 
     // follow a pointer: how far past the end it is
@@ -23,7 +22,7 @@ Item {
 
     // a key press or a wheel notch past the end
     function step(): void {
-        push(target + Spec.kerbStep);
+        push(Math.max(0, over) + Spec.kerbStep);
     }
 
     function release(): void {
@@ -31,15 +30,15 @@ Item {
         over = 0;
     }
 
-    implicitWidth: Math.max(0, reach)
+    implicitWidth: reach
     implicitHeight: Spec.kerbHeight
 
     Behavior on reach {
         enabled: !root.pushing && !Motion.reduced
-        SpringAnimation {
-            spring: Spec.kerbSpring
-            damping: Spec.kerbDamping
-            epsilon: Spec.kerbSettle
+        // a released spring speeds up all the way home, whatever the distance
+        NumberAnimation {
+            duration: Spec.kerbSling
+            easing.type: Easing.InSine
         }
     }
 

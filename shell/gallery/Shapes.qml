@@ -252,7 +252,7 @@ Rectangle {
 
                         Sectors {
                             id: slider
-                            width: root.sliderSample - kerb.recoil
+                            width: root.sliderSample
                             anchors.verticalCenter: parent.verticalCenter
                             value: root.level
                         }
