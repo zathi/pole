@@ -14,8 +14,11 @@ Singleton {
     readonly property bool available: Niri.available
     readonly property string why: Niri.why
 
+    // sessions Pole opened itself, to draw its own previews: nobody is watching
+    property var own: []
+
     // the running streams, as niri sends them, plus { app, live }
-    readonly property var list: Niri.casts.filter(c => c.is_active).map(c => {
+    readonly property var list: Niri.casts.filter(c => c.is_active && !own.includes(c.session_id)).map(c => {
         const app = watcher(c);
         return Object.assign({}, c, { app: name(app), live: !isObs(app) || obs !== "idle" });
     })
