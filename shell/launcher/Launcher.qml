@@ -12,13 +12,13 @@ Scope {
     property string query
     property int cursor
 
-    // Where the launcher opens, decided only here: "island", the island turning into
-    // it, or "dock", over the dock that opened it. The other modes of the shell add
-    // their place in this function.
-    function place(page: string): string {
-        return page === "dock" ? "dock" : "island";
+    // Where the launcher opens, decided only here: "dock", over the dock, on a screen
+    // that has one, whoever opened it; "island", the island turning into it, on one
+    // that has none. The other modes of the shell add their place in this function.
+    function place(page: string, output: string): string {
+        return page === "dock" || Shared.docks?.[output] ? "dock" : "island";
     }
-    readonly property string at: Shared.open === "launcher" ? place(Shared.page) : ""
+    readonly property string at: Shared.open === "launcher" ? place(Shared.page, Shared.output) : ""
 
     // keeps what is copied from the start, not from the first look
     readonly property int copied: Copies.all.length

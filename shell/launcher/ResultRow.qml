@@ -14,6 +14,7 @@ Control {
     property var result
     property string query
     property bool selected: false
+    property bool marked: false // something else draws the mark of the selected one
     property bool near: true // in view, or about to be
     property bool seen: false
     onNearChanged: if (near) seen = true
@@ -53,7 +54,8 @@ Control {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.selected && !root.held ? Dark.bgHover : root.surface("transparent")
+        color: root.marked ? (root.held ? Dark.bgGroup : "transparent")
+            : root.selected && !root.held ? Dark.bgHover : root.surface("transparent")
     }
 
     Item {
