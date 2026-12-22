@@ -1,4 +1,9 @@
-import QtQuick
+            const to = page || "space";
+            if (Shared.open === "island" && Shared.page.split("/")[0] === to)
+                Shared.hide("island");
+            else
+                Shared.show("island", to);
+            return "";import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -43,7 +48,7 @@ Scope {
     IpcHandler {
         target: "island"
 
-        // space, music or calendar; nothing is space
+        // space, music or calendar; nothing is space. The page that is open closes.
         function open(page: string): string {
             const pages = ["space", "music", "calendar"];
             if (page !== "" && !pages.includes(page))
