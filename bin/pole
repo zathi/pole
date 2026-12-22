@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# pole                                 run the shell (reloads when a file changes)
+# pole ipc <target> <call> [args...]   call the running shell
+# pole ipc show                        list targets and their calls
+set -euo pipefail
+
+here="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+
+# Installed layout first, then the repo.
+shell="$here/../share/pole/shell"
+[[ -f "$shell/shell.qml" ]] || shell="$here/../shell"
+shell="$(readlink -f "$shell")"
+
+usage() {
+    cat <<'EOF'
+pole                                 run the shell (reloads when a file changes)
+pole ipc <target> <call> [args...]   call the running shell
+pole ipc show                        list targets and their calls
+EOF
+}
+
+case "${1:-}" in
+    "")
+        exec quickshell --no-duplicate --path "$shell"
+        ;;
+    ipc)
+        shift
+        if [[ "${1:-}" == show && $# -eq 1 ]]; then
+            exec quickshell --path "$shell" ipc show
+        elif [[ $# -ge 2 ]]; then
+            exec quickshell --path "$shell" ipc call "$@"
+        fi
+        usage >&2
+        exit 2
+        ;;
+    -h | --help | help)
+        usage
+        ;;
+    *)
+        echo "pole: unknown command '$1'" >&2
+        usage >&2
+        exit 2
+        ;;
+esac

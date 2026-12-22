@@ -1,0 +1,12 @@
+[Unit]
+Description=Pole, a desktop shell for Niri
+PartOf=graphical-session.target
+Requisite=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=@bindir@/pole
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

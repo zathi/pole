@@ -1,0 +1,36 @@
+{
+  description = "Pole, a desktop shell for Niri";
+
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+  outputs =
+    { self, nixpkgs }:
+    let
+      forAllSystems =
+        f:
+        nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
+          system: f nixpkgs.legacyPackages.${system}
+        );
+    in
+    {
+      packages = forAllSystems (pkgs: {
+        default = pkgs.callPackage ./nix/package.nix { };
+      });
+
+      nixosModules.default = import ./nix/nixos-module.nix self;
+      homeModules.default = ./nix/home-module.nix;
+
+      devShells = forAllSystems (pkgs: {
+        default = pkgs.mkShellNoCC {
+          packages = [
+            pkgs.quickshell
+            pkgs.kdePackages.qtdeclarative # qmllint, qmlformat, qmlls
+            pkgs.shellcheck
+            pkgs.nixfmt
+          ];
+        };
+      });
+
+      formatter = forAllSystems (pkgs: pkgs.nixfmt);
+    };
+}
