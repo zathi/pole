@@ -5,7 +5,7 @@ import qs
 import qs.kit
 import qs.launcher
 
-// The launcher opened from the dock: over it, in the middle of the same screen. It
+// The launcher on a screen with a dock: over it, in the middle. It
 // rises from there, and the field stays put while the results grow upwards.
 Scope {
     id: root
