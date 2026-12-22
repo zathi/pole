@@ -64,6 +64,6 @@ Singleton {
     readonly property int pasteTries: 7 // then it is only on the clipboard
     readonly property int fileLetters: 2
     readonly property int wallpaperLetters: 4 // of the word, to show some
-    readonly property int fileWait: 120
+    readonly property int fileWait: 30 // fd itself takes about 7
     readonly property int filesFound: 200
 }
