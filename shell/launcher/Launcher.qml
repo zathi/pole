@@ -29,6 +29,8 @@ Scope {
         }
     }
 
+    Screenshot {}
+
     // One of the two shapes that grow from the island. As high as what it holds.
     component Grown: Guest {
         id: grown

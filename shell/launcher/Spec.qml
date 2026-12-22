@@ -29,6 +29,21 @@ Singleton {
     readonly property int imageHeight: 40
     readonly property int imageRadius: 6
 
+    // old board 17, D2, screenshot
+    readonly property real shotDims: 0.5
+    readonly property int shotPoint: 8 // at each corner of the frame
+    readonly property int shotSize: 26 // the size stands this much above it
+    readonly property int shotTools: 44
+    readonly property int shotPadding: 6
+    readonly property int shotEdge: 16
+    // ours: the board draws no window list, and says nothing of keys or waits
+    readonly property int shotList: 420
+    readonly property int shotReach: 12 // around a corner, to take it
+    readonly property int shotLeast: 8
+    readonly property int shotStep: 10
+    readonly property list<int> shotDelays: [0, 3, 10]
+    readonly property int shotClear: 100 // for our own shapes to leave the screen
+
     // ours: how much is shown and when looking for files starts
     readonly property int perGroup: 5
     readonly property int recents: 5
