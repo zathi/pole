@@ -22,6 +22,8 @@ Scope {
 
     // keeps what is copied from the start, not from the first look
     readonly property int copied: Copies.all.length
+    // and has the small wallpapers before they are looked for
+    readonly property bool shrunk: Thumbs.idle
 
     IpcHandler {
         target: "launcher"

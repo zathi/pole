@@ -15,10 +15,6 @@ Control {
     property string query
     property bool selected: false
     property bool marked: false // something else draws the mark of the selected one
-    property bool near: true // in view, or about to be
-    property bool seen: false
-    onNearChanged: if (near) seen = true
-    Component.onCompleted: if (near) seen = true
     property string number // its key while ctrl is down, or ""
     readonly property bool armed: hold.item?.armed ?? false
 
@@ -65,10 +61,9 @@ Control {
         width: root.result.picture ? Spec.imageWidth : Spec.icon
         height: root.result.picture ? Spec.imageHeight : Spec.icon
 
-        // they are large, and there can be many: read only once in view
         Loader {
             anchors.fill: parent
-            active: root.result.picture !== undefined && root.seen
+            active: root.result.picture !== undefined
             sourceComponent: ClippingRectangle {
                 radius: Spec.imageRadius
                 color: Dark.bgGroup
@@ -78,7 +73,7 @@ Control {
                     asynchronous: true
                     fillMode: Image.PreserveAspectCrop
                     sourceSize.width: 2 * Spec.imageWidth
-                    source: "file://" + root.result.picture.split("/").map(encodeURIComponent).join("/")
+                    source: Thumbs.of(root.result.picture)
                 }
             }
         }

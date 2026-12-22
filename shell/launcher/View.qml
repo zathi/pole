@@ -63,7 +63,7 @@ FocusScope {
         scroll.start();
     }
     function row(): var {
-        return pin < 0 ? rows.itemAt(current)?.row ?? null : null;
+        return pin < 0 ? rows.itemAt(current)?.row.item ?? null : null;
     }
     // the pinned apps are one line, before the first result and after the last
     function move(by: int): void {
@@ -411,20 +411,34 @@ FocusScope {
                             text: slot.modelData.group
                             visible: text !== "" && text !== root.results[slot.index - 1]?.group
                         }
-                        ResultRow {
+                        // there can be many: each is made once it is near the view. Before
+                        // the slots are laid out, none can be higher than this
+                        Loader {
                             id: row
+
+                            readonly property real above: Math.max(slot.y, slot.index * (Kit.Spec.paletteRow + Kit.Spec.menuGap))
+                            readonly property bool near: selected
+                                || above + slot.height > list.contentY - list.height / 2 && above < list.contentY + 1.5 * list.height
+                            readonly property bool selected: root.pin < 0 && slot.index === root.current
+
                             width: parent.width
-                            focusItem: input
-                            result: slot.modelData
-                            query: slot.modelData.picture ? root.words.replace(/^wallpapers?\s*/i, "") : root.words
-                            near: slot.y + slot.height > list.contentY - list.height && slot.y < list.contentY + 2 * list.height
-                            marked: true
-                            selected: root.pin < 0 && slot.index === root.current
-                            onSelectedChanged: if (selected) root.marked = this
-                            Component.onCompleted: if (selected) root.marked = this
-                            number: root.ctrl && slot.number <= Spec.numbered ? String(slot.number) : ""
-                            onClicked: root.use(slot.index)
-                            onConfirmed: { root.done(); result.run(); }
+                            height: slot.modelData.picture ? Spec.imageRow : Kit.Spec.paletteRow
+                            onNearChanged: if (near) active = true
+                            onSelectedChanged: if (selected) root.marked = item
+                            active: false
+                            Component.onCompleted: if (near) active = true
+
+                            sourceComponent: ResultRow {
+                                focusItem: input
+                                result: slot.modelData
+                                query: slot.modelData.picture ? root.words.replace(/^wallpapers?\s*/i, "") : root.words
+                                marked: true
+                                selected: row.selected
+                                Component.onCompleted: if (selected) root.marked = this
+                                number: root.ctrl && slot.number <= Spec.numbered ? String(slot.number) : ""
+                                onClicked: root.use(slot.index)
+                                onConfirmed: { root.done(); result.run(); }
+                            }
                         }
 
                         SequentialAnimation {
