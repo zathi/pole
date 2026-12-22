@@ -27,9 +27,9 @@ Singleton {
         property var owners: ({})
         property bool ready: false
 
-        Process {
+        Tied {
             id: list
-            command: ["busctl", "--" + watch.bus, "--json=short", "list"]
+            program: ["busctl", "--" + watch.bus, "--json=short", "list"]
             running: true
             stdout: StdioCollector {
                 onStreamFinished: {
@@ -43,8 +43,8 @@ Singleton {
                 }
             }
         }
-        Process {
-            command: ["dbus-monitor", watch.bus === "system" ? "--system" : "--session"].concat(
+        Tied {
+            program: ["dbus-monitor", watch.bus === "system" ? "--system" : "--session"].concat(
                 watch.names.map(name => "type='signal',sender='org.freedesktop.DBus',"
                     + `member='NameOwnerChanged',arg0='${name}'`))
             running: true
