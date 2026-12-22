@@ -9,7 +9,7 @@ Singleton {
     property SystemTrayItem item: null
     property string app // the key of a dock app
     property string output
-    property real at // the right edge of a background app, the middle of a dock app, in screen px
+    property real at // the right edge of a background app, the middle of a dock app, from the left of its screen
     readonly property bool open: item !== null || app !== ""
 
     function ask(tray: SystemTrayItem, screen: string, x: real): void {

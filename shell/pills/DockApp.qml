@@ -54,7 +54,7 @@ Item {
         onClicked: event => {
             Modality.keys = false;
             if (event.button === Qt.RightButton)
-                Over.askApp(root.app?.key ?? "", root.output, root.mapToGlobal(root.width / 2, 0).x);
+                Over.askApp(root.app?.key ?? "", root.output, root.mapToItem(null, root.width / 2, 0).x);
             else
                 Apps.press(root.app?.key ?? "");
         }
