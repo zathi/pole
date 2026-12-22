@@ -39,7 +39,7 @@ Singleton {
     readonly property real edgeLight: 0.22
     readonly property int edgeReach: 60 // ours: how far along the outline the light goes
     readonly property int still: 4 // moving less than this
-    readonly property int stillFor: 100 // for this long is stopped
+    readonly property int stillFor: 1000 // before the wait starts
     readonly property int dwell: 300
     readonly property int traceLine: 1
 
