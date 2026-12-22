@@ -70,6 +70,10 @@ Singleton {
         onTriggered: root.started = true
     }
 
+    // Screens with a dock, by name: true also while it hides itself. Written by the
+    // dock; the launcher opens over it.
+    property var docks: ({})
+
     // Pole's own recording: Date.now() when it started, or 0. Written by the
     // launcher, which also stops it when asked. niri does not see a recording of a
     // region or of a screen, so Casts.live is false in those.
