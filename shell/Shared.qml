@@ -65,7 +65,7 @@ Singleton {
     // Written by the island. Nothing waits longer than the start may take.
     property bool started: false
     Timer {
-        interval: 6000
+        interval: 7000
         running: !root.started
         onTriggered: root.started = true
     }
