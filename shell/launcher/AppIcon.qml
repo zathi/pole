@@ -29,7 +29,7 @@ Item {
     Icon {
         anchors.centerIn: parent
         name: "window"
-        color: Livery.textSecondary
+        color: Dark.textSecondary
         visible: image.source.toString() === "" || image.status === Image.Error
     }
 }

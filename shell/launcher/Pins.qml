@@ -55,7 +55,7 @@ Column {
                 Rectangle {
                     anchors.fill: parent
                     radius: pin.radius
-                    color: pin.surface(Livery.bgGroup)
+                    color: pin.surface(Dark.bgGroup)
                 }
                 Column {
                     anchors.centerIn: parent

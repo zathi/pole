@@ -98,13 +98,13 @@ FocusScope {
                 x: Livery.spacePanel
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                color: Livery.textTertiary
+                color: Dark.textTertiary
             }
             Label {
                 anchors.left: input.left
                 anchors.verticalCenter: parent.verticalCenter
                 font.pixelSize: Kit.Spec.paletteText
-                color: Livery.textTertiary
+                color: Dark.textTertiary
                 text: "apps, files, settings, actions"
                 visible: input.text === ""
             }
@@ -117,11 +117,11 @@ FocusScope {
                 focus: true
                 clip: true
                 selectByMouse: true
-                color: Livery.textPrimary
+                color: Dark.textPrimary
                 font.family: Livery.typeBodyPointer.family
                 font.pixelSize: Kit.Spec.paletteText
-                selectionColor: Livery.lineDefault
-                selectedTextColor: Livery.textPrimary
+                selectionColor: Dark.lineDefault
+                selectedTextColor: Dark.textPrimary
                 cursorDelegate: Caret {}
                 Accessible.name: "apps, files, settings, actions"
 
@@ -185,7 +185,7 @@ FocusScope {
         Rectangle {
             width: parent.width
             height: Kit.Spec.line
-            color: Livery.lineSubtle
+            color: Dark.lineSubtle
         }
 
         ScrollArea {
@@ -213,7 +213,7 @@ FocusScope {
                 Label {
                     x: Kit.Spec.menuItemPadding
                     height: Kit.Spec.paletteRow
-                    color: Livery.textBody
+                    color: Dark.textBody
                     text: root.sign === "/" && !Files.available ? Files.why
                         : root.sign === "@" && root.words === "" ? "no open windows"
                         : root.sign === "/" && root.words.length < Spec.fileLetters ? "type the name of a file"
@@ -267,7 +267,7 @@ FocusScope {
         Rectangle {
             width: parent.width
             height: Kit.Spec.line
-            color: Livery.lineSubtle
+            color: Dark.lineSubtle
         }
         Item {
             width: parent.width
@@ -278,7 +278,7 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 type: Livery.typeLabelPointer
                 font.letterSpacing: 0
-                color: Livery.textTertiary
+                color: Dark.textTertiary
                 text: root.nothing ? "no results" : root.results.length === 1 ? "1 result" : `${root.results.length} results`
                 visible: root.query.trim() !== ""
             }
