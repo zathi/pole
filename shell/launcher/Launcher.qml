@@ -4,7 +4,7 @@ import Quickshell.Io
 import qs
 import qs.launcher
 
-// The launcher, the clipboard and the screenshot.
+// The launcher, the clipboard, the screenshot and the recording.
 Scope {
     id: root
 

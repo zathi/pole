@@ -7,7 +7,7 @@ import qs.kit
 import qs.services
 import qs.launcher
 
-// A picture of a region, a window or a screen. A region and a screen are cut from
+// A picture or a recording of a region, a window or a screen. A region and a screen are cut from
 // a still of the screen; a window is taken by niri, which has it whole even when
 // it is out of view.
 // The stills come from grim. Quickshell can copy a screen too, but it asks niri
@@ -19,6 +19,9 @@ Scope {
     readonly property var modes: ["region", "window", "screen"]
     property string stage // "", then looking, picking, waiting, taking
     property string mode: "region"
+    property bool video: false
+    property bool sound: false // what the computer plays, in the recording
+    readonly property Recorder recorder: recorder
     property string output
     property rect region // on that screen; the next picture starts from the last one
     property int delay: 0
@@ -31,16 +34,25 @@ Scope {
 
     property var windows: []
     property int window: 0
-    readonly property string whyNoWindows: !Niri.available ? Niri.why : windows.length === 0 ? "no windows open" : ""
-    readonly property bool ready: mode === "window" ? whyNoWindows === "" : sees
+    // of a recording the system asks it
+    readonly property var listed: video ? [] : windows
+    readonly property string whyNoWindows: video ? "the system asks which window" : !Niri.available ? Niri.why : windows.length === 0 ? "no windows open" : ""
+    readonly property bool ready: video ? recorder.found : mode === "window" ? whyNoWindows === "" : sees
 
     readonly property string opened: Shared.open
     property string before // what was open until then
     onOpenedChanged: {
-        if (opened === "screenshot")
+        const ours = opened === "screenshot" || opened === "record";
+        if (ours)
+            video = opened === "record";
+        if (video && ours && recorder.on) { // the same key ends it
+            recorder.stop();
+            Qt.callLater(close);
+        } else if (ours && stage === "") {
             open();
-        else if (stage !== "")
+        } else if (!ours && stage !== "") {
             leave();
+        }
         before = opened;
     }
     Component.onCompleted: Shared.offer("screenshot")
@@ -63,6 +75,7 @@ Scope {
     }
     function close(): void {
         Shared.hide("screenshot");
+        Shared.hide("record");
     }
     function leave(): void {
         stage = "";
@@ -94,13 +107,20 @@ Scope {
     }
 
     function start(to: string): void {
-        if (!ready || stage !== "picking")
+        if (!ready || stage !== "picking" || (video && to === "copy"))
             return;
+        if (video && recorder.on) {
+            recorder.stop();
+            close();
+            return;
+        }
         then = to;
         problem = "";
         if (delay > 0) {
             left = delay;
             stage = "waiting";
+        } else if (video) {
+            record();
         } else if (mode === "window") {
             takeWindow();
         } else {
@@ -124,6 +144,12 @@ Scope {
                 Paster.copyImage(path);
         });
     }
+    function record(): void {
+        const screen = Quickshell.screens.find(s => s.name === output);
+        const r = mode === "screen" ? Qt.rect(0, 0, screen.width, screen.height) : region;
+        close();
+        recorder.start(mode === "window" ? "window" : Qt.rect(screen.x + r.x, screen.y + r.y, r.width, r.height), sound);
+    }
     function takeWindow(): void {
         const id = windows[window].window.id, saves = then === "save", path = saves ? newPath() : null;
         close();
@@ -140,6 +166,14 @@ Scope {
     readonly property string passing: Quickshell.env("XDG_RUNTIME_DIR") + "/pole"
     function newPath(): string {
         return `${pictures}/screenshot_${Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss")}.png`;
+    }
+
+    Recorder {
+        id: recorder
+        onFailed: why => {
+            Shared.show("record", "");
+            root.problem = why;
+        }
     }
 
     Process {
@@ -188,7 +222,9 @@ Scope {
         interval: Spec.shotClear
         running: root.stage === "waiting" && root.left === 0
         onTriggered: {
-            if (root.mode === "window")
+            if (root.video)
+                root.record();
+            else if (root.mode === "window")
                 root.takeWindow();
             else
                 root.look("taking");
@@ -211,6 +247,9 @@ Scope {
 
         function run(): void {
             Shared.toggle("screenshot");
+        }
+        function record(): void {
+            Shared.toggle("record");
         }
     }
 }

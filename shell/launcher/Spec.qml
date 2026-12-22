@@ -50,6 +50,9 @@ Singleton {
     readonly property list<int> shotDelays: [0, 3, 10]
     readonly property int shotClear: 100 // for our own shapes to leave the screen
 
+    // ours: a recorder told to stop before it began
+    readonly property int recordStuck: 2000
+
     // ours: how much is shown and when looking for files starts
     readonly property int perGroup: 5
     readonly property int recents: 5
