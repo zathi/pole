@@ -14,6 +14,7 @@ Control {
     property string target // "screen DP-3" or "window 12"
     property bool live: true
     property bool selected: false
+    property bool ringedInside: false // it has the keyboard
     property real tall
     property string icon
     property string glyph
@@ -75,6 +76,14 @@ Control {
         border.width: Spec.pictureLine
         border.color: Dark.signalSelect
         visible: root.selected
+    }
+    Item {
+        anchors.fill: frame
+
+        FocusRing {
+            on: root.ringedInside
+            around: frame.radius
+        }
     }
     Column {
         id: words

@@ -170,7 +170,8 @@ FocusScope {
                             detail: monitor ? `${Math.round(monitor.width * monitor.devicePixelRatio)} × ${Math.round(monitor.height * monitor.devicePixelRatio)} · ${holds} ${holds === 1 ? "window" : "windows"}`
                                 : place ? `workspace ${place.name || place.idx}` : ""
                             focusItem: grid
-                            focused: grid.ringed && index === grid.index
+                            focused: false // its own ring is around the picture alone
+                            ringedInside: grid.ringed && index === grid.index
                             selected: root.windowed ? window?.id === root.win : of === root.screen
                             onClicked: grid.pick(index)
                         }

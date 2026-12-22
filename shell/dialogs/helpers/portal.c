@@ -350,6 +350,14 @@ static const sd_bus_vtable portal_vtable[] = {
 	SD_BUS_VTABLE_END,
 };
 
+// niri keeps a stream until it is told to stop, whoever asked
+static int on_signal(sd_event_source *source, const struct signalfd_siginfo *info, void *data) {
+	(void)source, (void)info, (void)data;
+	while (sessions)
+		drop(sessions);
+	return sd_event_exit(loop, 0); // which sends what is waiting
+}
+
 int main(void) {
 	sigset_t signals;
 	int r;
@@ -364,12 +372,9 @@ int main(void) {
 		fprintf(stderr, "pole-portal: %s\n", strerror(-r));
 		return 1;
 	}
-	sd_event_add_signal(loop, NULL, SIGTERM, NULL, NULL);
-	sd_event_add_signal(loop, NULL, SIGINT, NULL, NULL);
+	sd_event_add_signal(loop, NULL, SIGTERM, on_signal, NULL);
+	sd_event_add_signal(loop, NULL, SIGINT, on_signal, NULL);
 	r = sd_event_loop(loop);
-	// niri keeps a stream until it is told to stop, whoever asked
-	while (sessions)
-		drop(sessions);
 	sd_bus_flush_close_unref(bus);
 	return r < 0;
 }
