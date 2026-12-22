@@ -49,7 +49,7 @@ PanelWindow {
     readonly property bool resting: shown === restView && !change.running
     readonly property bool catching: guest !== null || replying || full
 
-    onFullChanged: if (!full) soft = hover.moved = false // a pointer left there does not open it again
+    onFullChanged: if (!full) soft = false
     function openFull(page: string, byPointer: bool): void {
         soft = byPointer;
         Shared.page = page;
@@ -57,9 +57,12 @@ PanelWindow {
         Shared.open = "island";
     }
 
-    onWantedKeyChanged: change.restart()
-    // a pointer left where a moment was is not waiting for the island
-    onOwnerChanged: if (!owner) hover.moved = false
+    onWantedKeyChanged: {
+        // whatever just closed, a pointer left there is not waiting for the island
+        if (wanted === restView)
+            hover.moved = false;
+        change.restart();
+    }
 
     View { id: restView; key: "rest" }
     View {
@@ -290,16 +293,17 @@ PanelWindow {
 
             readonly property point at: point.position
             property bool moved: false
-            onAtChanged: follow()
-            // coming back is a move, even to the same place
-            onHoveredChanged: {
-                if (hovered)
-                    follow();
-                else
-                    root.still = Qt.point(-all.width, -all.height);
-                moved = moved && hovered;
-            }
-            function follow(): void {
+            // Where it appears is only a start: it may have been there all along,
+            // under a surface that closed. A move from there counts. Qt says that it
+            // is over before it says where, so the first place that comes is the start.
+            property bool placed: false
+            onHoveredChanged: moved = placed = false
+            onAtChanged: {
+                if (!placed) {
+                    placed = hovered;
+                    root.still = at;
+                    return;
+                }
                 if (Math.hypot(at.x - root.still.x, at.y - root.still.y) < Spec.still * root.k)
                     return;
                 moved = true;
