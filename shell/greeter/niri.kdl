@@ -1,0 +1,9 @@
+// The niri that shows the login. greetd starts it through start.sh.
+// The keyboard, and anything else of this computer:
+include "/etc/pole-greeter/niri.kdl" optional=true
+
+spawn-sh-at-startup "exec bash \"$POLE_GREETER\" shell"
+hotkey-overlay { skip-at-startup; }
+layout { background-color "#0B0B0C"; }
+cursor { hide-after-inactive-ms 3000; }
+binds {} // no way out but signing in
