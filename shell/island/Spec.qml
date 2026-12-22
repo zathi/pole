@@ -15,7 +15,7 @@ Singleton {
     readonly property int settle: 600 // after the windows stop, before it changes shape
 
     // Sizes: at rest the width of a notch includes its ears
-    readonly property int restWidth: 200
+    readonly property int restWidth: 130 // shorter than the board
     readonly property int restHeight: 36
     readonly property int restRadius: 18
     readonly property int glanceWidth: 280
@@ -118,6 +118,7 @@ Singleton {
     readonly property real paused: 0.5 // ours
     readonly property int pausedFor: 600000
     readonly property int levelEvery: 100 // ours: the bars follow the sound ten times a second
+    readonly property int recordingWidth: 200
     readonly property int recordingHold: 3000
     readonly property int castSettle: 1000 // ours: how long a stream may outlive our recording
 
