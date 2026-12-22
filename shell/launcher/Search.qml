@@ -12,7 +12,7 @@ Singleton {
     id: root
 
     readonly property var prefixes: ["=", ">", "/", "@"]
-    readonly property var images: Shared.wallpapers ?? [] // none until something shows them
+    readonly property var images: Shared.wallpapers
 
     function prefix(query: string): string {
         return prefixes.includes(query[0]) ? query[0] : "";

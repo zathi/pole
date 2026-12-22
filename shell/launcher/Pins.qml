@@ -4,12 +4,18 @@ import qs.kit
 import qs.kit as Kit
 import qs.launcher
 
-// The pinned apps, on ctrl 1 to 5.
+// The pinned apps, on ctrl 1 to 5. The plates under them are the view's, so the
+// highlight can slide between a plate and its icon.
 Column {
     id: root
 
     property bool numbers: false // ctrl is down
     property Item focusItem
+    readonly property alias row: row
+
+    function itemAt(i: int): Item {
+        return pins.itemAt(i);
+    }
 
     signal chosen(var app)
 
@@ -32,9 +38,11 @@ Column {
         }
     }
     Row {
+        id: row
         spacing: Spec.pinGap
 
         Repeater {
+            id: pins
             model: Apps.pinned
 
             Control {
@@ -55,7 +63,8 @@ Column {
                 Rectangle {
                     anchors.fill: parent
                     radius: pin.radius
-                    color: pin.surface(Dark.bgGroup)
+                    color: Dark.bgGroup
+                    visible: pin.held
                 }
                 Column {
                     anchors.centerIn: parent

@@ -13,6 +13,7 @@ FocusScope {
     property alias query: input.text
     property alias cursor: input.cursorPosition
     property string picked // the selected result's key; "" is the first
+    property int pin: -1 // the selected pinned app, or -1
     property bool ctrl: false
     property bool low: false // over the dock: the results on top, the field under them
     property bool arriving: true // the rows come in after the island has its size
@@ -22,7 +23,8 @@ FocusScope {
     readonly property bool pinning: query.trim() === "" && Apps.pinned.length > 0
     readonly property var results: Search.results(query)
     readonly property int current: Math.max(0, results.findIndex(r => r.key === picked))
-    readonly property var result: results[current] ?? null
+    readonly property var result: pin >= 0 ? pinned : results[current] ?? null
+    readonly property var pinned: pin >= 0 && Apps.pinned[pin] ? Search.appResult(Apps.pinned[pin]) : null
     readonly property int offset: pinning ? Apps.pinned.length : 0
     readonly property bool summing: sign === "="
     property int back: -1 // which past sum is on show
@@ -30,25 +32,85 @@ FocusScope {
 
     readonly property bool grouped: results.some(r => r.group !== results[0].group)
 
+    property Item marked // the selected result's row
+
     signal done // something was opened: close, and start clean next time
 
     function pick(i: int): void {
+        select(i);
+        // the first shows what is above it, and the last what is below
+        const slot = rows.itemAt(i), top = i === 0 && !pinning ? 0 : body.y + slot.y;
+        reveal(top, i === results.length - 1 ? list.contentHeight : body.y + slot.y + slot.height);
+    }
+    function pickPin(i: int): void {
+        mark.gliding = true;
+        pin = Math.max(0, Math.min(Apps.pinned.length - 1, i));
+        reveal(0, 0);
+    }
+    function select(i: int): void {
+        mark.gliding = true;
+        pin = -1;
         picked = results[i].key;
-        list.show(rows.itemAt(i));
+    }
+    // each step from where the last one was going
+    function reveal(top: real, bottom: real): void {
+        const from = scroll.running ? scroll.to : list.contentY;
+        const to = Math.max(0, top < from ? top : Math.max(from, bottom - list.height));
+        if (to === from)
+            return;
+        scroll.stop();
+        scroll.to = to;
+        scroll.start();
     }
     function row(): var {
-        return rows.itemAt(current)?.row ?? null;
+        return pin < 0 ? rows.itemAt(current)?.row ?? null : null;
     }
+    // the pinned apps are one line, before the first result and after the last
     function move(by: int): void {
-        if (results.length > 0)
-            pick((current + by + results.length) % results.length);
+        const last = results.length - 1;
+        if (pin >= 0) {
+            if (last >= 0)
+                pick(by > 0 ? 0 : last);
+        } else if (pinning && (last < 0 || current + by < 0 || current + by > last)) {
+            pickPin(0);
+        } else if (last >= 0) {
+            pick((current + by + last + 1) % (last + 1));
+        }
+    }
+    // the item under the pointer, once the pointer itself moves: not when the list
+    // moves under it, nor where it already was when this opened
+    function point(at: point): void {
+        const p = list.contentItem.mapFromItem(list, at.x, at.y);
+        if (pinning) {
+            const x = p.x - body.x - pins.x - pins.row.x, y = p.y - body.y - pins.y - pins.row.y;
+            const plate = y >= 0 && y < pins.row.height ? pins.row.childAt(x, y) : null;
+            for (let i = 0; plate && i < Apps.pinned.length; i++) {
+                if (pins.itemAt(i) === plate && pin !== i) {
+                    mark.gliding = true;
+                    pin = i;
+                }
+            }
+            if (plate)
+                return;
+        }
+        const slot = body.childAt(p.x - body.x, p.y - body.y);
+        if (slot?.row && slot.index !== undefined && p.y - body.y >= slot.y + slot.row.y && (pin >= 0 || slot.index !== current))
+            select(slot.index);
     }
     // to the first row of the next group, or of the one before
     function jump(by: int): void {
+        if (pin >= 0) {
+            move(by);
+            return;
+        }
         const firsts = results.map((r, i) => i).filter(i => i === 0 || results[i].group !== results[i - 1].group);
+        const at = firsts.filter(i => i <= current).length - 1;
+        if (pinning && (at + by < 0 || at + by >= firsts.length)) {
+            pickPin(0);
+            return;
+        }
         if (firsts.length === 0)
             return;
-        const at = firsts.filter(i => i <= current).length - 1;
         pick(firsts[(at + by + firsts.length) % firsts.length]);
     }
     function remember(key: string): void {
@@ -96,7 +158,9 @@ FocusScope {
 
     focus: true
     implicitHeight: column.implicitHeight
-    onQueryChanged: { picked = ""; back = -1; }
+    onQueryChanged: { picked = ""; pin = -1; back = -1; }
+    onPinningChanged: if (!pinning) pin = -1
+    onResultsChanged: mark.gliding = false
 
     Binding {
         target: Files
@@ -182,6 +246,8 @@ FocusScope {
                         root.open(root.result);
                     } else if (ctrl && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
                         root.openNumber(event.key - Qt.Key_0);
+                    } else if (!ctrl && root.pin >= 0 && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+                        root.pickPin(root.pin + (event.key === Qt.Key_Right ? 1 : -1));
                     } else if (!ctrl && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
                         event.accepted = root.row()?.turn(event.key === Qt.Key_Right, shift) ?? false;
                     } else {
@@ -253,6 +319,45 @@ FocusScope {
                 + (root.pinning ? pins.height : 0) + Kit.Spec.menuVisible * (Kit.Spec.paletteRow + Kit.Spec.menuGap))
             // nothing pinned and nothing recent: only the field and its keys
             contentHeight: body.implicitHeight > 0 ? body.implicitHeight + 2 * Kit.Spec.menuPadding : 0
+            onMovementStarted: scroll.stop()
+
+            Glide {
+                id: scroll
+                target: list
+                property: "contentY"
+            }
+            HoverHandler {
+                property point last: Qt.point(-1, -1)
+                target: null
+                onPointChanged: {
+                    const now = point.scenePosition;
+                    const moved = last.x >= 0 && (now.x !== last.x || now.y !== last.y);
+                    last = Qt.point(now.x, now.y);
+                    if (hovered && moved)
+                        root.point(list.mapFromItem(null, now.x, now.y));
+                }
+            }
+
+            // under everything: the plates of the pinned apps, then the highlight
+            Repeater {
+                model: root.pinning ? Apps.pinned.length : 0
+
+                Rectangle {
+                    required property int index
+                    x: body.x + pins.x + pins.row.x + index * (width + Spec.pinGap)
+                    y: body.y + pins.y + pins.row.y
+                    width: (pins.width - (Spec.pins - 1) * Spec.pinGap) / Spec.pins
+                    height: Spec.pinHeight
+                    radius: Spec.pinRadius
+                    color: Dark.bgGroup
+                }
+            }
+            Highlight {
+                id: mark
+                within: list.contentItem
+                target: root.pin >= 0 ? pins.itemAt(root.pin) : root.marked
+                visible: root.result !== null && !root.summing
+            }
 
             Column {
                 id: body
@@ -313,7 +418,10 @@ FocusScope {
                             result: slot.modelData
                             query: slot.modelData.picture ? root.words.replace(/^wallpapers?\s*/i, "") : root.words
                             near: slot.y + slot.height > list.contentY - list.height && slot.y < list.contentY + 2 * list.height
-                            selected: slot.index === root.current
+                            marked: true
+                            selected: root.pin < 0 && slot.index === root.current
+                            onSelectedChanged: if (selected) root.marked = this
+                            Component.onCompleted: if (selected) root.marked = this
                             number: root.ctrl && slot.number <= Spec.numbered ? String(slot.number) : ""
                             onClicked: root.use(slot.index)
                             onConfirmed: { root.done(); result.run(); }
