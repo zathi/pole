@@ -76,6 +76,12 @@ Singleton {
     property real recording: 0
     signal stopRecording()
 
+    // The images there are, by name, and the one on the screen, or "": full paths,
+    // written by the wallpaper. Whoever offers them asks for one here.
+    property list<string> wallpapers
+    property string wallpaper
+    signal setWallpaper(string path)
+
     // something you waited for is ready: the island shows the chequer once
     signal finished(string text)
 }
