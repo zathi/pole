@@ -7,7 +7,9 @@
   dbus,
   fd,
   gnused,
+  gpu-screen-recorder,
   grim,
+  kdePackages,
   quickshell,
   systemd,
   util-linux,
@@ -61,7 +63,11 @@ stdenvNoCC.mkDerivation {
         wtype
         xdg-utils
       ]
-    }
+    } --suffix PATH : ${lib.makeBinPath [ gpu-screen-recorder ]} \
+      --prefix NIXPKGS_QT6_QML_IMPORT_PATH : ${kdePackages.kpipewire}/lib/qt-6/qml
+    # The recorder comes last: it has to match the helper NixOS installs with it
+    # (programs.gpu-screen-recorder), so the system's own wins where there is one.
+    # kpipewire: org.kde.pipewire draws a window's stream in the dock's previews.
 
     install -Dm644 share/systemd/pole.service $out/lib/systemd/user/pole.service
     substituteInPlace $out/lib/systemd/user/pole.service --replace-fail @bindir@ $out/bin
