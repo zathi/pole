@@ -91,7 +91,7 @@ PanelWindow {
         width: Spec.openWidth
         height: Spec.openHeight
         radius: Spec.openRadius
-        flag: "ask"
+        flag: Notes.critical(root.moment) ? "critical" : "ask"
         content: NoteView {
             note: root.moment?.kind === "notification" ? root.moment.what : null
             replying: root.replying
@@ -419,7 +419,7 @@ PanelWindow {
                 Behavior on gone { NumberAnimation { duration: Motion.ms(Spec.hideFor) } }
                 saver: Power.profile === "power saver" && root.shown === restView
                 flag: root.shown.flag
-                alarm: root.owner?.kind === "critical"
+                alarm: Notes.critical(root.owner)
                 passing: leaning
                 trace: Motion.reduced ? 0 : root.trace
                 near: Qt.point(Math.max(0, Math.min(width, hover.px)), Math.max(0, Math.min(height, hover.py)))

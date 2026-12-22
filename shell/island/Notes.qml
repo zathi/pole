@@ -22,6 +22,12 @@ Singleton {
         return note?.actions.find(a => a.identifier === "default") ?? null;
     }
 
+    // a moment of the critical kind, or a notification its app calls critical: both red
+    function critical(moment: var): bool {
+        return moment?.kind === "critical"
+            || (moment?.kind === "notification" && moment.what?.urgency === NotificationUrgency.Critical);
+    }
+
     // one line of plain words, whatever the app sent
     function plain(text: string): string {
         return text.replace(/<br\s*\/?>/gi, " ").replace(/<\/?[a-z][^>]*>/gi, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
