@@ -36,8 +36,8 @@ Singleton {
         return true;
     }
 
-    Process {
-        command: ["ls", root.folder]
+    Tied {
+        program: ["ls", root.folder]
         running: true
         stdout: StdioCollector {
             onStreamFinished: root.device = text.trim().split("\n")[0]
@@ -56,8 +56,8 @@ Singleton {
         printErrors: false
     }
     // files in /sys do not announce changes, udev does
-    Process {
-        command: ["udevadm", "monitor", "--udev", "--subsystem-match=backlight"]
+    Tied {
+        program: ["udevadm", "monitor", "--udev", "--subsystem-match=backlight"]
         running: root.device !== ""
         stdout: SplitParser {
             onRead: now.reload()

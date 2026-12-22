@@ -62,9 +62,9 @@ Singleton {
         + "/obs-studio/logs"
 
     // OBS starts a log each time it opens
-    Process {
+    Tied {
         id: newest
-        command: ["ls", "-t", root.logs]
+        program: ["ls", "-t", root.logs]
         stdout: StdioCollector {
             onStreamFinished: {
                 const file = text.split("\n")[0];
@@ -72,12 +72,12 @@ Singleton {
                     root.logLost = true;
                     return;
                 }
-                tail.command = ["tail", "-n", "+1", "-f", `${root.logs}/${file}`];
+                tail.program = ["tail", "-n", "+1", "-f", `${root.logs}/${file}`];
                 tail.running = root.obsWatches;
             }
         }
     }
-    Process {
+    Tied {
         id: tail
         stdout: SplitParser {
             onRead: line => root.read(line)
