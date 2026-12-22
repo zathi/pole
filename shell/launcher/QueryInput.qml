@@ -1,0 +1,30 @@
+import QtQuick
+import qs
+import qs.kit
+import qs.kit as Kit
+
+// What is typed in the launcher or in the clipboard, with its hint while empty.
+TextInput {
+    id: root
+
+    property string placeholder
+
+    focus: true
+    clip: true
+    selectByMouse: true
+    color: Dark.textPrimary
+    font.family: Livery.typeBodyPointer.family
+    font.pixelSize: Kit.Spec.paletteText
+    selectionColor: Dark.lineDefault
+    selectedTextColor: Dark.textPrimary
+    cursorDelegate: Caret {}
+    Accessible.name: placeholder
+
+    Label {
+        anchors.verticalCenter: parent.verticalCenter
+        font.pixelSize: root.font.pixelSize
+        color: Dark.textTertiary
+        text: root.placeholder
+        visible: root.text === ""
+    }
+}

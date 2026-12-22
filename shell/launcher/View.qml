@@ -1,0 +1,375 @@
+import QtQuick
+import qs
+import qs.kit
+import qs.kit as Kit
+import qs.launcher
+import "calc.js" as Calc
+
+// What the island shows while it is the launcher.
+FocusScope {
+    id: root
+
+    property alias query: input.text
+    property alias cursor: input.cursorPosition
+    property string picked // the selected result's key; "" is the first
+    property bool ctrl: false
+    property bool arriving: true // the rows come in after the island has its size
+
+    readonly property string sign: Search.prefix(query)
+    readonly property string words: Search.words(query)
+    readonly property bool pinning: query.trim() === "" && Apps.pinned.length > 0
+    readonly property var results: Search.results(query)
+    readonly property int current: Math.max(0, results.findIndex(r => r.key === picked))
+    readonly property var result: results[current] ?? null
+    readonly property int offset: pinning ? Apps.pinned.length : 0
+    readonly property bool summing: sign === "="
+    property int back: -1 // which past sum is on show
+    readonly property bool nothing: results.length === 0 || results[0].key === "web"
+
+    readonly property bool grouped: results.some(r => r.group !== results[0].group)
+
+    signal done // something was opened: close, and start clean next time
+
+    function pick(i: int): void {
+        picked = results[i].key;
+        list.show(rows.itemAt(i));
+    }
+    function row(): var {
+        return rows.itemAt(current)?.row ?? null;
+    }
+    function move(by: int): void {
+        if (results.length > 0)
+            pick((current + by + results.length) % results.length);
+    }
+    // to the first row of the next group, or of the one before
+    function jump(by: int): void {
+        const firsts = results.map((r, i) => i).filter(i => i === 0 || results[i].group !== results[i - 1].group);
+        if (firsts.length === 0)
+            return;
+        const at = firsts.filter(i => i <= current).length - 1;
+        pick(firsts[(at + by + firsts.length) % firsts.length]);
+    }
+    function remember(key: string): void {
+        if (/^(app|file):/.test(key))
+            Memory.add(key);
+    }
+    function open(result: var): void {
+        if (!result?.run || result.hold)
+            return;
+        remember(result.key);
+        done();
+        result.run();
+    }
+    function openNumber(n: int): void {
+        if (pinning && n <= offset)
+            open(Search.appResult(Apps.pinned[n - 1]));
+        else if (n - offset <= results.length)
+            use(n - offset - 1);
+    }
+    // a click or a number: opens it, or selects what is not opened with one press
+    function use(i: int): void {
+        pick(i);
+        if (!results[i].dial)
+            open(results[i]);
+    }
+
+    // the answer goes to the clipboard, and with paste to the window too
+    function answer(paste: bool): void {
+        if (!sheet.ready)
+            return;
+        const text = sheet.bare;
+        Sums.keep(words, sheet.result.value);
+        done();
+        Paster.copy(text);
+        if (paste)
+            Paster.paste();
+    }
+    function recall(by: int): void {
+        const next = Math.max(-1, Math.min(Sums.past.length - 1, back + by));
+        if (next === back)
+            return;
+        query = "=" + (Sums.past[next] ?? "");
+        back = next;
+    }
+
+    focus: true
+    implicitHeight: column.implicitHeight
+    onQueryChanged: { picked = ""; back = -1; }
+
+    Binding {
+        target: Files
+        property: "query"
+        value: root.sign === "" || root.sign === "/" ? root.words : ""
+    }
+    Timer {
+        running: true
+        interval: Motion.morph + Motion.ms(Spec.stagger) * Spec.numbered + Motion.fade
+        onTriggered: root.arriving = false
+    }
+
+    Column {
+        id: column
+        width: parent.width
+
+        Item {
+            width: parent.width
+            height: Kit.Spec.paletteField
+
+            Icon {
+                id: glass
+                x: Livery.spacePanel
+                anchors.verticalCenter: parent.verticalCenter
+                name: "search"
+                color: Dark.textTertiary
+            }
+            QueryInput {
+                id: input
+                anchors.left: glass.right
+                anchors.right: tail.left
+                anchors.margins: Livery.spaceControls
+                anchors.verticalCenter: parent.verticalCenter
+                placeholder: "apps, files, settings, actions"
+
+                // × ÷ − √ as they are typed
+                onTextEdited: {
+                    if (!root.summing)
+                        return;
+                    const nice = Calc.pretty(text, cursorPosition);
+                    if (nice.text === text)
+                        return;
+                    text = nice.text;
+                    cursorPosition = nice.cursor;
+                }
+                Keys.onPressed: event => {
+                    Modality.keys = true;
+                    const ctrl = event.modifiers & Qt.ControlModifier;
+                    const shift = event.modifiers & Qt.ShiftModifier;
+                    const enter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
+                    event.accepted = true;
+
+                    if (event.key === Qt.Key_Control) {
+                        root.ctrl = true;
+                    } else if (root.summing && enter) {
+                        if (!event.isAutoRepeat)
+                            root.answer(shift !== 0);
+                    } else if (root.summing && event.key === Qt.Key_Up) {
+                        root.recall(1);
+                    } else if (root.summing && event.key === Qt.Key_Down) {
+                        root.recall(-1);
+                    } else if (event.key === Qt.Key_Up) {
+                        root.move(-1);
+                    } else if (event.key === Qt.Key_Down) {
+                        root.move(1);
+                    } else if (event.key === Qt.Key_Tab) {
+                        root.jump(1);
+                    } else if (event.key === Qt.Key_Backtab) {
+                        root.jump(-1);
+                    } else if (enter && event.isAutoRepeat) {
+                        // a held key opens nothing twice
+                    } else if (enter && root.result?.hold) {
+                        root.row().press();
+                    } else if (enter && ctrl) {
+                        if (root.result?.other?.())
+                            root.done();
+                        else
+                            root.open(root.result);
+                    } else if (enter) {
+                        root.open(root.result);
+                    } else if (ctrl && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
+                        root.openNumber(event.key - Qt.Key_0);
+                    } else if (!ctrl && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+                        event.accepted = root.row()?.turn(event.key === Qt.Key_Right, shift) ?? false;
+                    } else {
+                        event.accepted = false;
+                    }
+                }
+                Keys.onReleased: event => {
+                    if (event.key === Qt.Key_Control)
+                        root.ctrl = false;
+                    if (!event.isAutoRepeat)
+                        root.row()?.letGo();
+                    event.accepted = false;
+                }
+                onActiveFocusChanged: if (!activeFocus) root.ctrl = false
+
+                // where a letter starts; reading contentWidth asks again when the text changes
+                function at(i: int): real {
+                    return contentWidth > 0 ? positionToRectangle(i).x : 0;
+                }
+                // what is still missing, and the brackets around the caret
+                readonly property var pair: root.summing ? Calc.pair(text, cursorPosition) : null
+                Label {
+                    id: ghosts
+                    x: input.at(input.length)
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: input.font.pixelSize
+                    font.letterSpacing: 0
+                    color: Dark.textDisabled
+                    text: root.summing ? ")".repeat(sheet.result.ghosts) : ""
+                }
+                Repeater {
+                    model: input.pair ?? []
+
+                    Rectangle {
+                        required property int modelData
+                        x: input.at(modelData < 0 ? input.length : modelData)
+                        y: input.height - height
+                        width: modelData < 0 ? ghosts.implicitWidth / Math.max(1, ghosts.text.length) : input.at(modelData + 1) - x
+                        height: Kit.Spec.focusLine
+                        color: Dark.signalSelect
+                    }
+                }
+            }
+            Row {
+                id: tail
+                anchors.right: parent.right
+                anchors.rightMargin: Livery.spacePanel
+                anchors.verticalCenter: parent.verticalCenter
+
+                Loading {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: Files.looking
+                }
+            }
+        }
+        Rectangle {
+            width: parent.width
+            height: Kit.Spec.line
+            color: Dark.lineSubtle
+        }
+
+        ScrollArea {
+            id: list
+            width: parent.width
+            height: Math.min(contentHeight, 2 * Kit.Spec.menuPadding + 2 * Kit.Spec.paletteLabel
+                + (root.pinning ? pins.height : 0) + Kit.Spec.menuVisible * (Kit.Spec.paletteRow + Kit.Spec.menuGap))
+            contentHeight: body.implicitHeight + 2 * Kit.Spec.menuPadding
+
+            Column {
+                id: body
+                x: Kit.Spec.menuPadding
+                y: Kit.Spec.menuPadding
+                width: list.width - 2 * x
+                spacing: Kit.Spec.menuGap
+
+                Pins {
+                    id: pins
+                    width: parent.width
+                    visible: root.pinning
+                    numbers: root.ctrl
+                    focusItem: input
+                    onChosen: app => root.open(Search.appResult(app))
+                }
+                Answer {
+                    id: sheet
+                    width: parent.width
+                    sum: root.summing ? root.words : ""
+                    visible: root.summing
+                }
+                Label {
+                    x: Kit.Spec.menuItemPadding
+                    height: Kit.Spec.paletteRow
+                    color: Dark.textBody
+                    text: root.sign === "/" && !Files.available ? Files.why
+                        : root.sign === "@" && root.words === "" ? "no open windows"
+                        : root.sign === "/" && root.words.length < Spec.fileLetters ? "type the name of a file"
+                        : Files.looking ? "searching" : `no matches for “${root.words}”`
+                    visible: root.nothing && !root.summing && root.query.trim() !== ""
+                }
+                Repeater {
+                    id: rows
+                    model: root.results
+
+                    Column {
+                        id: slot
+
+                        required property int index
+                        required property var modelData
+                        property alias row: row
+                        readonly property int number: root.offset + index + 1
+
+                        width: body.width
+                        spacing: Kit.Spec.menuGap
+
+                        SmallLabel {
+                            x: Kit.Spec.menuItemPadding
+                            height: Kit.Spec.paletteLabel
+                            text: slot.modelData.group
+                            visible: text !== "" && text !== root.results[slot.index - 1]?.group
+                        }
+                        ResultRow {
+                            id: row
+                            width: parent.width
+                            focusItem: input
+                            result: slot.modelData
+                            query: root.words
+                            selected: slot.index === root.current
+                            number: root.ctrl && slot.number <= Spec.numbered ? String(slot.number) : ""
+                            onClicked: root.use(slot.index)
+                            onConfirmed: { root.done(); result.run(); }
+                        }
+
+                        SequentialAnimation {
+                            running: true
+                            PropertyAction { target: slot; property: "opacity"; value: root.arriving ? 0 : 1 }
+                            PauseAnimation { duration: root.arriving ? Motion.morph + slot.index * Motion.ms(Spec.stagger) : 0 }
+                            NumberAnimation { target: slot; property: "opacity"; to: 1; duration: root.arriving ? Motion.fade : 0 }
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            width: parent.width
+            height: Kit.Spec.line
+            color: Dark.lineSubtle
+        }
+        Item {
+            width: parent.width
+            height: Kit.Spec.paletteFooter
+
+            Label {
+                x: Livery.spacePanel
+                anchors.verticalCenter: parent.verticalCenter
+                type: Livery.typeLabelPointer
+                font.letterSpacing: 0
+                color: Dark.textTertiary
+                text: root.nothing ? "no results" : root.results.length === 1 ? "1 result" : `${root.results.length} results`
+                visible: root.query.trim() !== "" && !root.summing
+            }
+            Row {
+                x: Livery.spacePanel
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Kit.Spec.paletteFooterGap
+                visible: root.query.trim() === ""
+
+                Repeater {
+                    model: [{ key: "=", text: "calculate" }, { key: ">", text: "actions" }, { key: "/", text: "files" }, { key: "@", text: "windows" }]
+
+                    KeyHint {
+                        required property var modelData
+                        keys: [modelData.key]
+                        text: modelData.text
+                    }
+                }
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: Livery.spacePanel
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Kit.Spec.paletteFooterGap
+
+                KeyHint { keys: ["↑", "↓"]; text: "move"; visible: root.results.length > 1 }
+                KeyHint { keys: ["tab"]; text: "group"; visible: root.grouped }
+                KeyHint { keys: ["←", "→"]; text: "adjust"; visible: (root.result?.dial ?? null) !== null }
+                KeyHint { keys: ["ctrl", "↵"]; text: "go to its window"; visible: root.result?.live ?? false }
+                KeyHint { keys: ["↵"]; text: root.result?.hold ? "hold" : "open"; visible: (root.result?.run ?? null) !== null }
+                KeyHint { keys: ["↑"]; text: "earlier"; visible: root.summing && Sums.past.length > 0 }
+                KeyHint { keys: ["↵"]; text: "copy"; visible: root.summing && sheet.ready }
+                KeyHint { keys: ["shift", "↵"]; text: "paste"; visible: root.summing && sheet.ready }
+                KeyHint { keys: ["esc"]; text: "close" }
+            }
+        }
+    }
+}

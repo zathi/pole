@@ -1,0 +1,59 @@
+pragma Singleton
+
+import Quickshell
+
+// The launcher's own geometry and timings, in px and ms, for a 1080 px tall
+// screen. What livery draws for a command palette comes from the kit's Spec.
+Singleton {
+    // "launcher"
+    readonly property int width: 600
+    readonly property int radius: 28
+    readonly property real dims: 0.35
+    readonly property int stagger: 40 // between one row arriving and the next
+
+    // old board 16, app and glyph in a row
+    readonly property int icon: 24
+
+    // old board 25, L1, pinned
+    readonly property int pins: 5
+    readonly property int pinHeight: 84
+    readonly property int pinIcon: 36
+    readonly property int pinRadius: 14
+    readonly property int pinGap: 8
+    // old board 25, L2, a setting's slider with its number
+    readonly property int control: 200
+
+    // old board 17, D3, an image in the clipboard
+    readonly property int imageRow: 56
+    readonly property int imageWidth: 64
+    readonly property int imageHeight: 40
+    readonly property int imageRadius: 6
+
+    // old board 17, D2, screenshot
+    readonly property real shotDims: 0.5
+    readonly property int shotPoint: 8 // at each corner of the frame
+    readonly property int shotSize: 26 // the size stands this much above it
+    readonly property int shotTools: 44
+    readonly property int shotPadding: 6
+    readonly property int shotEdge: 16
+    // ours: the board draws no window list, and says nothing of keys or waits
+    readonly property int shotList: 420
+    readonly property int shotReach: 12 // around a corner, to take it
+    readonly property int shotLeast: 8
+    readonly property int shotStep: 10
+    readonly property list<int> shotDelays: [0, 3, 10]
+    readonly property int shotClear: 100 // for our own shapes to leave the screen
+
+    // ours: how much is shown and when looking for files starts
+    readonly property int perGroup: 5
+    readonly property int recents: 5
+    readonly property int numbered: 9
+    readonly property int sums: 50 // past sums it remembers
+    readonly property int copyLetters: 200 // of a long text, in its row
+    readonly property int copies: 100 // what the clipboard keeps, besides the pinned
+    readonly property int pasteWait: 150 // for the window to have the keyboard again
+    readonly property int pasteTries: 7 // then it is only on the clipboard
+    readonly property int fileLetters: 2
+    readonly property int fileWait: 120
+    readonly property int filesFound: 200
+}
