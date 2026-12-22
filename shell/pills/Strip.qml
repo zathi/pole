@@ -24,7 +24,8 @@ PanelWindow {
     readonly property bool allowed: Shared.started && Options.bottom !== "off" && !Sharing.shows(output)
     readonly property bool wanted: !hides || !covered || called || moved || Niri.overview
         || (Shared.open === "background apps" && Shared.output === output)
-        || (Over.item !== null && Over.output === output)
+        || (Shared.open === "launcher" && Shared.page === "dock" && Shared.output === output)
+        || (Over.open && Over.output === output)
     readonly property bool up: allowed && wanted
 
     property bool called: false // by the pointer
@@ -148,6 +149,7 @@ PanelWindow {
         }
         Dock {
             id: dock
+            output: root.output
             hanging: root.hanging
             up: root.up
         }
