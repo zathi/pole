@@ -9,10 +9,12 @@ import qs.lock
 import qs.panels
 import qs.pills
 import qs.services
+import qs.wallpaper
 
 // Each surface lives in its own folder and declares its own IPC there, so this
 // file only lists them.
 ShellRoot {
+    Wallpaper {}
     Island {}
     Pills {}
     Panels {}
