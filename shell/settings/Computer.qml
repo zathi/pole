@@ -28,7 +28,7 @@ Singleton {
     }
 
     // nothing that names you or this computer: it is made to be pasted where others read it
-    readonly property string summary: [["os", facts.os], ["kernel", facts.kernel], ["compositor", facts.niri], ["pole", version],
+    readonly property string summary: [["os", facts.os], ["kernel", facts.kernel], ["compositor", facts.niri], ["pole", root.version],
         ["processor", facts.cpu], ["memory", memoryText], ["screens", screens]].filter(l => l[1]).map(l => l.join(": ")).join("\n")
     readonly property string screens: Quickshell.screens.map(s => `${s.width} × ${s.height}`).join(", ")
 
