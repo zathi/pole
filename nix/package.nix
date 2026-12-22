@@ -7,6 +7,7 @@
   fd,
   quickshell,
   systemd,
+  util-linux,
   wl-clipboard,
   wtype,
 }:
@@ -37,6 +38,7 @@ stdenvNoCC.mkDerivation {
 
     install -Dm755 bin/pole $out/bin/pole
     # coreutils: bin/pole itself, and ls. dbus: dbus-monitor. systemd: busctl, udevadm.
+    # util-linux: setpriv, so what the services start ends with Pole (Tied.qml).
     # The launcher: fd finds files, wl-clipboard copies, wtype pastes.
     wrapProgram $out/bin/pole --prefix PATH : ${
       lib.makeBinPath [
@@ -45,6 +47,7 @@ stdenvNoCC.mkDerivation {
         fd
         quickshell
         systemd
+        util-linux
         wl-clipboard
         wtype
       ]
