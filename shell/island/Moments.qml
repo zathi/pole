@@ -23,10 +23,15 @@ Singleton {
     property string last // the one whose clock ran last
     property real since: 0
 
+    // the screen you are looking at
+    function here(): string {
+        return Niri.focusedWorkspace?.output ?? Quickshell.screens[0]?.name ?? "";
+    }
+
     // Showing a key again keeps its place and gives it its full time back.
     function show(moment: var): void {
         stop();
-        const next = Object.assign({ output: Niri.focusedWorkspace?.output ?? Quickshell.screens[0]?.name ?? "",
+        const next = Object.assign({ output: here(),
             hold: 0, what: null }, moment);
         next.left = next.hold;
         const at = list.findIndex(m => m.key === next.key);
