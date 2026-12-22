@@ -146,13 +146,14 @@ Column {
             }
             SettingRow {
                 title: "you are on this network"
-                text: Network.connected && Network.name !== root.when.network ? `now on ${Network.name}` : ""
+                text: Network.connected && Network.name !== root.when.network && !Privacy.hides("networks") ? `now on ${Network.name}` : ""
                 changed: (root.when.network ?? "") !== ""
 
                 Words {
                     width: Spec.nameWidth
                     called: "network"
                     kept: root.when.network ?? ""
+                    echoMode: Privacy.hides("networks") ? TextInput.Password : TextInput.Normal
                     onSaid: to => root.say({ network: to })
                 }
             }

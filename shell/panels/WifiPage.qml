@@ -4,6 +4,7 @@ import Quickshell.Networking as Net
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.config
 import qs.services
 import qs.panels
 
@@ -107,7 +108,8 @@ Column {
                         required property var modelData
                         readonly property bool failed: root.wrong === modelData.name
 
-                        name: modelData.name
+                        name: !Privacy.hides("networks") ? modelData.name
+                            : modelData.connected ? "your network" : modelData.known ? "a network you know" : "a network"
                         text: failed && root.reason !== "password" ? "could not connect"
                             : !root.simple(modelData) && !modelData.known ? "needs a company sign-in" : ""
                         connected: modelData.connected

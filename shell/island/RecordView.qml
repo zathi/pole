@@ -2,6 +2,7 @@ import QtQuick
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.config
 import qs.island
 
 // Someone watches the screen: since when, and with the pointer on it who, and
@@ -37,6 +38,10 @@ Item {
             elide: Text.ElideRight
             text: Beside.who.toLowerCase()
             visible: root.open && text !== ""
+        }
+        PrivacyRing {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.beside && Privacy.on
         }
     }
     Button {

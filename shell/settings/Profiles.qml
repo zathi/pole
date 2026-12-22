@@ -30,7 +30,7 @@ Singleton {
         reloadableId: "profiles"
     }
 
-    readonly property var held: names.filter(n => reason(n) !== "").sort((a, b) => rank(a) - rank(b))
+    readonly property var held: names.filter(n => reason(n) !== "").sort(before)
     readonly property string active: hand || (held.find(n => !resting.includes(n)) ?? "")
 
     onHeldChanged: {
@@ -43,10 +43,20 @@ Singleton {
         const said = Config.profiles[name]?.when;
         return Config.isSet(said) ? said : {};
     }
-    // 1 wins over 2, and 2 over 3; between equals, the order of the list
+    // 1 wins over 2, and 2 over 3; between equals, what says more, then the order of the list
     function rank(name: string): int {
         const said = Config.profiles[name]?.rank;
         return [1, 2, 3].includes(said) ? said : 2;
+    }
+    // between equals: a game says more than any window on the full screen, and so does all the rest
+    function weight(name: string): int {
+        const w = when(name);
+        if (w.full === "game" && full === "game")
+            return 2;
+        return reason(name) === "a window fills the screen" ? 0 : 1;
+    }
+    function before(a: string, b: string): real {
+        return rank(a) - rank(b) || weight(b) - weight(a);
     }
     function use(name: string): void {
         resting = resting.filter(n => n !== name);
@@ -59,7 +69,7 @@ Singleton {
 
     // the first whose time has come, but for those that rest
     function first(but: var): string {
-        return names.filter(n => reason(n) !== "" && !but.includes(n)).sort((a, b) => rank(a) - rank(b))[0] ?? "";
+        return names.filter(n => reason(n) !== "" && !but.includes(n)).sort(before)[0] ?? "";
     }
     // A change to when or rank. If it would bring the profile on right now, the
     // profile rests until its conditions end, and comes on the next time they start.
@@ -102,7 +112,7 @@ Singleton {
         if (w.screen && Quickshell.screens.some(s => s.name === w.screen))
             return `${w.screen} is connected`;
         if (w.network && Network.connected && Network.name === w.network)
-            return `you are on ${w.network}`;
+            return Privacy.hides("networks") ? "you are on its network" : `you are on ${w.network}`;
         if (w.power === "saver" && Power.profile === "power saver")
             return "power saver is on";
         if (w.power === "battery" && Power.onBattery)

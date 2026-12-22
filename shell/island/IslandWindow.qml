@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.kit
+import qs.config
 import qs.services
 import qs.island
 
@@ -244,7 +245,7 @@ PanelWindow {
     property int peeks: 0
     property bool called: false // for a while, by the pointer, a new workspace or a command
     readonly property bool away: !Options.reserves && under.window && !under.fullscreen
-        && resting && !hover.near && !called && !music.hovered && !record.hovered
+        && resting && !hover.near && !called && !music.hovered && !record.hovered && !privacy.hovered
     readonly property var workspace: under.workspace?.id
     function call(time: int): void {
         called = true;
@@ -278,6 +279,7 @@ PanelWindow {
         item: root.catching ? all : zone
         Region { item: music }
         Region { item: record }
+        Region { item: privacy }
     }
     WlrLayershell.namespace: "pole-island"
     // over a fullscreen window only what must be seen there
@@ -321,7 +323,7 @@ PanelWindow {
                 return hovered && px >= -margin - ear && px <= body.width + margin + ear
                     && py <= body.height + margin;
             }
-            readonly property bool beside: music.hovered || record.hovered
+            readonly property bool beside: music.hovered || record.hovered || privacy.hovered
             readonly property bool over: within(0) && py >= 0
             readonly property bool edge: hovered && point.position.y <= Spec.markHeight * root.k
             readonly property bool near: beside || body.gone > 0.5 ? false : root.hangs
@@ -380,6 +382,15 @@ PanelWindow {
                 flag: "critical"
                 content: RecordView { open: record.hovered; beside: true }
                 onPressed: Beside.show()
+            }
+            Satellite {
+                id: privacy
+                side: 1
+                body: body
+                // while someone watches, the ring is in that pill
+                on: Privacy.on && !Beside.recording && !under.fullscreen && root.shown !== startView
+                content: PrivacyView { open: privacy.hovered }
+                onPressed: Shared.show("settings", "privacy")
             }
 
             Rectangle {
