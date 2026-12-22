@@ -22,16 +22,13 @@ Item {
 
     Behavior on shown { Morph {} }
 
-    Elevation {
+    Surface {
         anchors.fill: parent
         radius: root.radius
-        elevation: Livery.elevationFloating
     }
 
-    Rectangle {
+    Item {
         id: body
         anchors.fill: parent
-        radius: root.radius
-        color: Livery.bgPanel
     }
 }

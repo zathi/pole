@@ -79,4 +79,203 @@ Singleton {
     readonly property real beatLub: 1.35
     readonly property real beatDub: 1.2
     readonly property real beatDim: 0.85
+
+    // 07 Icons
+    readonly property int icon: 16
+    readonly property int iconSmall: 12
+    readonly property int glyphGrid: 20
+    readonly property real glyphLine: 1.5
+    readonly property real glyphLineSmall: 1.25 // at 16 px and below
+
+    // 09 Components, 09d States
+    readonly property int focusGap: 2
+    readonly property int focusLine: 2
+    readonly property int loadingWidth: 24
+    readonly property int loadingHeight: 3
+    readonly property int loadingGap: 2
+    readonly property real loadingValue: 2 / 3 // drawn still when the progress is unknown
+    readonly property int partWeight: 500
+    readonly property int chequerStripWidth: 20
+    readonly property int chequerStripHeight: 8
+    readonly property int chequerStripSquare: 4
+
+    // 09, Button; the hold is from 11 References, hold to confirm
+    readonly property int buttonPaddingS: 10
+    readonly property int buttonPadding: 14
+    readonly property int buttonPaddingL: 20
+    readonly property int buttonTextL: 14
+    readonly property int buttonIconPopover: 14 // 09b
+    readonly property real armedOpacity: 0.14
+    readonly property real holdOpacity: 0.28
+    readonly property int holdEdge: 2
+
+    // 09, Toggle
+    readonly property int toggleWidth: 40
+    readonly property int toggleInset: 3
+    readonly property int toggleKeyWidth: 18
+    readonly property int toggleKeyHeight: 16
+    readonly property int toggleKeyRadius: 4
+    readonly property int toggleLip: 2
+    readonly property int toggleLipDown: 1
+
+    // 09, Segmented
+    readonly property int segmentPadding: 3
+    readonly property int segmentGap: 2
+
+    // 09, Checkbox and radio
+    readonly property int box: 18
+    readonly property int boxSmall: 16 // 09b, in a table or a popover
+    readonly property int boxRadius: 5
+    readonly property int boxTick: 12
+    readonly property real boxTickLine: 1.8
+    readonly property int boxGap: 10
+    readonly property int boxSomeWidth: 8
+    readonly property int boxSomeHeight: 2
+    readonly property real radioLine: 1.5
+
+    // 09, Field; 09e Forms
+    readonly property int fieldPadding: 12
+    readonly property int fieldGap: 10
+    readonly property int fieldLabelGap: 6
+    readonly property int fieldPoint: 5
+    readonly property int caretWidth: 2
+    readonly property int caretHeight: 14
+    readonly property int monoField: 12
+    readonly property int textareaMin: 96 // 09b
+    readonly property int textareaMax: 240
+    readonly property int textareaPadding: 10
+
+    // 09, Menu
+    readonly property int menuRadius: 14
+    readonly property int menuPadding: 6
+    readonly property int menuGap: 2
+    readonly property int menuItemPadding: 10
+    readonly property int menuSeparator: 4 // above and below
+    readonly property int menuWidth: 180
+    readonly property int menuVisible: 8 // rows before it scrolls, from 09f
+    readonly property int anchorGap: 8 // 09b, Popover
+
+    // 09, Slider
+    readonly property int sliderTrack: 6
+    readonly property int sliderTrackRadius: 3
+    readonly property int sliderHandleWidth: 4
+    readonly property int sliderHandleHeight: 16
+    readonly property int sliderHandlePressed: 14 // 09d
+    readonly property int sliderHandleRing: 3
+    readonly property int sliderValueWidth: 34
+    readonly property int sliderWidth: 240
+
+    // 09, Row and group
+    readonly property int groupRadius: 16
+    readonly property int rowPaddingX: 16
+    readonly property int rowPaddingY: 13
+    readonly property int rowTextGap: 2
+    readonly property int rowInset: 4 // the hover surface inside a group
+
+    // 09, Chip
+    readonly property int deltaPaddingX: 6
+    readonly property int deltaPaddingY: 2
+    readonly property int tagPaddingX: 7
+    readonly property int tagPaddingY: 3
+    readonly property int labelSmall: 10 // mono 10
+    readonly property real labelSmallTracking: 0.08
+
+    // 09, Meter
+    readonly property int bar: 4
+    readonly property int levelWidth: 2
+    readonly property int levelGap: 2
+    readonly property int levelHeight: 12
+    readonly property int countMax: 3
+
+    // 09, Tabs
+    readonly property int tabRadius: 14
+
+    // 09, Tooltip
+    readonly property int tooltipDelay: 600
+    readonly property int tooltipPadding: 10
+
+    // 09, Toast
+    readonly property int toastRadius: 16
+    readonly property int toastPaddingX: 16
+    readonly property int toastPaddingY: 14
+    readonly property int toastPoint: 7
+    readonly property int toastWidth: 320
+    readonly property int toastHold: 5000
+
+    // 09, Dialog
+    readonly property int dialogPadding: 22
+    readonly property int dialogGap: 14
+    readonly property int dialogTitle: 17
+    readonly property int dialogWidth: 360
+    readonly property real scrim: 0.6 // 09b Drawer, 09f
+
+    // 09, Empty state
+    readonly property int emptyText: 14
+
+    // 09, Keycap
+    readonly property int keyPadding: 6
+    readonly property int keyLip: 1
+    readonly property int keyLabelGap: 6
+
+    // 09b, Data table
+    readonly property int tableHead: 32
+    readonly property int tableRow: 36
+    readonly property int tableCheck: 36
+    readonly property int tablePadding: 14
+    readonly property int tableNumberGap: 24
+    readonly property int tableSortIcon: 10
+
+    // 09b, Date and time
+    readonly property int calendarPadding: 10
+    readonly property int calendarGap: 2
+    readonly property int calendarHead: 20
+    readonly property int calendarWidth: 240
+
+    // 09b, File upload
+    readonly property int dropHeight: 84
+    readonly property int dropIcon: 18
+    readonly property int dropDash: 3
+    readonly property int fileProgress: 30
+
+    // 09b, Sidebar
+    readonly property int sidebarWidth: 240
+    readonly property int sidebarGap: 4
+
+    // 09b, Breadcrumbs
+    readonly property int crumbGap: 6
+    readonly property int crumbMax: 4
+    readonly property int crumbRadius: 4
+
+    // 09b, Drawer
+    readonly property int drawerWidth: 360
+    readonly property int drawerPadding: 18
+    readonly property int drawerTitle: 15
+
+    // 09b, Avatar and badge
+    readonly property var avatarSizes: [24, 32, 44]
+    readonly property var avatarText: [10, 12, 15]
+    readonly property int avatarOverlap: 8
+    readonly property int presence: 8
+    readonly property int cutout: 2 // the ring that cuts a point out of its surface
+    readonly property int badge: 16
+    readonly property int badgePadding: 5
+    readonly property int badgeMax: 9
+
+    // 09e, Forms
+    readonly property int summaryHeight: 40
+    readonly property int saveBarHeight: 44
+    readonly property int saveBarPadding: 6
+
+    // 09f, Command palette
+    readonly property int paletteWidth: 560
+    readonly property int paletteField: 52
+    readonly property int paletteText: 15
+    readonly property int paletteRow: 36
+    readonly property int paletteLabel: 26
+    readonly property int paletteFooter: 40
+    readonly property real paletteTop: 0.2 // of the screen
+    readonly property int paletteFooterGap: 18
+
+    // scroll ends share the kerb; a wheel notch past the end holds it this long
+    readonly property int kerbWheelHold: 120
 }

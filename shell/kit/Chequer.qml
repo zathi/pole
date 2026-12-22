@@ -7,6 +7,7 @@ Canvas {
 
     property bool shown: false
     property real radius: Spec.chequerRadius
+    property int square: Spec.chequerSquare
     readonly property color light: Livery.bgInverse
     readonly property color dark: Livery.textInverse
 
@@ -24,7 +25,7 @@ Canvas {
 
     onPaint: {
         const ctx = getContext("2d");
-        const side = Spec.chequerSquare;
+        const side = square;
         ctx.reset();
         ctx.beginPath();
         ctx.roundedRect(0, 0, width, height, radius, radius);

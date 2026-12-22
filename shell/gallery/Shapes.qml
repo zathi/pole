@@ -6,8 +6,6 @@ import qs.kit
 Rectangle {
     id: root
 
-    signal closed
-
     // sizes of the samples, as drawn on board 08
     readonly property int sample: 120
     readonly property size panelSample: Qt.size(110, 56)
@@ -38,14 +36,10 @@ Rectangle {
     Component.onCompleted: {
         chequer.shown = true;
         strip.shown = true;
-        forceActiveFocus();
     }
 
     Keys.onPressed: event => {
         const keys = {
-            [Qt.Key_Escape]: () => closed(),
-            [Qt.Key_T]: () => Livery.theme = Livery.themes[(Livery.themes.indexOf(Livery.theme) + 1) % Livery.themes.length],
-            [Qt.Key_M]: () => Motion.forceReduced = !Motion.forceReduced,
             [Qt.Key_R]: () => replay(),
             [Qt.Key_Left]: () => push(-0.05),
             [Qt.Key_Right]: () => push(0.05)
@@ -85,35 +79,10 @@ Rectangle {
         width: parent.width - 2 * Livery.spaceSection
         spacing: Livery.spaceSection
 
-        Item {
-            width: parent.width
-            height: title.height
-
-            Label {
-                id: title
-                type: Livery.typeDisplayMPointer
-                text: "shapes"
-            }
-
-            Column {
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-
-                Repeater {
-                    model: [
-                        `theme ${Livery.theme} · motion ${Motion.reduced ? "reduced" : "full"}`,
-                        "T theme · M motion · R replay · ← → kerb · Esc close"
-                    ]
-
-                    Label {
-                        required property string modelData
-                        anchors.right: parent.right
-                        type: Livery.typeLabelPointer
-                        color: Livery.textTertiary
-                        text: modelData
-                    }
-                }
-            }
+        Label {
+            type: Livery.typeLabelPointer
+            color: Livery.textTertiary
+            text: "R replay · ← → kerb"
         }
 
         Grid {

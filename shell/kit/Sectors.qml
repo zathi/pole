@@ -8,8 +8,10 @@ Item {
     property real value: 0 // 0 to 1
     property color lit: Livery.textPrimary
     property color unlit: Livery.lineDefault
+    property real gap: Spec.sectorGap
+    property real radius: Spec.sectorRadius
 
-    readonly property real sector: (width - 2 * Spec.sectorGap) / 3
+    readonly property real sector: (width - 2 * gap) / 3
 
     implicitWidth: Spec.sectorsWidth
     implicitHeight: Spec.sectorHeight
@@ -23,10 +25,10 @@ Item {
             required property int index
             readonly property real fill: Math.max(0, Math.min(1, root.value * 3 - index))
 
-            x: index * (root.sector + Spec.sectorGap)
+            x: index * (root.sector + root.gap)
             width: root.sector
             height: root.height
-            radius: Spec.sectorRadius
+            radius: root.radius
             color: root.unlit
 
             // cut square where the light ends, round at the sector's own ends
