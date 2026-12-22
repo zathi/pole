@@ -11,9 +11,9 @@ nix develop "path:$PWD" -c ./bin/pole
 This runs `shell/` straight from the repo and reloads it on every save. With Quickshell already installed, `./bin/pole` is enough.
 
 ```sh
-./bin/pole ipc show        # targets and their calls
-./bin/pole ipc test ping   # answers "pong"
-./bin/pole ipc gallery toggle        # every part of the kit; `gallery theme light`, `gallery reduced true`
+./bin/pole call show        # targets and their calls
+./bin/pole call test ping   # answers "pong"
+./bin/pole call gallery toggle        # every part of the kit; `gallery theme light`, `gallery reduced true`
 tools/gen-livery-qml                 # after moving design/livery: rewrites shell/Livery.qml (needs node)
 ```
 
@@ -24,7 +24,7 @@ Clone with `--recurse-submodules`. The repo uses SHA-256 git objects, as livery 
 | Path | Holds |
 |---|---|
 | `shell/` | The QML. `Livery.qml` is generated, `kit/` is livery in QML, `gallery/` shows it |
-| `bin/pole` | The command: runs the shell, forwards `pole ipc` |
+| `bin/pole` | The command: runs the shell, forwards `pole call` |
 | `nix/` | Package, NixOS module, home-manager module |
 | `share/` | `pole.service` and the default Niri parts |
 | `design/livery` | livery, pinned as a submodule |
@@ -37,10 +37,13 @@ Clone with `--recurse-submodules`. The repo uses SHA-256 git objects, as livery 
 
 ```nix
 inputs.pole = {
-  url = "path:/path/to/pole";
+  url = "file:///path/to/pole/pole.tar.gz"; # made by tools/pack
   inputs.nixpkgs.follows = "nixpkgs";
 };
 ```
 
-- `inputs.pole.nixosModules.default` with `programs.pole.enable = true`: the package, the Geist fonts and `pole.service`, started with the graphical session.
+`tools/pack [branch]` writes `pole.tar.gz` from what is committed on that branch, and nothing else: Nix cannot read this repo through git, and `path:` would take the whole folder, worktrees and history included. After packing again, run `nix flake update pole` in the flake that uses it.
+
+- `inputs.pole.packages.<system>.pole`, or `pkgs.pole` with `overlays.default`: `pole` with everything it runs, fonts included.
+- `inputs.pole.nixosModules.default` with `programs.pole.enable = true`: the package, `pole.service`, UPower and the recorder's helper. `programs.pole.autostart = true` also starts it with the graphical session; it does not by default.
 - `inputs.pole.homeModules.default` with `programs.pole.enable = true`: the two include lines in the Niri config. It needs home-manager's `wayland.windowManager.niri`.

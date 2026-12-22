@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Copies and downloads that report themselves with `pole ipc transfers`.
+// Copies and downloads that report themselves with `pole call transfers`.
 Singleton {
     id: root
 

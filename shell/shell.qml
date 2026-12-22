@@ -13,6 +13,7 @@ import qs.services
 // Each surface lives in its own folder and declares its own IPC there, so this
 // file only lists them.
 ShellRoot {
+    Fonts {}
     Island {}
     Pills {}
     Panels {}
