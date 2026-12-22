@@ -28,7 +28,8 @@ T.Popup {
     contentWidth: contentItem.implicitWidth
     contentHeight: contentItem.implicitHeight
     focus: true
-    closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent
+    // on the release: closing in the middle of a click loses the next ones in niri
+    closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnReleaseOutsideParent
 
     background: Surface { radius: root.around }
 
