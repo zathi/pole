@@ -10,6 +10,8 @@ Singleton {
     readonly property int height: 760
     readonly property int minWidth: 960
     readonly property int minHeight: 640
+    readonly property int minColumn: 640 // ours: in a column of niri's
+    readonly property int anySize: 16777215 // what Qt takes for no limit
     readonly property int corner: 12 // ours: where a drag resizes it
     readonly property int fold: 900 // ours: narrower than this the sidebar keeps only its icons
 

@@ -24,6 +24,11 @@ Item {
 
     signal chosen(string page, string setting)
 
+    function choose(row: var): void {
+        search.input.clear();
+        chosen(row.page, row.setting);
+    }
+
     implicitWidth: compact ? Livery.sizeHeightDefault + 2 * Spec.sidebarPaddingX : Spec.sidebar
 
     Rectangle {
@@ -45,7 +50,7 @@ Item {
         Keys.onReturnPressed: {
             const first = root.hits.find(r => r.page);
             if (first)
-                root.chosen(first.page, first.setting);
+                root.choose(first);
         }
         Keys.onDownPressed: list.forceActiveFocus(Qt.TabFocusReason)
     }
@@ -57,7 +62,7 @@ Item {
         compact: root.compact
         model: root.rows
         current: root.query === "" ? root.rows.findIndex(r => r.page === root.page) : -1
-        onChosen: i => root.chosen(root.rows[i].page, root.rows[i].setting)
+        onChosen: i => root.choose(root.rows[i])
     }
     EmptyState {
         anchors.horizontalCenter: parent.horizontalCenter

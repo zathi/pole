@@ -86,8 +86,10 @@ Scope {
             implicitHeight: startHeight
             // niri floats a window that has one size only. Once it is there, it
             // can take any other.
-            minimumSize: placed ? Qt.size(Math.min(Spec.minWidth, startWidth), Math.min(Spec.minHeight, startHeight)) : Qt.size(startWidth, startHeight)
-            maximumSize: placed ? Qt.size(0, 0) : Qt.size(startWidth, startHeight)
+            minimumSize: !placed ? Qt.size(startWidth, startHeight)
+                : own?.is_floating ?? true ? Qt.size(Math.min(Spec.minWidth, startWidth), Math.min(Spec.minHeight, startHeight))
+                : Qt.size(Spec.minColumn, 0)
+            maximumSize: placed ? Qt.size(Spec.anySize, Spec.anySize) : Qt.size(startWidth, startHeight)
             color: Livery.bgGround
             onVisibleChanged: if (!visible) kept.open = false
             onNumberChanged: if (number >= 0) placed = true

@@ -32,7 +32,7 @@ Hero {
     // the same way any app sends one; transient, so it asks not to be kept
     Process {
         id: note
-        command: ["busctl", "--user", "call", "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+        command: ["busctl", "--user", "call", "--", "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
             "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", "pole", "0", "", "this is how a notification arrives", "",
             "0", "1", "transient", "b", "true", "-1"]
     }
