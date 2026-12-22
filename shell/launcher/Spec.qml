@@ -11,6 +11,12 @@ Singleton {
     readonly property real dims: 0.35
     readonly property int stagger: 40 // between one row arriving and the next
 
+    // over the dock. Its measures are from board 02
+    readonly property int design: 1080 // the height every measure is for
+    readonly property int dockEdge: 4
+    readonly property int dockHeight: 44
+    readonly property int dockGap: 14 // as the background apps over the paddock
+
     // old board 16, app and glyph in a row
     readonly property int icon: 24
 
