@@ -29,6 +29,8 @@
             pkgs.shellcheck
             pkgs.nixfmt
           ];
+          # org.kde.pipewire, as in the package
+          NIXPKGS_QT6_QML_IMPORT_PATH = "${pkgs.kdePackages.kpipewire}/lib/qt-6/qml";
         };
       });
 
