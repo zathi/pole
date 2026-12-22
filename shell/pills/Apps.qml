@@ -31,7 +31,7 @@ Singleton {
     }
     readonly property var keys: Object.keys(all)
 
-    readonly property var installed: DesktopEntries.applications.values
+    readonly property var installed: [...DesktopEntries.applications.values].sort((a, b) => a.id.localeCompare(b.id))
     readonly property var pinned: {
         const own = Options.dock.map(id => installed.find(e => e.id === id)).filter(e => e);
         if (own.length > 0)

@@ -45,7 +45,10 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onContainsMouseChanged: root.pointed(containsMouse)
+        onContainsMouseChanged: {
+            wait.passed = false;
+            root.pointed(containsMouse);
+        }
         onClicked: Apps.press(root.app?.key ?? "")
     }
 
@@ -83,7 +86,6 @@ Item {
         property bool passed: false
         interval: Spec.nameDelay
         running: area.containsMouse
-        onRunningChanged: if (!area.containsMouse) passed = false
         onTriggered: passed = true
     }
 }

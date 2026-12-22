@@ -31,7 +31,7 @@ Item {
         anchors.centerIn: parent
         name: "window"
         size: root.size
-        color: Dark.textSecondary
+        color: Look.of(QsWindow.window).textSecondary
         visible: root.missing || picture.status === Image.Error
     }
 }
