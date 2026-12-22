@@ -4,7 +4,8 @@ import qs
 // Rows of things. columns: { text, key, width, number, status }; a column with
 // no width takes what is left. rows: one object each, a status value being
 // { flag, text } or { progress, text }. It shows rows in the order given: sorting
-// and selecting are asked for, not done.
+// and selecting are asked for, not done. Up from the first row goes to the
+// headers, where left and right change column and Enter sorts.
 Roving {
     id: root
 
@@ -14,6 +15,7 @@ Roving {
     property string sortKey
     property bool descending: true
     property string empty: "nothing here yet"
+    property int heading: -1 // the header the keyboard is on, or -1 on the rows
 
     readonly property real free: {
         const fixed = columns.reduce((sum, c) => sum + (c.width ?? 0), 0);
@@ -29,6 +31,33 @@ Roving {
         selecting(selected.includes(i) ? selected.filter(n => n !== i) : selected.concat([i]));
     }
 
+    function headKey(key: int): bool {
+        if (heading < 0) {
+            if (key !== Qt.Key_Up || index > 0 || columns.length === 0)
+                return false;
+            heading = Math.max(0, columns.findIndex(c => c.key === sortKey));
+            return true;
+        }
+        if (key === Qt.Key_Left)
+            heading = Math.max(0, heading - 1);
+        else if (key === Qt.Key_Right)
+            heading = Math.min(columns.length - 1, heading + 1);
+        else if (key === Qt.Key_Home)
+            heading = 0;
+        else if (key === Qt.Key_End)
+            heading = columns.length - 1;
+        else if (key === Qt.Key_Return || key === Qt.Key_Enter || key === Qt.Key_Space)
+            sorted(columns[heading].key);
+        else if (key === Qt.Key_Down) {
+            heading = -1;
+            index = 0;
+        } else
+            return key === Qt.Key_Up;
+        return true;
+    }
+
+    claim: headKey
+    onActiveFocusChanged: if (!activeFocus) heading = -1
     count: rows.length
     horizontal: false
     vertical: true
@@ -67,20 +96,30 @@ Roving {
             Item {
                 id: head
 
+                required property int index
                 required property var modelData
+                readonly property bool ringed: root.ringed && index === root.heading
                 readonly property bool sorting: modelData.key === root.sortKey
 
                 width: modelData.width || root.free
                 height: Spec.tableHead
+                Accessible.role: Accessible.ColumnHeader
+                Accessible.name: modelData.text
 
+                FocusRing {
+                    anchors.fill: title
+                    around: Livery.radiusKey
+                    on: head.ringed
+                }
                 Row {
+                    id: title
                     x: head.modelData.number ? head.width - width - Spec.tableNumberGap : 0
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Spec.fieldLabelGap
 
                     SmallLabel {
                         anchors.verticalCenter: parent.verticalCenter
-                        color: head.sorting || area.containsMouse ? Livery.textPrimary : Livery.textTertiary
+                        color: head.sorting || head.ringed || area.containsMouse ? Livery.textPrimary : Livery.textTertiary
                         text: head.modelData.text
                     }
                     Icon {
@@ -96,7 +135,10 @@ Roving {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.sorted(head.modelData.key)
+                    onClicked: {
+                        root.heading = -1;
+                        root.sorted(head.modelData.key);
+                    }
                 }
             }
         }
@@ -117,12 +159,13 @@ Roving {
             height: Spec.tableRow
             radius: Livery.radiusControlS
             focusItem: root
-            focused: root.ringed && index === root.index
+            focused: root.ringed && root.heading < 0 && index === root.index
             z: ringed ? 1 : 0
             Accessible.role: Accessible.Row
             Accessible.name: modelData[root.columns[0]?.key] ?? ""
             Accessible.selected: ticked
             onClicked: {
+                root.heading = -1;
                 root.index = index;
                 root.opened(index);
             }
@@ -154,6 +197,7 @@ Roving {
                         focused: false
                         on: line.ticked
                         onToggled: {
+                            root.heading = -1;
                             root.index = line.index;
                             root.tick(line.index);
                         }

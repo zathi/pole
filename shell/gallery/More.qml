@@ -29,7 +29,7 @@ Page {
     Sample {
         width: root.cell
         name: "data table"
-        note: "↑ ↓ rows, space selects, enter opens. click a header to sort, again to reverse"
+        note: "↑ ↓ rows, space selects, enter opens. ↑ again reaches the headers: ← → change column, enter sorts, again to reverse"
         Table {
             width: parent.width
             columns: [

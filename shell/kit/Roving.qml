@@ -13,6 +13,7 @@ Item {
     property bool wraps: true
     property bool ticks: false // Space selects instead of opening
     property var usable: i => true
+    property var claim: key => false // a part's own keys come first: true when it took one
     readonly property bool ringed: activeFocus && Modality.keys
 
     signal moved(int index)
@@ -52,9 +53,13 @@ Item {
             act[Qt.Key_Up] = () => go(index - 1, -1);
             act[Qt.Key_Down] = () => go(index + 1, 1);
         }
-        if (!act[event.key] || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+        if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
             return;
-        act[event.key]();
+        if (!claim(event.key)) {
+            if (!act[event.key])
+                return;
+            act[event.key]();
+        }
         event.accepted = true;
     }
 }
