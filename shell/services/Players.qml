@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
+import qs.config
 
 // What is playing. One player is current: the one that started last, and once it
 // is gone, another with something on. An open browser with no track is not one.
@@ -20,10 +21,11 @@ Singleton {
         : players.find(p => p.isPlaying) ?? players[0] ?? null
 
     readonly property bool playing: current?.isPlaying ?? false
-    readonly property string title: current?.trackTitle ?? ""
-    readonly property string artist: current?.trackArtist ?? ""
-    readonly property string album: current?.trackAlbum ?? ""
-    readonly property string cover: current?.trackArtUrl ?? ""
+    readonly property bool hidden: Privacy.hides("music")
+    readonly property string title: hidden && current ? "music" : current?.trackTitle ?? ""
+    readonly property string artist: hidden ? "" : current?.trackArtist ?? ""
+    readonly property string album: hidden ? "" : current?.trackAlbum ?? ""
+    readonly property string cover: hidden ? "" : current?.trackArtUrl ?? ""
     readonly property string source: current?.identity ?? ""
     readonly property real length: current?.lengthSupported ? current.length : 0 // seconds
     readonly property real position: current?.positionSupported ? current.position : 0

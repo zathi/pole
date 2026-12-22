@@ -25,7 +25,7 @@ Panel {
         "network": {
             name: Network.hasWifi ? "wi-fi" : "network",
             text: !Network.available ? "not running" : Network.hasWifi && !Network.wifiOn && !Network.wired ? "off"
-                : Network.name || "not connected",
+                : Network.connected && Privacy.hides("networks") ? "connected" : Network.name || "not connected",
             lit: Network.wifiOn, able: Network.available, ok: !Network.hasWifi && Network.connected,
             acts: Network.hasWifi, page: Network.hasWifi ? "wi-fi" : "",
             act: () => Network.setWifi(!Network.wifiOn)

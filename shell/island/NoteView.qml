@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Services.Notifications
 import qs
 import qs.kit
+import qs.config
 import qs.island
 
 // A notification: who, what, and what a click does. Answering happens in its
@@ -12,8 +13,9 @@ Item {
     property Notification note
     property bool replying: false
     readonly property string answers: Notes.answers(note)
-    readonly property string title: Notes.plain(note?.summary ?? "")
-    readonly property string body: Notes.plain(note?.body ?? "")
+    readonly property bool hidden: Privacy.hides("notifications")
+    readonly property string title: hidden ? "new notification" : Notes.plain(note?.summary ?? "")
+    readonly property string body: hidden ? "" : Notes.plain(note?.body ?? "")
 
     signal done
 

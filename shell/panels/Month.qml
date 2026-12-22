@@ -3,6 +3,7 @@ import Quickshell
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.config
 import qs.services
 import qs.panels
 
@@ -220,7 +221,7 @@ Panel {
                     width: parent.width - x
                     elide: Text.ElideRight
                     font.weight: event.modelData.kind === "important" ? Kit.Spec.partWeight : type.weight
-                    text: event.modelData.title
+                    text: Privacy.hides("calendar") ? "an event" : event.modelData.title
                 }
             }
         }

@@ -2,6 +2,7 @@ pragma Singleton
 
 import Quickshell
 import qs
+import qs.config
 import qs.services
 
 // From what was typed to what is shown. A result is
@@ -143,6 +144,8 @@ Singleton {
 
     // what was opened last, with how it is now
     function recent(): var {
+        if (Privacy.hides("recents"))
+            return [];
         const pins = Apps.pinned.map(a => "app:" + a.id);
         return Memory.recent.filter(key => !pins.includes(key)).map(key => {
             const app = key.startsWith("app:") ? Apps.find(key.slice(4)) : null;

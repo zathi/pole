@@ -2,6 +2,7 @@ import QtQuick
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.config
 import qs.services
 import qs.island
 
@@ -71,7 +72,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, root.width / 2)
                 elide: Text.ElideRight
-                text: Agenda.next?.title ?? ""
+                text: !Agenda.next ? "" : Privacy.hides("calendar") ? "an event" : Agenda.next.title
             }
         }
         Words {

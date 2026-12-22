@@ -3,6 +3,7 @@ import Quickshell.Widgets
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.config
 import qs.launcher
 
 // Something that was copied: a line of text, or a picture.
@@ -12,7 +13,8 @@ Control {
     property var copy
     property string query
     property bool selected: false
-    readonly property bool picture: copy.kind === "image"
+    readonly property bool hidden: Privacy.hides("clipboard")
+    readonly property bool picture: copy.kind === "image" && !hidden
 
     implicitHeight: picture ? Spec.imageRow : Kit.Spec.paletteRow
     focused: false
@@ -51,11 +53,11 @@ Control {
         anchors.rightMargin: Livery.spaceControls
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideRight
-        type: !root.picture && Copies.isCode(root.copy.text) ? Livery.typeLabelPointer : Livery.typeBodyPointer
+        type: !root.picture && !root.hidden && Copies.isCode(root.copy.text) ? Livery.typeLabelPointer : Livery.typeBodyPointer
         font.pixelSize: type === Livery.typeLabelPointer ? Kit.Spec.monoField : type.size
         font.letterSpacing: 0
         color: root.selected || root.hovered ? Dark.textPrimary : Dark.textBody
-        plain: root.picture ? `image · ${root.copy.width} × ${root.copy.height}`
+        plain: root.hidden ? (root.copy.kind === "image" ? "an image" : "some text") : root.picture ? `image · ${root.copy.width} × ${root.copy.height}`
             : root.copy.text.trim().replace(/\s+/g, " ").slice(0, Spec.copyLetters)
         query: root.query
     }

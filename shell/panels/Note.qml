@@ -3,6 +3,7 @@ import Quickshell.Services.Notifications
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.config
 import qs.panels
 
 // One notification, or the newest of a folded app with the edge of the others
@@ -16,7 +17,9 @@ Control {
 
     readonly property var actions: more > 0 ? [] : note?.actions.filter(a => a.identifier !== "default" && a.identifier !== "inline-reply" && a.text) ?? []
     readonly property bool ready: note?.hints["category"] === "transfer.complete"
-    readonly property string body: plain(note?.body ?? "")
+    readonly property bool hidden: Privacy.hides("notifications")
+    readonly property string title: hidden ? "new notification" : plain(note?.summary ?? "")
+    readonly property string body: hidden ? "" : plain(note?.body ?? "")
 
     signal dismissed
 
@@ -30,7 +33,7 @@ Control {
     implicitHeight: card.height + (more > 0 ? Spec.stackEdge : 0)
     radius: Livery.radiusControlL
     Accessible.role: Accessible.ListItem
-    Accessible.name: `${note?.appName}: ${note?.summary}`
+    Accessible.name: `${note?.appName}: ${title}`
 
     Rectangle {
         x: Spec.stackInset
@@ -67,7 +70,7 @@ Control {
                 width: parent.width
                 elide: Text.ElideRight
                 type: Livery.typeTitlePointer
-                text: root.plain(root.note?.summary ?? "")
+                text: root.title
             }
             Label {
                 width: parent.width

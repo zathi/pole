@@ -2,6 +2,7 @@ import QtQuick
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.config
 import qs.services
 import qs.island
 
@@ -78,7 +79,7 @@ Item {
                                 elide: Text.ElideRight
                                 color: Dark.textPrimary
                                 font.weight: event.modelData.kind === "important" ? Spec.clockWeight : type.weight
-                                text: event.modelData.title
+                                text: Privacy.hides("calendar") ? "an event" : event.modelData.title
                             }
                         }
                     }
