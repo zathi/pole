@@ -37,8 +37,10 @@ Panel {
             text: "lock"
             KeyNavigation.right: sleep
             KeyNavigation.down: restart
-            // its own IPC, until Shared has a way to ask for it
-            onClicked: root.run(["quickshell", "ipc", "--pid", String(Quickshell.processId), "call", "lock", "run"])
+            onClicked: {
+                Shared.hide("power");
+                Shared.lockNow();
+            }
         }
         Button {
             id: sleep

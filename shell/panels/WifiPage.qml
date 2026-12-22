@@ -149,7 +149,8 @@ Column {
                             Button {
                                 id: join
                                 anchors.right: parent.right
-                                y: Livery.sizeHeightDefault / 2 + (password.input.parent.y - height) / 2
+                                readonly property Item box: password.input.parent
+                                y: box.y + (box.height - height) / 2
                                 kind: "primary"
                                 text: "connect"
                                 onClicked: parent.send()

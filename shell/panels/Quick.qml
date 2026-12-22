@@ -64,7 +64,7 @@ Panel {
             lit: false, able: Niri.available, acts: true, page: "",
             act: () => {
                 Shared.hide("quick settings");
-                pick.start();
+                Pick.start();
             }
         }
     })
@@ -124,32 +124,6 @@ Panel {
         precision: SystemClock.Minutes
         enabled: root.open
         onDateChanged: uptime.reload()
-    }
-
-    // niri lets you point at a colour once the panel is gone
-    Timer {
-        id: pick
-        interval: Motion.morph + Spec.clear
-        onTriggered: picker.running = true
-    }
-    Process {
-        id: picker
-        command: ["niri", "msg", "-j", "pick-color"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let rgb = null;
-                try {
-                    rgb = JSON.parse(text)?.rgb;
-                } catch (error) {
-                    return; // it was called off
-                }
-                if (!rgb)
-                    return;
-                const hex = "#" + rgb.map(c => Math.round(c * 255).toString(16).padStart(2, "0")).join("");
-                Quickshell.execDetached(["wl-copy", hex]);
-                Shared.finished(`${hex} copied`);
-            }
-        }
     }
 
     Item {
@@ -293,11 +267,13 @@ Panel {
                         }
 
                         function near(from: int, down: bool): int {
-                            const here = places[Tiles.ids[from]];
-                            const y = here.y + (down ? 1 : -1) * (Spec.tile + gap);
-                            const row = Tiles.ids.filter(id => places[id].y === y);
-                            const to = row.find(id => places[id].x === here.x) ?? row[0];
-                            return to ? Tiles.ids.indexOf(to) : -1;
+                            const here = places[Tiles.ids[from]], by = (down ? 1 : -1) * (Spec.tile + gap);
+                            for (let y = here.y + by; y >= 0 && y < height; y += by) {
+                                const row = Tiles.ids.filter(id => places[id].y === y && usable(Tiles.ids.indexOf(id)));
+                                if (row.length > 0)
+                                    return Tiles.ids.indexOf(row.find(id => places[id].x === here.x) ?? row[0]);
+                            }
+                            return -1;
                         }
                         function use(i: int, page: bool): void {
                             const fact = root.facts[Tiles.ids[i]];
@@ -315,6 +291,7 @@ Panel {
                         count: Tiles.list.length
                         wraps: false
                         ticks: true
+                        usable: i => root.editing || root.facts[Tiles.ids[i]].able
                         onCountChanged: index = Math.max(0, Math.min(index, count - 1))
                         onTicked: i => use(i, false)
                         onPicked: i => use(i, true)
@@ -353,7 +330,8 @@ Panel {
                         }
 
                         Repeater {
-                            model: ScriptModel { values: Tiles.ids }
+                            // never reordered: what moves is where each one goes
+                            model: ScriptModel { values: [...Tiles.ids].sort() }
 
                             Tile {
                                 id: tile
@@ -389,18 +367,16 @@ Panel {
                                 onOpened: root.go(fact.page)
                                 onWidened: Tiles.widen(modelData)
                                 onRemoved: Tiles.remove(modelData)
-                                onGrabbed: {
+                                onGrabbed: at => {
                                     Modality.keys = false;
                                     to = Qt.point(x, y);
-                                    from = Qt.point(-1, -1);
+                                    from = tile.mapFromItem(null, at);
                                     root.dragged = modelData;
                                 }
                                 onCarried: at => {
                                     if (!lifted)
                                         return;
-                                    if (from.x < 0)
-                                        from = at;
-                                    const pointer = tiles.mapFromItem(tile, at);
+                                    const pointer = tiles.mapFromItem(null, at);
                                     to = Qt.point(pointer.x - from.x, pointer.y - from.y);
                                     const over = Tiles.ids.findIndex(id => {
                                         const p = tiles.places[id];
@@ -438,7 +414,10 @@ Panel {
                                 icon: "add"
                                 iconSize: Kit.Spec.iconSmall
                                 text: root.facts[modelData].name
-                                onClicked: Tiles.add(modelData)
+                                onClicked: {
+                                    tiles.forceActiveFocus(); // this button leaves
+                                    Tiles.add(modelData);
+                                }
                             }
                         }
                     }

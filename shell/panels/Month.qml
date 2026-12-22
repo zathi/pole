@@ -3,6 +3,7 @@ import Quickshell
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.services
 import qs.panels
 
 // A month, the day you point it at, and the hours of today. Arrows move days,
@@ -23,8 +24,12 @@ Panel {
         const last = new Date(at.getFullYear(), at.getMonth() + 1, 0);
         return Math.ceil((Math.round((last - start) / 864e5) + 1) / 7);
     }
-    readonly property var events: Days.on(at)
+    readonly property var events: on(at)
 
+    function on(day: date): var {
+        const midnight = by => new Date(day.getFullYear(), day.getMonth(), day.getDate() + by);
+        return Agenda.between(midnight(0), midnight(1));
+    }
     function day(by: int): void {
         at = new Date(at.getFullYear(), at.getMonth(), at.getDate() + by);
     }
@@ -134,7 +139,7 @@ Panel {
                     readonly property bool now: Dates.same(day, root.today)
                     readonly property bool picked: Dates.same(day, root.at)
                     readonly property bool outside: day.getMonth() !== root.at.getMonth()
-                    readonly property var events: Days.on(day)
+                    readonly property var events: root.on(day)
 
                     implicitWidth: grid.cell
                     implicitHeight: Spec.dayHeight
@@ -166,7 +171,7 @@ Panel {
                     }
                     Point {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: circle.height + Spec.dayDot
+                        y: parent.height - height - Spec.dayGap // clear of the focus ring
                         implicitWidth: Spec.dayDot
                         implicitHeight: Spec.dayDot
                         flag: cell.events.some(e => e.kind === "invite") ? root.look.signalAsk : root.look.textTertiary
@@ -187,7 +192,7 @@ Panel {
         Label {
             type: Livery.typeCaptionPointer
             color: root.look.textTertiary
-            text: Days.available ? "nothing" : Days.why
+            text: Agenda.available ? "nothing" : Agenda.why
             visible: root.events.length === 0
         }
         Repeater {

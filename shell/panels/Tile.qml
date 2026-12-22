@@ -24,8 +24,8 @@ Control {
     signal opened
     signal widened
     signal removed
-    signal grabbed
-    signal carried(point at) // the pointer, in this tile
+    signal grabbed(point at) // where, in the scene: the tile itself moves
+    signal carried(point at)
     signal dropped
 
     implicitHeight: Spec.tile
@@ -128,8 +128,8 @@ Control {
         DragHandler {
             target: null
             dragThreshold: 0
-            onActiveChanged: active ? root.grabbed() : root.dropped()
-            onCentroidChanged: if (active) root.carried(root.mapFromItem(parent, centroid.position))
+            onActiveChanged: active ? root.grabbed(centroid.scenePressPosition) : root.dropped()
+            onCentroidChanged: if (active) root.carried(centroid.scenePosition)
         }
     }
 

@@ -180,7 +180,13 @@ Panel {
                                 more: row.modelData.more
                                 focusItem: list
                                 focused: list.ringed && root.cards[list.index] === row.modelData
-                                onFocusedChanged: if (focused) scroll.show(note)
+                                onFocusedChanged: if (focused) scroll.show(around)
+
+                                Item { // the note and its focus ring
+                                    id: around
+                                    anchors.fill: parent
+                                    anchors.margins: -Livery.spaceIconLabel
+                                }
                                 onClicked: root.use(row.modelData)
                                 onDismissed: root.dismiss(row.modelData)
                             }

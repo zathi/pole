@@ -88,6 +88,7 @@ Control {
                 visible: root.ready
             }
             Row {
+                topPadding: Spec.noteGap
                 spacing: Kit.Spec.fieldLabelGap
                 visible: root.actions.length > 0
 
