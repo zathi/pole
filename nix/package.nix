@@ -6,6 +6,7 @@
   coreutils,
   dbus,
   fd,
+  ffmpeg-headless,
   gnused,
   gpu-screen-recorder,
   grim,
@@ -47,13 +48,15 @@ stdenvNoCC.mkDerivation {
     # util-linux: setpriv, so what the services start ends with Pole (Tied.qml).
     # bash: sh, for the short scripts. The launcher: fd finds files, wl-clipboard
     # and gnused keep what is copied, wtype pastes, grim takes screenshots, and
-    # xdg-utils says which browser and file manager are yours.
+    # xdg-utils says which browser and file manager are yours. ffmpeg: the
+    # wallpapers' small copies.
     wrapProgram $out/bin/pole --prefix PATH : ${
       lib.makeBinPath [
         bash
         coreutils
         dbus
         fd
+        ffmpeg-headless
         gnused
         grim
         quickshell
