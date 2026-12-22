@@ -3,6 +3,7 @@
   stdenvNoCC,
   makeWrapper,
   bash,
+  callPackage,
   coreutils,
   dbus,
   fd,
@@ -20,6 +21,9 @@
   xdg-utils,
 }:
 
+let
+  frames = callPackage ./frames.nix { };
+in
 stdenvNoCC.mkDerivation {
   pname = "pole";
   version = lib.fileContents ../VERSION;
@@ -61,7 +65,7 @@ stdenvNoCC.mkDerivation {
     # bash: sh, for the short scripts. The launcher: fd finds files, wl-clipboard
     # and gnused keep what is copied, wtype pastes, grim takes screenshots, and
     # xdg-utils says which browser and file manager are yours. ffmpeg: the
-    # wallpapers' small copies.
+    # wallpapers' small copies. frames: pole-frames, the FPS over a game.
     wrapProgram $out/bin/pole --prefix PATH : ${
       lib.makeBinPath [
         bash
@@ -69,6 +73,7 @@ stdenvNoCC.mkDerivation {
         dbus
         fd
         ffmpeg-headless
+        frames
         gnused
         grim
         quickshell

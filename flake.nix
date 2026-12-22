@@ -32,6 +32,7 @@
             pkgs.kdePackages.qtdeclarative # qmllint, qmlformat, qmlls
             pkgs.nodejs # tools/gen-livery-qml
             pkgs.shellcheck
+            (pkgs.callPackage ./nix/frames.nix { }) # the FPS over a game
             pkgs.nixfmt
           ];
           # org.kde.pipewire and WebP, as in the package

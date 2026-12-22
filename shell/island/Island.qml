@@ -19,6 +19,13 @@ Scope {
         value: ({ width: Spec.restWidth, height: Spec.restHeight, radius: Spec.restRadius, top: Spec.top, ear: Spec.ear })
     }
 
+    // the dock keeps its space by it
+    Binding {
+        target: Shared
+        property: "floats"
+        value: Options.shape === "island"
+    }
+
     // what you opened comes first: moments wait until it closes
     Binding {
         target: Moments
