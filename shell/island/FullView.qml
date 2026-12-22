@@ -81,7 +81,7 @@ FocusScope {
         // a flag that came while this is open waits here
         Point {
             anchors.verticalCenter: parent.verticalCenter
-            flag: Moments.list.some(m => m.kind === "critical") ? Dark.signalCritical : Dark.signalAsk
+            flag: Moments.list.some(m => Notes.critical(m)) ? Dark.signalCritical : Dark.signalAsk
             visible: Moments.list.length > 0
         }
     }

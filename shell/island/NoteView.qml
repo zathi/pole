@@ -35,7 +35,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: Spec.notePoint
             implicitHeight: Spec.notePoint
-            flag: Dark.signalAsk
+            flag: root.note?.urgency === NotificationUrgency.Critical ? Dark.signalCritical : Dark.signalAsk
         }
         Mono {
             width: Math.min(implicitWidth, root.width - 2 * Spec.notePadding - parent.spacing - Spec.notePoint
