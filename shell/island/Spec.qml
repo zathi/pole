@@ -154,7 +154,7 @@ Singleton {
     readonly property int strokeGap: 9
 
     // Top of the screen
-    readonly property int reserve: 35
+    readonly property int windowGap: 2 // from the island at rest to a window, seen on screen
     readonly property int hideFor: 200
     readonly property int markWidth: 26
     readonly property int markHeight: 3
