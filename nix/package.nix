@@ -95,6 +95,7 @@ stdenvNoCC.mkDerivation {
   meta = {
     description = "A desktop shell for Niri, written in Quickshell";
     homepage = "https://github.com/zathi/pole";
+    license = lib.licenses.mit;
     platforms = lib.platforms.linux;
     mainProgram = "pole";
   };

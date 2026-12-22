@@ -139,4 +139,4 @@ This runs `shell/` straight from the folder and reloads it on every save. Close 
 
 ## License
 
-Not chosen yet.
+[MIT](LICENSE)
