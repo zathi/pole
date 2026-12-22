@@ -1,6 +1,0 @@
-// Pole's Niri parts, included last from config.kdl so that they win.
-// outputs.kdl is not here: it is included first, because the first output block wins.
-include "binds.kdl" optional=true
-include "look.kdl" optional=true
-include "input.kdl" optional=true
-include "privacy.kdl" optional=true

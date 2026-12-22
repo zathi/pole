@@ -23,7 +23,6 @@
       };
 
       nixosModules.default = import ./nix/nixos-module.nix self;
-      homeModules.default = ./nix/home-module.nix;
 
       # it starts two virtual machines
       checks.x86_64-linux.module = nixpkgs.legacyPackages.x86_64-linux.testers.runNixOSTest (

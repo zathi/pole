@@ -2,8 +2,9 @@ import QtQuick
 import Quickshell
 import qs
 
-// An amount. Drag or scroll anywhere on it, arrows step, Shift steps ten. Past
-// an end it stretches into the kerb. The number is always on show.
+// An amount. Drag anywhere on it, arrows step, Shift steps ten. The wheel steps
+// too, but on a page that scrolls it scrolls the page. Past an end it stretches
+// into the kerb. The number is always on show.
 Item {
     id: root
 
@@ -39,6 +40,15 @@ Item {
             low.step();
         else
             ask(value + by);
+    }
+
+    // something around it scrolls, so the wheel is not for the amount
+    function paged(): bool {
+        for (let at = parent; at; at = at.parent) {
+            if (at instanceof Flickable && at.interactive)
+                return true;
+        }
+        return false;
     }
 
     function letGo(): void {
@@ -145,8 +155,10 @@ Item {
             onCanceled: root.letGo()
             onWheel: event => {
                 const by = event.angleDelta.y || event.angleDelta.x;
-                if (by === 0)
+                if (by === 0 || root.paged()) {
+                    event.accepted = false;
                     return;
+                }
                 root.nudge(by > 0 ? root.step : -root.step);
                 settle.restart();
             }
