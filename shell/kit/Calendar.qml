@@ -1,10 +1,13 @@
 import QtQuick
+import Quickshell
 import qs
 
 // A month to pick a day from. Arrows move days, PgUp and PgDn months. Today is
 // outlined, never filled.
 Item {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property var picked: new Date()
     property var today: new Date()
@@ -107,7 +110,7 @@ Item {
                     type: Livery.typeLabelPointer
                     font.pixelSize: Spec.labelSmall
                     font.letterSpacing: 0
-                    color: Livery.textTertiary
+                    color: root.look.textTertiary
                     text: modelData
                 }
             }
@@ -136,17 +139,17 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: cell.radius
-                        color: cell.chosen ? Livery.bgInverse : cell.surface("transparent")
+                        color: cell.chosen ? root.look.bgInverse : cell.surface("transparent")
                         border.width: Dates.same(cell.date, root.today) && !cell.chosen ? Spec.line : 0
-                        border.color: Livery.textDisabled
+                        border.color: root.look.textDisabled
                     }
                     Label {
                         anchors.centerIn: parent
                         type: Livery.typeLabelPointer
                         font.letterSpacing: 0
                         font.weight: cell.chosen ? Spec.partWeight : type.weight
-                        color: cell.chosen ? Livery.textInverse : cell.outside ? Livery.textDisabled
-                            : cell.hovered || cell.held || cell.ringed ? Livery.textPrimary : Livery.textBody
+                        color: cell.chosen ? root.look.textInverse : cell.outside ? root.look.textDisabled
+                            : cell.hovered || cell.held || cell.ringed ? root.look.textPrimary : root.look.textBody
                         text: cell.date.getDate()
                     }
                 }

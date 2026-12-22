@@ -37,7 +37,7 @@ Modal {
         }
         Label {
             width: parent.width
-            color: Livery.textSecondary
+            color: root.look.textSecondary
             wrapMode: Text.WordWrap
             text: root.text
             visible: text !== ""

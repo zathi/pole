@@ -1,15 +1,18 @@
 import QtQuick
+import Quickshell
 import qs
 
 // Done. play() shows it once, for two seconds.
 Canvas {
     id: root
 
+    readonly property var look: Look.of(QsWindow.window)
+
     property bool shown: false
     property real radius: Spec.chequerRadius
     property int square: Spec.chequerSquare
-    readonly property color light: Livery.bgInverse
-    readonly property color dark: Livery.textInverse
+    readonly property color light: root.look.bgInverse
+    readonly property color dark: root.look.textInverse
 
     function play(): void {
         shown = true;

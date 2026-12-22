@@ -1,12 +1,15 @@
 import QtQuick
 import QtQuick.Shapes
+import Quickshell
 import qs
 
 // The one in force in a list. Goes at the left edge of its row.
 Shape {
     id: root
 
-    property color color: Livery.textPrimary
+    readonly property var look: Look.of(QsWindow.window)
+
+    property color color: root.look.textPrimary
     readonly property real half: Spec.bracketLine / 2
     readonly property real arc: Spec.bracketRadius - half
 

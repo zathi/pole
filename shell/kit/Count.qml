@@ -1,12 +1,15 @@
 import QtQuick
+import Quickshell
 import qs
 
 // How many: up to three points, then a number.
 Row {
     id: root
 
+    readonly property var look: Look.of(QsWindow.window)
+
     property int count: 0
-    property color flag: Livery.signalAsk
+    property color flag: root.look.signalAsk
 
     spacing: Livery.spaceChip
 
@@ -22,7 +25,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         type: Livery.typeLabelPointer
         font.letterSpacing: 0
-        color: Livery.textTertiary
+        color: root.look.textTertiary
         text: "+" + (root.count - Spec.countMax)
         visible: root.count > Spec.countMax
     }

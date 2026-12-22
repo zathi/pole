@@ -1,10 +1,13 @@
 import QtQuick
+import Quickshell
 import qs
 
 // The way back up. Past four levels the middle folds into …, which opens a menu.
 // The last one is where you are, not a link.
 Row {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property var model: []
 
@@ -34,13 +37,13 @@ Row {
                 name: "next"
                 size: Spec.iconSmall
                 line: Spec.glyphLine
-                color: Livery.textDisabled
+                color: root.look.textDisabled
                 visible: step.index > 0
             }
             Link {
                 anchors.verticalCenter: parent.verticalCenter
                 type: Livery.typeBodyPointer
-                ink: Livery.textTertiary
+                ink: root.look.textTertiary
                 underlined: false
                 text: root.model[step.modelData] ?? ""
                 visible: step.modelData >= 0 && !step.here
@@ -64,12 +67,12 @@ Row {
                 Rectangle {
                     anchors.fill: parent
                     radius: fold.radius
-                    color: hidden.opened ? Livery.bgHover : fold.surface(Livery.bgControl)
+                    color: hidden.opened ? root.look.bgHover : fold.surface(root.look.bgControl)
                 }
                 Label {
                     id: dots
                     anchors.centerIn: parent
-                    color: Livery.textBody
+                    color: root.look.textBody
                     text: "…"
                 }
                 Menu {

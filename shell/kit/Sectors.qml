@@ -1,13 +1,16 @@
 import QtQuick
+import Quickshell
 import qs
 
 // How far along, always in three parts.
 Item {
     id: root
 
+    readonly property var look: Look.of(QsWindow.window)
+
     property real value: 0 // 0 to 1
-    property color lit: Livery.textPrimary
-    property color unlit: Livery.lineDefault
+    property color lit: root.look.textPrimary
+    property color unlit: root.look.lineDefault
     property real gap: Spec.sectorGap
     property real radius: Spec.sectorRadius
 

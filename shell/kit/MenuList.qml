@@ -70,7 +70,7 @@ Roving {
                         width: parent.width - 2 * x
                         height: Spec.line
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Livery.lineSubtle
+                        color: root.look.lineSubtle
                         visible: slot.line
                     }
                     Entry {
@@ -98,7 +98,7 @@ Roving {
         x: Spec.menuItemPadding
         height: implicitHeight
         type: Livery.typeCaptionPointer
-        color: Livery.textTertiary
+        color: root.look.textTertiary
         text: root.empty
         visible: root.count === 0
     }

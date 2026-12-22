@@ -1,23 +1,26 @@
 import QtQuick
 import QtQuick.Shapes
+import Quickshell
 import qs
 
 // The square of a checkbox: empty, ticked, or some of what it stands for.
 Rectangle {
     id: root
 
+    readonly property var look: Look.of(QsWindow.window)
+
     property bool on: false
     property bool some: false
     property bool error: false
-    property color rest: Livery.bgControl
+    property color rest: root.look.bgControl
     readonly property bool lit: enabled && (on || some)
 
     implicitWidth: Spec.box
     implicitHeight: implicitWidth
     radius: Spec.boxRadius
-    color: lit ? Livery.bgInverse : enabled ? rest : Livery.bgGroup
+    color: lit ? root.look.bgInverse : enabled ? rest : root.look.bgGroup
     border.width: lit ? 0 : Spec.line
-    border.color: error ? Livery.signalCaution : enabled ? Livery.lineDefault : Livery.bgHover
+    border.color: error ? root.look.signalCaution : enabled ? root.look.lineDefault : root.look.bgHover
 
     Shape {
         anchors.centerIn: parent
@@ -27,7 +30,7 @@ Rectangle {
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            strokeColor: root.enabled ? Livery.textInverse : Livery.textDisabled
+            strokeColor: root.enabled ? root.look.textInverse : root.look.textDisabled
             strokeWidth: Spec.boxTickLine
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
@@ -40,7 +43,7 @@ Rectangle {
         width: Spec.boxSomeWidth
         height: Spec.boxSomeHeight
         radius: height / 2
-        color: root.enabled ? Livery.textInverse : Livery.textDisabled
+        color: root.enabled ? root.look.textInverse : root.look.textDisabled
         visible: root.some
     }
 }

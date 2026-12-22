@@ -1,13 +1,16 @@
 import QtQuick
+import Quickshell
 import qs
 
 // Text in one of livery's type roles, such as Livery.typeBodyPointer.
 Text {
     id: root
 
+    readonly property var look: Look.of(QsWindow.window)
+
     property var type: Livery.typeBodyPointer
 
-    color: Livery.textPrimary
+    color: root.look.textPrimary
     font.family: type.family
     font.pixelSize: type.size
     font.weight: type.weight

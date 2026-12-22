@@ -15,6 +15,7 @@ Scope {
             id: window
 
             readonly property Guest guest: Shared.guest
+            property bool dark: true // black in every theme, and the kit follows
 
             screen: Quickshell.screens.find(s => s.name === Shared.output) ?? Quickshell.screens[0]
             anchors { top: true; bottom: true; left: true; right: true }
@@ -26,7 +27,7 @@ Scope {
 
             Rectangle {
                 anchors.fill: parent
-                color: Livery.palettes.dark["bg.float"]
+                color: Dark.bgFloat
                 opacity: window.guest?.dims ?? 0
             }
             MouseArea {
@@ -49,7 +50,7 @@ Scope {
                     width: grown && window.guest ? window.guest.width : Spec.restWidth
                     height: grown && window.guest ? window.guest.height : Spec.restHeight
                     radius: grown && window.guest ? window.guest.radius : Spec.restRadius
-                    color: Livery.palettes.dark["bg.float"]
+                    color: Dark.bgFloat
                     clip: true
                     Component.onCompleted: grown = true
                     Behavior on width { Morph {} }

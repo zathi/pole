@@ -1,10 +1,13 @@
 import QtQuick
+import Quickshell
 import qs
 
 // Pages of a list you leave and come back to: the ends and the neighbours, the
 // rest folded. Each page is a tab stop.
 Column {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property int pages: 1
     property int current: 1 // from 1
@@ -61,7 +64,7 @@ Column {
                 Rectangle {
                     anchors.fill: parent
                     radius: page.radius
-                    color: page.here ? Livery.bgInverse : page.surface("transparent")
+                    color: page.here ? root.look.bgInverse : page.surface("transparent")
                 }
                 Label {
                     id: number
@@ -70,8 +73,8 @@ Column {
                     font.pixelSize: Spec.monoField
                     font.weight: Spec.partWeight
                     font.letterSpacing: 0
-                    color: page.here ? Livery.textInverse : page.modelData === 0 ? Livery.textDisabled
-                        : page.hovered || page.held || page.ringed ? Livery.textPrimary : Livery.textSecondary
+                    color: page.here ? root.look.textInverse : page.modelData === 0 ? root.look.textDisabled
+                        : page.hovered || page.held || page.ringed ? root.look.textPrimary : root.look.textSecondary
                     text: page.modelData || "…"
                     visible: !page.loading
                 }
@@ -94,7 +97,7 @@ Column {
     Label {
         type: Livery.typeLabelPointer
         font.letterSpacing: 0
-        color: Livery.textTertiary
+        color: root.look.textTertiary
         text: root.range
         visible: text !== ""
     }

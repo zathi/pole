@@ -1,8 +1,11 @@
 import QtQuick
+import Quickshell
 import qs
 
 Item {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property string text
     property string key
@@ -18,7 +21,7 @@ Item {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeCaptionPointer
-            color: Livery.textBody
+            color: root.look.textBody
             text: root.text
         }
         Keycap {
