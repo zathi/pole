@@ -69,7 +69,7 @@ Item {
                             Mono {
                                 id: at
                                 color: event.invite ? Dark.signalAsk : Dark.textTertiary
-                                text: event.modelData.allDay ? "all day" : Agenda.time(event.modelData.start)
+                                text: event.modelData.allDay ? "all day" : event.modelData.unsure ? "unknown time zone" : Agenda.time(event.modelData.start)
                             }
                             Mono {
                                 width: Math.min(implicitWidth, (line.room - (line.more > 0 ? Livery.spaceSection : 0))

@@ -25,7 +25,7 @@ Item {
         unlit: Dark.lineDefault
     }
     Repeater {
-        model: Agenda.on(0).filter(e => !e.allDay)
+        model: Agenda.on(0).filter(e => !e.allDay && !e.unsure)
 
         Rectangle {
             required property var modelData
