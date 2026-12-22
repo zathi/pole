@@ -2,6 +2,8 @@
 
 A desktop shell for [Niri](https://github.com/niri-wm/niri), written in Quickshell (QML) and built on [livery](https://github.com/zathi/livery).
 
+This is a beta: some surfaces are missing (settings, system dialogs, the login screen), and things still change.
+
 ## Develop
 
 ```sh
@@ -37,12 +39,14 @@ Clone with `--recurse-submodules`. The repo uses SHA-256 git objects, as livery 
 
 ```nix
 inputs.pole = {
-  url = "file:///path/to/pole/pole.tar.gz"; # made by tools/pack
+  url = "https://github.com/zathi/pole/archive/refs/heads/main.tar.gz"; # or refs/tags/v0.0.1-beta
   inputs.nixpkgs.follows = "nixpkgs";
 };
 ```
 
-`tools/pack [branch]` writes `pole.tar.gz` from what is committed on that branch, and nothing else: Nix cannot read this repo through git, and `path:` would take the whole folder, worktrees and history included. After packing again, run `nix flake update pole` in the flake that uses it.
+Take it as an archive, as above: this repo uses SHA-256 git objects, which Nix reads neither through git nor through `github:`. `nix flake update pole` brings the newest.
+
+To use a version that is not on GitHub, `tools/pack [branch]` writes `pole.tar.gz` from what is committed on that branch, and nothing else. Its address is `file:///path/to/pole/pole.tar.gz`. `path:` would take the whole folder, worktrees and history included.
 
 - `inputs.pole.packages.<system>.pole`, or `pkgs.pole` with `overlays.default`: `pole` with everything it runs, fonts included.
 - `inputs.pole.nixosModules.default` with `programs.pole.enable = true`: the package, `pole.service`, UPower and the recorder's helper. `programs.pole.autostart = true` also starts it with the graphical session; it does not by default.

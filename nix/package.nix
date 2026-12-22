@@ -22,7 +22,7 @@
 
 stdenvNoCC.mkDerivation {
   pname = "pole";
-  version = "0.0.0";
+  version = lib.fileContents ../VERSION;
 
   src = lib.fileset.toSource {
     root = ../.;
@@ -30,6 +30,8 @@ stdenvNoCC.mkDerivation {
       ../bin
       ../shell
       ../share
+      ../VERSION
+      ../THIRD-PARTY.md
     ];
   };
 
@@ -50,6 +52,8 @@ stdenvNoCC.mkDerivation {
         install -Dm644 ${geist-font}/share/fonts/opentype/$face-$weight.otf -t $out/share/pole/shell/fonts
       done
     done
+
+    install -Dm644 VERSION THIRD-PARTY.md -t $out/share/pole
 
     install -Dm755 bin/pole $out/bin/pole
     # coreutils: bin/pole itself, and ls. dbus: dbus-monitor. systemd: busctl, udevadm.
@@ -90,6 +94,7 @@ stdenvNoCC.mkDerivation {
 
   meta = {
     description = "A desktop shell for Niri, written in Quickshell";
+    homepage = "https://github.com/zathi/pole";
     platforms = lib.platforms.linux;
     mainProgram = "pole";
   };
