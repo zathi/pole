@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
+import qs
 import qs.kit
 import qs.services
 import qs.island
@@ -45,10 +46,42 @@ Singleton {
     }
 
     // ── right ────────────────────────────────────────────────────────────
-    readonly property bool recording: cast !== null
-    readonly property var cast: Casts.list.find(c => c.live) ?? null
+    // Pole's own recording wins: one of a window is a stream of niri's too.
+    readonly property bool own: Shared.recording > 0
+    readonly property bool recording: own || cast !== null
+    readonly property var cast: own ? null : Casts.list.find(c => c.live && (!ours || c.stream_id === before)) ?? null
+    readonly property var stream: cast?.stream_id ?? null
     readonly property string who: cast?.app ?? ""
     property real since: 0
+
+    // Its stream may come a little before the recording and outlive it: a new one
+    // around then is not somebody else's.
+    property bool ours: false
+    property var before: null // the stream that was here already
+    Timer {
+        interval: Spec.castSettle
+        running: root.ours && !root.own
+        onTriggered: root.ours = false
+    }
+    onOwnChanged: {
+        if (own) {
+            ours = true;
+            if (Shared.recording - (Kept.data.recording?.since ?? 0) < Spec.castSettle)
+                Kept.set("recording", null);
+            before = Kept.data.recording?.stream ?? null;
+        }
+        tell();
+    }
+    // the same stream as before a restart, or before our recording
+    function known(c: var): bool {
+        const kept = Kept.data.recording;
+        return kept?.stream === c.stream_id && kept.session === Kept.session;
+    }
+    function stop(): void {
+        if (own)
+            Shared.stopRecording();
+    }
+
     readonly property string time: {
         const s = Math.max(0, Math.floor((clock.date - since) / 1000));
         const h = Math.floor(s / 3600);
@@ -71,19 +104,22 @@ Singleton {
             Niri.focusWindow(window.id);
     }
 
-    onRecordingChanged: tell()
+    onStreamChanged: tell()
     onOnChanged: tell()
     function tell(): void {
         if (!on)
             return;
-        if (recording) {
-            // the same stream as before a restart keeps its time
-            const kept = Kept.data.recording;
-            const stream = cast.stream_id;
-            const known = kept?.stream === stream && kept.session === Kept.session;
-            since = known ? kept.since : Date.now();
-            Kept.set("recording", { stream, since, session: Kept.session });
-            if (!known) Moments.show({ key: "recording", kind: "recording", hold: Spec.recordingHold });
+        if (own) {
+            if (since === Shared.recording)
+                return;
+            since = Shared.recording;
+            Moments.show({ key: "recording", kind: "recording", hold: Spec.recordingHold });
+        } else if (cast) {
+            // the same stream as before keeps its time
+            const same = known(cast);
+            since = same ? Kept.data.recording.since : Date.now();
+            Kept.set("recording", { stream: cast.stream_id, since, session: Kept.session });
+            if (!same) Moments.show({ key: "recording", kind: "recording", hold: Spec.recordingHold });
         } else {
             Moments.end("recording");
         }
