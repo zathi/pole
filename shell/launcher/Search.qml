@@ -1,0 +1,159 @@
+pragma Singleton
+
+import Quickshell
+import qs.services
+
+// From what was typed to what is shown. A result is
+// { key, text, group, sub, state, live, icon, app, run, other, dial, hold }:
+// app is a theme icon, icon one of livery's glyphs, other what ctrl ↵ does.
+Singleton {
+    id: root
+
+    readonly property var prefixes: [">", "/", "@"]
+
+    function prefix(query: string): string {
+        return prefixes.includes(query[0]) ? query[0] : "";
+    }
+    // the letters to look for, and to show in bold
+    function words(query: string): string {
+        return query.slice(prefix(query).length).trim();
+    }
+
+    function plain(text: string): string {
+        return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    }
+    // how well a name fits: 0 not at all, 3 when it starts with it
+    function fit(text: string, looking: string): int {
+        const at = plain(text).indexOf(looking);
+        return at < 0 ? 0 : at === 0 ? 3 : /[\s\-_./]/.test(plain(text)[at - 1]) ? 2 : 1;
+    }
+    // the best first; what was opened more often wins between equals
+    function rank(items: var, looking: string, score: var): var {
+        return items.map((item, at) => ({ item, at, score: looking === "" ? 1 : score(item) }))
+            .filter(r => r.score > 0)
+            .sort((a, b) => b.score - a.score || Memory.count(b.item.key) - Memory.count(a.item.key) || a.at - b.at)
+            .map(r => r.item);
+    }
+
+    function ago(at: real): string {
+        const minutes = Math.floor((Date.now() - at) / 60000);
+        const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86400000);
+        return minutes < 1 ? "now" : minutes < 60 ? `${minutes} min ago`
+            : days < 1 ? `${Math.floor(minutes / 60)} h ago` : days === 1 ? "yesterday" : `${days} days ago`;
+    }
+
+    function place(window: var): string {
+        const space = Niri.workspaces.find(w => w.id === window.workspace_id);
+        if (!space)
+            return "";
+        const away = space.output !== Niri.focusedWorkspace?.output;
+        return `workspace ${space.idx}` + (away ? ` · ${space.output}` : "");
+    }
+    function column(window: var): string {
+        const pos = window.layout?.pos_in_scrolling_layout;
+        return pos ? `column ${pos[0]}` : "floating";
+    }
+
+    function appResult(app: var): var {
+        return {
+            key: "app:" + app.id, text: app.name, group: "apps", sub: app.genericName || app.comment, app: app.icon || "?",
+            source: app,
+            run: () => Apps.launch(app),
+            other: () => {
+                const open = Apps.windowsOf(app)[0];
+                if (open)
+                    Niri.focusWindow(open.id);
+                return open !== undefined;
+            }
+        };
+    }
+    function windowResult(window: var): var {
+        const app = Apps.of(window);
+        const name = app?.name ?? window.app_id ?? "";
+        const title = window.title ?? "";
+        return {
+            key: "window:" + window.id, text: title === "" || title === name ? name : name === "" ? title : `${name} — ${title}`,
+            group: "windows", sub: [place(window), column(window)].filter(s => s !== "").join(" · "),
+            app: app?.icon || "?", window, run: () => Niri.focusWindow(window.id)
+        };
+    }
+    function fileResult(path: string): var {
+        return {
+            key: "file:" + path, text: Files.nameOf(path), group: "files", sub: Files.folderOf(path),
+            icon: path.endsWith("/") ? "folder" : "file", run: () => Apps.start(["xdg-open", path])
+        };
+    }
+    function dialResult(dial: var): var {
+        return { key: "setting:" + dial.key, text: dial.text, words: dial.words, group: "settings", icon: dial.icon, sub: "", dial };
+    }
+    function actionResult(action: var): var {
+        return {
+            key: "action:" + action.key, text: action.text, words: action.words, group: "actions", icon: action.icon,
+            sub: action.where ?? "", hold: action.hold ?? false, run: action.run
+        };
+    }
+
+    function windows(looking: string): var {
+        return rank(Object.values(Niri.windows).map(windowResult), looking, r => fit(r.text, looking));
+    }
+    function apps(looking: string): var {
+        return rank(Apps.all.map(appResult), looking, r => fit(r.text, looking) * 2
+            || (fit(r.source.genericName, looking) > 1 || r.source.keywords.some(k => fit(k, looking) > 1) ? 1 : 0));
+    }
+    function files(looking: string): var {
+        return rank(Files.found.map(fileResult), looking, r => fit(r.text, looking));
+    }
+    // settings come first, so only the start of a word counts
+    function settings(looking: string): var {
+        return rank(Dials.all.map(dialResult), looking, r => fit(r.text, looking) > 1 ? 2 : fit(r.words, looking) > 1 ? 1 : 0);
+    }
+    function actions(looking: string): var {
+        return rank(Actions.all.map(actionResult), looking, r => fit(r.text, looking) * 2 || (fit(r.words, looking) > 1 ? 1 : 0));
+    }
+
+    // what was opened last, with how it is now
+    function recent(): var {
+        const pins = Apps.pinned.map(a => "app:" + a.id);
+        return Memory.recent.filter(key => !pins.includes(key)).map(key => {
+            const app = key.startsWith("app:") ? Apps.find(key.slice(4)) : null;
+            if (!app && !key.startsWith("file:"))
+                return null;
+            const open = app ? Apps.windowsOf(app)[0] : undefined;
+            return Object.assign(app ? appResult(app) : fileResult(key.slice(5)), {
+                group: "recent", live: open !== undefined, state: open ? place(open) || "running" : ago(Memory.picks[key].at)
+            }, open?.title ? { sub: open.title } : {});
+        }).filter(r => r).slice(0, Spec.recents);
+    }
+
+    function byWorkspace(looking: string): var {
+        const space = w => Niri.workspaces.find(s => s.id === w.workspace_id);
+        const at = w => w.layout?.pos_in_scrolling_layout ?? [Infinity, 0];
+        const here = Niri.focusedWorkspace?.output;
+        return windows(looking).sort((a, b) => {
+            const s = space(a.window), t = space(b.window);
+            return (t?.output === here) - (s?.output === here) || (s?.output ?? "").localeCompare(t?.output ?? "")
+                || (s?.idx ?? 0) - (t?.idx ?? 0) || (at(a.window)[0] === at(b.window)[0] ? 0 : at(a.window)[0] - at(b.window)[0])
+                || at(a.window)[1] - at(b.window)[1];
+        }).map(r => Object.assign(r, { group: place(r.window), sub: column(r.window) }));
+    }
+
+    function results(query: string): var {
+        const looking = plain(words(query));
+        const sign = prefix(query);
+        if (sign === ">")
+            return actions(looking);
+        if (sign === "/")
+            return files(looking);
+        if (sign === "@")
+            return byWorkspace(looking);
+        if (looking === "")
+            return recent();
+        const found = [].concat(...[settings, windows, apps, files, actions].map(group => group(looking).slice(0, Spec.perGroup)));
+        if (found.length > 0 || Files.looking)
+            return found;
+        return [{
+            key: "web", text: "search the web", group: "", sub: "", icon: "web",
+            run: () => Apps.start(["xdg-open", Options.web + encodeURIComponent(query.trim())])
+        }];
+    }
+}
