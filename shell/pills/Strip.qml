@@ -44,18 +44,24 @@ PanelWindow {
     property bool moved: false // to another workspace, a moment ago
 
     readonly property var workspace: Niri.on(output).find(w => w.is_active) ?? null
+    // the columns of windows on the screen, not scrolled out of it
+    readonly property var inView: {
+        const view = Niri.views[workspace?.id]?.x ?? 0;
+        return !workspace ? [] : Niri.columns(workspace.id).filter(c => c.x + c.width > view && c.x < view + modelData.width);
+    }
     // a window reaches down to where the pills are
     readonly property bool covered: {
         if (!workspace)
             return false;
         const limit = modelData.height - Spec.reserved * k;
-        const view = Niri.views[workspace.id]?.x ?? 0;
         const tall = c => c.tiles.reduce((sum, t) => sum + t.layout.tile_size[1] + Niri.gap, Niri.gap + Spec.top * k);
-        return Niri.columns(workspace.id).some(c =>
-                c.x + c.width > view && c.x < view + modelData.width && tall(c) > limit)
+        return inView.some(c => tall(c) > limit)
             || Niri.floating(workspace.id).some(w =>
                 w.layout.tile_pos_in_workspace_view[1] + w.layout.tile_size[1] > limit);
     }
+
+    // none around a window maximized to the edges, the only one as wide as the screen
+    readonly property real gap: !Niri.available || inView.some(c => c.width >= modelData.width) ? 0 : Niri.gap
 
     screen: modelData
     color: "transparent"
@@ -65,7 +71,10 @@ PanelWindow {
         right: true
     }
     implicitHeight: Math.ceil(2 * Spec.reserved * k) // the pills, and an app's name above them
-    exclusiveZone: Options.bottom === "reserve" ? Math.round(Spec.reserved * k) : 0
+    // up to the line around the dock, and the space to a window. niri adds its own gap
+    // to what is reserved, so that is taken off
+    exclusiveZone: Options.bottom !== "reserve" ? 0
+        : Math.max(0, Math.ceil((Spec.edge + Spec.dockHeight + Spec.hairline) * k + Spec.windowGap - gap))
 
     WlrLayershell.namespace: "pole-pills"
     WlrLayershell.layer: WlrLayer.Top
