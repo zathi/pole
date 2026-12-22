@@ -12,6 +12,8 @@ Singleton {
     id: root
 
     property var events: [] // as the files have them
+    property bool ready: false // read once
+    onEventsChanged: ready = true
     property string text // the files, while their time zones are looked up
     readonly property bool available: events.length > 0
     readonly property string why: available ? "" : "no calendar"

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.kit
+import qs.services
 import qs.island
 
 // The island on one screen. The window covers the screen and is empty: only the
@@ -19,7 +20,13 @@ PanelWindow {
 
     // ── what it shows ────────────────────────────────────────────────────
     readonly property Guest guest: Shared.output === output ? Shared.guest : null
-    readonly property var owner: Moments.current?.output === output ? Moments.current : null
+    readonly property var owner: {
+        const now = Moments.current;
+        if (now?.output !== output || Startup.playing)
+            return null;
+        // over a game only what cannot wait, and what you just did
+        return under.game && !["critical", "level"].includes(now.kind) ? null : now;
+    }
     // what you opened: by a click, a key or a command, or only by resting the pointer
     readonly property bool full: Shared.open === "island" && Shared.output === output
     property bool soft: false // the pointer opened it, so it leaves with the pointer
@@ -29,10 +36,13 @@ PanelWindow {
         : owner?.kind === "notification" ? noteView
         : owner?.kind === "level" ? levelView
         : owner?.kind === "recording" ? recordView
+        : owner ? newsView
+        : Startup.playing ? startView
+        : under.game ? gameView
         : restView
     readonly property string wantedKey: wanted.key
 
-    property View shown: restView
+    property View shown: Startup.playing ? startView : restView
     property Guest host // the guest inside, kept while it leaves
     property var moment // the moment inside, kept while it leaves
     property bool replying: false
@@ -49,6 +59,8 @@ PanelWindow {
     }
 
     onWantedKeyChanged: change.restart()
+    // a pointer left where a moment was is not waiting for the island
+    onOwnerChanged: if (!owner) hover.moved = false
 
     View { id: restView; key: "rest" }
     View {
@@ -100,6 +112,28 @@ PanelWindow {
         content: RecordView { open: root.pinning }
     }
 
+    View {
+        id: newsView
+        key: root.owner?.key ?? ""
+        width: root.moment?.kind === "charging" ? Spec.newsWidth : root.moment?.kind === "break" ? Spec.breakWidth : Spec.glanceWidth
+        flag: root.moment?.kind === "critical" ? "critical" : ""
+        content: NewsView { kind: root.moment?.kind ?? ""; what: root.moment?.what }
+    }
+    View {
+        id: startView
+        key: "startup"
+        width: Spec.startWidth
+        content: StartView {}
+    }
+    View {
+        id: gameView
+        key: "game"
+        width: Spec.gameWidth
+        height: Spec.gameHeight
+        radius: Spec.gameHeight / 2
+        content: Item { GameView {} }
+    }
+
     // Shape first, words second: the old words leave, the shape moves, the new
     // words arrive. From rest there are no words to wait for.
     SequentialAnimation {
@@ -127,6 +161,8 @@ PanelWindow {
     function press(): void {
         if (resting)
             openFull("space", false);
+        if (shown === newsView)
+            leave();
         if (shown !== noteView || !moment)
             return;
         const note = moment.what;
@@ -149,7 +185,7 @@ PanelWindow {
     }
 
     // the clock stops while you read it or answer it
-    readonly property bool pinning: owner !== null && (replying || (hover.over && ["notification", "recording"].includes(owner.kind)))
+    readonly property bool pinning: owner !== null && (replying || (hover.over && ["notification", "recording", "break"].includes(owner.kind)))
     onPinningChanged: Moments.pinned = pinning
 
     // ── a resting pointer opens it ───────────────────────────────────────
@@ -189,7 +225,7 @@ PanelWindow {
     }
 
     property bool hangs: false
-    readonly property bool mayTurn: resting && !hover.near && hangs !== under.hangs
+    readonly property bool mayTurn: (resting || (shown === gameView && !change.running)) && !hover.near && hangs !== under.hangs
     onMayTurnChanged: mayTurn ? turn.restart() : turn.stop()
     onHangsChanged: Shared.hanging = Object.assign({}, Shared.hanging, { [output]: hangs })
     Component.onCompleted: hangs = under.hangs
@@ -198,6 +234,35 @@ PanelWindow {
         id: turn
         interval: Spec.settle
         onTriggered: root.hangs = under.hangs
+    }
+
+    // ── hidden, to leave the top to a window ─────────────────────────────
+    property int peeks: 0
+    property bool called: false // for a while, by the pointer, a new workspace or a command
+    readonly property bool away: !Options.reserves && under.window && !under.fullscreen
+        && resting && !hover.near && !called && !music.hovered && !record.hovered
+    readonly property var workspace: under.workspace?.id
+    function call(time: int): void {
+        called = true;
+        calling.interval = time;
+        calling.restart();
+    }
+    onPeeksChanged: if (Moments.here() === output) call(Spec.peekFor)
+    onWorkspaceChanged: call(Spec.peekFor)
+
+    Timer {
+        id: calling
+        onTriggered: root.called = false
+    }
+    Timer {
+        interval: Spec.callFor
+        running: root.away && hover.edge
+        // showing up is not a rest on it: it opens after the pointer moves
+        onTriggered: { hover.moved = false; root.call(Spec.callOut); }
+    }
+    Connections {
+        target: hover
+        function onNearChanged(): void { if (!Options.reserves) root.call(Spec.callOut); }
     }
 
     // ── the window ───────────────────────────────────────────────────────
@@ -212,7 +277,7 @@ PanelWindow {
     }
     WlrLayershell.namespace: "pole-island"
     // over a fullscreen window only what must be seen there
-    WlrLayershell.layer: under.fullscreen && (guest !== null || owner?.kind === "level" || owner?.kind === "critical")
+    WlrLayershell.layer: under.fullscreen && (guest !== null || owner?.kind === "level" || owner?.kind === "critical" || under.game)
         ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.keyboardFocus: guest?.keyboard || replying || (full && (!soft || touched)) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
@@ -244,7 +309,8 @@ PanelWindow {
             }
             readonly property bool beside: music.hovered || record.hovered
             readonly property bool over: within(0) && py >= 0
-            readonly property bool near: beside ? false : root.hangs
+            readonly property bool edge: hovered && point.position.y <= Spec.markHeight * root.k
+            readonly property bool near: beside || body.gone > 0.5 ? false : root.hangs
                 ? within(0) || (hovered && px >= -ear && px <= body.width + ear && py <= body.height + Spec.nearHanging)
                 : within(Spec.near)
         }
@@ -272,11 +338,13 @@ PanelWindow {
 
             Item {
                 id: zone
+                // a game keeps its pointer; hidden, only the edge is ours
+                readonly property bool edge: root.away
                 readonly property real margin: root.full ? Spec.leaveSlack : root.hangs ? 0 : Spec.near
                 x: body.x - margin - hover.ear
                 y: 0
-                width: body.width + 2 * (margin + hover.ear)
-                height: body.y + body.height + (root.full ? Spec.leaveSlack : root.hangs ? Spec.nearHanging : Spec.near)
+                width: root.shown === gameView ? 0 : body.width + 2 * (margin + hover.ear)
+                height: root.shown === gameView ? 0 : edge ? Spec.markHeight : body.y + body.height + (root.full ? Spec.leaveSlack : root.hangs ? Spec.nearHanging : Spec.near)
             }
 
             // beside it, and born from under it: before it, so behind it
@@ -284,7 +352,7 @@ PanelWindow {
                 id: music
                 side: -1
                 body: body
-                on: Beside.music && !under.fullscreen
+                on: Beside.music && !under.fullscreen && root.shown !== startView
                 content: MusicBeside { open: music.hovered }
                 onPressed: root.openFull("music", false)
             }
@@ -293,10 +361,21 @@ PanelWindow {
                 side: 1
                 body: body
                 // it starts in the island, and moves here
-                on: Beside.recording && !under.fullscreen && root.owner?.kind !== "recording" && root.moment?.kind !== "recording"
+                on: Beside.recording && !under.fullscreen && root.shown !== startView && root.owner?.kind !== "recording" && root.moment?.kind !== "recording"
                 flag: "critical"
                 content: RecordView { open: record.hovered; beside: true }
                 onPressed: Beside.show()
+            }
+
+            Rectangle {
+                width: Spec.markWidth
+                height: Spec.markHeight
+                x: (parent.width - width) / 2
+                bottomLeftRadius: height
+                bottomRightRadius: height
+                color: Dark.textTertiary
+                opacity: body.gone
+                visible: opacity > 0
             }
 
             Body {
@@ -321,7 +400,10 @@ PanelWindow {
                 radius: root.shown.radius
                 hang: root.hangs ? 1 : 0
                 x: (stage.width - width) / 2 + leanX
-                y: Spec.top * (1 - hang) + leanY
+                y: Spec.top * (1 - hang) + leanY - gone * (Spec.top + height)
+                property real gone: root.away ? 1 : 0
+                Behavior on gone { NumberAnimation { duration: Motion.ms(Spec.hideFor) } }
+                saver: Power.profile === "power saver" && root.shown === restView
                 flag: root.shown.flag
                 alarm: root.owner?.kind === "critical"
                 passing: leaning

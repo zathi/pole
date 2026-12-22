@@ -3,11 +3,15 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs
+import qs.kit
+import qs.services
 import qs.island
 
 // The island: one on every screen, and the strip it keeps free at the top.
 Scope {
-    Component.onCompleted: Notes.on = Levels.on = Listening.on = Beside.on = true
+    id: root
+
+    Component.onCompleted: Notes.on = Levels.on = Listening.on = Beside.on = News.on = true
 
     // what you opened comes first: moments wait until it closes
     Binding {
@@ -18,21 +22,31 @@ Scope {
 
     Variants {
         model: Quickshell.screens
-        IslandWindow {}
+        IslandWindow { peeks: root.peeks; onAwayChanged: root.away = Object.assign({}, root.away, { [output]: away }) }
+    }
+    property int peeks: 0
+    property var away: ({}) // by output: hidden to leave the top to a window
+
+    Binding {
+        target: Motion
+        property: "forceReduced"
+        value: true
+        when: Options.followSaver && Power.profile === "power saver"
     }
 
     // Windows start below the top strip. The island itself is not in it: it
     // reaches a little further down.
     Variants {
-        model: Options.reserves ? Quickshell.screens : []
+        model: Options.reserves || !Options.returnsOver ? Quickshell.screens : []
 
         PanelWindow {
             required property ShellScreen modelData
+            readonly property bool holds: Options.reserves || !(root.away[modelData.name] ?? false)
 
             screen: modelData
             anchors { top: true; left: true; right: true }
             implicitHeight: 1
-            exclusiveZone: Math.round(Spec.reserve * Math.min(modelData.width, modelData.height) / Spec.tall)
+            exclusiveZone: !holds ? 0 : Math.round(Spec.reserve * Math.min(modelData.width, modelData.height) / Spec.tall)
             color: "transparent"
             mask: Region {}
             WlrLayershell.namespace: "pole-top"
@@ -42,6 +56,9 @@ Scope {
 
     IpcHandler {
         target: "island"
+
+        // shows a hidden island for a moment
+        function peek(): void { root.peeks++; }
 
         // space, music or calendar; nothing is space. The page that is open closes.
         function open(page: string): string {

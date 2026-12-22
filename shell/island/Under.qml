@@ -18,6 +18,9 @@ QtObject {
     readonly property bool fullscreen: !Niri.overview && active !== null && !active.is_floating
         && active.layout.window_size[0] >= screenWidth && active.layout.window_size[1] >= screenHeight
 
+    readonly property bool game: fullscreen
+        && (/^(steam_app_\d+|gamescope)$/.test(active.app_id ?? "") || Options.games.includes(active.app_id))
+
     readonly property bool window: {
         if (!workspace || Niri.overview)
             return false;
