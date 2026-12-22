@@ -30,13 +30,14 @@ Base {
             Icon {
                 anchors.centerIn: parent
                 name: "apps"
-                color: launcher.containsMouse ? Dark.textPrimary : Dark.textSecondary
+                color: !launcher.enabled ? Dark.textDisabled : launcher.containsMouse ? Dark.textPrimary : Dark.textSecondary
             }
             MouseArea {
                 id: launcher
                 anchors.fill: parent
+                enabled: Shared.offered.launcher ?? false // until it exists
                 hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: Shared.toggle("launcher")
             }
         }

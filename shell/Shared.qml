@@ -9,8 +9,10 @@ Singleton {
     id: root
 
     // One surface you opened at a time: "island", "launcher", "clipboard",
-    // "quick settings", "notifications", "calendar", "power", "background apps".
-    // Its owner shows it while its name is here; another one opening replaces it.
+    // "screenshot", "quick settings", "notifications", "calendar", "power",
+    // "background apps". Its owner shows it while its name is here; another one
+    // opening replaces it. "settings" is a window of its own: its owner opens it
+    // at page, then hides the name again.
     property string open
     property string page // where inside it, or ""
     property string output // the screen it opened on
@@ -32,6 +34,13 @@ Singleton {
             hide(name);
         else
             show(name, "");
+    }
+
+    // Who is there to open. An owner says so once, when it loads; a button that
+    // opens it is enabled while offered[name] is true.
+    property var offered: ({})
+    function offer(name: string): void {
+        offered = Object.assign({}, offered, { [name]: true });
     }
 
     // What borrows the island's shape: the launcher, the clipboard, a system
