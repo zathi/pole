@@ -186,7 +186,7 @@ Item {
             why: Pole.Power.why
             facts: (!available ? [] : [
                 ["charge", Pole.Power.percent],
-                ["state", Pole.Power.charging ? "charging" : Pole.Power.onBattery ? "in use" : "plugged in"],
+                ["state", Pole.Power.charging ? "charging" : Pole.Power.unplugged ? "in use" : "plugged in"],
                 ["minutes left", Pole.Power.minutes || "unknown"]
             ]).concat(Pole.Power.devices.map(d => [d.model, Math.round(d.percentage * 100)]))
         }

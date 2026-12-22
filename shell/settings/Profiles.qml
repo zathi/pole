@@ -115,7 +115,7 @@ Singleton {
             return Privacy.hides("networks") ? "you are on its network" : `you are on ${w.network}`;
         if (w.power === "saver" && Power.profile === "power saver")
             return "power saver is on";
-        if (w.power === "battery" && Power.onBattery)
+        if (w.power === "battery" && Power.unplugged)
             return "the computer is on battery";
         if (w.full === "game" && full === "game")
             return "a game fills the screen";

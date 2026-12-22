@@ -15,6 +15,7 @@ Hero {
     property var frame: ({ x: 0, y: 0, k: 0 })
     property string dragged: ""
     property var ghost: null // where the dragged one would land
+    readonly property bool narrow: width < Spec.sampleRoom // no room beside the name: over it
 
     function fit(): void {
         if (dragged !== "" || screens.length === 0 || area.width <= 0)
@@ -60,8 +61,8 @@ Hero {
     Item {
         id: area
         anchors.right: parent.right
-        width: parent.width * Spec.screensWide
-        height: Spec.hero - Livery.sizeHeightDefault - Spec.heroBottom
+        width: root.narrow ? parent.width : parent.width * Spec.screensWide
+        height: Spec.hero - (root.narrow ? root.rise + root.fitted : Livery.sizeHeightDefault + Spec.heroBottom)
         opacity: root.rest
         visible: opacity > 0
         onWidthChanged: root.fit()

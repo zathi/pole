@@ -43,7 +43,7 @@ Singleton {
         if (charging && on && settled)
             Moments.show({ key: "charging", kind: "charging", what: { percent: Power.percent }, hold: Spec.chargingHold });
     }
-    readonly property bool dying: Power.onBattery && !charging && Power.percent <= Spec.batteryCritical
+    readonly property bool dying: Power.unplugged && !charging && Power.percent <= Spec.batteryCritical
     readonly property int left: dying ? Power.percent : -1
     // at 5 %, and again at every percent it loses
     onLeftChanged: tellBattery()

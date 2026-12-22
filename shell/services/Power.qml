@@ -15,7 +15,7 @@ Singleton {
     readonly property UPowerDevice battery:
         upower && (UPower.displayDevice?.isLaptopBattery ?? false) ? UPower.displayDevice : null
     readonly property int percent: Math.round((battery?.percentage ?? 0) * 100)
-    readonly property bool onBattery: available && UPower.onBattery
+    readonly property bool unplugged: available && UPower.onBattery
     readonly property bool charging: battery?.state === UPowerDeviceState.Charging
     readonly property int minutes: // to empty, or to full while charging; 0 when unknown
         Math.round((charging ? battery?.timeToFull ?? 0 : battery?.timeToEmpty ?? 0) / 60)
