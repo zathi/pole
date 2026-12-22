@@ -26,6 +26,7 @@ PanelWindow {
         || (Shared.open === "background apps" && Shared.output === output)
         || (Shared.open === "launcher" && Shared.page === "dock" && Shared.output === output)
         || (Over.open && Over.output === output)
+        || (Previews.open && Previews.output === output)
     readonly property bool up: allowed && wanted
 
     property bool called: false // by the pointer
