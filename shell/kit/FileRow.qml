@@ -1,9 +1,12 @@
 import QtQuick
+import Quickshell
 import qs
 
 // One file on its way in, with its own three sectors.
 Item {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property string name
     property string size
@@ -28,7 +31,7 @@ Item {
         Label {
             type: Livery.typeLabelPointer
             font.letterSpacing: 0
-            color: Livery.textTertiary
+            color: root.look.textTertiary
             text: root.size
             visible: root.progress < 1 && root.problem === ""
         }
@@ -39,7 +42,7 @@ Item {
             visible: root.progress < 1 && root.problem === ""
         }
         Status {
-            flag: root.problem !== "" ? Livery.signalCaution : Livery.signalOk
+            flag: root.problem !== "" ? root.look.signalCaution : root.look.signalOk
             text: root.problem || "added"
             visible: root.progress >= 1 || root.problem !== ""
         }

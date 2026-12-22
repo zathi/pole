@@ -1,10 +1,13 @@
 import QtQuick
+import Quickshell
 import qs
 
 // A group of items that is one tab stop. Arrows move inside it, Home and End
 // jump to the ends, and Tab comes back to the last item used.
 Item {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property int count: 0
     property int index: 0

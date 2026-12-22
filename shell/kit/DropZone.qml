@@ -8,7 +8,7 @@ Control {
     property string text: "drop files or "
     property string problem // "over 50 mb"
     readonly property bool over: demo === "hover" || area.containsDrag
-    readonly property color ink: !enabled ? Livery.textDisabled : over || ringed ? Livery.textPrimary : Livery.textBody
+    readonly property color ink: !enabled ? root.look.textDisabled : over || ringed ? root.look.textPrimary : root.look.textBody
 
     signal dropped(var urls)
     signal browsed
@@ -32,13 +32,13 @@ Control {
         width: parent.width
         height: Spec.dropHeight
         radius: root.radius
-        color: root.over ? Livery.bgHover : "transparent"
+        color: root.over ? root.look.bgHover : "transparent"
 
         DashedRim {
             anchors.fill: parent
             radius: root.radius
-            color: root.problem !== "" ? Livery.signalCaution : !root.enabled ? Livery.lineDefault
-                : root.over ? Livery.textTertiary : Livery.textDisabled
+            color: root.problem !== "" ? root.look.signalCaution : !root.enabled ? root.look.lineDefault
+                : root.over ? root.look.textTertiary : root.look.textDisabled
         }
         FocusRing {
             on: root.activeFocus && Modality.keys
@@ -53,7 +53,7 @@ Control {
                 anchors.horizontalCenter: parent.horizontalCenter
                 name: "upload"
                 size: Spec.dropIcon
-                color: root.enabled ? Livery.textSecondary : Livery.textDisabled
+                color: root.enabled ? root.look.textSecondary : root.look.textDisabled
             }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -63,7 +63,7 @@ Control {
                     text: root.over ? "drop to add" : root.text
                 }
                 Label {
-                    color: root.enabled ? Livery.textPrimary : Livery.textDisabled
+                    color: root.enabled ? root.look.textPrimary : root.look.textDisabled
                     font.underline: true
                     text: "browse"
                     visible: !root.over
@@ -78,7 +78,7 @@ Control {
     Status {
         id: trouble
         anchors.bottom: parent.bottom
-        flag: Livery.signalCaution
+        flag: root.look.signalCaution
         text: root.problem
         visible: text !== ""
     }

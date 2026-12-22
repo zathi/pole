@@ -1,10 +1,13 @@
 import QtQuick
+import Quickshell
 import qs
 
 // The fields of a page that needs Save. save() checks every one; with problems
 // left, a line on top names them and the keyboard goes to the first.
 Column {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property list<Item> fields // Field, Textarea or DateField
     property bool asked: false
@@ -27,7 +30,7 @@ Column {
         width: parent.width
         height: Spec.summaryHeight
         radius: Livery.radiusControlL
-        color: Livery.bgGroup
+        color: root.look.bgGroup
         visible: root.wrong.length > 0
 
         Point {
@@ -36,7 +39,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: Spec.fieldPoint
             implicitHeight: Spec.fieldPoint
-            flag: Livery.signalCaution
+            flag: root.look.signalCaution
         }
         Label {
             anchors.left: point.right

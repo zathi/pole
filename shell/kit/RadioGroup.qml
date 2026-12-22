@@ -56,13 +56,13 @@ Roving {
                     height: Spec.box
                     anchors.verticalCenter: parent.verticalCenter
                     radius: height / 2
-                    color: item.enabled ? item.surface(Livery.bgControl) : Livery.bgGroup
+                    color: item.enabled ? item.surface(root.look.bgControl) : root.look.bgGroup
                     border.width: item.chosen ? Spec.radioLine : Spec.line
-                    border.color: !item.enabled ? Livery.bgHover : item.chosen ? Livery.textPrimary : Livery.lineDefault
+                    border.color: !item.enabled ? root.look.bgHover : item.chosen ? root.look.textPrimary : root.look.lineDefault
 
                     Point {
                         anchors.centerIn: parent
-                        flag: item.enabled ? Livery.textPrimary : Livery.textDisabled
+                        flag: item.enabled ? root.look.textPrimary : root.look.textDisabled
                         visible: item.chosen
                     }
                 }
@@ -70,7 +70,7 @@ Roving {
                     id: name
                     x: Spec.box + Spec.boxGap
                     anchors.verticalCenter: parent.verticalCenter
-                    color: item.enabled ? Livery.textPrimary : Livery.textDisabled
+                    color: item.enabled ? root.look.textPrimary : root.look.textDisabled
                     text: item.modelData
                 }
             }

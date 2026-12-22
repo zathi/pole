@@ -7,7 +7,7 @@ Control {
 
     property alias text: label.text
     property alias type: label.type
-    property color ink: Livery.textSecondary
+    property color ink: root.look.textSecondary
     property bool underlined: true // at rest; hover always underlines
 
     implicitWidth: label.implicitWidth
@@ -20,6 +20,6 @@ Control {
         id: label
         type: Livery.typeCaptionPointer
         font.underline: root.underlined || root.hovered
-        color: root.hovered || root.held || root.ringed ? Livery.textPrimary : root.ink
+        color: root.hovered || root.held || root.ringed ? root.look.textPrimary : root.ink
     }
 }

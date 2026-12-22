@@ -1,11 +1,14 @@
 import QtQuick
+import Quickshell
 import qs
 
 // How a thing is doing: the point carries the colour, the words say it.
 Row {
     id: root
 
-    property color flag: Livery.signalOk
+    readonly property var look: Look.of(QsWindow.window)
+
+    property color flag: root.look.signalOk
     property alias text: label.text
 
     spacing: Spec.fieldLabelGap
@@ -19,6 +22,6 @@ Row {
     Label {
         id: label
         type: Livery.typeCaptionPointer
-        color: Livery.textBody
+        color: root.look.textBody
     }
 }

@@ -1,9 +1,12 @@
 import QtQuick
+import Quickshell
 import qs
 
 // Floats, and slides from the edge it belongs to.
 Item {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property bool open: true
     property int edge: Qt.RightEdge

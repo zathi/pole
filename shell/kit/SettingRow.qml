@@ -14,7 +14,7 @@ Control {
     property bool selected: false
     default property alias control: slot.data
 
-    readonly property color ink: enabled ? Livery.textPrimary : Livery.textDisabled
+    readonly property color ink: enabled ? root.look.textPrimary : root.look.textDisabled
 
     width: parent?.width ?? implicitWidth
     implicitWidth: words.implicitWidth + side.implicitWidth + Livery.spacePanel + 2 * Spec.rowPaddingX
@@ -31,7 +31,7 @@ Control {
         Rectangle {
             anchors.fill: parent
             radius: root.radius
-            color: root.selected && !root.held ? Livery.bgHover : root.surface("transparent")
+            color: root.selected && !root.held ? root.look.bgHover : root.surface("transparent")
         }
         FocusRing {
             on: root.opens && root.activeFocus && Modality.keys
@@ -64,7 +64,7 @@ Control {
         Label {
             width: parent.width
             type: Livery.typeCaptionPointer
-            color: root.enabled ? Livery.textTertiary : Livery.textDisabled
+            color: root.enabled ? root.look.textTertiary : root.look.textDisabled
             wrapMode: Text.WordWrap
             text: root.text
             visible: text !== ""
@@ -95,7 +95,7 @@ Control {
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: Spec.fieldPoint
             implicitHeight: Spec.fieldPoint
-            flag: root.error ? Livery.signalCaution : Livery.signalSelect
+            flag: root.error ? root.look.signalCaution : root.look.signalSelect
             visible: root.error || root.selected
         }
     }

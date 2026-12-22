@@ -1,10 +1,13 @@
 import QtQuick
+import Quickshell
 import qs
 
 // Changes wait here, in one floating bar. Save is never disabled for errors:
 // pressing it is how you find out what is left.
 Item {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property int changes: 0
     property bool saving: false
@@ -19,7 +22,7 @@ Item {
     Surface {
         anchors.fill: parent
         radius: Livery.radiusControlL
-        color: Livery.bgFloat
+        color: root.look.bgFloat
     }
     Row {
         x: Spec.buttonPadding

@@ -53,13 +53,13 @@ Modal {
                 x: Livery.spacePanel
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                color: Livery.textTertiary
+                color: root.look.textTertiary
             }
             Label {
                 anchors.left: input.left
                 anchors.verticalCenter: parent.verticalCenter
                 font.pixelSize: Spec.paletteText
-                color: Livery.textTertiary
+                color: root.look.textTertiary
                 text: "search or run a command"
                 visible: input.text === ""
             }
@@ -73,11 +73,11 @@ Modal {
                 activeFocusOnTab: true
                 clip: true
                 selectByMouse: true
-                color: Livery.textPrimary
+                color: root.look.textPrimary
                 font.family: Livery.typeBodyPointer.family
                 font.pixelSize: Spec.paletteText
-                selectionColor: Livery.lineDefault
-                selectedTextColor: Livery.textPrimary
+                selectionColor: root.look.lineDefault
+                selectedTextColor: root.look.textPrimary
                 cursorDelegate: Caret {}
                 Accessible.name: "search or run a command"
                 Keys.onUpPressed: root.move(-1)
@@ -102,7 +102,7 @@ Modal {
         Rectangle {
             width: parent.width
             height: Spec.line
-            color: Livery.lineSubtle
+            color: root.look.lineSubtle
         }
 
         ScrollArea {
@@ -159,7 +159,7 @@ Modal {
                 Label {
                     x: Spec.menuItemPadding
                     height: Spec.paletteRow
-                    color: Livery.textTertiary
+                    color: root.look.textTertiary
                     text: "searching"
                     visible: root.loading && root.results.length === 0
                 }
@@ -172,13 +172,13 @@ Modal {
 
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        color: Livery.textBody
+                        color: root.look.textBody
                         text: `no results for “${root.query}”`
                     }
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
                         type: Livery.typeCaptionPointer
-                        color: Livery.textTertiary
+                        color: root.look.textTertiary
                         text: "try fewer letters"
                     }
                 }
@@ -188,7 +188,7 @@ Modal {
         Rectangle {
             width: parent.width
             height: Spec.line
-            color: Livery.lineSubtle
+            color: root.look.lineSubtle
         }
         Row {
             leftPadding: Livery.spacePanel

@@ -4,8 +4,11 @@
   makeWrapper,
   coreutils,
   dbus,
+  fd,
   quickshell,
   systemd,
+  wl-clipboard,
+  wtype,
 }:
 
 stdenvNoCC.mkDerivation {
@@ -33,13 +36,17 @@ stdenvNoCC.mkDerivation {
     cp -r share/pole/. $out/share/pole/
 
     install -Dm755 bin/pole $out/bin/pole
-    # coreutils: the launcher, and ls. dbus: dbus-monitor. systemd: busctl, udevadm.
+    # coreutils: bin/pole itself, and ls. dbus: dbus-monitor. systemd: busctl, udevadm.
+    # The launcher: fd finds files, wl-clipboard copies, wtype pastes.
     wrapProgram $out/bin/pole --prefix PATH : ${
       lib.makeBinPath [
         coreutils
         dbus
+        fd
         quickshell
         systemd
+        wl-clipboard
+        wtype
       ]
     }
 

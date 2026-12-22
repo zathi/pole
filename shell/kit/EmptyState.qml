@@ -1,10 +1,13 @@
 import QtQuick
+import Quickshell
 import qs
 
 // Nothing in a list. Calm when all is well; if something is missing, say what to
 // do, with a button only when there is a next step.
 Column {
     id: root
+
+    readonly property var look: Look.of(QsWindow.window)
 
     property string text: "simply lovely."
     property string action
@@ -16,7 +19,7 @@ Column {
     Label {
         anchors.horizontalCenter: parent.horizontalCenter
         font.pixelSize: Spec.emptyText
-        color: Livery.textTertiary
+        color: root.look.textTertiary
         text: root.text
     }
     Button {
