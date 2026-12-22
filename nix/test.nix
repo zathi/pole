@@ -32,12 +32,18 @@ let
           user = "driver";
           command = pkgs.writeShellScript "session" ''
             export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman
+            # unwrapped: the wrapper calls the desktop sway, and the portals of niri are left out
             export XDG_CURRENT_DESKTOP=niri QT_QUICK_BACKEND=software
-            exec ${pkgs.sway}/bin/sway -c ${pkgs.writeText "sway.conf" ''
+            exec ${pkgs.sway-unwrapped}/bin/sway -c ${pkgs.writeText "sway.conf" ''
               exec systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP QT_QUICK_BACKEND && systemctl --user start stand-in.target
             ''}
           '';
         };
+      };
+      # something only an administrator may restart
+      systemd.services.pit-stop.serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.coreutils}/bin/true";
       };
       systemd.user.targets.stand-in = {
         bindsTo = [ "graphical-session.target" ];
@@ -86,8 +92,9 @@ in
         on.succeed(mine(on, "busctl --user status org.freedesktop.impl.portal.desktop.pole | grep pole-portal"))
 
     with subtest("the wrong password, then the right one"):
-        on.succeed(mine(on, "systemctl --no-ask-password is-active sshd || true"))
-        on.succeed(mine(on, "(busctl call --allow-interactive-authorization=yes org.freedesktop.systemd1 /org/freedesktop/systemd1 org.freedesktop.systemd1.Manager RestartUnit ss systemd-timesyncd.service replace > /tmp/asked 2>&1; echo $? > /tmp/answer) > /dev/null 2>&1 &"))
+        # from the session's own manager: polkit asks nobody for a program outside a session
+        ask = "busctl call --allow-interactive-authorization=yes org.freedesktop.systemd1 /org/freedesktop/systemd1 org.freedesktop.systemd1.Manager RestartUnit ss pit-stop.service replace > /tmp/asked 2>&1; echo $? > /tmp/answer"
+        on.succeed(mine(on, "systemd-run --user --collect /bin/sh -c " + shlex.quote("PATH=/run/current-system/sw/bin; " + ask)))
         on.sleep(4)
         on.succeed(mine(on, "grim /tmp/asking.png"))
         on.copy_from_machine("/tmp/asking.png")
@@ -96,7 +103,7 @@ in
         on.fail("test -e /tmp/answer")
         on.succeed(mine(on, "grim /tmp/refused.png"))
         on.copy_from_machine("/tmp/refused.png")
-        on.succeed(mine(on, "wtype 'box box' -k Return"))
+        on.succeed(mine(on, "wtype -s 300 -d 60 'box box' -k Return"))
         on.wait_until_succeeds("test -e /tmp/answer", timeout=20)
         print(on.succeed("cat /tmp/asked /tmp/answer"))
         on.succeed("grep -qx 0 /tmp/answer")
