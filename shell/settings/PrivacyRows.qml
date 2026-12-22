@@ -15,7 +15,7 @@ Column {
         { kind: "notifications", title: "notification text", text: "the app still shows, what it says does not" },
         { kind: "clipboard", title: "clipboard previews", text: "in the clipboard history" },
         { kind: "calendar", title: "event titles", text: "on the island and in the calendar" },
-        { kind: "networks", title: "network name", text: "in quick settings" },
+        { kind: "networks", title: "network names", text: "in quick settings and in settings" },
         { kind: "music", title: "what plays", text: "the song and who plays it" },
         { kind: "recents", title: "recent apps", text: "in the launcher, before you type" }
     ]

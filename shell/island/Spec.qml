@@ -120,6 +120,7 @@ Singleton {
     readonly property int levelEvery: 100 // ours: the bars follow the sound ten times a second
     readonly property int recordingWidth: 200
     readonly property int timer: 12
+    readonly property int privacyRing: 10 // ours: hollow, while Pole hides what is yours
     readonly property int recordingHold: 3000
     readonly property int castSettle: 1000 // ours: how long a stream may outlive our recording
 

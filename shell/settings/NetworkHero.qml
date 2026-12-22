@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 import qs.kit
+import qs.config
 import qs.services
 import qs.settings
 
@@ -17,6 +18,6 @@ Hero {
         elide: Text.ElideRight
         type: Livery.typeDisplaySPointer
         color: Network.connected ? Dark.textPrimary : Dark.textTertiary
-        text: Network.connected ? Network.name : "no network"
+        text: !Network.connected ? "no network" : Privacy.hides("networks") ? "your network" : Network.name
     }
 }
