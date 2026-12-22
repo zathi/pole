@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import qs.config
 import qs.services
 
 // Settings you can change right in the results. value and on are functions, so a
@@ -29,7 +30,7 @@ Singleton {
         },
         {
             key: "wifi", text: "wi-fi", words: "wifi network internet wireless", icon: "wifi", there: Network.hasWifi,
-            where: () => Network.joined?.name ?? "",
+            where: () => Privacy.hides("networks") ? "" : Network.joined?.name ?? "",
             on: () => Network.wifiOn, turn: on => Network.setWifi(on)
         },
         {
