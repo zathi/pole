@@ -12,7 +12,10 @@ Singleton {
     readonly property int minute: clock.minutes
     readonly property string day: locale.toString(clock.date, "dddd d MMMM").toLowerCase()
     readonly property string shortDay: locale.toString(clock.date, "ddd d MMM").toLowerCase()
-    readonly property int waiting: Notifications.list.length
+    // Counted before a Pole that was killed while locked: the notifications went with
+    // it, the number did not. Lock.qml sets it.
+    property int kept: 0
+    readonly property int waiting: kept + Notifications.list.length
 
     SystemClock {
         id: clock

@@ -30,8 +30,13 @@ Scope {
     function cover(): void {
         auth.reset();
         Caps.look();
-        mark.setText(mark.ours);
+        note();
         session.locked = true;
+    }
+    // Which session is locked and how many notifications wait, never what they say.
+    // The runtime directory is memory, not disk.
+    function note(): void {
+        mark.setText(`${mark.ours}\n${Now.waiting}`);
     }
     function unlock(): void {
         session.locked = false;
@@ -45,6 +50,7 @@ Scope {
         if (!session.locked) {
             auth.reset();
             mark.setText("");
+            Now.kept = 0;
         }
     }
 
@@ -73,7 +79,7 @@ Scope {
         }
     }
 
-    // says which session is locked, for the next Pole if this one is killed
+    // for the next Pole, if this one is killed
     FileView {
         id: mark
         readonly property string ours: Quickshell.env("NIRI_SOCKET") ?? Quickshell.env("WAYLAND_DISPLAY") ?? ""
@@ -83,7 +89,20 @@ Scope {
         printErrors: false
     }
     // Never asks whether it can be opened: a session that was locked stays locked.
-    Component.onCompleted: if (mark.ours !== "" && mark.text() === mark.ours) cover()
+    Component.onCompleted: {
+        const [where, waiting] = mark.text().split("\n");
+        if (mark.ours === "" || where !== mark.ours)
+            return;
+        Now.kept = parseInt(waiting) || 0;
+        cover();
+    }
+    Connections {
+        target: Now
+        function onWaitingChanged(): void {
+            if (session.locked)
+                root.note();
+        }
+    }
 
     Standby {
         id: standby
