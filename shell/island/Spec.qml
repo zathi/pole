@@ -103,7 +103,6 @@ Singleton {
     readonly property int days: 7
     readonly property int dayRow: 43
     readonly property int dayLabel: 72
-    readonly property int reread: 300000 // the calendar files
 
     // Satellites, board 01; the inside of a grown one is ours
     readonly property int gap: 10

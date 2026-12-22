@@ -2,6 +2,7 @@ import QtQuick
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.services
 import qs.island
 
 // Today as 24 ticks, lit up to now, with what is on it: blue for an invite, a
