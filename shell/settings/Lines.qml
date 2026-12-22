@@ -1,0 +1,78 @@
+import QtQuick
+import Quickshell
+import qs
+import qs.kit
+import qs.settings
+
+// What was picked, as the lines niri needs. Pole copies them and changes nothing.
+Column {
+    id: root
+
+    property var lines: [] // nodes
+    property string home // where they go in home-manager's module
+    property string file // where they go in config.kdl
+    property string note
+    readonly property string text: lines.length > 0 ? NiriFile.write(lines) : ""
+
+    signal startOver
+
+    spacing: Spec.labelGap
+
+    SmallLabel { text: "for niri's config" }
+    Group {
+        width: parent.width
+
+        SettingRow {
+            title: root.text === "" ? "nothing to copy" : "copy these lines"
+            text: root.text === "" ? "what you pick above turns into lines here; pole does not change niri's config"
+                : [NiriFile.nix ? `they go in ${root.home}; then rebuild` : `they go in ${root.file} of ${NiriFile.shortPath}`,
+                    root.note].filter(t => t !== "").join(". ")
+
+            Row {
+                spacing: Livery.spaceControls
+
+                Segmented {
+                    model: ["nix", "kdl"]
+                    current: NiriFile.nix ? 0 : 1
+                    Accessible.name: "format"
+                    onChosen: i => NiriFile.nix = i === 0
+                }
+                Button {
+                    anchors.verticalCenter: parent.verticalCenter
+                    kind: "ghost"
+                    text: "start again"
+                    visible: root.text !== ""
+                    onClicked: root.startOver()
+                }
+                Button {
+                    id: copy
+                    anchors.verticalCenter: parent.verticalCenter
+                    kind: "primary"
+                    text: "copy"
+                    visible: root.text !== ""
+                    onClicked: {
+                        Quickshell.execDetached(["wl-copy", "--", root.text]);
+                        finish();
+                    }
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: code.implicitHeight + 2 * Spec.codePadding
+            visible: root.text !== ""
+
+            Label {
+                id: code
+                x: Spec.codePadding
+                y: Spec.codePadding
+                width: parent.width - 2 * x
+                type: Livery.typeLabelPointer
+                font.letterSpacing: 0
+                color: look.textBody
+                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                text: root.text
+            }
+        }
+    }
+}
