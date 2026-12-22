@@ -63,7 +63,8 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.namespace: "pole-panels"
-            WlrLayershell.layer: WlrLayer.Top // the island goes above it
+            // the island goes above it; over a fullscreen window only the overlay shows
+            WlrLayershell.layer: root.fullscreen ? WlrLayer.Overlay : WlrLayer.Top
             WlrLayershell.keyboardFocus: root.showing !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             mask: Region { item: root.showing !== "" ? page : null }
 
