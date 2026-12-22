@@ -1,0 +1,69 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import qs.services
+import qs.island
+
+// Volume and brightness as moments, whoever changed them.
+Singleton {
+    id: root
+
+    property bool on: false
+    property int pushes: 0 // steps past an end, for the kerb
+
+    function show(what: string): void {
+        if (on)
+            Moments.show({ key: "level", kind: "level", what, hold: Spec.levelHold });
+    }
+    // false at an end: the kerb takes it
+    function volume(up: bool, fine: bool): void {
+        const moved = Audio.step(up, fine);
+        show("volume");
+        if (!moved)
+            pushes++;
+    }
+    function mute(): void {
+        Audio.mute(!Audio.muted);
+        show("volume");
+    }
+    function brightness(up: bool, fine: bool): void {
+        if (!Backlight.available)
+            return;
+        const moved = Backlight.step(up, fine);
+        show("brightness");
+        if (!moved)
+            pushes++;
+    }
+
+    // the first values, and another device's, are not a change you made
+    property bool heard: false
+    function listen(): void {
+        heard = false;
+        settle.restart();
+    }
+
+    Component.onCompleted: listen()
+
+    Timer {
+        id: settle
+        interval: Spec.settle
+        onTriggered: root.heard = Audio.available
+    }
+    Connections {
+        target: Audio
+        function onAvailableChanged(): void { root.listen(); }
+        function onSinkChanged(): void { root.listen(); }
+        function onVolumeChanged(): void { if (root.heard) root.show("volume"); }
+        function onMutedChanged(): void { if (root.heard) root.show("volume"); }
+    }
+    Connections {
+        target: Backlight
+        property int known: -1
+        function onPercentChanged(): void {
+            if (known >= 0)
+                root.show("brightness");
+            known = Backlight.percent;
+        }
+    }
+}
