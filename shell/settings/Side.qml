@@ -224,6 +224,12 @@ FocusScope {
             border.color: place.look.textTertiary
             visible: place.profile || place.selected && !root.icons
         }
+        Point {
+            x: -Spec.sidebarIconsPoint
+            anchors.verticalCenter: parent.verticalCenter
+            flag: place.look.signalSelect
+            visible: place.selected && root.icons
+        }
         Icon {
             anchors.centerIn: parent
             name: place.row.icon ?? ""

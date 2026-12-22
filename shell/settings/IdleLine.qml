@@ -63,17 +63,15 @@ Item {
             color: root.look.textPrimary
             visible: standby.enabled
         }
-        SideLabel {
-            text: "never"
-            visible: lock.enabled && lock.value !== 0
-        }
-
-        component SideLabel: Label {
+        // under the line, where standby never comes this far
+        Label {
             anchors.right: parent.right
+            anchors.bottom: parent.bottom
             height: Spec.awayLabel
             type: Livery.typeLabelPointer
             font.letterSpacing: 0
             color: root.look.textTertiary
+            text: "never"
         }
 
         // one name under the line and the other over it, so that two close marks never touch

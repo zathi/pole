@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Shapes
+import Quickshell
 import qs
 import qs.kit
+import qs.config
 import qs.settings
 
 // The island as it sits on this screen, drawn: the real one belongs to another
@@ -9,7 +11,8 @@ import qs.settings
 Item {
     id: root
 
-    property bool hangs: false
+    property bool hangs: Config.now.islandShape === "notch"
+        || Config.now.islandShape === "auto" && (Shared.hanging[QsWindow.window?.screen?.name ?? ""] ?? false)
     property bool open: false
     property real hang: hangs ? 1 : 0
     default property alias content: body.data
