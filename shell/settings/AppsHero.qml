@@ -14,13 +14,17 @@ Hero {
     readonly property var opens: Config.base.openAtLogin.map(id => Apps.find(id)).filter(a => a)
     readonly property var apps: opens.length > 0 ? opens : Apps.pinned
 
-    shaded: false
+    title: "apps"
     caption: opens.length === 1 ? "1 app opens when you sign in" : opens.length > 1 ? `${opens.length} apps open when you sign in, in this order`
         : "nothing opens by itself · these are in the launcher"
 
     Row {
-        anchors.centerIn: parent
+        anchors.right: parent.right
+        anchors.rightMargin: Spec.heroPadding
+        y: Spec.heroPadding
         spacing: Spec.gap
+        opacity: root.rest
+        visible: opacity > 0
 
         Repeater {
             model: root.apps.slice(0, Spec.generations)

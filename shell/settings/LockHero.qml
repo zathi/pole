@@ -10,6 +10,11 @@ import qs.settings
 Hero {
     id: root
 
+    label: "lock & login"
+    title: Lock.Now.time
+    size: Spec.heroValue
+    rise: Spec.heroValueRise
+    pictured: true
     caption: Config.now.lockByItself ? "locks by itself" : "locks only when you ask"
     buttons: [
         Button { text: "lock now"; onClicked: Shared.lockNow() }
@@ -17,12 +22,6 @@ Hero {
 
     Lock.Backdrop {
         anchors.fill: parent
-        k: root.height / Lock.Spec.height
-    }
-    Label {
-        anchors.centerIn: parent
-        type: Livery.typeDisplayLPointer
-        color: Dark.textPrimary
-        text: Lock.Now.time
+        k: Spec.hero / Lock.Spec.height
     }
 }

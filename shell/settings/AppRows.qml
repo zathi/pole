@@ -10,13 +10,10 @@ import qs.settings
 Column {
     id: root
 
-    property string query
     readonly property var apps: [...new Set([
         ...Notifications.list.filter(n => !n.transient).map(n => n.desktopEntry || n.appName),
         ...Config.now.quietApps, ...Config.now.mutedApps
     ])].filter(app => app !== "").sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
-    readonly property var found: apps.filter(app => query === "" || Pages.has(nameOf(app) + " apps island quiet off", query))
-    readonly property bool any: query === "" || found.length > 0
 
     function nameOf(app: string): string {
         return DesktopEntries.byId(app)?.name ?? app;
@@ -41,7 +38,7 @@ Column {
             visible: root.apps.length === 0
         }
         Repeater {
-            model: root.found
+            model: root.apps
             visible: false // the group counts its visible rows
 
             SettingRow {

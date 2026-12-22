@@ -18,7 +18,10 @@ Hero {
         run.start();
     }
 
-    shaded: false
+    label: "motion"
+    title: Motion.reduced ? "instant" : `${Motion.morph} ms`
+    size: Spec.heroValue
+    rise: Spec.heroValueRise
     caption: Motion.reduced ? "reduced: every change is instant" : `every change of size takes ${Livery.durationMorph} ms`
     buttons: [
         Button { text: "play"; onClicked: root.play() }
@@ -30,30 +33,13 @@ Hero {
         ScriptAction { script: root.there = true }
     }
 
-    Row {
-        x: Spec.padding
-        y: Spec.padding
-        spacing: Livery.spaceIconLabel
-
-        Label {
-            id: number
-            type: Livery.typeDisplayLPointer
-            color: Dark.textPrimary
-            text: Motion.morph
-        }
-        Label {
-            anchors.baseline: number.baseline
-            type: Livery.typeLabelPointer
-            color: Dark.textTertiary
-            text: "ms"
-        }
-    }
-
     Item {
         id: curve
         anchors.right: parent.right
-        anchors.rightMargin: Spec.padding
-        y: Spec.padding
+        anchors.rightMargin: Spec.curveRight
+        y: Spec.curveTop
+        opacity: root.rest
+        visible: opacity > 0 && root.width >= Spec.sampleRoom
         width: Spec.curveWidth
         height: Spec.curveHeight
 

@@ -4,36 +4,40 @@ import qs.kit
 import qs.config
 import qs.settings
 
-// One page: its search, its name, its hero and its settings in groups.
-ScrollArea {
+// One page: its banner, what you changed on it, and its settings in groups.
+Item {
     id: root
 
     required property var page
+    property bool tight: false
+    // The banner gets smaller as the page scrolls and stays at the top. False: it
+    // scrolls away with the rest.
+    readonly property bool stays: true
     property string found // the setting a search led to
     readonly property var names: Pages.names(page)
-    readonly property var changed: names.concat(page.own ?? []).filter(n => Config.changed(n))
-    readonly property string query: search.text.trim()
+    readonly property var changed: [...new Set(names.concat(page.own ?? []))].filter(n => Config.changed(n))
+    readonly property var ours: names.filter(n => Config.profileSet(Config.profile)[n] !== undefined) // the profile in force has its own
     property var before: null // what the reset took away, while it can come back
 
-    function shown(name: string): bool {
-        return Pages.shows(name) && (query === "" || Pages.matches(name, query));
-    }
     function reveal(name: string): void {
-        search.input.clear();
         found = name;
         Qt.callLater(() => {
             for (let g = 0; g < groups.count; g++)
                 groups.itemAt(g).reveal(name);
         });
     }
+    // under the banner, small by then
+    function show(item: Item): void {
+        const y = item.mapToItem(scroll.contentItem, 0, 0).y;
+        const top = Spec.pageTop + (stays ? Spec.heroSmall : 0) + Spec.sectionGap;
+        if (y + item.height > scroll.contentY + scroll.height - Spec.pageBottom || y < scroll.contentY + top)
+            scroll.contentY = Math.max(0, Math.min(scroll.contentHeight - scroll.height, y - top - Spec.sectionGap));
+    }
 
-    contentHeight: column.height + 2 * Spec.padding
-    onQueryChanged: contentY = 0
     onPageChanged: {
-        search.input.clear();
         found = "";
         before = null;
-        contentY = 0;
+        scroll.contentY = 0;
     }
 
     Timer {
@@ -42,157 +46,158 @@ ScrollArea {
         onTriggered: root.before = null
     }
 
-    Column {
-        id: column
-        x: Spec.padding
-        y: Spec.padding
-        width: root.width - 2 * x
-        spacing: Spec.gap
+    ScrollArea {
+        id: scroll
+        anchors.fill: parent
+        contentHeight: column.y + column.height + Spec.pageBottom
 
         Item {
+            z: 1
+            y: root.stays ? scroll.contentY : 0
             width: parent.width
-            height: search.implicitHeight
+            height: Spec.pageTop + banner.height
 
-            SearchField {
-                id: search
-                width: parent.width - (side.width > 0 ? side.width + Livery.spaceControls : 0)
-                placeholder: "search this page"
-                onEdited: root.found = ""
+            Rectangle {
+                width: parent.width
+                height: parent.height + Spec.heroUnder
+                color: Livery.bgPanel
+                visible: root.stays && scroll.contentY > 0
             }
-            Row {
-                id: side
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
+            Loader {
+                id: banner
+                x: column.x
+                y: Spec.pageTop
+                width: column.width
+                source: root.page.hero
 
-                HoldButton {
-                    text: root.changed.length === 1 ? "reset 1 change" : `reset ${root.changed.length} changes`
-                    verb: "reset"
-                    visible: root.changed.length > 0
-                    onConfirmed: {
-                        root.before = root.changed.reduce((all, n) => Object.assign(all, { [n]: Config.base[n] }), {});
-                        undo.restart();
-                        Config.reset(root.changed);
-                    }
+                Binding {
+                    target: banner.item
+                    property: "shrink"
+                    value: root.stays ? Math.max(0, Math.min(1, scroll.contentY / (Spec.hero - Spec.heroSmall))) : 0
                 }
-                Button {
-                    text: "undo reset"
-                    visible: root.before !== null && root.changed.length === 0
-                    onClicked: {
-                        Config.put(root.before);
-                        root.before = null;
-                    }
-                }
-            }
-        }
-
-        Group {
-            width: parent.width
-            visible: Config.broken || Config.unsaved
-
-            SettingRow {
-                title: "settings.json cannot be read"
-                text: "it has a mistake in it, so new choices last only until pole closes. fix the file, or start over with the defaults"
-                error: true
-                visible: Config.broken
-
-                HoldButton {
-                    text: "start over"
-                    onConfirmed: Config.startOver()
-                }
-            }
-            SettingRow {
-                title: "settings.json cannot be saved"
-                text: "new choices last only until pole closes"
-                error: true
-                visible: Config.unsaved
             }
         }
 
         Column {
-            width: parent.width
-            spacing: Spec.titleGap
+            id: column
+            x: root.tight ? Spec.pageTop : Spec.padding
+            y: Spec.pageTop + Spec.hero + Spec.sectionGap
+            width: root.width - 2 * x
+            spacing: Spec.sectionGap
 
-            Label {
-                type: Livery.typeDisplaySPointer
-                text: root.page.name
-            }
-            Label {
+            // always there on a page with settings, so that a first change moves nothing
+            Item {
                 width: parent.width
-                color: look.textSecondary
-                wrapMode: Text.WordWrap
-                text: root.page.text
-            }
-        }
+                height: Livery.sizeHeightDefault
+                visible: root.names.length + (root.page.own ?? []).length > 0
 
-        Loader {
-            width: parent.width
-            source: root.page.hero
-            visible: root.query === ""
-        }
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Livery.spaceIconLabel
 
-        Loader {
-            id: more
-            width: parent.width
-            source: root.page.rows ?? ""
-            visible: item?.any ?? false
-
-            Binding {
-                target: more.item
-                property: "query"
-                value: root.query
-            }
-        }
-
-        Repeater {
-            id: groups
-            model: root.page.groups
-
-            Column {
-                id: group
-
-                required property var modelData
-
-                function reveal(name: string): void {
-                    for (let i = 0; i < rows.count; i++)
-                        if (rows.itemAt(i).name === name)
-                            root.show(rows.itemAt(i));
+                    Point {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: root.changed.length + root.ours.length > 0
+                    }
+                    Label {
+                        color: root.changed.length + root.ours.length > 0 ? look.textBody : look.textTertiary
+                        text: [root.changed.length > 0 ? `${root.changed.length} changed` : "",
+                            root.ours.length > 0 ? `${root.ours.length} changed in ${Config.profile}` : ""].filter(t => t !== "").join(" · ") || "nothing changed here"
+                    }
                 }
+                Row {
+                    anchors.right: parent.right
 
-                width: column.width
-                spacing: Spec.labelGap
-                visible: modelData[1].some(n => root.shown(n))
-
-                SmallLabel {
-                    text: group.modelData[0]
-                    visible: text !== ""
-                }
-                Group {
-                    width: parent.width
-
-                    Repeater {
-                        id: rows
-                        model: group.modelData[1]
-                        visible: false // the group counts its visible rows
-
-                        Setting {
-                            required property string modelData
-                            name: modelData
-                            visible: root.shown(name)
-                            selected: root.found === name
+                    HoldButton {
+                        text: root.changed.length === 1 ? "reset 1 change" : `reset ${root.changed.length} changes`
+                        verb: "reset"
+                        visible: root.changed.length > 0
+                        onConfirmed: {
+                            root.before = root.changed.reduce((all, n) => Object.assign(all, { [n]: Config.base[n] }), {});
+                            undo.restart();
+                            Config.reset(root.changed);
+                        }
+                    }
+                    Button {
+                        text: "undo reset"
+                        visible: root.before !== null && root.changed.length === 0
+                        onClicked: {
+                            Config.put(root.before);
+                            root.before = null;
                         }
                     }
                 }
             }
-        }
 
-        Item {
-            width: parent.width
-            height: Spec.empty
-            visible: root.query !== "" && !root.names.some(n => root.shown(n)) && !more.visible
+            Group {
+                width: parent.width
+                visible: Config.broken || Config.unsaved
 
-            EmptyState {
-                anchors.centerIn: parent
-                text: "nothing on this page matches"
+                SettingRow {
+                    title: "settings.json cannot be read"
+                    text: "it has a mistake in it, so new choices last only until pole closes. fix the file, or start over with the defaults"
+                    error: true
+                    visible: Config.broken
+
+                    HoldButton {
+                        text: "start over"
+                        onConfirmed: Config.startOver()
+                    }
+                }
+                SettingRow {
+                    title: "settings.json cannot be saved"
+                    text: "new choices last only until pole closes"
+                    error: true
+                    visible: Config.unsaved
+                }
+            }
+
+            Loader {
+                width: parent.width
+                source: root.page.rows ?? ""
+                visible: status === Loader.Ready
+            }
+
+            Repeater {
+                id: groups
+                model: root.page.groups
+
+                Column {
+                    id: group
+
+                    required property var modelData
+
+                    function reveal(name: string): void {
+                        for (let i = 0; i < rows.count; i++)
+                            if (rows.itemAt(i).name === name)
+                                root.show(rows.itemAt(i));
+                    }
+
+                    width: column.width
+                    spacing: Spec.labelGap
+                    visible: modelData[1].some(n => Pages.shows(n))
+
+                    SmallLabel {
+                        text: group.modelData[0]
+                        visible: text !== ""
+                    }
+                    Group {
+                        width: parent.width
+
+                        Repeater {
+                            id: rows
+                            model: group.modelData[1]
+                            visible: false // the group counts its visible rows
+
+                            Setting {
+                                required property string modelData
+                                name: modelData
+                                visible: Pages.shows(name)
+                                selected: root.found === name
+                            }
+                        }
+                    }
+                }
             }
         }
     }

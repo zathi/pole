@@ -8,9 +8,6 @@ import qs.settings
 Column {
     id: root
 
-    property string query
-    readonly property var found: Binds.all.filter(a => query === "" || Pages.has(`${a.title} ${a.id} ${Binds.show(keyOf(a)).join(" ")}`, query))
-    readonly property bool any: found.length > 0
 
     function keyOf(action: var): string {
         return NiriFile.binds[action.id] ?? Binds.of(action.id)?.name ?? action.key;
@@ -25,7 +22,7 @@ Column {
         width: parent.width
 
         Repeater {
-            model: root.found
+            model: Binds.all
             visible: false // the group counts its visible rows
 
             SettingRow {
@@ -89,7 +86,6 @@ Column {
 
     Lines {
         width: parent.width
-        visible: root.query === ""
         lines: NiriFile.bindLines
         home: "wayland.windowManager.niri.settings"
         file: "the binds block"

@@ -4,10 +4,24 @@ import qs.kit
 import qs.services
 import qs.settings
 
-// The volume, and what it is the volume of.
+// The volume, and the way to change it: drag the bar, or scroll anywhere here.
 Hero {
-    shaded: false
-    caption: Audio.available ? Audio.nameOf(Audio.sink) : Audio.why
+    id: root
+
+    readonly property bool ready: Audio.available && !Audio.muted
+
+    function nudge(by: int): void {
+        if (Audio.available)
+            Audio.setVolume(Math.max(0, Math.min(100, Audio.volume + by)));
+    }
+
+    label: "output"
+    title: !Audio.available ? "–" : Audio.volume === 100 ? "MAX" : Audio.volume
+    titleColor: ready ? Dark.textPrimary : Dark.textDisabled
+    size: Spec.heroValue
+    rise: Spec.volumeRise
+    caption: !Audio.available ? Audio.why : Audio.nameOf(Audio.sink) + (Audio.muted ? " · muted" : "")
+    aside: Audio.available ? "scroll anywhere here to change it" : ""
     buttons: [
         Button {
             text: Audio.muted ? "unmute" : "mute"
@@ -16,11 +30,77 @@ Hero {
         }
     ]
 
-    Label {
-        x: Spec.padding
-        y: Spec.padding
-        type: Livery.typeDisplayLPointer
-        color: Audio.available && !Audio.muted ? Dark.textPrimary : Dark.textDisabled
-        text: !Audio.available ? "–" : Audio.volume === 100 ? "MAX" : Audio.volume
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        enabled: Audio.available
+        property real rest: 0 // a touchpad sends a notch in many pieces
+        onWheel: event => {
+            rest += event.angleDelta.y / Spec.notch;
+            const by = Math.trunc(rest);
+            rest -= by;
+            if (by !== 0)
+                root.nudge(by * Spec.volumeStep);
+        }
+    }
+
+    Item {
+        id: bar
+
+        x: Spec.heroPadding
+        width: root.width - 2 * x
+        height: Livery.sizeTargetPointer
+        y: root.height - Spec.volumeBottom - (height + Spec.volumeBar) / 2
+        z: 1
+        visible: Audio.available
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Slider
+        Accessible.name: "volume"
+
+        Keys.onPressed: event => {
+            Modality.keys = true;
+            const step = event.modifiers & Qt.ShiftModifier ? 10 : 1;
+            const act = {
+                [Qt.Key_Left]: () => root.nudge(-step),
+                [Qt.Key_Right]: () => root.nudge(step),
+                [Qt.Key_Home]: () => Audio.setVolume(0),
+                [Qt.Key_End]: () => Audio.setVolume(100)
+            };
+            if (!act[event.key])
+                return;
+            act[event.key]();
+            event.accepted = true;
+        }
+
+        Sectors {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: Spec.volumeBar
+            radius: height / 2
+            gap: Livery.spaceChip
+            value: Audio.volume / 100
+            lit: root.ready ? Dark.textPrimary : Dark.textDisabled
+            unlit: Dark.lineDefault
+
+            FocusRing {
+                on: bar.activeFocus && Modality.keys
+                around: parent.radius
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            preventStealing: true
+            cursorShape: Qt.PointingHandCursor
+
+            function follow(x: real): void {
+                Audio.setVolume(Math.round(100 * Math.max(0, Math.min(1, x / width))));
+            }
+
+            onPressed: event => {
+                Modality.keys = false;
+                bar.forceActiveFocus(Qt.MouseFocusReason);
+                follow(event.x);
+            }
+            onPositionChanged: event => { if (pressed) follow(event.x); }
+        }
     }
 }

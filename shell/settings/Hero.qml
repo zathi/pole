@@ -1,21 +1,43 @@
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Widgets
 import qs
 import qs.kit
 import qs.settings
 
-// The top of a page: its own live object. The caption and the buttons sit on a
-// dark ground at the bottom, in every theme.
+// The top of a page: its name, or what it is about right now, very large. It is
+// black in every theme. shrink says how far the page has scrolled under it: at 1
+// only the title and the buttons are left, small.
 ClippingRectangle {
     id: root
 
+    property string title
+    property color titleColor: Dark.textPrimary
+    property int size: Spec.heroName
+    property int rise: Spec.heroRise // from the bottom to the title
+    property var ring: null // the colour of a ring before the title
+    property string label // small, at the top: what the title is
     property string caption
-    property bool shaded: true
+    property string aside // between the caption and the buttons, when there is room
+    property bool pictured: false // a picture behind it, so the ground gets darker under the words
+    property real shrink: 0
+    readonly property real rest: 1 - shrink // for what leaves as it shrinks
     default property alias content: body.data
+    property alias front: front.data // over that ground
     property alias buttons: row.data
 
-    implicitHeight: Spec.hero
+    function mix(from: real, to: real): real {
+        return from + (to - from) * shrink;
+    }
+
+    // as large as it can be, and never wider than its place
+    readonly property real room: width - 2 * Spec.heroPadding - (row.width > 0 ? shrink * (row.width + Livery.spaceControls) : 0)
+        - (ring ? Spec.gap : 0)
+    readonly property int fitted: Math.max(Spec.heroNameLeast, Math.min(mix(size, Spec.heroNameSmall),
+        room / (metrics.advanceWidth / Spec.heroName + (ring ? Spec.heroRing : 0))))
+
+    implicitHeight: Math.round(mix(Spec.hero, Spec.heroSmall))
     radius: Livery.radiusCard
     color: Dark.bgPanel
 
@@ -25,35 +47,118 @@ ClippingRectangle {
         onActiveChanged: if (active) QsWindow.window.startSystemMove()
     }
 
+    // a light from the top right corner, wider than it is tall
+    Shape {
+        id: light
+        readonly property real reach: Spec.heroLightWide * root.width
+        readonly property real flat: Spec.heroLightTall * Spec.hero / reach
+        width: root.width
+        height: Spec.hero / flat
+        visible: !root.pictured
+        transform: Scale { yScale: light.flat }
+        ShapePath {
+            strokeWidth: -1
+            fillGradient: RadialGradient {
+                centerX: Spec.heroLightAt * light.width
+                centerY: 0
+                centerRadius: light.reach
+                focalX: centerX
+                focalY: 0
+                GradientStop { position: 0; color: Dark.bgHover }
+                GradientStop { position: Spec.heroMiddle; color: Dark.bgGround }
+                GradientStop { position: 1; color: Dark.bgPanel }
+            }
+            PathRectangle { width: light.width; height: light.height }
+        }
+    }
     Item {
         id: body
         anchors.fill: parent
     }
     Rectangle {
         anchors.fill: parent
-        visible: root.shaded
+        visible: root.pictured
         gradient: Gradient {
-            GradientStop { position: Spec.heroShade; color: Qt.alpha(Dark.bgFloat, 0) }
-            GradientStop { position: 1; color: Qt.alpha(Dark.bgFloat, Spec.heroShadeOpacity) }
+            GradientStop { position: 0; color: Qt.alpha(Dark.bgGround, Spec.heroShadeTop) }
+            GradientStop { position: Spec.heroMiddle; color: Qt.alpha(Dark.bgGround, Spec.heroShadeMiddle) }
+            GradientStop { position: 1; color: Qt.alpha(Dark.bgPanel, Spec.heroShadeBottom) }
         }
     }
+    Item {
+        id: front
+        anchors.fill: parent
+    }
+
+    component Small: Label {
+        type: Livery.typeLabelPointer
+        font.letterSpacing: 0
+        color: Dark.textBody
+        opacity: root.rest
+        visible: opacity > 0 && text !== ""
+    }
+
+    Small {
+        x: Spec.heroPadding
+        y: Spec.heroLabelTop
+        width: root.width - 2 * x
+        elide: Text.ElideRight
+        text: root.label
+    }
+
+    TextMetrics {
+        id: metrics
+        font.family: name.font.family
+        font.weight: name.font.weight
+        font.pixelSize: Spec.heroName
+        font.letterSpacing: name.type.tracking * Spec.heroName
+        text: root.title
+    }
+    Ring {
+        id: ring
+        x: Spec.heroPadding
+        anchors.verticalCenter: name.verticalCenter
+        implicitWidth: Math.round(root.fitted * Spec.heroRing)
+        border.width: Math.round(root.fitted * Spec.heroRingLine)
+        flag: root.ring ?? Dark.textPrimary
+        visible: root.ring !== null
+    }
     Label {
+        id: name
+        // the letters start where the small ones do, not their box
+        x: Spec.heroPadding + (ring.visible ? ring.width + Spec.gap : 0) - Math.round(root.fitted * Spec.heroBearing)
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Math.round(root.mix(root.rise, Spec.heroRiseSmall))
+        width: root.width - x - Spec.heroPadding - (row.width > 0 ? root.shrink * (row.width + Livery.spaceControls) : 0)
+        type: Object.assign({}, Livery.typeDisplayLPointer, { size: root.fitted })
+        color: root.titleColor
+        elide: Text.ElideRight
+        text: root.title
+        Accessible.role: Accessible.Heading
+        Accessible.name: text
+    }
+
+    Small {
+        id: caption
         anchors.left: parent.left
         anchors.right: row.left
         anchors.leftMargin: Spec.heroPadding
         anchors.rightMargin: Livery.spaceControls
         anchors.verticalCenter: row.verticalCenter
-        type: Livery.typeLabelPointer
-        font.letterSpacing: 0
-        color: Dark.textBody
         elide: Text.ElideRight
         text: root.caption
+    }
+    Small {
+        anchors.verticalCenter: row.verticalCenter
+        x: (root.width - width) / 2
+        visible: text !== "" && opacity > 0 && x > caption.x + caption.implicitWidth + Spec.gap && x + width + Spec.gap < row.x
+        text: root.aside
     }
     Row {
         id: row
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: Spec.heroPadding
+        anchors.rightMargin: Spec.heroPadding
+        anchors.bottomMargin: Spec.heroBottom
         height: Livery.sizeHeightDefault
         spacing: Livery.spaceIconLabel
     }

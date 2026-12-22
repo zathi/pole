@@ -15,7 +15,7 @@ Scope {
     PersistentProperties {
         id: kept
         property bool open: false
-        property string page: Pages.all[0].name
+        property string page: "appearance"
         reloadableId: "settings"
     }
 
@@ -127,7 +127,7 @@ Scope {
                 : own?.is_floating ?? true ? Qt.size(Math.min(Spec.minWidth, startWidth), Math.min(Spec.minHeight, startHeight))
                 : Qt.size(Spec.minColumn, 0)
             maximumSize: placed ? Qt.size(Spec.anySize, Spec.anySize) : Qt.size(startWidth, startHeight)
-            color: Livery.bgGround
+            color: Livery.bgPanel
             onVisibleChanged: if (!visible) kept.open = false
             onNumberChanged: if (number >= 0) placed = true
 
@@ -160,6 +160,7 @@ Scope {
                     height: parent.height
                     compact: window.width < Spec.fold
                     page: kept.page
+                    z: 1
                     onChosen: (page, setting) => {
                         kept.page = page;
                         if (setting !== "")
@@ -172,6 +173,7 @@ Scope {
                     anchors.right: parent.right
                     height: parent.height
                     page: Pages.find(kept.page) ?? Pages.all[0]
+                    tight: side.compact
                 }
 
                 // the corners resize it

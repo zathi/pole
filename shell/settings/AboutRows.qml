@@ -9,15 +9,13 @@ import qs.settings
 Column {
     id: root
 
-    property string query
     readonly property var facts: [["host", Quickshell.env("HOSTNAME") || host.text().trim()], ["up for", Computer.uptime], ["system", Computer.facts.os],
         ["kernel", Computer.facts.kernel], ["compositor", Computer.facts.niri], ["processor", Computer.facts.cpu],
-        ["screens", Computer.screens]].filter(f => f[1] && (query === "" || Pages.has(f.join(" "), query)))
+        ["screens", Computer.screens]].filter(f => f[1])
     readonly property var meters: [["processor", Computer.busy, `${Math.round(100 * Computer.busy)}%`],
         ["memory", Computer.memory, Computer.memoryText], ["disk", Computer.disk, Computer.diskText]]
-        .filter(m => m[2] && (query === "" || Pages.has(m[0] + " in use", query)))
-    readonly property var made: Computer.generations.filter(g => query === "" || Pages.has(`generation ${g.number} ${g.version}`, query))
-    readonly property bool any: facts.length + meters.length + made.length > 0
+        .filter(m => m[2])
+    readonly property var made: Computer.generations
 
     spacing: Spec.gap
     Component.onCompleted: {
@@ -131,7 +129,7 @@ Column {
             SettingRow {
                 title: "start an older one"
                 text: "restart, and pick it in the menu before the system starts"
-                visible: root.query === "" && root.made.length > 1
+                visible: root.made.length > 1
             }
         }
     }

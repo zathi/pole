@@ -19,7 +19,7 @@ Roving {
 
     Row {
         id: row
-        spacing: Livery.spacePanel
+        spacing: Livery.spaceChip
 
         Repeater {
             model: Power.profiles
@@ -31,9 +31,8 @@ Roving {
                 required property string modelData
                 readonly property bool chosen: index === root.current
 
-                implicitWidth: ring.width + Livery.spaceIconLabel + name.implicitWidth
+                implicitWidth: ring.x + ring.width + Livery.spaceIconLabel + name.implicitWidth + Livery.spaceControls
                 implicitHeight: Livery.sizeHeightDefault
-                radius: height / 2
                 focusItem: root
                 focused: root.ringed && index === root.index
                 Accessible.role: Accessible.RadioButton
@@ -41,15 +40,22 @@ Roving {
                 Accessible.checked: chosen
                 onClicked: Power.setProfile(modelData)
 
+                Rectangle {
+                    anchors.fill: parent
+                    radius: item.radius
+                    color: item.chosen && !item.held ? item.look.bgHover : item.surface("transparent")
+                }
                 Ring {
                     id: ring
+                    x: Spec.profilePadding
+                    implicitWidth: Spec.profileRing
                     anchors.verticalCenter: parent.verticalCenter
-                    banded: item.chosen
                     flag: Profile.flag(item.modelData, item.look)
                 }
                 Label {
                     id: name
                     anchors.right: parent.right
+                    anchors.rightMargin: Livery.spaceControls
                     anchors.verticalCenter: parent.verticalCenter
                     color: item.chosen ? item.look.textPrimary : item.look.textSecondary
                     text: item.modelData
