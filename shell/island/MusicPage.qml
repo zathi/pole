@@ -104,7 +104,7 @@ Item {
                 onClicked: root.player.shuffle = !root.player.shuffle
             }
             Transport {
-                glyph: "previous"
+                glyph: "skipPrevious"
                 name: "previous"
                 enabled: root.player?.canGoPrevious ?? false
                 onClicked: Players.previous()
@@ -117,7 +117,7 @@ Item {
                 onClicked: Players.toggle()
             }
             Transport {
-                glyph: "next"
+                glyph: "skipNext"
                 name: "next"
                 enabled: root.player?.canGoNext ?? false
                 onClicked: Players.next()

@@ -28,6 +28,7 @@ PanelWindow {
         : full ? fullView
         : owner?.kind === "notification" ? noteView
         : owner?.kind === "level" ? levelView
+        : owner?.kind === "recording" ? recordView
         : restView
     readonly property string wantedKey: wanted.key
 
@@ -90,6 +91,15 @@ PanelWindow {
         content: LevelView { what: root.moment?.kind === "level" ? root.moment.what : "volume" }
     }
 
+    View {
+        id: recordView
+        key: "recording"
+        // the pointer on it: a step wider, with who it is
+        width: root.pinning ? Spec.glanceWidth : Spec.restWidth
+        flag: "critical"
+        content: RecordView { open: root.pinning }
+    }
+
     // Shape first, words second: the old words leave, the shape moves, the new
     // words arrive. From rest there are no words to wait for.
     SequentialAnimation {
@@ -139,7 +149,7 @@ PanelWindow {
     }
 
     // the clock stops while you read it or answer it
-    readonly property bool pinning: owner !== null && owner.kind === "notification" && (hover.over || replying)
+    readonly property bool pinning: owner !== null && (replying || (hover.over && ["notification", "recording"].includes(owner.kind)))
     onPinningChanged: Moments.pinned = pinning
 
     // ── a resting pointer opens it ───────────────────────────────────────
@@ -165,7 +175,7 @@ PanelWindow {
     }
     Timer {
         interval: Spec.leaveFor
-        running: root.full && root.soft && !hover.within(Spec.leaveSlack)
+        running: root.full && root.soft && !hover.within(Spec.leaveSlack) && !hover.beside
         onTriggered: Shared.hide("island")
     }
 
@@ -195,7 +205,11 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    mask: Region { item: root.catching ? all : zone }
+    mask: Region {
+        item: root.catching ? all : zone
+        Region { item: music }
+        Region { item: record }
+    }
     WlrLayershell.namespace: "pole-island"
     // over a fullscreen window only what must be seen there
     WlrLayershell.layer: under.fullscreen && (guest !== null || owner?.kind === "level" || owner?.kind === "critical")
@@ -228,8 +242,9 @@ PanelWindow {
                 return hovered && px >= -margin - ear && px <= body.width + margin + ear
                     && py <= body.height + margin;
             }
+            readonly property bool beside: music.hovered || record.hovered
             readonly property bool over: within(0) && py >= 0
-            readonly property bool near: root.hangs
+            readonly property bool near: beside ? false : root.hangs
                 ? within(0) || (hovered && px >= -ear && px <= body.width + ear && py <= body.height + Spec.nearHanging)
                 : within(Spec.near)
         }
@@ -262,6 +277,26 @@ PanelWindow {
                 y: 0
                 width: body.width + 2 * (margin + hover.ear)
                 height: body.y + body.height + (root.full ? Spec.leaveSlack : root.hangs ? Spec.nearHanging : Spec.near)
+            }
+
+            // beside it, and born from under it: before it, so behind it
+            Satellite {
+                id: music
+                side: -1
+                body: body
+                on: Beside.music && !under.fullscreen
+                content: MusicBeside { open: music.hovered }
+                onPressed: root.openFull("music", false)
+            }
+            Satellite {
+                id: record
+                side: 1
+                body: body
+                // it starts in the island, and moves here
+                on: Beside.recording && !under.fullscreen && root.owner?.kind !== "recording" && root.moment?.kind !== "recording"
+                flag: "critical"
+                content: RecordView { open: record.hovered; beside: true }
+                onPressed: Beside.show()
             }
 
             Body {

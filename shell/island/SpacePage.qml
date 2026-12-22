@@ -13,14 +13,23 @@ Item {
 
     // true when the key was one of ours
     function key(event: var): bool {
-        if (event.key !== Qt.Key_S || !Niri.available)
+        const surface = { [Qt.Key_S]: "screenshot", [Qt.Key_V]: "clipboard", [Qt.Key_Comma]: "settings" }[event.key];
+        if (!surface || !offers(surface))
             return false;
-        shoot();
+        go(surface);
         return true;
     }
-    function shoot(): void {
-        leave();
-        later.start();
+    function offers(surface: string): bool {
+        return (Shared.offered[surface] ?? false) || (surface === "screenshot" && Niri.available);
+    }
+    // niri's own screenshot stands in until Pole has one
+    function go(surface: string): void {
+        if (Shared.offered[surface]) {
+            Shared.show(surface, "");
+        } else {
+            leave();
+            later.start();
+        }
     }
 
     // the island is out of the picture first
@@ -114,12 +123,12 @@ Item {
         Button {
             text: "screenshot"
             key: "s"
-            enabled: Niri.available
-            onClicked: root.shoot()
+            enabled: root.offers("screenshot")
+            onClicked: root.go("screenshot")
         }
-        // these wait for the phases that build them
+        // each lights up when the phase that builds it lands
         Button { text: "record"; key: "r"; enabled: false }
-        Button { text: "clipboard"; key: "v"; enabled: false }
-        Button { text: "settings"; key: ","; enabled: false }
+        Button { text: "clipboard"; key: "v"; enabled: root.offers("clipboard"); onClicked: root.go("clipboard") }
+        Button { text: "settings"; key: ","; enabled: root.offers("settings"); onClicked: root.go("settings") }
     }
 }

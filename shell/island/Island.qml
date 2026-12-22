@@ -7,7 +7,7 @@ import qs.island
 
 // The island: one on every screen, and the strip it keeps free at the top.
 Scope {
-    Component.onCompleted: Notes.on = Levels.on = Listening.on = true
+    Component.onCompleted: Notes.on = Levels.on = Listening.on = Beside.on = true
 
     // what you opened comes first: moments wait until it closes
     Binding {

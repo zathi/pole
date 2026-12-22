@@ -103,6 +103,22 @@ Singleton {
     readonly property int dayLabel: 72
     readonly property int reread: 300000 // the calendar files
 
+    // Satellites, board 01; the inside of a grown one is ours
+    readonly property int gap: 10
+    readonly property int gapHanging: 20
+    readonly property int tuck: 30 // ours: how far under the island they start
+    readonly property int satelliteCover: 20
+    readonly property int satelliteCoverRadius: 5
+    readonly property int coverSide: 8 // from the edge to the cover
+    readonly property int barsSide: 14 // and from the bars to the other edge
+    readonly property int satelliteGap: 8
+    readonly property int satelliteTitle: 140
+    readonly property int satelliteButton: 24
+    readonly property real paused: 0.5 // ours
+    readonly property int pausedFor: 600000
+    readonly property int levelEvery: 100 // ours: the bars follow the sound ten times a second
+    readonly property int recordingHold: 3000
+
     // Top of the screen
     readonly property int reserve: 35
 }
