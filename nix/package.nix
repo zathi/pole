@@ -49,7 +49,6 @@ stdenvNoCC.mkDerivation {
 
     mkdir -p $out/share/pole
     cp -r shell $out/share/pole/shell
-    cp -r share/pole/. $out/share/pole/
 
     # the weights livery uses, read by shell/Fonts.qml. No system font needed
     for face in Geist GeistMono; do
