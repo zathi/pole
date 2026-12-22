@@ -1,4 +1,4 @@
-# pole-portal and pole-pairing. nix/package.nix puts pole-pairing on the PATH of Pole; the
+# pole-portal and pole-pairing, what the system dialogs need. nix/package.nix puts pole-pairing on the PATH of Pole; the
 # NixOS module gives the portal to xdg.portal.extraPortals.
 {
   stdenv,
@@ -6,9 +6,9 @@
   systemdLibs,
 }:
 stdenv.mkDerivation {
-  pname = "pole-helpers";
+  pname = "pole-dialogs";
   version = "0";
-  src = ./.;
+  src = ../native/dialogs;
   nativeBuildInputs = [ pkg-config ];
   buildInputs = [ systemdLibs ];
   buildPhase = ''

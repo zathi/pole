@@ -7,6 +7,7 @@ Pole is a flake for NixOS. It brings everything it runs, fonts included; the few
 - [Start it](#start-it)
 - [Shortcuts](#shortcuts)
 - [Password prompts](#password-prompts)
+- [Screen sharing](#screen-sharing)
 - [Wallpaper and calendar](#wallpaper-and-calendar)
 - [Update](#update)
 - [Uninstall](#uninstall)
@@ -64,6 +65,8 @@ Close any other bar, dock or notification program. Two of them would fight for n
 |---|---|---|
 | `programs.pole.enable` | `false` | Installs Pole and its service, and turns on UPower and the helper that screen recording needs |
 | `programs.pole.autostart` | `false` | Starts Pole with the graphical session |
+| `programs.pole.polkitAgent` | `false` | Pole asks for the administrator password; see [Password prompts](#password-prompts) |
+| `programs.pole.screenSharing` | `false` | Pole asks what an app may share; see [Screen sharing](#screen-sharing) |
 | `programs.pole.package` | this flake's | The package to use |
 
 Only want the package? It is `pole.packages.<system>.default`, or `pkgs.pole` with `pole.overlays.default`.
@@ -116,11 +119,25 @@ Niri refuses a key that is bound twice, so remove the old bind of a key you reus
 
 ## Password prompts
 
-Some programs ask for the administrator password through polkit, and something has to show that window. Pole does not have one yet. If you have none, turn one on:
+Some programs ask for the administrator password through polkit, and something has to show that window. Pole can, in the island:
 
 ```nix
-security.soteria.enable = true;
+programs.pole.polkitAgent = true;
 ```
+
+A session has only one such program. If you use soteria, remove `security.soteria.enable = true;` in the same change: with both on, the rebuild stops and says so. If you start another one yourself, stop starting it. Then log out and in again. `pole call polkit status` answers `pole` when it is Pole that asks.
+
+While Pole is not running nothing asks, and what needs a password is refused. In a terminal `sudo` still works. Prefer a window that does not depend on Pole? Leave the option off and keep soteria.
+
+## Screen sharing
+
+When an app wants to share your screen, a window asks which screen or window it may have. With Niri that window is GNOME's. To have Pole ask instead:
+
+```nix
+programs.pole.screenSharing = true;
+```
+
+Log out and in again after the rebuild. Pole then asks every time and remembers nothing. While Pole is not running, sharing is refused.
 
 ## Wallpaper and calendar
 

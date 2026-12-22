@@ -3,15 +3,14 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// The live picture of one window, as a PipeWire node. niri only streams a window
-// through its screencast, over D-Bus, and keeps the session until it is told to
-// stop, whoever asked. So a small program holds it. The inner part of it waits
-// for its input to close, which happens when this goes away and also when Pole
-// is killed, and then stops the session.
+// The live picture of a screen or a window, as a PipeWire node. niri only
+// streams through its screencast, over D-Bus, and until it is told to stop,
+// whoever asked. So a small program holds the session, and stops it when its
+// input closes, also when Pole is killed.
 Scope {
     id: root
 
-    required property int window
+    required property string target // "screen DP-3" or "window 12"
     property int session: -1
     readonly property int node: session < 0 ? 0
         : Niri.casts.find(c => c.session_id === session && c.pw_node_id)?.pw_node_id ?? 0
@@ -28,14 +27,17 @@ Scope {
                 [ -n "$session" ] || exit
                 trap '' PIPE
                 echo "\${session##*/u}"
-                call "$session" "$api.Session" RecordWindow 'a{sv}' 2 window-id t "$1" cursor-mode u 0 > /dev/null
+                case $1 in
+                    screen) call "$session" "$api.Session" RecordMonitor 'sa{sv}' "$2" 1 cursor-mode u 0 ;;
+                    window) call "$session" "$api.Session" RecordWindow 'a{sv}' 2 window-id t "$2" cursor-mode u 0 ;;
+                esac > /dev/null
                 call "$session" "$api.Session" Start
                 cat > /dev/null
                 call "$session" "$api.Session" Stop
             ) <&3 &
             exec 3<&-
             wait
-        `, "sh", String(root.window)]
+        `, "sh", root.target.split(" ")[0], root.target.slice(root.target.indexOf(" ") + 1)]
         stdout: SplitParser {
             onRead: line => {
                 root.session = Number(line);

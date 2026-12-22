@@ -71,6 +71,7 @@ PanelWindow {
         width: root.host?.width ?? Spec.restWidth
         height: root.host?.height ?? Spec.restHeight
         radius: root.host?.radius ?? Spec.restRadius
+        flag: root.host?.flag ?? ""
         content: root.host?.content ?? null
     }
     View {

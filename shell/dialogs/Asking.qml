@@ -9,7 +9,6 @@ Guest {
     id: root
 
     property bool open: false
-    property string flag: "" // the rim: "ask" or "critical"
 
     // each view says how high it is
     function fit(tall: real): void {

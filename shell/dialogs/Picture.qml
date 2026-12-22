@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.services
 import qs.dialogs
 
 // A screen or a window you may share, live, with its name. The glyph or the

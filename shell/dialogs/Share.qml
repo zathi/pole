@@ -6,7 +6,7 @@ import qs.services
 import qs.dialogs
 
 // An app wants to share the screen. pole-portal asks on this socket and waits
-// for one line (helpers/portal.c). Closing it, on either side, is a no.
+// for one line (native/dialogs/portal.c). Closing it, on either side, is a no.
 Scope {
     id: root
 

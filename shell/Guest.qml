@@ -8,6 +8,7 @@ QtObject {
     property real height
     property real radius
     property Component content
+    property string flag // the rim: "ask", "critical" or ""
     property bool keyboard: true // it takes the keys from the first frame
     property real dims: 0 // how dark the desktop behind gets, 0 to 1
     property bool holds: false // a click outside does not dismiss it

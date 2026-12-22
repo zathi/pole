@@ -31,7 +31,7 @@ Control {
         id: stream
         active: live.status === Loader.Ready
 
-        Stream { window: root.win }
+        Stream { target: "window " + root.win }
     }
     Rectangle {
         anchors.fill: parent

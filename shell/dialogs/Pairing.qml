@@ -6,7 +6,7 @@ import qs.services
 import qs.dialogs
 
 // A device wants to pair. pole-pairing speaks to BlueZ, one line for each
-// question (helpers/pairing.c).
+// question (native/dialogs/pairing.c).
 Scope {
     id: root
 

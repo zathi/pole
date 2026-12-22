@@ -23,6 +23,7 @@
 
 let
   frames = callPackage ./frames.nix { };
+  dialogs = callPackage ./dialogs.nix { };
 in
 stdenvNoCC.mkDerivation {
   pname = "pole";
@@ -66,11 +67,13 @@ stdenvNoCC.mkDerivation {
     # and gnused keep what is copied, wtype pastes, grim takes screenshots, and
     # xdg-utils says which browser and file manager are yours. ffmpeg: the
     # wallpapers' small copies. frames: pole-frames, the FPS over a game.
+    # dialogs: pole-pairing, which answers Bluetooth devices.
     wrapProgram $out/bin/pole --prefix PATH : ${
       lib.makeBinPath [
         bash
         coreutils
         dbus
+        dialogs
         fd
         ffmpeg-headless
         frames
@@ -96,6 +99,9 @@ stdenvNoCC.mkDerivation {
 
     runHook postInstall
   '';
+
+  # pole-portal goes to the system's portals (nixos-module.nix), not on the PATH
+  passthru = { inherit dialogs; };
 
   meta = {
     description = "A desktop shell for Niri, written in Quickshell";
