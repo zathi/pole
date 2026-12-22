@@ -72,6 +72,12 @@ Singleton {
     readonly property int nameText: 10
 
     readonly property int menuWidest: 320 // ours: a window title longer than this is cut
+    // live previews: ours, until there is a board
+    readonly property int previewDelay: 1000
+    readonly property int previewLinger: 300 // to cross from the dock to the previews
+    readonly property int previewHeight: 120
+    readonly property int previewWidest: 214
+    readonly property int previewNarrowest: 90
 
     // "Paddock"; the measures are from the board
     readonly property int paddockHeight: 40

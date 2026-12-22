@@ -49,10 +49,15 @@ Item {
         onContainsMouseChanged: {
             wait.passed = false;
             root.pointed(containsMouse);
+            if (containsMouse)
+                Previews.point(root.app?.key ?? "", root.output, root.mapToItem(null, root.width / 2, 0).x);
+            else
+                Previews.unpoint(root.app?.key ?? "");
         }
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: event => {
             Modality.keys = false;
+            Previews.close();
             if (event.button === Qt.RightButton)
                 Over.askApp(root.app?.key ?? "", root.output, root.mapToItem(null, root.width / 2, 0).x);
             else
@@ -68,7 +73,7 @@ Item {
         height: name.implicitHeight + 2 * Kit.Spec.tagPaddingY
         radius: Livery.radiusKey
         color: Dark.bgFloat
-        opacity: wait.passed ? 1 : 0
+        opacity: wait.passed && Previews.key !== root.app?.key ? 1 : 0
         visible: opacity > 0
 
         Behavior on opacity { NumberAnimation { duration: Motion.fade } }

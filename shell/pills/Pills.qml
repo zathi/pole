@@ -11,6 +11,7 @@ Scope {
         Strip {}
     }
     Above {}
+    Windows {}
 
     Component.onCompleted: {
         Shared.offer("background apps");
