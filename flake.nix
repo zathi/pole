@@ -25,6 +25,7 @@
           packages = [
             pkgs.quickshell
             pkgs.kdePackages.qtdeclarative # qmllint, qmlformat, qmlls
+            pkgs.nodejs # tools/gen-livery-qml
             pkgs.shellcheck
             pkgs.nixfmt
           ];

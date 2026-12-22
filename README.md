@@ -13,6 +13,8 @@ This runs `shell/` straight from the repo and reloads it on every save. With Qui
 ```sh
 ./bin/pole ipc show        # targets and their calls
 ./bin/pole ipc test ping   # answers "pong"
+./bin/pole ipc gallery toggle        # every part of the kit; `gallery theme light`, `gallery reduced true`
+tools/gen-livery-qml                 # after moving design/livery: rewrites shell/Livery.qml (needs node)
 ```
 
 Clone with `--recurse-submodules`. The repo uses SHA-256 git objects, as livery does, and Nix cannot read those through git: always write `path:$PWD`, never `.`.
@@ -21,7 +23,7 @@ Clone with `--recurse-submodules`. The repo uses SHA-256 git objects, as livery 
 
 | Path | Holds |
 |---|---|
-| `shell/` | The QML |
+| `shell/` | The QML. `Livery.qml` is generated, `kit/` is livery in QML, `gallery/` shows it |
 | `bin/pole` | The command: runs the shell, forwards `pole ipc` |
 | `nix/` | Package, NixOS module, home-manager module |
 | `share/` | `pole.service` and the default Niri parts |
