@@ -17,7 +17,7 @@ Hero {
     shaded: false
     caption: on ? "in force · " + (Profiles.hand === name ? "you picked it" : reason)
         : Profiles.active !== "" ? `${Profiles.active} is in force`
-        : reason !== "" ? "stopped by you, though " + reason : "not in force"
+        : reason !== "" ? "waits for its next time · " + reason : "not in force"
     buttons: [
         Button {
             text: root.on ? "stop using" : "use now"

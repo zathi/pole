@@ -28,7 +28,7 @@ Column {
         const next = {};
         for (const key in change)
             next[key] = change[key] === "" ? null : change[key];
-        Config.setProfile(name, { when: next });
+        Profiles.edit(name, { when: next });
     }
 
     spacing: Spec.gap
@@ -187,7 +187,7 @@ Column {
                     model: ["p1", "p2", "p3"]
                     current: Profiles.rank(root.name) - 1
                     Accessible.name: "priority"
-                    onChosen: i => Config.setProfile(root.name, { rank: i + 1 })
+                    onChosen: i => Profiles.edit(root.name, { rank: i + 1 })
                 }
             }
         }
