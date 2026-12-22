@@ -1,9 +1,4 @@
-            const to = page || "space";
-            if (Shared.open === "island" && Shared.page.split("/")[0] === to)
-                Shared.hide("island");
-            else
-                Shared.show("island", to);
-            return "";import QtQuick
+import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -53,7 +48,11 @@ Scope {
             const pages = ["space", "music", "calendar"];
             if (page !== "" && !pages.includes(page))
                 return "the pages are " + pages.join(", ");
-            Shared.show("island", page || "space");
+            const to = page || "space";
+            if (Shared.open === "island" && Shared.page.split("/")[0] === to)
+                Shared.hide("island");
+            else
+                Shared.show("island", to);
             return "";
         }
     }
