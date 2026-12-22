@@ -15,6 +15,8 @@ Hero {
     readonly property bool hangs: Config.now.islandShape === "notch"
         || Config.now.islandShape === "auto" && (Shared.hanging[QsWindow.window?.screen?.name ?? ""] ?? false)
 
+    title: "island & bar"
+    pictured: Shared.wallpaper !== ""
     caption: `${sketch.open ? "open" : "at rest"} · ${hangs ? "hanging" : "floating"}`
     buttons: [
         Button {
@@ -34,15 +36,7 @@ Hero {
         interval: Config.now.closeAfter * 1000
     }
 
-    Image {
-        anchors.fill: parent
-        source: Shared.wallpaper === "" ? "" : "file://" + Shared.wallpaper.split("/").map(encodeURIComponent).join("/")
-        sourceSize.width: width * Screen.devicePixelRatio
-        fillMode: Image.PreserveAspectCrop
-        verticalAlignment: Image.AlignTop
-        autoTransform: true
-        asynchronous: true
-    }
+    Backdrop { verticalAlignment: Image.AlignTop }
 
     Shape {
         id: next
@@ -50,7 +44,8 @@ Hero {
         y: sketch.y
         width: Spec.openWidth
         height: Spec.openHeight
-        visible: !sketch.open
+        opacity: root.rest
+        visible: !sketch.open && opacity > 0
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {

@@ -39,7 +39,8 @@ Hero {
     }
 
     onScreensChanged: fit()
-    shaded: false
+    title: "displays"
+    aside: "pole does not change niri's config"
     caption: screens.length === 0 ? NiriFile.outputsWhy
         : screens.length === 1 ? "1 screen" : `${screens.length} screens · drag one to where it stands`
 
@@ -58,8 +59,11 @@ Hero {
 
     Item {
         id: area
-        anchors.fill: parent
-        anchors.bottomMargin: Livery.sizeHeightDefault + Spec.heroPadding
+        anchors.right: parent.right
+        width: parent.width * Spec.screensWide
+        height: Spec.hero - Livery.sizeHeightDefault - Spec.heroBottom
+        opacity: root.rest
+        visible: opacity > 0
         onWidthChanged: root.fit()
         onHeightChanged: root.fit()
 

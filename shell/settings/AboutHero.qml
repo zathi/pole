@@ -8,7 +8,10 @@ import qs.settings
 Hero {
     id: root
 
-    shaded: false
+    title: "pole"
+    label: Computer.version
+    size: Spec.heroValue
+    rise: Spec.heroValueRise
     caption: "built on livery"
     buttons: [
         Button {
@@ -20,31 +23,15 @@ Hero {
         }
     ]
 
-    Row {
-        anchors.centerIn: parent
-        spacing: Spec.gap
-
-        Image {
-            width: Spec.mark
-            height: Spec.mark
-            sourceSize: Qt.size(2 * Spec.mark, 2 * Spec.mark)
-            source: "livery-mark.svg"
-        }
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Livery.spaceChip
-
-            Label {
-                type: Livery.typeDisplaySPointer
-                color: Dark.textPrimary
-                text: "pole"
-            }
-            Label {
-                type: Livery.typeLabelPointer
-                font.letterSpacing: 0
-                color: Dark.textSecondary
-                text: Computer.version
-            }
-        }
+    Image {
+        anchors.right: parent.right
+        anchors.rightMargin: Spec.sampleRight
+        y: Spec.sampleTop
+        width: Spec.mark
+        height: Spec.mark
+        sourceSize: Qt.size(2 * Spec.mark, 2 * Spec.mark)
+        source: "livery-mark.svg"
+        opacity: root.rest
+        visible: opacity > 0
     }
 }

@@ -4,12 +4,10 @@ import qs.kit
 import qs.services
 import qs.settings
 
-// Volume and device, for what you hear and for what hears you.
+// Where sound goes and where it comes from. The volume is in the banner; the
+// microphone's level is on its own row.
 Column {
     id: root
-
-    property string query
-    readonly property bool any: output.any || input.any
 
     spacing: Spec.gap
 
@@ -19,89 +17,92 @@ Column {
         property string label
         property string none
         property bool ready
-        property int volume
-        property bool muted
         property var nodes
         property var current
-        readonly property var found: nodes.filter(n => root.query === "" || Pages.has(`${label} device ${Audio.nameOf(n)}`, root.query))
-        readonly property bool level: root.query === "" || Pages.has(`${label} volume mute`, root.query)
+        property Component level
 
-        signal volumeAsked(int to)
-        signal muteAsked(bool on)
         signal chosen(var node)
 
         width: root.width
         spacing: Spec.labelGap
-        readonly property bool any: level || found.length > 0
-        visible: any
 
         SmallLabel { text: side.label }
         Group {
             width: parent.width
 
             SettingRow {
-                title: "volume"
-                text: !side.ready ? side.none : side.muted ? "muted" : ""
-                enabled: side.ready
-                visible: side.level
-
-                Row {
-                    spacing: Livery.spacePanel
-
-                    Slider {
-                        anchors.verticalCenter: parent.verticalCenter
-                        ground: look.bgGroup
-                        value: side.volume
-                        enabled: side.ready && !side.muted
-                        onMoved: to => side.volumeAsked(to)
-                    }
-                    Toggle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        on: side.ready && !side.muted
-                        Accessible.name: `${side.label} on`
-                        onToggled: on => side.muteAsked(!on)
-                    }
-                }
+                title: side.none
+                enabled: false
+                visible: !side.ready
             }
             Repeater {
-                model: side.found
+                model: side.nodes
                 visible: false // the group counts its visible rows
 
                 SettingRow {
+                    id: row
+
                     required property var modelData
+                    readonly property bool used: modelData === side.current
+
                     title: Audio.nameOf(modelData)
-                    opens: true
-                    selected: modelData === side.current
-                    onClicked: side.chosen(modelData)
+
+                    Row {
+                        spacing: Livery.spacePanel
+
+                        Loader {
+                            anchors.verticalCenter: parent.verticalCenter
+                            active: row.used && side.level !== null
+                            visible: active
+                            sourceComponent: side.level
+                        }
+                        Status {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "in use"
+                            visible: row.used
+                        }
+                        Button {
+                            text: "use"
+                            visible: !row.used
+                            onClicked: side.chosen(row.modelData)
+                        }
+                    }
                 }
             }
         }
     }
 
     Side {
-        id: output
         label: "output"
         none: Audio.why
         ready: Audio.available
-        volume: Audio.volume
-        muted: Audio.muted
         nodes: Audio.sinks
         current: Audio.sink
-        onVolumeAsked: to => Audio.setVolume(to)
-        onMuteAsked: on => Audio.mute(on)
         onChosen: node => Audio.useSink(node)
     }
     Side {
-        id: input
         label: "input"
         none: "no microphone"
         ready: Audio.hasSource
-        volume: Audio.sourceVolume
-        muted: Audio.sourceMuted
         nodes: Audio.sources
         current: Audio.source
-        onVolumeAsked: to => Audio.setSourceVolume(to)
-        onMuteAsked: on => Audio.muteSource(on)
+        level: Row {
+            spacing: Livery.spacePanel
+
+            Slider {
+                anchors.verticalCenter: parent.verticalCenter
+                ground: look.bgGroup
+                value: Audio.sourceVolume
+                enabled: !Audio.sourceMuted
+                onMoved: to => Audio.setSourceVolume(to)
+            }
+            Toggle {
+                anchors.verticalCenter: parent.verticalCenter
+                on: !Audio.sourceMuted
+                Accessible.name: "microphone on"
+                onToggled: on => Audio.muteSource(!on)
+            }
+        }
         onChosen: node => Audio.useSource(node)
     }
 }

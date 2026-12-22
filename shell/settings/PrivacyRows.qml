@@ -10,7 +10,6 @@ import qs.settings
 Column {
     id: root
 
-    property string query
     readonly property var kinds: [
         { kind: "notifications", title: "notification text", text: "the app still shows, what it says does not" },
         { kind: "clipboard", title: "clipboard previews", text: "in the clipboard history" },
@@ -19,16 +18,12 @@ Column {
         { kind: "music", title: "what plays", text: "the song and who plays it" },
         { kind: "recents", title: "recent apps", text: "in the launcher, before you type" }
     ]
-    readonly property var found: kinds.filter(k => query === "" || Pages.has(`${k.title} ${k.text} hide`, query))
 
     // Pole's own window aside, each app once
     readonly property var apps: [...new Set([
         ...Object.values(Niri.windows).filter(w => w.pid !== Quickshell.processId).map(w => w.app_id ?? ""),
         ...NiriFile.hidden
     ])].filter(a => a !== "").sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
-    readonly property var foundApps: apps.filter(a => query === "" || Pages.has(`${nameOf(a)} ${a} window hidden`, query))
-    readonly property bool mode: query === "" || Pages.matches("privacyMode", query)
-    readonly property bool any: mode || found.length > 0 || foundApps.length > 0
 
     function nameOf(app: string): string {
         return DesktopEntries.heuristicLookup(app)?.name ?? app;
@@ -39,21 +34,19 @@ Column {
 
     Group {
         width: parent.width
-        visible: root.mode
 
         Setting { name: "privacyMode" }
     }
     Column {
         width: parent.width
         spacing: Spec.labelGap
-        visible: root.found.length > 0
 
         SmallLabel { text: "what it hides in pole" }
         Group {
             width: parent.width
 
             Repeater {
-                model: ScriptModel { values: root.found }
+                model: ScriptModel { values: root.kinds }
                 visible: false // the group counts its visible rows
 
                 SettingRow {
@@ -81,7 +74,6 @@ Column {
     Column {
         width: parent.width
         spacing: Spec.labelGap
-        visible: root.query === "" || root.foundApps.length > 0
 
         SmallLabel { text: "windows others do not see" }
         Group {
@@ -93,7 +85,7 @@ Column {
                 visible: root.apps.length === 0
             }
             Repeater {
-                model: ScriptModel { values: root.foundApps }
+                model: ScriptModel { values: root.apps }
                 visible: false // the group counts its visible rows
 
                 SettingRow {
@@ -120,7 +112,6 @@ Column {
 
     Lines {
         width: parent.width
-        visible: root.query === ""
         lines: NiriFile.blockLines
         home: "_children of wayland.windowManager.niri.settings, after the window rules there"
         file: "the end"

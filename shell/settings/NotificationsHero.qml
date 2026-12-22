@@ -9,7 +9,8 @@ import qs.settings
 Hero {
     id: root
 
-    shaded: false
+    title: "notifications"
+    rise: Spec.heroRiseCard
     caption: Notifications.available ? `stays ${Pages.say("closeAfter", Config.now.closeAfter)}` : Notifications.why
     buttons: [
         Button {
@@ -21,20 +22,9 @@ Hero {
 
     TryNote { id: note }
 
-    Rectangle {
-        anchors.centerIn: parent
-        width: Spec.openWidth
-        height: Spec.openHeight
-        radius: Spec.openRadius
-        color: Dark.bgFloat
-        border.width: Spec.line
-        border.color: Dark.lineDefault
-
-        Label {
-            anchors.centerIn: parent
-            type: Livery.typeTitlePointer
-            color: Dark.textPrimary
-            text: note.text
-        }
+    Card {
+        from: "pole"
+        text: note.text
+        rest: root.rest
     }
 }

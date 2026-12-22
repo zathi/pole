@@ -10,14 +10,11 @@ import qs.settings
 Column {
     id: root
 
-    property string query
     readonly property string name: Pages.open
     readonly property var set: Config.profileSet(name)
     readonly property var when: Profiles.when(name)
-    readonly property var changes: Config.inProfiles.filter(n => n in set && (query === "" || Pages.matches(n, query)))
+    readonly property var changes: Config.inProfiles.filter(n => n in set)
     readonly property var others: Config.inProfiles.filter(n => !(n in set))
-    readonly property bool times: query === "" || Pages.has("when hours screen network power fullscreen game first", query)
-    readonly property bool any: times || changes.length > 0
 
     readonly property var outputs: ["", ...new Set([...Quickshell.screens.map(s => s.name), when.screen ?? ""])].filter((s, i) => i === 0 || s !== "")
     readonly property var powers: ["", "saver", "battery"]
@@ -57,7 +54,6 @@ Column {
     Column {
         width: parent.width
         spacing: Spec.labelGap
-        visible: root.query === "" || root.changes.length > 0
 
         SmallLabel { text: "what it changes" }
         Group {
@@ -87,7 +83,7 @@ Column {
             SettingRow {
                 title: "change something"
                 text: "it starts as it is on its own page"
-                visible: root.query === "" && root.others.length > 0
+                visible: root.others.length > 0
 
                 Select {
                     width: Spec.pickWidth
@@ -103,7 +99,6 @@ Column {
     Column {
         width: parent.width
         spacing: Spec.labelGap
-        visible: root.times
 
         SmallLabel { text: "when it comes on by itself: any of these" }
         Group {

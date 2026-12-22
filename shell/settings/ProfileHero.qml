@@ -14,7 +14,11 @@ Hero {
     readonly property bool on: Profiles.active === name
     readonly property string reason: Profiles.reason(name)
 
-    shaded: false
+    label: changes.map(n => `${Pages.settings[n].title}: ${Pages.say(n, set[n])}`).join(" · ") || "it changes nothing yet"
+    title: name
+    size: Spec.heroValue
+    rise: Spec.heroValueRise
+    aside: "the rest stays as on the other pages"
     caption: on ? "in force · " + (Profiles.hand === name ? "you picked it" : reason)
         : Profiles.active !== "" ? `${Profiles.active} is in force`
         : reason !== "" ? "waits for its next time · " + reason : "not in force"
@@ -24,33 +28,4 @@ Hero {
             onClicked: root.on ? Profiles.stop() : Profiles.use(root.name)
         }
     ]
-
-    Column {
-        anchors.centerIn: parent
-        spacing: Spec.gap
-
-        Label {
-            anchors.horizontalCenter: parent.horizontalCenter
-            type: Livery.typeDisplaySPointer
-            color: Dark.textPrimary
-            text: root.name
-        }
-        Label {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Spec.chips
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            type: Livery.typeLabelPointer
-            font.letterSpacing: 0
-            color: Dark.textBody
-            text: root.changes.map(n => `${Pages.settings[n].title}: ${Pages.say(n, root.set[n])}`).join(" · ")
-            visible: text !== ""
-        }
-        Label {
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: Dark.textSecondary
-            text: "it changes nothing yet"
-            visible: root.changes.length === 0
-        }
-    }
 }

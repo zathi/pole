@@ -8,8 +8,6 @@ import qs.settings
 Column {
     id: root
 
-    property string query
-    readonly property bool any: query === "" || groups.some(g => g.rows.length > 0)
     readonly property var groups: NiriFile.screens.map(s => ({ screen: s, rows: rowsOf(s) }))
     readonly property var rotations: ["normal", "90", "180", "270"]
 
@@ -29,7 +27,7 @@ Column {
             { fact: "scale", title: "scale", of: scales.sort((a, b) => a - b), text: "how big everything on it is" },
             { fact: "transform", title: "rotation", text: "counter-clockwise",
                 of: rotations.includes(s.transform) ? rotations : [...rotations, s.transform] }
-        ].filter(r => query === "" || Pages.has([s.label, r.title, r.text].join(" "), query));
+        ];
     }
     function set(s: var, fact: string, value: var): void {
         if (fact !== "mode")
@@ -108,7 +106,7 @@ Column {
 
     Group {
         width: parent.width
-        visible: root.query === "" && (NiriFile.off.length > 0 || NiriFile.why !== "")
+        visible: NiriFile.off.length > 0 || NiriFile.why !== ""
 
         SettingRow {
             title: "niri's config cannot be read"
@@ -131,7 +129,6 @@ Column {
 
     Lines {
         width: parent.width
-        visible: root.query === ""
         lines: NiriFile.displayLines
         home: "_children of wayland.windowManager.niri.settings"
         file: "the top level"

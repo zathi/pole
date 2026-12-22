@@ -8,8 +8,6 @@ import qs.settings
 Column {
     id: root
 
-    property string query
-    readonly property bool any: query === "" || groups.some(g => g.rows.length > 0)
 
     // usual: what niri does when the config says nothing. of: values, or a slider's from, to, step.
     readonly property var groups: [
@@ -36,7 +34,7 @@ Column {
             { name: "touchpad/dwt", title: "off while typing", text: "", usual: false, kind: "flip" },
             { name: "touchpad/accel-speed", title: "speed", text: "0 is the touchpad's own", usual: 0, kind: "amount", of: [-1, 1, 0.1] }
         ].map(r => NiriFile.touchpad ? r : Object.assign(r, { none: true, text: "this computer has no touchpad" })) }
-    ].map(g => ({ title: g.title, rows: g.rows.filter(r => query === "" || Pages.has([g.title, r.title, r.text].join(" "), query)) }))
+    ]
 
     // one of the xkb options, which live together in one text
     function optionOf(row: var, all: string): string {
@@ -164,7 +162,7 @@ Column {
 
     Group {
         width: parent.width
-        visible: root.query === "" && NiriFile.why !== ""
+        visible: NiriFile.why !== ""
 
         SettingRow {
             title: "niri's config cannot be read"
@@ -174,7 +172,6 @@ Column {
     }
     Lines {
         width: parent.width
-        visible: root.query === ""
         lines: NiriFile.inputLines
         home: "wayland.windowManager.niri.settings"
         file: "the input block"

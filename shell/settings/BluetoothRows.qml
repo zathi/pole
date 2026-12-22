@@ -9,9 +9,6 @@ import qs.settings
 Column {
     id: root
 
-    property string query
-    readonly property bool any: query === "" || Pages.has("bluetooth my devices nearby pair forget", query)
-
     spacing: Spec.gap
 
     Group {

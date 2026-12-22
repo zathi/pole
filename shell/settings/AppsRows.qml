@@ -11,11 +11,6 @@ import qs.settings
 Column {
     id: root
 
-    property string query
-    readonly property bool web: query === "" || Pages.has("search the web launcher address", query)
-    readonly property var kinds: Defaults.kinds.filter(k => query === "" || Pages.has(`${k.name} default apps`, query))
-    readonly property bool login: query === "" || Pages.has("open at login start " + mine.map(nameOf).join(" "), query)
-    readonly property bool any: web || kinds.length > 0 || login
 
     readonly property var engines: [
         ["duckduckgo", "https://duckduckgo.com/?q="],
@@ -67,7 +62,6 @@ Column {
     Column {
         width: parent.width
         spacing: Spec.labelGap
-        visible: root.web
 
         SmallLabel { text: "launcher" }
         Group {
@@ -121,7 +115,6 @@ Column {
     Column {
         width: parent.width
         spacing: Spec.labelGap
-        visible: root.login
 
         SmallLabel { text: "open at login" }
         Group {
@@ -178,7 +171,7 @@ Column {
     Column {
         width: parent.width
         spacing: Spec.labelGap
-        visible: root.query === "" && theirs.count > 0
+        visible: theirs.count > 0
 
         SmallLabel { text: "opened by others at login" }
         Group {
@@ -202,14 +195,13 @@ Column {
     Column {
         width: parent.width
         spacing: Spec.labelGap
-        visible: root.kinds.length > 0
 
         SmallLabel { text: "default apps" }
         Group {
             width: parent.width
 
             Repeater {
-                model: ScriptModel { values: root.kinds }
+                model: ScriptModel { values: Defaults.kinds }
                 visible: false // the group counts its visible rows
 
                 SettingRow {
@@ -240,7 +232,6 @@ Column {
 
     Lines {
         width: parent.width
-        visible: root.query === ""
         label: "for the default apps"
         idle: "a default app you pick above turns into lines here; pole does not change the file they are in"
         text: Defaults.lines
