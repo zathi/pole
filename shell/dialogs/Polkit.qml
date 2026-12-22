@@ -25,7 +25,7 @@ Scope {
 
     // the program is named first
     function named(flow: var): string {
-        const path = flow.message.match(/[`'"“‘«](\/[^`'"”’»]+)/)?.[1]; // pkexec says which one
+        const path = flow.message.match(/[`'"“‘«](\/[^\s`'"”’»]+)/)?.[1]; // pkexec says which one, and what it was given
         if (path)
             return path.split("/").pop();
         if (/^org\.freedesktop\.[a-z]+1\./.test(flow.actionId))
