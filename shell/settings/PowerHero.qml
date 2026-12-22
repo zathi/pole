@@ -26,6 +26,7 @@ Hero {
 
         Ring {
             anchors.verticalCenter: parent.verticalCenter
+            banded: true
             flag: Profile.flag(Power.profile, Dark)
             visible: !Power.available && Power.hasProfiles
         }

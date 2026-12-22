@@ -31,6 +31,7 @@ Singleton {
     // Hero
     readonly property int hero: 280
     readonly property int heroPadding: 20
+    readonly property int heroLines: 3 // ours
     readonly property real heroShade: 0.55 // where the ground under its caption starts
     readonly property real heroShadeOpacity: 0.85
 

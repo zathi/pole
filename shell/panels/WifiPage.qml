@@ -12,6 +12,7 @@ import qs.panels
 Column {
     id: root
 
+    property bool full: false // in Settings: no head, as tall as it needs, and what is known can be forgotten
     property string opened: "" // the network with more under it
     property string wrong: "" // the network that did not connect
     property string reason: ""
@@ -25,7 +26,7 @@ Column {
     }
     function use(network: var): void {
         wrong = "";
-        if (network.connected || (Network.locked(network) && !network.known && simple(network)))
+        if (network.connected || (full && network.known) || (Network.locked(network) && !network.known && simple(network)))
             opened = opened === network.name ? "" : network.name;
         else if (network.known || simple(network))
             Network.join(network, "");
@@ -37,7 +38,8 @@ Column {
     spacing: Livery.spaceControls
     Component.onCompleted: {
         look();
-        head.take();
+        if (!full)
+            head.take();
     }
     Component.onDestruction: Network.scan(false)
 
@@ -56,6 +58,7 @@ Column {
     PageHead {
         id: head
         title: "wi-fi"
+        visible: !root.full
         on: Network.wifiOn
         usable: Network.hasWifi
         onBack: root.back()
@@ -87,7 +90,7 @@ Column {
         ScrollArea {
             id: list
             width: parent.width
-            height: Math.min(contentHeight, Spec.rest)
+            height: root.full ? contentHeight : Math.min(contentHeight, Spec.rest)
             contentHeight: rows.height
             clip: interactive
 
@@ -115,19 +118,35 @@ Column {
                         onClicked: root.use(modelData)
                         onOpenChanged: if (open) Qt.callLater(() => list.show(place))
 
-                        Button {
-                            size: Livery.sizeHeightDense
-                            text: "disconnect"
-                            visible: place.modelData.connected
-                            onClicked: {
-                                root.opened = "";
-                                Network.leave(place.modelData);
+                        Row {
+                            spacing: Livery.spaceIconLabel
+                            visible: place.modelData.connected || (root.full && place.modelData.known && !place.failed)
+
+                            Button {
+                                size: Livery.sizeHeightDense
+                                text: place.modelData.connected ? "disconnect" : "connect"
+                                onClicked: {
+                                    root.opened = "";
+                                    if (place.modelData.connected)
+                                        Network.leave(place.modelData);
+                                    else
+                                        Network.join(place.modelData, "");
+                                }
+                            }
+                            HoldButton {
+                                height: Livery.sizeHeightDense
+                                text: "forget"
+                                visible: root.full && place.modelData.known
+                                onConfirmed: {
+                                    root.opened = "";
+                                    Network.forget(place.modelData);
+                                }
                             }
                         }
                         Item {
                             width: parent.width
-                            height: password.implicitHeight
-                            visible: !place.modelData.connected
+                            height: visible ? password.implicitHeight : 0
+                            visible: !place.modelData.connected && !(root.full && place.modelData.known && !place.failed)
 
                             function send(): void {
                                 if (password.text === "")

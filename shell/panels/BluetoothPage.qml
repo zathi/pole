@@ -11,6 +11,9 @@ import qs.panels
 Column {
     id: root
 
+    property bool full: false // in Settings: no head, as tall as it needs, and what is known can be forgotten
+    property var opened: null // the device with more under it
+
     signal back
 
     function look(): void {
@@ -21,7 +24,8 @@ Column {
     spacing: Livery.spaceControls
     Component.onCompleted: {
         look();
-        head.take();
+        if (!full)
+            head.take();
     }
     Component.onDestruction: if (Bluetooth.on) Bluetooth.scan(false)
 
@@ -33,6 +37,7 @@ Column {
     PageHead {
         id: head
         title: "bluetooth"
+        visible: !root.full
         on: Bluetooth.on
         usable: Bluetooth.available && !Bluetooth.blocked
         onBack: root.back()
@@ -46,7 +51,7 @@ Column {
     ScrollArea {
         id: list
         width: parent.width
-        height: Math.min(contentHeight, Spec.rest)
+        height: root.full ? contentHeight : Math.min(contentHeight, Spec.rest)
         contentHeight: rows.height
         clip: interactive
         visible: Bluetooth.on
@@ -90,6 +95,8 @@ Column {
                 model: ScriptModel { values: group.devices }
 
                 Place {
+                    id: place
+
                     required property var modelData
                     readonly property int battery: Bluetooth.battery(modelData)
 
@@ -99,8 +106,25 @@ Column {
                         Bluez.BluetoothDeviceState.Disconnecting].includes(modelData.state)
                     level: battery < 0 ? -1 : battery / 100
                     numbered: true
-                    onClicked: modelData.connected ? modelData.disconnect()
+                    open: root.opened === modelData
+                    onClicked: root.full && modelData.paired ? root.opened = open ? null : modelData
+                        : modelData.connected ? modelData.disconnect()
                         : modelData.paired ? modelData.connect() : modelData.pair()
+
+                    Row {
+                        spacing: Livery.spaceIconLabel
+
+                        Button {
+                            size: Livery.sizeHeightDense
+                            text: place.connected ? "disconnect" : "connect"
+                            onClicked: place.connected ? place.modelData.disconnect() : place.modelData.connect()
+                        }
+                        HoldButton {
+                            height: Livery.sizeHeightDense
+                            text: "forget"
+                            onConfirmed: place.modelData.forget()
+                        }
+                    }
                 }
             }
         }
