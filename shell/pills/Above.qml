@@ -45,7 +45,18 @@ Scope {
             WlrLayershell.namespace: "pole-pills-above"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: root.panel || root.menu ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-            mask: Region { item: root.panel || root.menu ? page : null }
+            mask: Region {
+                item: root.panel || root.menu ? page : null
+
+                Region { // the paddock stays in reach of the panel, not of a menu
+                    readonly property size corner: root.menu ? Qt.size(0, 0) : Corner.on(Shared.output)
+                    intersection: Intersection.Subtract
+                    x: page.width - width
+                    y: page.height - height
+                    width: corner.width
+                    height: corner.height
+                }
+            }
 
             Item {
                 id: page
