@@ -13,12 +13,15 @@ Item {
     readonly property string query: compact ? "" : search.text.trim()
     readonly property var hits: query === "" ? [] : [].concat(...Pages.all.map(page => {
         const names = Pages.names(page).filter(n => Pages.shows(n) && Pages.matches(n, query));
-        return names.length === 0 ? [] : [{ group: page.name },
-            ...names.map(n => ({ text: Pages.settings[n].title, icon: page.icon, page: page.name, setting: n }))];
+        if (names.length === 0 && !Pages.has(`${page.name} ${page.text}`, query))
+            return [];
+        return names.length === 0 ? [{ group: page.section }, { text: page.name, icon: page.icon, page: page.name, setting: "" }]
+            : [{ group: page.name }, ...names.map(n => ({ text: Pages.settings[n].title, icon: page.icon, page: page.name, setting: n }))];
     }))
     readonly property var places: [].concat(...Pages.all.map((page, i) => [
         ...(page.section === Pages.all[i - 1]?.section ? [] : [{ group: page.section }]),
-        { text: page.name, icon: page.icon, page: page.name, setting: "" }
+        { text: page.name, icon: page.icon, page: page.name, setting: "",
+            count: page.name === Profiles.active ? "on" : "" }
     ]))
     readonly property var rows: query === "" ? places : hits
 
@@ -54,19 +57,36 @@ Item {
         }
         Keys.onDownPressed: list.forceActiveFocus(Qt.TabFocusReason)
     }
-    Sidebar {
-        id: list
-        x: Spec.sidebarPaddingX
+    ScrollArea {
+        id: scroll
         y: Spec.sidebarPaddingY + (root.compact ? 0 : search.height + Livery.spaceControls)
-        width: parent.width - 2 * x
-        compact: root.compact
-        model: root.rows
-        current: root.query === "" ? root.rows.findIndex(r => r.page === root.page) : -1
-        onChosen: i => root.choose(root.rows[i])
+        width: parent.width
+        height: parent.height - y
+        contentHeight: list.height + Spec.sidebarPaddingY
+
+        // keeps the row the keys are on in sight, with one more beside it
+        function follow(): void {
+            if (contentHeight <= height)
+                return;
+            const row = list.height / root.rows.length;
+            contentY = Math.max(0, Math.min(contentHeight - height,
+                Math.min(Math.max(contentY, (list.index + 2) * row + row - height), (list.index - 1) * row)));
+        }
+
+        Sidebar {
+            id: list
+            x: Spec.sidebarPaddingX
+            width: parent.width - 2 * x
+            compact: root.compact
+            model: root.rows
+            current: root.query === "" ? root.rows.findIndex(r => r.page === root.page) : -1
+            onIndexChanged: Qt.callLater(scroll.follow)
+            onChosen: i => root.choose(root.rows[i])
+        }
     }
     EmptyState {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: list.y + Livery.spaceControls
+        y: scroll.y + Livery.spaceControls
         text: "nothing matches"
         visible: root.query !== "" && root.hits.length === 0
     }

@@ -3,22 +3,34 @@ import qs.kit
 import qs.config
 import qs.settings
 
-// One setting by its name, with the control its kind of value asks for.
+// One setting by its name, with the control its kind of value asks for. With a
+// profile, it is what that profile says.
 SettingRow {
     id: root
 
     required property string name
     readonly property var kind: Config.all[name]
-    readonly property var value: Config.now[name]
+    property string profile
+    readonly property var usual: profile === "" ? kind.is : Config.base[name]
+    readonly property var value: profile === "" ? Config.base[name] : Config.profileSet(profile)[name] ?? usual
+    readonly property var over: profile === "" ? Config.profileSet(Config.profile)[name] : undefined // the profile in force has its own
     readonly property bool typed: typeof kind.is === "string" && !kind.of || Array.isArray(kind.is)
 
     title: Pages.settings[name].title
-    readonly property string why: Pages.settings[name].why?.() ?? "" // it cannot be used now
-    text: why || Pages.settings[name].text
+    readonly property string why: profile === "" ? Pages.settings[name].why?.() ?? "" : "" // it cannot be used now
+    text: why || (over === undefined ? Pages.settings[name].text
+        : `${Config.profile} has its own: ${Pages.say(name, over)}. this is for the rest of the time`)
     enabled: why === ""
-    changed: Config.changed(name)
+    changed: !Config.same(value, usual)
     // the choices already take the room of a narrow row; the point stays
-    delta: typed || kind.of && width < Spec.deltaWidth ? "" : `${Pages.say(name, kind.is)} → ${Pages.say(name, value)}`
+    delta: typed || kind.of && width < Spec.deltaWidth ? "" : `${Pages.say(name, usual)} → ${Pages.say(name, value)}`
+
+    function choose(to: var): void {
+        if (profile === "")
+            Config.put({ [name]: to });
+        else
+            Config.setProfile(profile, { set: { [name]: to } });
+    }
 
     Loader {
         sourceComponent: root.typed ? words : root.kind.of ? choice : flip
@@ -29,7 +41,7 @@ SettingRow {
         Toggle {
             on: root.value
             Accessible.name: root.title
-            onToggled: on => Config.set(root.name, on)
+            onToggled: on => root.choose(on)
         }
     }
     Component {
@@ -38,7 +50,7 @@ SettingRow {
             model: root.kind.of.map(v => Pages.say(root.name, v))
             current: root.kind.of.indexOf(root.value)
             Accessible.name: root.title
-            onChosen: i => Config.set(root.name, root.kind.of[i])
+            onChosen: i => root.choose(root.kind.of[i])
         }
     }
     // kept on Enter, or when you leave it
@@ -56,8 +68,9 @@ SettingRow {
             Connections {
                 target: field.input
                 function onEditingFinished(): void {
-                    if (field.text !== field.kept)
-                        Config.set(root.name, Pages.parse(root.name, field.text));
+                    const to = Pages.parse(root.name, field.text);
+                    if (field.text !== field.kept && Config.fits(root.name, to))
+                        root.choose(to);
                     field.text = field.kept;
                 }
             }

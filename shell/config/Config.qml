@@ -39,8 +39,13 @@ Singleton {
         quietApps: { is: [] }, // kept in the list, never on the island
         mutedApps: { is: [] }, // not shown and not kept
 
+        // privacy: when it hides, and what. See Privacy.qml
+        privacyMode: { is: "sharing", of: ["off", "sharing", "on"] },
+        hides: { is: ["notifications", "clipboard", "calendar", "networks", "music", "recents"] },
+
         // launcher
         webSearch: { is: "https://duckduckgo.com/?q=" }, // the words go at the end
+        openAtLogin: { is: [] }, // desktop ids, in the order they open
 
         // standby and lock
         standby: { is: true },
@@ -53,11 +58,53 @@ Singleton {
     })
 
     property var saved: ({}) // what the file says, names this version does not know included
-    readonly property var now: {
+    // your choices, without what a profile puts over them
+    readonly property var base: {
         const values = {};
         for (const name in all)
             values[name] = fits(name, saved[name]) ? saved[name] : all[name].is;
         return values;
+    }
+
+    // A profile keeps only what it changes: { night: { when: {…}, rank: 2, set: { theme: "light" } } }.
+    // What locks the screen is not a profile's to change, nor what is yours in any of them.
+    readonly property list<string> inProfiles: ["theme", "reduceMotion", "followPowerSaver", "islandShape", "topStrip",
+        "topReturns", "bottomPills", "showIdentity", "closeAfter", "breakReminder", "standby", "standbyAfter",
+        "lockMedia", "lockCount", "privacyMode"]
+    readonly property var profiles: isSet(saved.profiles) ? saved.profiles : ({})
+    property string profile // the one in force, or "". Written by Settings
+    property var byHand: ({}) // chosen on a surface while the profile says something else; until it changes
+    onProfileChanged: byHand = {}
+
+    readonly property var now: Object.assign({}, base, profileSet(profile), byHand)
+
+    function isSet(value: var): bool {
+        return value !== null && typeof value === "object" && !Array.isArray(value);
+    }
+    function profileSet(name: string): var {
+        const set = profiles[name]?.set;
+        const values = {};
+        for (const key of inProfiles)
+            if (isSet(set) && fits(key, set[key]))
+                values[key] = set[key];
+        return values;
+    }
+    // change: { when, rank, set }, any of them. A null inside when or set takes that one out
+    function setProfile(name: string, change: var): void {
+        const next = Object.assign({}, isSet(profiles[name]) ? profiles[name] : {});
+        for (const part in change) {
+            if (!isSet(change[part])) {
+                next[part] = change[part];
+                continue;
+            }
+            const values = Object.assign({}, isSet(next[part]) ? next[part] : {}, change[part]);
+            for (const key in values)
+                if (values[key] === null)
+                    delete values[key];
+            next[part] = values;
+        }
+        saved = Object.assign({}, saved, { profiles: Object.assign({}, profiles, { [name]: next }) });
+        write();
     }
 
     readonly property string path:
@@ -79,17 +126,20 @@ Singleton {
         return typeof value === typeof is && (!of || of.includes(value));
     }
     function changed(name: string): bool {
-        return !same(now[name], all[name].is);
+        return !same(base[name], all[name].is);
     }
 
+    // from a surface: it shows at once, also over a profile
     function set(name: string, value: var): void {
         if (!fits(name, value)) {
             console.warn(`settings: ${name} cannot be`, JSON.stringify(value));
             return;
         }
+        if (name in profileSet(profile))
+            byHand = Object.assign({}, byHand, { [name]: value });
         put({ [name]: value });
     }
-    // several at once, for an undo: { name: value }
+    // your own choices, several at once: { name: value }
     function put(values: var): void {
         const next = Object.assign({}, saved, values);
         for (const name in values)

@@ -46,6 +46,43 @@ Scope {
         value: Config.now.theme
     }
 
+    Binding {
+        target: Config
+        property: "profile"
+        value: Profiles.active
+    }
+    Binding {
+        target: Pages
+        property: "open"
+        value: kept.page
+    }
+    Logins {}
+
+    IpcHandler {
+        target: "privacy"
+
+        // on until the next one, then back to while sharing
+        function toggle(): string {
+            Config.set("privacyMode", Config.now.privacyMode === "on" ? "sharing" : "on");
+            return Pages.say("privacyMode", Config.now.privacyMode);
+        }
+    }
+    IpcHandler {
+        target: "profile"
+
+        function use(name: string): string {
+            if (!Profiles.names.includes(name))
+                return "the profiles are " + Profiles.names.join(", ");
+            Profiles.use(name);
+            return "";
+        }
+        function stop(): void {
+            Profiles.stop();
+        }
+        function now(): string {
+            return Profiles.active || "none";
+        }
+    }
     IpcHandler {
         target: "settings"
 

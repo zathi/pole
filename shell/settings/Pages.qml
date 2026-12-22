@@ -19,7 +19,7 @@ Singleton {
         topStrip: { title: "top of the screen", text: "keep a strip for the island, or hide it when a window reaches the top",
             names: { reserve: "reserve space", auto: "auto-hide" } },
         topReturns: { title: "when it comes back", text: "over the windows, or pushing them down",
-            names: { over: "over windows", push: "push windows down" }, when: () => Config.now.topStrip === "auto" },
+            names: { over: "over windows", push: "push windows down" }, when: () => Config.base.topStrip === "auto" },
         bottomPills: { title: "bottom pills", text: "keep a strip for them, hide them when a window reaches them, or turn them off",
             names: { reserve: "reserve space", auto: "auto-hide" } },
         showIdentity: { title: "show user and host", text: "beside the background apps, when nothing else needs saying" },
@@ -33,16 +33,21 @@ Singleton {
 
         standby: { title: "standby", text: "a black screen with a dim clock; any key or movement wakes it" },
         standbyAfter: { title: "standby after", text: "without touching anything", names: { 2: "2 min", 5: "5 min", 10: "10 min" },
-            why: () => Config.now.standby ? "" : "standby is off" },
+            why: () => Config.base.standby ? "" : "standby is off" },
         lockByItself: { title: "lock by itself",
             text: "first lock the screen yourself and open it with your password; with this on, only the password opens it" },
         lockAfter: { title: "lock after", text: "without touching anything",
             names: { 0: "never", 5: "5 min", 10: "10 min", 15: "15 min", 30: "30 min" }, why: () => alone },
         lockOnSuspend: { title: "lock on suspend", text: "before the computer sleeps", why: () => alone },
         lockMedia: { title: "music on the lock", text: "what plays, with its buttons" },
-        lockCount: { title: "notification count on the lock", text: "how many wait, never what they say" }
+        lockCount: { title: "notification count on the lock", text: "how many wait, never what they say" },
+
+        privacyMode: { title: "hide what is yours", text: "sharing also counts a recording of the screen",
+            names: { off: "never", sharing: "while sharing", on: "always" } }
     })
-    readonly property string alone: Config.now.lockByItself ? "" : "lock by itself is off"
+    readonly property string alone: Config.base.lockByItself ? "" : "lock by itself is off"
+
+    property string open // the page on show, for the rows and the hero that several share
 
     // groups: [title, settings]. hero is a file in this folder.
     // rows, too: what is not a setting of Pole's own. own: what those rows keep in Config.
@@ -80,8 +85,17 @@ Singleton {
         { name: "lock & login", section: "system", icon: "lock", hero: "LockHero.qml",
             text: "when the screen locks, and what it shows then",
             groups: [["when", ["lockByItself", "lockAfter", "lockOnSuspend"]], ["on the lock", ["lockMedia", "lockCount"]]] },
+        { name: "privacy", section: "system", icon: "permission", hero: "PrivacyHero.qml",
+            text: "what others do not get to see",
+            groups: [], rows: "PrivacyRows.qml", own: ["privacyMode", "hides"] },
+        { name: "apps", section: "system", icon: "apps", hero: "AppsHero.qml",
+            text: "what opens what, and what opens by itself", groups: [], rows: "AppsRows.qml", own: ["webSearch", "openAtLogin"] },
         { name: "keybinds", section: "system", icon: "terminal", hero: "BindsHero.qml",
-            text: "what pole does when asked, and the key that asks; pole does not change niri's config", groups: [], rows: "BindRows.qml" }
+            text: "what pole does when asked, and the key that asks; pole does not change niri's config", groups: [], rows: "BindRows.qml" },
+        { name: "about", section: "system", icon: "file", hero: "AboutHero.qml",
+            text: "this computer, and what pole is made of", groups: [], rows: "AboutRows.qml" },
+        ...Profiles.all.map(p => ({ name: p.name, section: "profiles", icon: p.icon, hero: "ProfileHero.qml",
+            text: `${p.text}. it keeps only what it changes; the rest is as on the other pages`, groups: [], rows: "ProfileRows.qml" }))
     ]
 
     function find(name: string): var {
