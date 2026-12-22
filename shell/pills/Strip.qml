@@ -61,7 +61,13 @@ PanelWindow {
     }
 
     // none around a window maximized to the edges, the only one as wide as the screen
-    readonly property real gap: !Niri.available || inView.some(c => c.width >= modelData.width) ? 0 : Niri.gap
+    // that is not fullscreen
+    readonly property real gap: !Niri.available || inView.some(c => c.width >= modelData.width
+        && c.tiles[0].layout.tile_size[1] < modelData.height) ? 0 : Niri.gap
+    // the dock hangs whenever windows are beside it, so that is the one they keep clear
+    // of, also before it does: none moves when it changes shape. With the island set to
+    // always float (Shared.floats, for Phase 8) it is the floating one
+    readonly property real tallest: Shared.floats ? Spec.edge + Spec.dockHeight + Spec.hairline : Spec.dockHeight
 
     screen: modelData
     color: "transparent"
@@ -71,10 +77,10 @@ PanelWindow {
         right: true
     }
     implicitHeight: Math.ceil(2 * Spec.reserved * k) // the pills, and an app's name above them
-    // up to the top of the dock, with the line around it when it floats, and the space
-    // to a window. niri adds its own gap to what is reserved, so that is taken off
+    // up to the top of the dock, and the space to a window. niri adds its own gap to
+    // what is reserved, so that is taken off
     exclusiveZone: Options.bottom !== "reserve" ? 0
-        : Math.max(0, Math.ceil((hanging ? Spec.dockHeight : Spec.edge + Spec.dockHeight + Spec.hairline) * k + Spec.windowGap - gap))
+        : Math.max(0, Math.ceil(tallest * k + Spec.windowGap - gap))
 
     WlrLayershell.namespace: "pole-pills"
     WlrLayershell.layer: WlrLayer.Top
