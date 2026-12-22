@@ -11,7 +11,7 @@ ScrollArea {
     required property var page
     property string found // the setting a search led to
     readonly property var names: Pages.names(page)
-    readonly property var changed: names.filter(n => Config.changed(n))
+    readonly property var changed: names.concat(page.own ?? []).filter(n => Config.changed(n))
     readonly property string query: search.text.trim()
     property var before: null // what the reset took away, while it can come back
 
@@ -130,6 +130,19 @@ ScrollArea {
             visible: root.query === ""
         }
 
+        Loader {
+            id: more
+            width: parent.width
+            source: root.page.rows ?? ""
+            visible: item?.any ?? false
+
+            Binding {
+                target: more.item
+                property: "query"
+                value: root.query
+            }
+        }
+
         Repeater {
             id: groups
             model: root.page.groups
@@ -175,7 +188,7 @@ ScrollArea {
         Item {
             width: parent.width
             height: Spec.empty
-            visible: root.query !== "" && !root.names.some(n => root.shown(n))
+            visible: root.query !== "" && !root.names.some(n => root.shown(n)) && !more.visible
 
             EmptyState {
                 anchors.centerIn: parent

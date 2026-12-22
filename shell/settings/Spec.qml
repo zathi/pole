@@ -48,6 +48,11 @@ Singleton {
     readonly property int labelBeside: 16
     readonly property int openPadding: 18
 
+    // Power: the minutes without touching anything, on a line
+    readonly property int awayMinutes: 30
+    readonly property int awayTick: 12
+    readonly property int awayWidth: 360
+
     // Motion: the easing, drawn
     readonly property int curveWidth: 320
     readonly property int curveHeight: 128

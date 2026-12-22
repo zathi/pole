@@ -29,10 +29,23 @@ Singleton {
         games: { title: "more games", text: "app ids, separated by commas; steam and gamescope are known already" },
 
         calendars: { title: "calendar folders", text: "ics files on this computer, separated by commas", files: true },
-        addresses: { title: "your addresses", text: "an event someone else organised is an invite" }
+        addresses: { title: "your addresses", text: "an event someone else organised is an invite" },
+
+        standby: { title: "standby", text: "a black screen with a dim clock; any key or movement wakes it" },
+        standbyAfter: { title: "standby after", text: "without touching anything", names: { 2: "2 min", 5: "5 min", 10: "10 min" },
+            why: () => Config.now.standby ? "" : "standby is off" },
+        lockByItself: { title: "lock by itself",
+            text: "first lock the screen yourself and open it with your password; with this on, only the password opens it" },
+        lockAfter: { title: "lock after", text: "without touching anything",
+            names: { 0: "never", 5: "5 min", 10: "10 min", 15: "15 min", 30: "30 min" }, why: () => alone },
+        lockOnSuspend: { title: "lock on suspend", text: "before the computer sleeps", why: () => alone },
+        lockMedia: { title: "music on the lock", text: "what plays, with its buttons" },
+        lockCount: { title: "notification count on the lock", text: "how many wait, never what they say" }
     })
+    readonly property string alone: Config.now.lockByItself ? "" : "lock by itself is off"
 
     // groups: [title, settings]. hero is a file in this folder.
+    // rows, too: what is not a setting of Pole's own. own: what those rows keep in Config.
     readonly property var all: [
         { name: "appearance", section: "look & feel", icon: "image", hero: "AppearanceHero.qml",
             text: "the wallpaper and the colours on every screen",
@@ -46,7 +59,19 @@ Singleton {
             ] },
         { name: "motion", section: "look & feel", icon: "play", hero: "MotionHero.qml",
             text: "how things move; the timings are livery's",
-            groups: [["", ["reduceMotion", "followPowerSaver"]]] }
+            groups: [["", ["reduceMotion", "followPowerSaver"]]] },
+        { name: "notifications", section: "system", icon: "notifications", hero: "NotificationsHero.qml",
+            text: "what may show on the island, and for how long",
+            groups: [["", ["closeAfter", "lockCount"]]], rows: "AppRows.qml", own: ["quietApps", "mutedApps"] },
+        { name: "power", section: "system", icon: "power", hero: "PowerHero.qml",
+            text: "the profile in force, and what happens when you step away",
+            groups: [["when you step away", ["standby", "standbyAfter", "lockAfter"]], ["power saver", ["followPowerSaver"]]],
+            rows: "PowerRows.qml" },
+        { name: "sound", section: "system", icon: "volume", hero: "SoundHero.qml",
+            text: "where sound goes, and where it comes from", groups: [], rows: "SoundRows.qml" },
+        { name: "lock & login", section: "system", icon: "lock", hero: "LockHero.qml",
+            text: "when the screen locks, and what it shows then",
+            groups: [["when", ["lockByItself", "lockAfter", "lockOnSuspend"]], ["on the lock", ["lockMedia", "lockCount"]]] }
     ]
 
     function find(name: string): var {
@@ -55,11 +80,15 @@ Singleton {
     function names(page: var): var {
         return [].concat(...page.groups.map(group => group[1]));
     }
+    function has(text: string, query: string): bool {
+        const all = text.toLowerCase();
+        return query.toLowerCase().split(/\s+/).every(word => all.includes(word));
+    }
     // every word of the query, anywhere in its name, its line or its values
     function matches(name: string, query: string): bool {
         const setting = settings[name];
-        const words = [setting.title, setting.text, ...(Config.all[name].of ?? []).map(v => say(name, v))].join(" ").toLowerCase();
-        return query.toLowerCase().split(/\s+/).every(word => words.includes(word));
+        const words = [setting.title, setting.text, ...(Config.all[name].of ?? []).map(v => say(name, v))].join(" ");
+        return has(words, query);
     }
     function shows(name: string): bool {
         return settings[name].when?.() ?? true;

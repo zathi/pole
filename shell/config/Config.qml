@@ -35,6 +35,10 @@ Singleton {
         calendars: { is: [`${Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share"}/pole/calendars`] },
         addresses: { is: [] }, // yours: an invite comes from someone else
 
+        // notifications, by desktop entry or else by the name the app gives
+        quietApps: { is: [] }, // kept in the list, never on the island
+        mutedApps: { is: [] }, // not shown and not kept
+
         // launcher
         webSearch: { is: "https://duckduckgo.com/?q=" }, // the words go at the end
 
