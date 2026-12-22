@@ -71,10 +71,10 @@ PanelWindow {
         right: true
     }
     implicitHeight: Math.ceil(2 * Spec.reserved * k) // the pills, and an app's name above them
-    // up to the line around the dock, and the space to a window. niri adds its own gap
-    // to what is reserved, so that is taken off
+    // up to the top of the dock, with the line around it when it floats, and the space
+    // to a window. niri adds its own gap to what is reserved, so that is taken off
     exclusiveZone: Options.bottom !== "reserve" ? 0
-        : Math.max(0, Math.ceil((Spec.edge + Spec.dockHeight + Spec.hairline) * k + Spec.windowGap - gap))
+        : Math.max(0, Math.ceil((hanging ? Spec.dockHeight : Spec.edge + Spec.dockHeight + Spec.hairline) * k + Spec.windowGap - gap))
 
     WlrLayershell.namespace: "pole-pills"
     WlrLayershell.layer: WlrLayer.Top
