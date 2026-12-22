@@ -16,10 +16,7 @@ Item {
             color: Dark.textSecondary
             text: `${Agenda.weekdays[Agenda.today.getDay()]} ${Agenda.today.getDate()} ${Dates.months[Agenda.today.getMonth()]}`
         }
-        Words {
-            type: Livery.typeDisplayMPointer
-            text: Agenda.time(Agenda.now)
-        }
+        Clock { type: Livery.typeDisplayMPointer }
     }
 
     DayRuler {

@@ -24,7 +24,7 @@ Item {
         Heartbeat { anchors.verticalCenter: parent.verticalCenter }
         Mono {
             anchors.verticalCenter: parent.verticalCenter
-            font.pixelSize: Math.max(Spec.clock, Spec.typeMin / k)
+            font.pixelSize: Math.max(Spec.timer, Spec.typeMin / k)
             font.weight: Spec.clockWeight
             color: Dark.textPrimary
             text: Beside.time

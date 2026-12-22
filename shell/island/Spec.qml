@@ -24,7 +24,8 @@ Singleton {
     readonly property int openRadius: 22
 
     // Rest
-    readonly property int clock: 12
+    readonly property int clock: 14 // the board has 12
+    readonly property int clockSlack: 4 // ours: this close to it is on it
     readonly property int clockWeight: 500
 
     // The rim: livery's, except the critical one
@@ -119,6 +120,7 @@ Singleton {
     readonly property int pausedFor: 600000
     readonly property int levelEvery: 100 // ours: the bars follow the sound ten times a second
     readonly property int recordingWidth: 200
+    readonly property int timer: 12
     readonly property int recordingHold: 3000
     readonly property int castSettle: 1000 // ours: how long a stream may outlive our recording
 
