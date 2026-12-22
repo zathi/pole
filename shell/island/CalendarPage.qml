@@ -2,6 +2,7 @@ import QtQuick
 import qs
 import qs.kit
 import qs.kit as Kit
+import qs.services
 import qs.island
 
 // Today and the next six days, a row each.

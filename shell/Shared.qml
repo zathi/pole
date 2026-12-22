@@ -62,7 +62,11 @@ Singleton {
     // The island is set to always float, never to hang. Written by the island once
     // Phase 8 brings the choice; the dock keeps its space by it.
     property bool floats: false
+    // The island at rest, in px for a screen 1080 px tall: width (ears included when it
+    // hangs), height, radius, top, ear. Written by the island; the lock draws the same.
+    property var resting: ({})
     property bool locked: false // written by the lock
+    signal lockNow() // the power menu asks; the lock answers
 
     // The start is over, or there was none to show: what waits for it comes in.
     // Written by the island. Nothing waits longer than the start may take.

@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 import qs.kit
+import qs.services
 import qs.island
 
 // The thin strip over a game: how hot the card is, and the time.
