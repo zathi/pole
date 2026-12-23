@@ -104,7 +104,7 @@ Rectangle {
 
         component Small: Label {
             type: Livery.typeLabelPointer
-            font.pixelSize: Livery.typeCaptionPointer.size
+            font.pixelSize: Livery.typeCaptionPointer.size * grow
             font.letterSpacing: 0
             color: root.ink.textSecondary
             elide: Text.ElideRight
@@ -159,6 +159,7 @@ Rectangle {
             x: Spec.heroPadding + (ring.visible ? ring.width + Spec.gap : 0) - Math.round(root.fitted * Spec.heroBearing)
             y: root.drop >= 0 ? root.drop : root.tall - root.rise - height
             width: root.width - x - Spec.heroPadding
+            grow: 1 // it is as large as fits
             type: Object.assign({}, Livery.typeDisplayLPointer, { size: root.fitted })
             color: root.titleColor
             elide: Text.ElideRight
@@ -198,7 +199,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, foot.width - said.x - row.width - save.width - 3 * Spec.gap - (foot.waits ? count.width + Spec.gap : 0))
                 type: foot.waits ? Livery.typeCaptionPointer : Livery.typeLabelPointer
-                font.pixelSize: Livery.typeCaptionPointer.size
+                font.pixelSize: Livery.typeCaptionPointer.size * grow
                 font.letterSpacing: 0
                 color: foot.waits ? look.textTertiary : look.textSecondary
                 elide: Text.ElideRight

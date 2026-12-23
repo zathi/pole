@@ -19,6 +19,7 @@ Singleton {
         themeByDay: { is: false }, // light from dayFrom to dayTo, and theme for the rest
         dayFrom: { is: "07:00", hour: true },
         dayTo: { is: "19:00", hour: true },
+        textSize: { is: 100, of: [100, 110, 125] }, // percent
         nightLight: { is: false },
         nightFrom: { is: "20:00", hour: true },
         nightTo: { is: "07:00", hour: true },

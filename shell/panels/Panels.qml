@@ -45,6 +45,7 @@ Scope {
 
         PanelWindow {
             id: window
+            property bool grows: true // the text, see kit/TextSize.qml
 
             readonly property real k: Math.min(screen.width, screen.height) / Pills.Spec.design
             readonly property bool hanging: Shared.hanging[Shared.output] ?? false

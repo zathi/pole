@@ -31,7 +31,7 @@ Modal {
         Label {
             width: parent.width
             type: Livery.typeSectionPointer
-            font.pixelSize: Spec.dialogTitle
+            font.pixelSize: Spec.dialogTitle * grow
             wrapMode: Text.WordWrap
             text: root.question
         }

@@ -74,7 +74,7 @@ FocusScope {
             selectByMouse: true
             color: root.enabled ? root.look.textPrimary : root.look.textDisabled
             font.family: Livery.typeBodyPointer.family
-            font.pixelSize: Livery.typeBodyPointer.size
+            font.pixelSize: Livery.typeBodyPointer.size * TextSize.of(QsWindow.window)
             selectionColor: root.look.lineDefault
             selectedTextColor: root.look.textPrimary
             cursorDelegate: Caret {}

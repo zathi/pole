@@ -9,14 +9,15 @@ Text {
     readonly property var look: Look.of(QsWindow.window)
 
     property var type: Livery.typeBodyPointer
+    property real grow: TextSize.of(QsWindow.window)
 
     color: root.look.textPrimary
     font.family: type.family
-    font.pixelSize: type.size
+    font.pixelSize: type.size * grow
     font.weight: type.weight
-    font.letterSpacing: type.tracking * type.size
+    font.letterSpacing: type.tracking * type.size * grow
     lineHeightMode: Text.FixedHeight
-    lineHeight: Math.round(type.lineHeight * type.size)
+    lineHeight: Math.round(type.lineHeight * type.size * grow)
     verticalAlignment: Text.AlignVCenter
     textFormat: Text.PlainText
 }

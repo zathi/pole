@@ -40,7 +40,7 @@ Card {
             y: Spec.codePadding
             width: parent.width - 2 * x
             type: Livery.typeLabelPointer
-            font.pixelSize: Livery.typeCaptionPointer.size
+            font.pixelSize: Livery.typeCaptionPointer.size * grow
             font.letterSpacing: 0
             color: look.textBody
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere

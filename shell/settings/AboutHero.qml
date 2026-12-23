@@ -26,7 +26,7 @@ Hero {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Spec.heroLabelTop
         type: Livery.typeLabelPointer
-        font.pixelSize: Livery.typeCaptionPointer.size
+        font.pixelSize: Livery.typeCaptionPointer.size * grow
         font.letterSpacing: 0
         color: Livery.textSecondary
         text: Computer.version

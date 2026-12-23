@@ -32,6 +32,7 @@ Scope {
 
         PanelWindow {
             id: window
+            property bool grows: true // the text, see kit/TextSize.qml
 
             readonly property real k: screen ? Math.min(screen.width, screen.height) / Spec.design : 1
 

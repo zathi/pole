@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs
 import qs.kit
 import qs.kit as Kit
@@ -14,7 +15,7 @@ TextInput {
     selectByMouse: true
     color: Livery.textPrimary
     font.family: Livery.typeBodyPointer.family
-    font.pixelSize: Kit.Spec.paletteText
+    font.pixelSize: Kit.Spec.paletteText * Kit.TextSize.of(QsWindow.window)
     selectionColor: Livery.lineDefault
     selectedTextColor: Livery.textPrimary
     cursorDelegate: Caret {}

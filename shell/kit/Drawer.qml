@@ -40,7 +40,7 @@ Modal {
             anchors.rightMargin: Livery.spaceControls
             anchors.verticalCenter: close.verticalCenter
             type: Livery.typeTitlePointer
-            font.pixelSize: Spec.drawerTitle
+            font.pixelSize: Spec.drawerTitle * grow
             elide: Text.ElideRight
             text: root.title
         }

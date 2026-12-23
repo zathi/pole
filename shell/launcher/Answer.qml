@@ -57,7 +57,7 @@ Item {
                     required property int index
 
                     type: Livery.typeLabelPointer
-                    font.pixelSize: Kit.Spec.monoField
+                    font.pixelSize: Kit.Spec.monoField * grow
                     font.letterSpacing: 0
                     color: index === 1 ? Livery.textPrimary : Livery.textTertiary
                     text: modelData

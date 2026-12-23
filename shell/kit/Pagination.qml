@@ -70,7 +70,7 @@ Column {
                     id: number
                     anchors.centerIn: parent
                     type: Livery.typeLabelPointer
-                    font.pixelSize: Spec.monoField
+                    font.pixelSize: Spec.monoField * grow
                     font.weight: Spec.partWeight
                     font.letterSpacing: 0
                     color: page.here ? root.look.textInverse : page.modelData === 0 ? root.look.textDisabled

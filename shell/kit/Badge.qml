@@ -35,7 +35,7 @@ Item {
         id: label
         anchors.centerIn: parent
         type: Livery.typeLabelPointer
-        font.pixelSize: Spec.labelSmall
+        font.pixelSize: Spec.labelSmall * grow
         font.weight: Spec.partWeight
         font.letterSpacing: 0
         color: root.waiting ? root.look.textInverse : root.look.textSecondary

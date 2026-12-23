@@ -177,7 +177,7 @@ Item {
         width: Math.max(Spec.sliderValueWidth, implicitWidth)
         horizontalAlignment: Text.AlignRight
         type: Livery.typeLabelPointer
-        font.pixelSize: Spec.monoField
+        font.pixelSize: Spec.monoField * grow
         font.weight: Spec.partWeight
         font.letterSpacing: 0
         color: root.enabled ? root.look.textPrimary : root.look.textDisabled

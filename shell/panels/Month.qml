@@ -70,10 +70,12 @@ Panel {
                 spacing: Livery.spaceIconLabel
 
                 Label {
+                    grow: 1 // large already, and the arrows need the room
                     type: Livery.typeDisplaySPointer
                     text: Dates.months[root.at.getMonth()]
                 }
                 Label {
+                    grow: 1 // large already, and the arrows need the room
                     type: Livery.typeDisplaySPointer
                     color: root.look.textTertiary
                     text: root.at.getFullYear()

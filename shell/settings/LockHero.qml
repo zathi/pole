@@ -45,13 +45,13 @@ Hero {
         Part {
             on: root.view.lockMedia
             Icon { anchors.verticalCenter: parent.verticalCenter; name: "pause"; color: root.pills.textPrimary }
-            Label { anchors.verticalCenter: parent.verticalCenter; color: root.pills.textBody; text: "What plays" }
+            Label { grow: 1; anchors.verticalCenter: parent.verticalCenter; color: root.pills.textBody; text: "What plays" }
         }
         Part {
             on: root.view.lockCount
             Point { anchors.verticalCenter: parent.verticalCenter; flag: root.pills.signalAsk }
-            Label { anchors.verticalCenter: parent.verticalCenter; color: root.pills.textBody; text: `${Lock.Now.waiting || 2} waiting` }
-            Label { anchors.verticalCenter: parent.verticalCenter; color: root.pills.textPrimary; text: "Messages · Dinner at eight?"; visible: root.view.lockText }
+            Label { grow: 1; anchors.verticalCenter: parent.verticalCenter; color: root.pills.textBody; text: `${Lock.Now.waiting || 2} waiting` }
+            Label { grow: 1; anchors.verticalCenter: parent.verticalCenter; color: root.pills.textPrimary; text: "Messages · Dinner at eight?"; visible: root.view.lockText }
         }
     }
 }

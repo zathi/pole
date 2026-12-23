@@ -69,7 +69,7 @@ FocusScope {
             visible: !root.loading
             color: root.enabled ? root.look.textPrimary : root.look.textDisabled
             font.family: root.mono ? Livery.typeLabelPointer.family : Livery.typeBodyPointer.family
-            font.pixelSize: root.mono ? Spec.monoField : Livery.typeBodyPointer.size
+            font.pixelSize: (root.mono ? Spec.monoField : Livery.typeBodyPointer.size) * TextSize.of(QsWindow.window)
             selectionColor: root.look.lineDefault
             selectedTextColor: root.look.textPrimary
             cursorDelegate: Caret {}

@@ -20,6 +20,8 @@ Singleton {
         themeByDay: { title: "Light by day", text: "The light theme between two hours, and the one you picked for the rest" },
         dayFrom: { title: "Day starts", text: "Light from here" },
         dayTo: { title: "Day ends", text: "Then the theme you picked" },
+        textSize: { title: "Text size", text: "In the launcher, the panels and the settings",
+            names: { 100: "100%", 110: "110%", 125: "125%" } },
         nightLight: { title: "Night light", text: "Warmer screens between two hours, easier on the eyes" },
         nightFrom: { title: "Night light starts", text: "Warmer from here" },
         nightTo: { title: "Night light ends", text: "Then as before" },
@@ -142,7 +144,7 @@ Singleton {
             text: `${p.text}. It keeps only what it changes; the rest is as on the other pages`, groups: [], rows: "ProfileRows.qml", finds: [`When ${p.name} comes on by itself`] })),
         { name: "appearance", tab: "Theme", icon: "appearance", hero: "DeskHero.qml", scene: "look",
             text: "The colours of the whole shell",
-            groups: [["", ["lockFollowsTheme"], "left"]], rows: "ThemeRows.qml", own: ["theme", "themeByDay", "dayFrom", "dayTo"], finds: ["The hours of the day"] },
+            groups: [["", ["textSize", "lockFollowsTheme"], "left"]], rows: "ThemeRows.qml", own: ["theme", "themeByDay", "dayFrom", "dayTo"], finds: ["The hours of the day"] },
         { name: "wallpaper", tab: "Wallpaper", icon: "wallpaper", hero: "DeskHero.qml", scene: "wall",
             text: "The image behind the windows",
             groups: [["", ["wallpaperEvery", "wallpaperOrder"], "left"], ["", ["wallpaperFit", "wallpaperChange"], "right"], ["", ["wallpaperFolder"], "left"]], rows: "WallpaperRows.qml", finds: ["Images", "Where", "Lock screen"] },
@@ -270,7 +272,7 @@ Singleton {
     // the banner on show: the page's own, or the one that shows what you changed last on it
     readonly property string scene: ({
         nightLight: "warm", nightFrom: "warm", nightTo: "warm", nightWarmth: "warm",
-        theme: "look", themeByDay: "look", dayFrom: "look", dayTo: "look", wallpaper: "wall", wallpaperFolder: "wall", wallpaperEvery: "wall", wallpaperOrder: "wall", wallpaperFit: "wall", wallpaperChange: "wall",
+        theme: "look", textSize: "look", themeByDay: "look", dayFrom: "look", dayTo: "look", wallpaper: "wall", wallpaperFolder: "wall", wallpaperEvery: "wall", wallpaperOrder: "wall", wallpaperFit: "wall", wallpaperChange: "wall",
         island: "island", shelf: "pills", islandShape: "island", islandClean: "island", topStrip: "island", topReturns: "island", breakReminder: "island",
         closeAfter: "note", quietApps: "note", mutedApps: "note", bottomPills: "pills", showIdentity: "pills"
     })[Draft.touched] ?? find(open)?.scene ?? ""

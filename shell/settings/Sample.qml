@@ -27,6 +27,7 @@ Rectangle {
         spacing: Spec.menuRow
 
         Label {
+            grow: Draft.view.textSize / 100 // before it is saved
             type: Livery.typeTitlePointer
             color: root.ink["text.primary"]
             text: root.text
@@ -59,6 +60,7 @@ Rectangle {
                 color: root.ink[primary ? "button.primary.bg" : "bg.hover"]
 
                 Label {
+                    grow: Draft.view.textSize / 100 // before it is saved
                     id: words
                     anchors.centerIn: parent
                     type: Livery.typeCaptionPointer

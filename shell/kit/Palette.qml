@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs
 
 // Finds and runs anything. source is a function: what was typed in, results out,
@@ -58,7 +59,7 @@ Modal {
             Label {
                 anchors.left: input.left
                 anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: Spec.paletteText
+                font.pixelSize: Spec.paletteText * TextSize.of(QsWindow.window)
                 color: root.look.textTertiary
                 text: "Search or run a command"
                 visible: input.text === ""
@@ -75,7 +76,7 @@ Modal {
                 selectByMouse: true
                 color: root.look.textPrimary
                 font.family: Livery.typeBodyPointer.family
-                font.pixelSize: Spec.paletteText
+                font.pixelSize: Spec.paletteText * TextSize.of(QsWindow.window)
                 selectionColor: root.look.lineDefault
                 selectedTextColor: root.look.textPrimary
                 cursorDelegate: Caret {}

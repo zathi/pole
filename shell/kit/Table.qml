@@ -223,7 +223,7 @@ Roving {
                             horizontalAlignment: cell.modelData.number ? Text.AlignRight : Text.AlignLeft
                             elide: Text.ElideRight
                             type: cell.mono ? Livery.typeLabelPointer : Livery.typeBodyPointer
-                            font.pixelSize: cell.mono ? Spec.monoField : type.size
+                            font.pixelSize: (cell.mono ? Spec.monoField : type.size) * grow
                             font.letterSpacing: 0
                             color: !line.enabled ? root.look.textDisabled : cell.index === 0 ? root.look.textPrimary : root.look.textSecondary
                             text: cell.modelData.status ? "" : cell.value ?? ""

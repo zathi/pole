@@ -54,7 +54,7 @@ Control {
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideRight
         type: !root.picture && !root.hidden && Copies.isCode(root.copy.text) ? Livery.typeLabelPointer : Livery.typeBodyPointer
-        font.pixelSize: type === Livery.typeLabelPointer ? Kit.Spec.monoField : type.size
+        font.pixelSize: (type === Livery.typeLabelPointer ? Kit.Spec.monoField : type.size) * grow
         font.letterSpacing: 0
         color: root.selected || root.hovered ? Livery.textPrimary : Livery.textBody
         plain: root.hidden ? (root.copy.kind === "image" ? "An image" : "Some text") : root.picture ? `Image · ${root.copy.width} × ${root.copy.height}`

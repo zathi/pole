@@ -7,7 +7,7 @@ Label {
     id: root
 
     type: Livery.typeLabelPointer
-    font.pixelSize: Spec.labelSmall
+    font.pixelSize: Spec.labelSmall * grow
     font.weight: Spec.partWeight
     font.letterSpacing: Spec.labelSmallTracking * Spec.labelSmall
     color: root.look.textTertiary

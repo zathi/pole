@@ -72,6 +72,11 @@ Scope {
         value: Config.within(Profiles.minute, Config.minutes(Config.base.dayFrom), Config.minutes(Config.base.dayTo))
     }
     PowerGuard {}
+    Binding {
+        target: TextSize
+        property: "scale"
+        value: Config.now.textSize / 100
+    }
     readonly property bool warm: NightLight.due // a singleton is not there until something asks
     Binding {
         target: Pages
@@ -128,6 +133,7 @@ Scope {
         active: kept.open
 
         FloatingWindow {
+            property bool grows: true // the text, see TextSize.qml
             id: window
 
             // niri knows it by its title and our process

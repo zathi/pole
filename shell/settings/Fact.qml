@@ -29,7 +29,7 @@ Item {
         horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
         type: Livery.typeLabelPointer
-        font.pixelSize: Livery.typeCaptionPointer.size
+        font.pixelSize: Livery.typeCaptionPointer.size * grow
         font.letterSpacing: 0
         color: Livery.textPrimary
         text: root.value

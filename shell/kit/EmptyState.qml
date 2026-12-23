@@ -18,7 +18,7 @@ Column {
 
     Label {
         anchors.horizontalCenter: parent.horizontalCenter
-        font.pixelSize: Spec.emptyText
+        font.pixelSize: Spec.emptyText * grow
         color: root.look.textTertiary
         text: root.text
     }

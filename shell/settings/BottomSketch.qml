@@ -73,6 +73,7 @@ Item {
             spacing: Pills.Spec.paddockGap
 
             Label {
+                grow: 1
                 anchors.verticalCenter: parent.verticalCenter
                 type: Livery.typeLabelPointer
                 font.letterSpacing: 0
@@ -81,6 +82,7 @@ Item {
                 visible: root.named
             }
             Label {
+                grow: 1
                 anchors.verticalCenter: parent.verticalCenter
                 type: Livery.typeLabelPointer
                 font.letterSpacing: 0
@@ -104,11 +106,13 @@ Item {
                 visible: root.has("clock") || root.has("date")
 
                 Label {
+                    grow: 1
                     color: Ink.shell.textPrimary
                     text: Dates.hour(clock.date, root.view.clock === "12")
                     visible: root.has("clock")
                 }
                 Label {
+                    grow: 1
                     type: Livery.typeCaptionPointer
                     color: Ink.shell.textSecondary
                     text: `${clock.date.getDate()} ${Dates.months[clock.date.getMonth()].slice(0, 3)}`

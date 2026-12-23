@@ -105,7 +105,7 @@ Item {
                     height: Spec.calendarHead
                     horizontalAlignment: Text.AlignHCenter
                     type: Livery.typeLabelPointer
-                    font.pixelSize: Spec.labelSmall
+                    font.pixelSize: Spec.labelSmall * grow
                     font.letterSpacing: 0
                     color: root.look.textTertiary
                     text: modelData
