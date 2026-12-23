@@ -24,23 +24,7 @@ Item {
     Behavior on width { enabled: root.moves; Morph {} }
     Behavior on height { enabled: root.moves; Morph {} }
 
-    // a place of the plan, and the way to it
-    component Part: Rectangle {
-        id: part
-        property var at: [0, 0, 0, 0]
-        property bool there: true
-        x: at[0]
-        y: at[1]
-        width: at[2] ?? 0
-        height: at[3] ?? 0
-        opacity: there ? 1 : 0
-        visible: opacity > 0
-        Behavior on x { enabled: root.moves; Morph {} }
-        Behavior on y { enabled: root.moves; Morph {} }
-        Behavior on width { enabled: root.moves; Morph {} }
-        Behavior on height { enabled: root.moves; Morph {} }
-        Behavior on opacity { enabled: root.moves; NumberAnimation { duration: Motion.fade } }
-    }
+    component Part: SketchPart { moves: root.moves }
     component Block: Part {
         property string part
         at: root.plan[part]
