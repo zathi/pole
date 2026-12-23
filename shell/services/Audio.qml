@@ -20,7 +20,8 @@ Singleton {
 
     // another program can go past 100; Pole shows 0 to 100
     readonly property int volume: percent(sink)
-    readonly property int loud: 70 // past this it can harm your hearing
+    // past this it can harm your hearing: the last of the bar's three sectors
+    readonly property real loud: 200 / 3
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property int sourceVolume: percent(source)
     readonly property bool sourceMuted: source?.audio?.muted ?? false
