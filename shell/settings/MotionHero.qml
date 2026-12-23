@@ -25,8 +25,6 @@ Hero {
 
     label: "Motion"
     title: reduced ? "Instant" : `${time} ms`
-    size: Spec.heroValue
-    rise: Spec.heroValueRise
     caption: Draft.touched === "followPowerSaver" ? (view.followPowerSaver ? "Instant while power saver is on" : "The same with power saver on")
         : reduced ? "Reduced: every change is instant" : `Every change of size takes ${time} ms`
     buttons: [
@@ -48,8 +46,7 @@ Hero {
         anchors.right: parent.right
         anchors.rightMargin: Spec.curveRight
         y: Spec.curveTop
-        opacity: root.rest
-        visible: opacity > 0 && root.width >= Spec.sampleLeast
+        visible: root.width >= Spec.sampleLeast
         width: Spec.curveWidth
         height: Spec.curveHeight
 

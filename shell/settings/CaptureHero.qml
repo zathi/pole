@@ -28,9 +28,9 @@ Hero {
     front: Item {
         id: frame
         x: root.width * (1 - Spec.framePart) / 2
-        y: Spec.heroPadding + Spec.gap / 2
+        y: Spec.heroPadding
         width: root.width * Spec.framePart
-        height: root.height - y - Spec.gap - 2 * Spec.heroBottom - Livery.sizeHeightDefault
+        height: root.tall - 2 * y
 
         Rectangle {
             anchors.fill: parent
@@ -56,7 +56,7 @@ Hero {
             y: parent.height / 2
             width: Spec.arrow
             height: Spec.arrow
-            opacity: root.pointer ? root.rest : 0
+            opacity: root.pointer ? 1 : 0
             visible: opacity > 0
             preferredRendererType: Shape.CurveRenderer
             Behavior on opacity { NumberAnimation { duration: Motion.fade } }

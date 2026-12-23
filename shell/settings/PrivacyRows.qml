@@ -7,7 +7,7 @@ import qs.services
 import qs.settings
 
 // What Pole hides while it hides, and the windows niri keeps out of a shared screen.
-Column {
+Cards {
     id: root
 
     readonly property var kinds: [
@@ -29,89 +29,73 @@ Column {
         return DesktopEntries.heuristicLookup(app)?.name ?? app;
     }
 
-    spacing: Spec.gap
     Component.onCompleted: NiriFile.refresh()
 
-    Group {
-        width: parent.width
+    Card {
+        at: "left"
+        label: "What it hides in Pole"
 
-        Setting { name: "privacyMode" }
-    }
-    Column {
-        width: parent.width
-        spacing: Spec.labelGap
+        Repeater {
+            model: ScriptModel { values: root.kinds }
+            visible: false // the group counts its visible rows
 
-        SmallLabel { text: "What it hides in Pole" }
-        Group {
-            width: parent.width
+            SettingRow {
+                id: kind
 
-            Repeater {
-                model: ScriptModel { values: root.kinds }
-                visible: false // the group counts its visible rows
+                required property var modelData
+                readonly property bool on: Draft.base.hides.includes(modelData.kind)
 
-                SettingRow {
-                    id: kind
+                title: modelData.title
+                text: modelData.text
+                changed: !on
 
-                    required property var modelData
-                    readonly property bool on: Draft.base.hides.includes(modelData.kind)
-
-                    title: modelData.title
-                    text: modelData.text
-                    changed: !on
-
-                    Toggle {
-                        on: kind.on
-                        Accessible.name: kind.title
-                        // in the order of the defaults, so that all of them is the default
-                        onToggled: on => Draft.put({ hides: Config.all.hides.is.filter(k =>
-                            k === kind.modelData.kind ? on : Draft.base.hides.includes(k)) })
-                    }
+                Toggle {
+                    on: kind.on
+                    Accessible.name: kind.title
+                    // in the order of the defaults, so that all of them is the default
+                    onToggled: on => Draft.put({ hides: Config.all.hides.is.filter(k =>
+                        k === kind.modelData.kind ? on : Draft.base.hides.includes(k)) })
                 }
             }
         }
     }
 
-    Column {
-        width: parent.width
-        spacing: Spec.labelGap
+    Card {
+        at: "right"
+        label: "Windows others do not see"
 
-        SmallLabel { text: "Windows others do not see" }
-        Group {
-            width: parent.width
+        SettingRow {
+            title: "No windows open"
+            text: "An app shows up here while it has a window"
+            visible: root.apps.length === 0
+        }
+        Repeater {
+            model: ScriptModel { values: root.apps }
+            visible: false // the group counts its visible rows
 
             SettingRow {
-                title: "No windows open"
-                text: "An app shows up here while it has a window"
-                visible: root.apps.length === 0
-            }
-            Repeater {
-                model: ScriptModel { values: root.apps }
-                visible: false // the group counts its visible rows
+                id: row
 
-                SettingRow {
-                    id: row
+                required property string modelData
+                readonly property bool already: NiriFile.blocked(modelData)
+                readonly property bool picked: NiriFile.hidden.includes(modelData)
 
-                    required property string modelData
-                    readonly property bool already: NiriFile.blocked(modelData)
-                    readonly property bool picked: NiriFile.hidden.includes(modelData)
+                title: root.nameOf(modelData)
+                text: already ? "niri's config hides it already" : picked ? "Black in what others see, once you use the lines below" : modelData
+                changed: picked
+                enabled: !already
 
-                    title: root.nameOf(modelData)
-                    text: already ? "niri's config hides it already" : picked ? "Black in what others see, once you use the lines below" : modelData
-                    changed: picked
-                    enabled: !already
-
-                    Toggle {
-                        on: row.already || row.picked
-                        Accessible.name: row.title
-                        onToggled: on => NiriFile.hide(row.modelData, on)
-                    }
+                Toggle {
+                    on: row.already || row.picked
+                    Accessible.name: row.title
+                    onToggled: on => NiriFile.hide(row.modelData, on)
                 }
             }
         }
     }
 
     Lines {
-        width: parent.width
+        at: "right"
         lines: NiriFile.blockLines
         home: "_children of wayland.windowManager.niri.settings, after the window rules there"
         file: "the end"

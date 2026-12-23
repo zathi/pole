@@ -15,7 +15,6 @@ Hero {
 
     pictured: true
     caption: [`${gap} px apart`, corner > 0 ? `corners of ${corner} px` : "square corners", ring ? `a ring of ${line} px` : "no ring"].join(" · ")
-    aside: "Pole does not change niri's config"
 
     back: Backdrop {}
 
@@ -31,7 +30,7 @@ Hero {
             x: index === 0 ? root.width / 2 - root.gap / 2 - width : root.width / 2 + root.gap / 2
             y: Spec.heroPadding + root.gap
             width: root.width * Spec.framePart / 2
-            height: root.height - Spec.heroPadding - 2 * Spec.heroBottom - Livery.sizeHeightDefault - 2 * root.gap
+            height: root.tall - 2 * y
             radius: root.corner
             color: Livery.bgGround
 

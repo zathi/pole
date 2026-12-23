@@ -18,7 +18,7 @@ Hero {
 
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: (root.height - Livery.sizeHeightDefault - Spec.heroBottom - height) / 2
+        y: (root.tall - height) / 2
         spacing: Spec.gap
         visible: !root.web
 
@@ -27,7 +27,7 @@ Hero {
 
             AppIcon {
                 required property var modelData
-                width: Math.round(root.mix(Spec.appIcon, Spec.appIconSmall))
+                width: Spec.appIcon
                 height: width
                 name: modelData.icon
             }

@@ -14,6 +14,11 @@ SettingRow {
     readonly property var usual: profile === "" ? kind.is : Draft.base[name]
     readonly property var value: profile === "" ? Draft.base[name] : Draft.profileSet(profile)[name] ?? usual
     readonly property var over: profile === "" ? Draft.profileSet(Config.profile)[name] : undefined // the profile in force has its own
+    // what may be picked, and what was, when a file still says it
+    readonly property var choices: {
+        const of = Pages.settings[name].of ?? kind.of ?? [];
+        return of.includes(value) ? of : of.concat([value]);
+    }
     readonly property bool typed: typeof kind.is === "string" && !kind.of || Array.isArray(kind.is)
 
     title: Pages.settings[name].title
@@ -22,8 +27,8 @@ SettingRow {
         : `${Pages.capital(Config.profile)} has its own: ${Pages.say(name, over)}. This is for the rest of the time`)
     enabled: why === ""
     changed: !Config.same(value, usual)
-    // the choices already take the room of a narrow row; the point stays
-    delta: typed || kind.of && width < Spec.deltaWidth ? "" : `${Pages.shown(name, usual)} → ${Pages.shown(name, value)}`
+    selected: Pages.found === name
+    delta: typed ? "" : `${Pages.shown(name, usual)} → ${Pages.shown(name, value)}`
 
     function choose(to: var): void {
         if (profile === "")
@@ -48,10 +53,10 @@ SettingRow {
     Component {
         id: choice
         Segmented {
-            model: root.kind.of.map(v => Pages.shown(root.name, v))
-            current: root.kind.of.indexOf(root.value)
+            model: root.choices.map(v => Pages.shown(root.name, v))
+            current: root.choices.indexOf(root.value)
             Accessible.name: root.title
-            onChosen: i => root.choose(root.kind.of[i])
+            onChosen: i => root.choose(root.choices[i])
         }
     }
     // kept on Enter, or when you leave it

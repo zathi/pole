@@ -5,9 +5,9 @@ import qs.kit
 import qs.config
 import qs.settings
 
-// The profiles and the pages, or the settings that match on any of them. Narrow,
-// only icons: the search opens over the page then, and leaves again. To take the
-// narrow one out, never set compact.
+// The menu: the profile in force, the search, and every page with a word on what is
+// in force there. Typing puts the settings that match in the place of the pages.
+// Narrow, it is only icons, and the search opens the whole of it over the page.
 FocusScope {
     id: root
 
@@ -17,38 +17,37 @@ FocusScope {
     readonly property bool icons: compact && !opened
     readonly property string query: search.text.trim()
     readonly property var hits: query === "" ? [] : [].concat(...Pages.all.map(page => {
-        const names = Pages.names(page).filter(n => Pages.shows(n) && Pages.matches(n, query));
-        const rows = [...(Pages.has(page.name, query) ? [{ text: Pages.capital(page.name), page: page.name, setting: "" }] : []),
-            ...names.map(n => ({ text: Pages.settings[n].title, page: page.name, setting: n })),
-            ...(page.finds ?? []).filter(t => Pages.has(t, query)).map(t => ({ text: t, page: page.name, setting: "" }))];
-        if (rows.length === 0 && Pages.has(page.text, query))
-            return [{ group: Pages.capital(page.section) }, { text: Pages.capital(page.name), page: page.name, setting: "" }];
-        return rows.length === 0 ? [] : [{ group: Pages.capital(page.name) }, ...rows];
-    }))
-    readonly property var places: [].concat(...Pages.all.map((page, i) => [
-        ...(page.section === Pages.all[i - 1]?.section ? [] : [{ group: Pages.capital(page.section) }]),
-        { text: Pages.capital(page.name), icon: page.icon, page: page.name, setting: "", profile: page.section === "profiles" }
-    ]))
+        const at = Pages.where(page.name), icon = Pages.under(page.name)?.icon ?? page.icon;
+        const hit = (title, what, place) => ({ title, what, place, icon, page: page.name });
+        const own = Pages.has(page.tab ?? page.name, query) || Pages.has(at, query);
+        const rows = [...(own ? [hit(page.tab ?? Pages.capital(page.name), "", page.tab ? at : "Page")] : []),
+            ...Pages.names(page).filter(n => Pages.shows(n) && Pages.matches(n, query)).map(n => hit(Pages.settings[n].title, n, at)),
+            ...(page.finds ?? []).filter(t => Pages.has(t, query)).map(t => hit(t, t, at))];
+        return rows.length === 0 && Pages.has(page.text, query) ? [hit(page.tab ?? Pages.capital(page.name), "", page.tab ? at : "Page")] : rows;
+    })).sort((a, b) => starts(b) - starts(a)) // what starts with it comes first
+    readonly property var places: Pages.menu.map(m => Object.assign({ page: m.tabs[0], what: "", title: m.name }, m))
     readonly property var rows: query === "" ? places : hits
+    readonly property int current: query === "" ? places.findIndex(m => m.tabs.includes(page)) : -1
+    readonly property int last: places.length - 1 // About, alone at the bottom
 
-    signal chosen(string page, string setting)
+    signal chosen(string page, string what)
 
+    function starts(row: var): int {
+        return row.title.toLowerCase().startsWith(query.toLowerCase()) ? 1 : 0;
+    }
     function choose(row: var): void {
         search.input.clear();
         opened = false;
-        chosen(row.page, row.setting);
+        chosen(row.page, row.what);
     }
-    // what a profile does now, or else when it comes
-    function hint(name: string): string {
-        const n = Object.keys(Config.profileSet(name)).length, w = Profiles.when(name);
-        if (Profiles.active === name)
-            return n === 1 ? "1 change" : `${n} changes`;
-        return Profiles.minutes(w.from) >= 0 && Profiles.minutes(w.to) >= 0 ? `After ${w.from}` : w.screen ? w.screen : w.network ? "Network"
-            : w.power === "saver" ? "Power saver" : w.power === "battery" ? "On battery" : w.full ? "Full screen" : "";
+    function find(): void {
+        opened = true;
+        search.input.forceActiveFocus(Qt.ShortcutFocusReason);
     }
 
-    implicitWidth: compact ? Livery.sizeHeightDefault + 2 * Spec.sidebarIconsPadding : Spec.sidebar
+    implicitWidth: compact ? Spec.menuIcons : Spec.menu
     onCompactChanged: opened = false
+    Component.onCompleted: NiriFile.refresh() // the layout of the keyboard is there
     onActiveFocusChanged: if (!activeFocus) opened = false
 
     Shortcut {
@@ -56,11 +55,6 @@ FocusScope {
         enabled: root.icons
         onActivated: root.find()
     }
-    function find(): void {
-        opened = true;
-        search.input.forceActiveFocus(Qt.ShortcutFocusReason);
-    }
-
     MouseArea {
         width: root.QsWindow.window?.width ?? 0
         height: parent.height
@@ -71,9 +65,12 @@ FocusScope {
 
     Rectangle {
         id: panel
-        width: root.icons ? root.width : Spec.sidebar
+        readonly property int inset: root.icons ? Spec.menuIconsPadding : Spec.menuPadding
+
+        width: root.icons ? Spec.menuIcons : Spec.menu
         height: parent.height
-        color: Livery.bgPanel
+        radius: Livery.radiusCard
+        color: Livery.bgGroup
         Keys.onEscapePressed: event => {
             event.accepted = root.opened;
             root.opened = false;
@@ -83,192 +80,248 @@ FocusScope {
             target: null
             onActiveChanged: if (active) QsWindow.window.startSystemMove()
         }
-        Rectangle {
-            anchors.right: parent.right
-            width: Spec.line
-            height: parent.height
-            color: Livery.lineSubtle
-        }
 
-        SearchField {
-            id: search
-            x: Spec.sidebarPadding
-            y: Spec.sidebarPadding
+        ProfileMenu {
+            id: profile
+            x: panel.inset
+            y: panel.inset
             width: parent.width - 2 * x
-            visible: !root.icons
-            Keys.onReturnPressed: {
-                const first = root.hits.find(r => r.page);
-                if (first)
-                    root.choose(first);
-            }
-            Keys.onDownPressed: list.forceActiveFocus(Qt.TabFocusReason)
-        }
-        Button {
-            x: Spec.sidebarIconsPadding
-            y: Spec.sidebarPadding
-            icon: "search"
-            tip: "Search"
-            visible: root.icons
-            onClicked: root.find()
+            compact: root.icons
+            page: root.page
+            onEdited: name => root.chosen(name, "")
         }
 
-        ScrollArea {
-            id: scroll
-            y: Spec.sidebarPadding + (root.icons ? Livery.sizeHeightDefault : search.height) + Livery.spaceIconLabel
+        Item {
+            id: rest
+            anchors.top: profile.bottom
+            anchors.bottom: parent.bottom
             width: parent.width
-            height: parent.height - y
-            contentHeight: list.height + Spec.sidebarPadding
+            opacity: profile.opened ? Spec.menuBehind : 1
+            Behavior on opacity { NumberAnimation { duration: Motion.fade } }
+
+            SearchField {
+                id: search
+                x: panel.inset
+                y: Spec.menuSearchTop
+                width: parent.width - 2 * x
+                placeholder: "Search settings"
+                visible: !root.icons
+                onEdited: list.index = 0
+                Keys.onReturnPressed: if (root.hits[list.index]) root.choose(root.hits[list.index])
+                Keys.onDownPressed: root.query === "" ? list.forceActiveFocus(Qt.TabFocusReason) : list.go(list.index + 1, 1)
+                Keys.onUpPressed: if (root.query !== "") list.go(list.index - 1, -1)
+            }
+            Button {
+                x: panel.inset
+                y: Livery.spaceIconLabel
+                size: Livery.sizeHeightField
+                iconSize: Spec.menuIcon
+                icon: "search"
+                tip: "Search settings"
+                visible: root.icons
+                onClicked: root.find()
+            }
 
             Roving {
                 id: list
 
-                readonly property int current: root.query === "" ? root.rows.findIndex(r => r.page === root.page) : -1
-
-                x: root.icons ? Spec.sidebarIconsPadding : Spec.sidebarPadding
+                anchors.top: search.bottom
+                anchors.topMargin: root.icons ? Livery.spaceIconLabel : Spec.menuSearchBottom
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: panel.inset
+                x: panel.inset
                 width: parent.width - 2 * x
-                height: column.height
                 count: root.rows.length
                 horizontal: false
                 vertical: true
-                usable: i => root.rows[i]?.group === undefined
-                onCurrentChanged: index = Math.max(0, current)
-                onPicked: i => { if (usable(i)) root.choose(root.rows[i]); }
-                onIndexChanged: Qt.callLater(() => { if (each.itemAt(index)) scroll.show(each.itemAt(index)); })
+                onPicked: i => { if (root.rows[i]) root.choose(root.rows[i]); }
+                onIndexChanged: Qt.callLater(() => { if (index !== root.last && each.itemAt(index)) scroll.show(each.itemAt(index)); })
 
-                Column {
-                    id: column
+                Connections {
+                    target: root
+                    function onCurrentChanged(): void { list.index = Math.max(0, root.current); }
+                }
+
+                ScrollArea {
+                    id: scroll
                     width: parent.width
-                    spacing: root.icons ? Livery.spaceChip : 0
+                    height: bottom.y
+                    contentHeight: column.height
 
-                    Repeater {
-                        id: each
-                        model: root.rows
+                    Column {
+                        id: column
+                        width: parent.width
 
-                        Item {
-                            id: slot
+                        SmallHead {
+                            text: root.hits.length === 0 ? "Nothing matches" : root.hits.length === 1 ? "1 setting" : `${root.hits.length} settings`
+                            visible: root.query !== ""
+                        }
+                        Repeater {
+                            id: each
+                            model: root.query === "" ? root.rows.slice(0, root.last) : root.rows
 
-                            required property int index
-                            required property var modelData
-                            readonly property bool group: modelData.group !== undefined
+                            Column {
+                                id: slot
 
-                            width: column.width
-                            implicitHeight: !group ? place.height : root.icons ? Spec.sidebarLine : Spec.sidebarGroup
-                            visible: !group || !root.icons || index > 0
+                                required property int index
+                                required property var modelData
+                                readonly property bool heads: root.query === "" && modelData.section !== root.rows[index - 1]?.section
 
-                            SmallLabel {
-                                x: Spec.sidebarText
-                                anchors.bottom: parent.bottom
-                                anchors.bottomMargin: Livery.spaceChip
-                                text: slot.modelData.group ?? ""
-                                visible: slot.group && !root.icons
+                                width: column.width
+
+                                SmallHead {
+                                    text: slot.modelData.section ?? ""
+                                    visible: slot.heads && !root.icons
+                                }
+                                Item {
+                                    width: parent.width
+                                    height: Spec.menuLine
+                                    visible: slot.heads && root.icons && slot.index > 0
+
+                                    Rectangle {
+                                        anchors.centerIn: parent
+                                        width: Spec.menuIconsLine
+                                        height: Spec.line
+                                        color: Livery.lineDefault
+                                    }
+                                }
+                                Place {
+                                    index: slot.index
+                                    row: slot.modelData
+                                }
                             }
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: parent.width - Livery.spaceControls
-                                height: Spec.line
-                                color: Livery.lineDefault
-                                visible: slot.group && root.icons
-                            }
-                            Place {
-                                id: place
-                                width: parent.width
-                                visible: !slot.group
-                                row: slot.modelData
-                                selected: slot.index === list.current
-                                focusItem: list
-                                focused: list.ringed && slot.index === list.index
-                                onClicked: root.choose(slot.modelData)
-                            }
+                        }
+                    }
+                }
+                Column {
+                    id: bottom
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+
+                    Item {
+                        width: parent.width
+                        height: Spec.menuLine
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: root.icons ? Spec.menuIconsLine : parent.width - 2 * Spec.menuRow
+                            height: Spec.line
+                            color: Livery.lineSubtle
+                        }
+                    }
+                    Place {
+                        index: root.last
+                        row: root.places[root.last]
+                        visible: root.query === ""
+                    }
+                    Row {
+                        x: Spec.menuRow
+                        height: Livery.sizeHeightDefault
+                        spacing: Livery.spaceIconLabel
+                        visible: root.query !== ""
+
+                        Keycap {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "↵"
+                        }
+                        Label {
+                            anchors.verticalCenter: parent.verticalCenter
+                            type: Livery.typeLabelPointer
+                            font.letterSpacing: 0
+                            color: Livery.textSecondary
+                            text: "Opens it, and points at it"
                         }
                     }
                 }
             }
         }
-        EmptyState {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: scroll.y + Livery.spaceControls
-            text: "Nothing matches"
-            visible: root.query !== "" && root.hits.length === 0
+    }
+
+    component SmallHead: Item {
+        property alias text: words.text
+        width: parent?.width ?? 0
+        height: Spec.menuGroup
+
+        Label {
+            id: words
+            x: Spec.menuRow
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Livery.spaceChip
+            type: Livery.typeLabelPointer
+            font.letterSpacing: 0
+            color: Livery.textTertiary
         }
     }
 
     component Place: Control {
         id: place
 
-        property var row
-        property bool selected
-        readonly property bool profile: row.profile ?? false
-        readonly property bool on: profile && Profiles.active === row.page
-        readonly property color ink: selected || hovered || ringed || on ? look.textPrimary : look.textSecondary
+        property int index
+        property var row: ({})
+        readonly property bool hit: root.query !== ""
+        readonly property bool here: hit ? index === list.index : index === root.current
+        readonly property color ink: here || hovered || ringed ? look.textPrimary : look.textSecondary
 
-        implicitHeight: root.icons && !profile ? Livery.sizeHeightDefault : Livery.sizeHeightDense
-        radius: Livery.radiusControlS
+        width: parent?.width ?? 0
+        implicitHeight: hit ? Spec.menuHit : Livery.sizeHeightDefault
+        focusItem: list
+        focused: list.ringed && index === list.index
         Accessible.role: Accessible.ListItem
-        Accessible.name: (profile ? "Profile, " : "") + (row.text ?? "") + (on ? ", in force" : "")
-        Accessible.selected: selected
+        Accessible.name: [row.title, hit ? row.place : row.now?.() ?? ""].filter(t => t).join(", ")
+        Accessible.selected: here
+        onClicked: root.choose(row)
 
         Rectangle {
             anchors.fill: parent
             radius: place.radius
-            color: place.selected && !place.held ? place.look.bgHover : place.surface("transparent")
+            color: place.here && !place.held ? place.look.bgHover : place.surface("transparent")
         }
-        // a profile: full while it is in force. a page: purple while it is the one open
-        Rectangle {
-            x: root.icons ? (parent.width - width) / 2 : Spec.sidebarText
+        PageIcon {
+            id: icon
+            x: root.icons ? (parent.width - width) / 2 : Spec.menuRow
             anchors.verticalCenter: parent.verticalCenter
-            width: Spec.sidebarPoint
-            height: width
-            radius: width / 2
-            color: place.profile ? (place.on ? place.look.textPrimary : "transparent") : place.look.signalSelect
-            border.width: place.profile && !place.on ? Spec.line : 0
-            border.color: place.look.textTertiary
-            visible: place.profile || place.selected && !root.icons
-        }
-        Point {
-            x: -Spec.sidebarIconsPoint
-            anchors.verticalCenter: parent.verticalCenter
-            flag: place.look.signalSelect
-            visible: place.selected && root.icons
-        }
-        Icon {
-            anchors.centerIn: parent
             name: place.row.icon ?? ""
-            color: place.ink
-            visible: root.icons && !place.profile
+            color: place.here && !place.hit ? place.look.signalSelect : place.ink
         }
-        Label {
-            anchors.left: parent.left
-            anchors.leftMargin: Spec.sidebarText + Spec.sidebarPoint + Spec.sidebarText
-            anchors.right: hint.left
+        Column {
+            anchors.left: icon.right
+            anchors.leftMargin: Spec.menuRow
+            anchors.right: state.left
+            anchors.rightMargin: state.text === "" ? 0 : Livery.spaceIconLabel
             anchors.verticalCenter: parent.verticalCenter
-            elide: Text.ElideRight
-            color: place.ink
-            text: place.row.text ?? ""
             visible: !root.icons
+
+            Label {
+                width: parent.width
+                elide: Text.ElideRight
+                font.weight: place.here || place.hit ? Livery.typeTitlePointer.weight : Livery.typeBodyPointer.weight
+                color: place.hit ? place.look.textPrimary : place.ink
+                text: place.row.title ?? ""
+            }
+            Label {
+                width: parent.width
+                elide: Text.ElideRight
+                type: Livery.typeCaptionPointer
+                color: place.look.textTertiary
+                text: place.row.place ?? ""
+                visible: text !== ""
+            }
         }
         Label {
-            id: hint
+            id: state
             anchors.right: parent.right
-            anchors.rightMargin: Spec.sidebarText + (open.visible ? Spec.sidebarPoint + Livery.spaceIconLabel : 0)
+            anchors.rightMargin: Spec.menuRow
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, Spec.sidebarHint)
+            width: Math.min(implicitWidth, Spec.menuState)
             elide: Text.ElideRight
             type: Livery.typeLabelPointer
             font.letterSpacing: 0
             color: place.look.textTertiary
-            text: place.profile ? root.hint(place.row.page) : ""
+            text: place.row.now?.() ?? ""
             visible: !root.icons
         }
-        Point {
-            id: open
-            anchors.right: parent.right
-            anchors.rightMargin: Spec.sidebarText
-            anchors.verticalCenter: parent.verticalCenter
-            flag: place.look.signalSelect
-            visible: place.profile && place.selected && !root.icons
-        }
         Tooltip {
-            text: root.icons ? place.row.text ?? "" : ""
+            text: root.icons ? place.row.title ?? "" : ""
             wanted: place.hovered || place.ringed
         }
     }

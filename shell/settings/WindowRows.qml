@@ -4,7 +4,7 @@ import qs.kit
 import qs.settings
 
 // How niri lays windows out. It changes nothing: it writes the lines.
-Column {
+Cards {
     id: root
 
     readonly property var rows: [
@@ -19,11 +19,10 @@ Column {
         return typeof value === "boolean" ? value ? "On" : "Off" : String(value);
     }
 
-    spacing: Spec.gap
     Component.onCompleted: NiriFile.refresh()
 
-    Group {
-        width: parent.width
+    Card {
+        at: "left"
         visible: NiriFile.why !== ""
 
         SettingRow {
@@ -32,8 +31,8 @@ Column {
             error: true
         }
     }
-    Group {
-        width: parent.width
+    Card {
+        at: "left"
 
         Repeater {
             model: root.rows.length
@@ -80,7 +79,7 @@ Column {
         }
     }
     Lines {
-        width: parent.width
+        at: "right"
         lines: NiriFile.windowLines
         home: "wayland.windowManager.niri.settings"
         file: "the layout and input blocks"
@@ -88,7 +87,7 @@ Column {
         onStartOver: NiriFile.windows = {}
     }
     Lines {
-        width: parent.width
+        at: "right"
         label: "For the corners"
         idle: "The corners you pick above turn into a window rule here"
         lines: NiriFile.cornerLines

@@ -5,21 +5,19 @@ import qs.settings
 
 // Each thing Pole does when asked, its call and its key. A key is set in niri's
 // config; what is picked here becomes lines to copy.
-Column {
+Cards {
     id: root
-
 
     function keyOf(action: var): string {
         return NiriFile.binds[action.id] ?? Binds.of(action.id)?.name ?? action.key;
     }
 
-    spacing: Spec.gap
     Component.onCompleted: NiriFile.refresh()
 
     Recorder { id: recorder }
 
-    Group {
-        width: parent.width
+    Card {
+        at: "left"
 
         Repeater {
             model: Binds.all
@@ -85,7 +83,7 @@ Column {
     }
 
     Lines {
-        width: parent.width
+        at: "right"
         lines: NiriFile.bindLines
         home: "wayland.windowManager.niri.settings"
         file: "the binds block"

@@ -4,46 +4,70 @@ import qs.kit
 import qs.settings
 
 // A small window in a theme, whatever the surface around it wears.
-Surface {
+Rectangle {
     id: root
 
     required property var ink // livery's tokens in that theme
     property string text
+    property var lines: Spec.sampleLines
+    property bool buttons: true
 
-    width: Spec.sampleWidth
     height: Spec.sampleHeight
     radius: Livery.radiusControlL
     color: ink["bg.ground"]
+    border.width: Spec.line
+    border.color: ink["line.default"]
     Accessible.role: Accessible.StaticText
     Accessible.name: `A window in ${text}`
 
     Column {
-        x: Livery.spaceControls
-        y: Livery.spaceControls
+        x: Livery.spacePanel
+        y: Livery.spacePanel
         width: parent.width - 2 * x
-        spacing: Livery.spaceIconLabel
+        spacing: Spec.menuRow
 
         Label {
-            type: Livery.typeCaptionPointer
+            type: Livery.typeTitlePointer
             color: root.ink["text.primary"]
             text: root.text
+            visible: text !== ""
         }
         Repeater {
-            model: Spec.sampleLines
+            model: root.lines
 
             Rectangle {
+                required property int index
                 required property real modelData
                 width: parent.width * modelData
                 height: Spec.sampleLine
                 radius: height / 2
-                color: root.ink["text.disabled"]
+                color: root.ink[index === 0 && root.text === "" ? "text.primary" : "text.disabled"]
             }
         }
-        Rectangle {
-            width: parent.width * Spec.sampleButton
-            height: Spec.sampleButtonHeight
-            radius: Livery.radiusKey
-            color: root.ink["button.primary.bg"]
+        Row {
+            topPadding: Spec.point
+            spacing: Livery.spaceIconLabel
+            visible: root.buttons
+
+            component Press: Rectangle {
+                property alias words: words.text
+                property bool primary: false
+
+                width: words.width + 2 * Spec.tabPadding
+                height: Livery.sizeHeightDense
+                radius: Livery.radiusControl
+                color: root.ink[primary ? "button.primary.bg" : "bg.hover"]
+
+                Label {
+                    id: words
+                    anchors.centerIn: parent
+                    type: Livery.typeCaptionPointer
+                    font.weight: Livery.typeTitlePointer.weight
+                    color: root.ink[parent.primary ? "button.primary.text" : "text.primary"]
+                }
+            }
+            Press { primary: true; words: "Open" }
+            Press { words: "Later" }
         }
     }
 }

@@ -8,43 +8,38 @@ import qs.settings
 
 // Your settings to another computer and back, through the clipboard. What comes in
 // waits to be saved, like any change made here.
-Column {
+Card {
     id: root
 
     property string answer
     property bool wrong: false
 
-    spacing: Spec.labelGap
+    label: "Settings"
 
-    SmallLabel { text: "Your settings" }
-    Group {
-        width: parent.width
+    SettingRow {
+        title: "Take them with you"
+        text: "All you saved, as text on the clipboard. It is also in ~/.config/pole/settings.json"
 
-        SettingRow {
-            title: "Take them with you"
-            text: "All you saved, as text on the clipboard. It is also in ~/.config/pole/settings.json"
-
-            Button {
-                text: "Copy settings"
-                onClicked: {
-                    Quickshell.execDetached(["wl-copy", "--", JSON.stringify(Config.saved, null, 2)]);
-                    finish();
-                }
-            }
-        }
-        SettingRow {
-            title: "Bring them in"
-            text: root.answer || "Copy the text there first. Nothing changes until you save"
-            error: root.wrong
-
-            Button {
-                text: "Paste settings"
-                loading: paste.running
-                onClicked: paste.running = true
+        Button {
+            text: "Copy settings"
+            onClicked: {
+                Quickshell.execDetached(["wl-copy", "--", JSON.stringify(Config.saved, null, 2)]);
+                finish();
             }
         }
     }
-    Process {
+    SettingRow {
+        title: "Bring them in"
+        text: root.answer || "Copy the text there first. Nothing changes until you save"
+        error: root.wrong
+
+        Button {
+            text: "Paste settings"
+            loading: paste.running
+            onClicked: paste.running = true
+        }
+    }
+    readonly property Process ask: Process {
         id: paste
         command: ["wl-paste", "--no-newline", "--type", "text"]
         stdout: StdioCollector {

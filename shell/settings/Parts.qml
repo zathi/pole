@@ -5,11 +5,10 @@ import qs.settings
 
 // Parts that are there or not, a switch each. The setting keeps the ones you took
 // out, so that a part of a later Pole, or a new screen, is there from the start.
-Column {
+Card {
     id: root
 
     required property string name // the setting
-    property string label
     property var parts: [] // [key, title, text]
     property string none // when there are no parts to show
 
@@ -22,35 +21,30 @@ Column {
         Draft.show(name, key);
     }
 
-    spacing: Spec.labelGap
-
-    SmallLabel { text: root.label }
-    Group {
-        width: parent.width
+    SettingRow {
+        title: root.none
+        visible: root.parts.length === 0
+    }
+    Repeater {
+        model: root.parts
+        visible: false // the card counts its visible rows
 
         SettingRow {
-            title: root.none
-            visible: root.parts.length === 0
-        }
-        Repeater {
-            model: root.parts
-            visible: false // the group counts its visible rows
+            id: row
 
-            SettingRow {
-                id: row
+            required property var modelData
+            readonly property bool on: !root.out.includes(modelData[0])
 
-                required property var modelData
-                readonly property bool on: !root.out.includes(modelData[0])
+            title: modelData[1]
+            text: modelData[2] ?? ""
+            least: Spec.orderRow
+            changed: !on
+            delta: "On → off"
 
-                title: modelData[1]
-                text: modelData[2] ?? ""
-                changed: !on
-
-                Toggle {
-                    on: row.on
-                    Accessible.name: row.title
-                    onToggled: on => root.put(row.modelData[0], on)
-                }
+            Toggle {
+                on: row.on
+                Accessible.name: row.title
+                onToggled: on => root.put(row.modelData[0], on)
             }
         }
     }

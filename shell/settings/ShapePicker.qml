@@ -1,107 +1,56 @@
 import QtQuick
 import qs
-import qs.kit
-import qs.kit as Kit
-import qs.config
 import qs.settings
 
-// How the island sits, drawn. The arrows move and pick, and the real island follows.
-Roving {
+// How the island sits, drawn on your wallpaper. Auto shows both of its ways.
+Picker {
     id: root
 
-    readonly property var model: [
-        { value: "auto", text: "Picks for you", floats: true, hangs: true },
-        { value: "island", text: "Below the edge", floats: true, hangs: false },
-        { value: "notch", text: "From the edge", floats: false, hangs: true }
+    name: "islandShape"
+    model: [
+        { value: "auto", title: "Auto", text: "Floats, hangs over a window", ways: [{ hangs: false, window: false }, { hangs: true, window: true }] },
+        { value: "island", title: "Island", text: "Always floats", ways: [{ hangs: false, window: true }] },
+        { value: "notch", title: "Notch", text: "Always hangs from the top", ways: [{ hangs: true, window: true }] }
     ]
-    readonly property int current: model.findIndex(m => m.value === Config.now.islandShape)
 
-    function choose(i: int): void {
-        index = i;
-        Config.set("islandShape", model[i].value);
-    }
+    picture: Row {
+        id: one
 
-    count: model.length
-    onCurrentChanged: index = Math.max(0, current)
-    Component.onCompleted: index = Math.max(0, current)
-    implicitHeight: row.height
-    ticks: true
-    onMoved: i => choose(i)
-    onTicked: i => choose(i)
-
-    Row {
-        id: row
-        spacing: Kit.Spec.fieldGap
+        property var entry: ({ ways: [] })
+        spacing: Spec.pickLine
 
         Repeater {
-            model: root.model
+            model: one.entry.ways
 
-            Control {
-                id: item
+            Item {
+                id: way
 
-                required property int index
                 required property var modelData
+                width: (one.width - (one.entry.ways.length - 1) * one.spacing) / one.entry.ways.length
+                height: one.height
+                clip: true
 
-                width: (root.width - (root.count - 1) * row.spacing) / root.count
-                height: words.y + words.height + Livery.spaceControls
-                radius: Livery.radiusControlL
-                focusItem: root
-                focused: root.ringed && index === root.index
-                Accessible.role: Accessible.RadioButton
-                Accessible.name: `${Pages.capital(modelData.value)}, ${modelData.text}`
-                Accessible.checked: index === root.current
-                onClicked: root.choose(index)
-
+                Backdrop {}
                 Rectangle {
-                    anchors.fill: parent
-                    radius: item.radius
-                    color: item.surface(Livery.bgGroup)
-                    border.width: item.index === root.current ? Spec.pickLine : Spec.line
-                    border.color: item.index === root.current ? Livery.signalSelect : Livery.lineDefault
+                    id: island
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: way.modelData.hangs ? 0 : Spec.shapeIslandTop
+                    width: Spec.shapeIslandWidth
+                    height: Spec.shapeIslandHeight
+                    radius: height / 2
+                    topLeftRadius: way.modelData.hangs ? 0 : radius
+                    topRightRadius: topLeftRadius
+                    color: Ink.shell.bgFloat
                 }
                 Rectangle {
-                    id: screen
-                    x: Livery.spaceControls
-                    y: Livery.spaceControls
+                    x: Spec.shapeWindowIn
+                    y: island.y + island.height + Spec.shapeWindowGap
                     width: parent.width - 2 * x
-                    height: Spec.shapeScreen
-                    radius: Livery.radiusControlS
-                    color: Livery.bgHover
-
-                    // hanging: solid, or only a line where auto may also put it
-                    Rectangle {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: Spec.shapeNotch
-                        height: Spec.shapeTall
-                        bottomLeftRadius: height / 2
-                        bottomRightRadius: height / 2
-                        color: item.modelData.floats ? "transparent" : Livery.bgFloat
-                        border.width: item.modelData.floats ? Spec.line : 0
-                        border.color: Livery.textDisabled
-                        visible: item.modelData.hangs
-                    }
-                    Rectangle {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: Spec.shapeTop
-                        width: Spec.shapeIsland
-                        height: Spec.shapeTall
-                        radius: height / 2
-                        color: Livery.bgFloat
-                        visible: item.modelData.floats
-                    }
-                }
-                Column {
-                    id: words
-                    x: Livery.spaceControls
-                    anchors.top: screen.bottom
-                    anchors.topMargin: Kit.Spec.fieldGap
-
-                    Label { text: Pages.capital(item.modelData.value) }
-                    Label {
-                        type: Livery.typeCaptionPointer
-                        color: Livery.textTertiary
-                        text: item.modelData.text
-                    }
+                    height: parent.height - y
+                    topLeftRadius: Livery.radiusKey
+                    topRightRadius: Livery.radiusKey
+                    color: Ink.shell.bgPanel
+                    visible: way.modelData.window
                 }
             }
         }

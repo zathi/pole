@@ -5,9 +5,8 @@ import qs.settings
 
 // Keyboard, mouse and touchpad, as niri's config has them. It changes nothing: it
 // writes the lines.
-Column {
+Cards {
     id: root
-
 
     // usual: what niri does when the config says nothing. of: values, or a slider's from, to, step.
     readonly property var groups: [
@@ -61,107 +60,97 @@ Column {
         return row.kind === "flip" ? (value ? "On" : "Off") : value === "" ? "None" : row.kind === "words" ? value : Pages.capital(String(value));
     }
 
-    spacing: Spec.gap
     Component.onCompleted: NiriFile.refresh()
 
-    Repeater {
-        model: 3
+    component Device: Card {
+        id: group
 
-        Column {
-            id: group
+        required property int index
+        readonly property var entry: root.groups[index]
 
-            required property int index
-            readonly property var entry: root.groups[index]
+        label: entry.title
 
-            width: root.width
-            spacing: Spec.labelGap
-            visible: entry.rows.length > 0
+        Repeater {
+            model: group.entry.rows.length
+            visible: false // the card counts its visible rows
 
-            SmallLabel { text: group.entry.title }
-            Group {
-                width: parent.width
+            SettingRow {
+                id: row
 
-                Repeater {
-                    model: group.entry.rows.length
-                    visible: false // the group counts its visible rows
+                required property int index
+                readonly property var setting: group.entry.rows[index] ?? { kind: "", title: "", text: "", name: "", of: [], usual: "" }
+                readonly property var value: root.valueOf(setting)
+                readonly property var was: root.wasOf(setting)
 
-                    SettingRow {
-                        id: row
+                title: setting.title
+                text: setting.text
+                enabled: !setting.none
+                changed: value !== was
+                delta: setting.kind === "words" ? "" : `${root.say(setting, was)} → ${root.say(setting, value)}`
 
-                        required property int index
-                        readonly property var setting: group.entry.rows[index] ?? { kind: "", title: "", text: "", name: "", of: [], usual: "" }
-                        readonly property var value: root.valueOf(setting)
-                        readonly property var was: root.wasOf(setting)
+                Loader {
+                    sourceComponent: ({ flip, amount, words, pick, option: pick })[row.setting.kind] ?? null
+                }
+                Component {
+                    id: flip
+                    Toggle {
+                        on: row.value === true
+                        Accessible.name: row.title
+                        onToggled: on => root.set(row.setting, on)
+                    }
+                }
+                Component {
+                    id: pick
+                    Segmented {
+                        model: row.setting.of.map(v => root.say(row.setting, v))
+                        current: row.setting.of.indexOf(row.value)
+                        Accessible.name: row.title
+                        onChosen: i => root.set(row.setting, row.setting.of[i])
+                    }
+                }
+                Component {
+                    id: amount
+                    Slider {
+                        ground: look.bgGroup
+                        from: row.setting.of[0]
+                        to: row.setting.of[1]
+                        step: row.setting.of[2]
+                        value: row.value
+                        text: String(Number(row.value))
+                        // steps of 0.1 pick up dust
+                        onMoved: to => root.set(row.setting, Number(to.toFixed(2)))
+                    }
+                }
+                Component {
+                    id: words
+                    Field {
+                        id: field
 
-                        title: setting.title
-                        text: setting.text
-                        enabled: !setting.none
-                        changed: value !== was
-                        delta: setting.kind === "words" || width < Spec.deltaWidth ? "" : `${root.say(setting, was)} → ${root.say(setting, value)}`
+                        readonly property string kept: row.value
 
-                        Loader {
-                            sourceComponent: ({ flip, amount, words, pick, option: pick })[row.setting.kind] ?? null
-                        }
-                        Component {
-                            id: flip
-                            Toggle {
-                                on: row.value === true
-                                Accessible.name: row.title
-                                onToggled: on => root.set(row.setting, on)
-                            }
-                        }
-                        Component {
-                            id: pick
-                            Segmented {
-                                model: row.setting.of.map(v => root.say(row.setting, v))
-                                current: row.setting.of.indexOf(row.value)
-                                Accessible.name: row.title
-                                onChosen: i => root.set(row.setting, row.setting.of[i])
-                            }
-                        }
-                        Component {
-                            id: amount
-                            Slider {
-                                ground: look.bgGroup
-                                from: row.setting.of[0]
-                                to: row.setting.of[1]
-                                step: row.setting.of[2]
-                                value: row.value
-                                text: String(Number(row.value))
-                                // steps of 0.1 pick up dust
-                                onMoved: to => root.set(row.setting, Number(to.toFixed(2)))
-                            }
-                        }
-                        Component {
-                            id: words
-                            Field {
-                                id: field
+                        input.Accessible.name: row.title
+                        onKeptChanged: text = kept
+                        Component.onCompleted: text = kept
 
-                                readonly property string kept: row.value
-
-                                input.Accessible.name: row.title
-                                onKeptChanged: text = kept
-                                Component.onCompleted: text = kept
-
-                                Connections {
-                                    target: field.input
-                                    function onEditingFinished(): void {
-                                        const next = field.text.split(",").map(l => l.trim()).filter(l => l !== "").join(",");
-                                        if (next !== field.kept)
-                                            root.set(row.setting, next);
-                                        field.text = field.kept;
-                                    }
-                                }
+                        Connections {
+                            target: field.input
+                            function onEditingFinished(): void {
+                                const next = field.text.split(",").map(l => l.trim()).filter(l => l !== "").join(",");
+                                if (next !== field.kept)
+                                    root.set(row.setting, next);
+                                field.text = field.kept;
                             }
                         }
                     }
                 }
             }
-        }
-    }
+        }    }
+    Device { index: 0; at: "left" }
+    Device { index: 1; at: "right" }
+    Device { index: 2; at: "right" }
 
-    Group {
-        width: parent.width
+    Card {
+        at: "left"
         visible: NiriFile.why !== ""
 
         SettingRow {
@@ -171,7 +160,7 @@ Column {
         }
     }
     Lines {
-        width: parent.width
+        at: "left"
         lines: NiriFile.inputLines
         home: "wayland.windowManager.niri.settings"
         file: "the input block"

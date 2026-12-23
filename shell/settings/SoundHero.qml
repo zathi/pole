@@ -15,13 +15,12 @@ Hero {
             Audio.setVolume(Math.max(0, Math.min(100, Audio.volume + by)));
     }
 
-    label: "Output"
+    drop: Spec.volumeTop
+    label: Audio.available ? `Output · ${Audio.nameOf(Audio.sink)}` : "Output"
     title: !Audio.available ? "–" : Audio.volume === 100 ? "MAX" : Audio.volume
     titleColor: ready ? Livery.textPrimary : Livery.textDisabled
-    size: Spec.heroValue
-    rise: Spec.volumeRise
-    caption: !Audio.available ? Audio.why : Audio.nameOf(Audio.sink) + (Audio.muted ? " · muted" : "")
-    aside: Audio.available ? "Scroll anywhere here to change it" : ""
+    caption: !Audio.available ? Audio.why : Audio.muted ? "Muted" : Draft.view.volumeLimit < 100 ? `Pole stops at ${Draft.view.volumeLimit}%` : ""
+    aside: Audio.available ? "Scroll or drag anywhere" : ""
     buttons: [
         Button {
             text: Audio.muted ? "Unmute" : "Mute"
@@ -48,8 +47,8 @@ Hero {
 
         x: Spec.heroPadding
         width: root.width - 2 * x
-        height: Livery.sizeTargetPointer
-        y: root.height - Spec.volumeBottom - (height + Spec.volumeBar) / 2
+        height: Spec.volumeBar
+        y: root.tall - Spec.heroPadding - height
         z: 1
         visible: Audio.available
         activeFocusOnTab: true
@@ -75,8 +74,8 @@ Hero {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: Spec.volumeBar
-            radius: height / 2
-            gap: Livery.spaceChip
+            radius: Livery.radiusControlL
+            gap: Spec.volumeGap
             value: Audio.volume / 100
             lit: root.ready ? Livery.textPrimary : Livery.textDisabled
             unlit: Livery.lineDefault
@@ -86,7 +85,7 @@ Hero {
                 x: parent.width * Draft.view.volumeLimit / 100 - width / 2
                 y: (parent.height - height) / 2
                 width: Spec.awayMark
-                height: Spec.awayTall
+                height: parent.height + 2 * Spec.bleed
                 radius: width / 2
                 color: Livery.signalCaution
                 visible: Draft.view.volumeLimit < 100

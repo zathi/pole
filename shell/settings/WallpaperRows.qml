@@ -6,20 +6,13 @@ import qs.launcher as Launcher
 import qs.settings
 
 // Every image in the folder. One click puts it in the banner, and saving on the screens.
-Column {
+Cards {
     id: root
 
     readonly property var pictures: Shared.wallpapers
-    readonly property int across: Math.max(2, Math.floor((width + Spec.pictureGap) / (Spec.pictureLeast + Spec.pictureGap)))
 
-    spacing: Spec.labelGap
-
-    SmallLabel {
-        text: root.pictures.length === 1 ? "1 image" : `${root.pictures.length} images`
-        visible: root.pictures.length > 0
-    }
-    Group {
-        width: parent.width
+    Card {
+        at: "top"
         visible: root.pictures.length === 0
 
         SettingRow {
@@ -28,8 +21,14 @@ Column {
         }
     }
     Grid {
-        width: parent.width
-        columns: root.across
+        id: grid
+
+        property string at: "top"
+        readonly property int across: Math.max(2, Math.floor((width + Spec.pictureGap) / (Spec.pictureLeast + Spec.pictureGap)))
+
+        width: parent?.width ?? 0
+        columns: across
+        visible: root.pictures.length > 0
         spacing: Spec.pictureGap
 
         Repeater {
@@ -42,7 +41,7 @@ Column {
                 readonly property bool picked: modelData === Draft.wallpaper
                 readonly property string file: "file://" + modelData.split("/").map(encodeURIComponent).join("/")
 
-                width: Math.floor((root.width - (root.across - 1) * Spec.pictureGap) / root.across)
+                width: Math.floor((grid.width - (grid.across - 1) * Spec.pictureGap) / grid.across)
                 height: Math.round(width * Spec.pictureTall)
                 radius: Livery.radiusControlL
                 Accessible.role: Accessible.RadioButton

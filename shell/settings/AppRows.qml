@@ -6,7 +6,7 @@ import qs.services
 import qs.settings
 
 // The apps with a notification waiting, and the ones you already chose for.
-Column {
+Cards {
     id: root
 
     readonly property var apps: [...new Set([
@@ -23,11 +23,9 @@ Column {
         Draft.show("quietApps", app);
     }
 
-    spacing: Spec.labelGap
-
-    SmallLabel { text: "Apps" }
-    Group {
-        width: parent.width
+    Card {
+        at: "right"
+        label: "Apps"
 
         SettingRow {
             title: "No apps yet"

@@ -3,8 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The settings window's geometry, in px. From , unless a
-// line says otherwise; "ours" marks what no board shows.
+// The settings window's geometry, in px. From the boards of the Settings canvas unless a line says otherwise; "ours" marks what no board shows.
 Singleton {
     // Window
     readonly property int width: 1200
@@ -14,49 +13,96 @@ Singleton {
     readonly property int minColumn: 640 // ours: in a column of niri's
     readonly property int anySize: 16777215 // what Qt takes for no limit
     readonly property int corner: 12 // ours: where a drag resizes it
-    readonly property int fold: 1000 // boards A1 to A6 fold it at 960; 0 never folds it
+    readonly property int fold: 1000 // narrower, the menu is only icons
+    readonly property int margin: 12 // around the panels, and between them
+    readonly property int bleed: 4 // ours: room for a focus ring at the edge of what scrolls
 
-    // Sidebar
-    readonly property int sidebar: 248
-    readonly property int sidebarPadding: 12 // from here on boards A1 to A6, Pole settings
-    readonly property int sidebarGroup: 30
-    readonly property int sidebarText: 10
-    readonly property int sidebarPoint: 6
-    readonly property int sidebarHint: 96 // ours
-    readonly property int sidebarIconsPadding: 14
-    readonly property int sidebarIconsPoint: 9 // left of the button
-    readonly property int sidebarLine: 13
+    // Menu
+    readonly property int menu: 252
+    readonly property int menuPadding: 8
+    readonly property int menuRow: 10 // before the icon, and between it and the name
+    readonly property int menuProfile: 52
+    readonly property int menuPicture: 36
+    readonly property int menuVisor: 6
+    readonly property int menuVisorIn: 9
+    readonly property int menuVisorTop: 8
+    readonly property int menuSearchTop: 6
+    readonly property int menuSearchBottom: 2
+    readonly property int menuGroup: 26
+    readonly property int menuHit: 48
+    readonly property int menuLine: 13
+    readonly property int menuState: 96 // ours: a longer one is cut
+    readonly property int menuIcon: 18
+    readonly property int menuIcons: 56 // narrow
+    readonly property int menuIconsPadding: 10
+    readonly property int menuIconsLine: 20
+    readonly property real menuBehind: 0.35 // under the profiles
+    readonly property int profilesPadding: 6
+    readonly property int profilesRadius: 16
 
     // Page
-    readonly property int padding: 40 // Pole on livery, Settings
-    readonly property int pageTop: 24
-    readonly property int pageBottom: 32
-    readonly property int sectionGap: 20
+    readonly property int twoColumns: 700 // ours: narrower, one column
+    readonly property int tabPadding: 14
     readonly property int gap: 24
-    readonly property int labelGap: 10
-    readonly property int deltaWidth: 720 // ours: a narrower row of choices leaves out what changed
+    readonly property int cardHead: 40
+    readonly property int rowPadding: 10
+    readonly property int rowLeast: 48
+    readonly property int rowLeastText: 56
+    readonly property int rowWords: 120 // ours: with less room than this the control goes under them
+    readonly property int orderRow: 44
+    readonly property int orderNumber: 12
+    readonly property int gripIcon: 16
+    readonly property int levelWidth: 200 // ours
+    readonly property int tileLeast: 92
+    readonly property int tilePadding: 14
+    readonly property int tileIcon: 20
+    readonly property int point: 6
+    readonly property int factRow: 38
+    readonly property int powerRow: 64
+    readonly property int bigToggleWidth: 64
+    readonly property int bigToggleKey: 28
+    readonly property real powerOff: 0.7 // the rest of a page that is off, over the colours of what is disabled
+    readonly property real widePart: 1.35 // the first column, where it needs more, to 1 of the second
 
-    // Hero
-    readonly property int hero: 280
-    readonly property int heroSmall: 148 // scrolled
-    readonly property int heroUnder: 10 // the ground goes on this far under it
+    // Thumbnails
+    readonly property int thumbPadding: 8
+    readonly property int thumbTheme: 112
+    readonly property int thumbShape: 88
+    readonly property int thumbFoot: 44
+    readonly property int thumbFootText: 56
+    readonly property int thumbRadio: 14
+    readonly property int themeIslandTop: 6
+    readonly property int themeIslandWidth: 34
+    readonly property int themeIslandHeight: 9
+    readonly property int themeWindowIn: 14
+    readonly property int themeWindowTop: 24
+    readonly property int themeButtonWidth: 34
+    readonly property int themeButtonHeight: 12
+    readonly property int shapeIslandTop: 8
+    readonly property int shapeIslandWidth: 58
+    readonly property int shapeIslandHeight: 15
+    readonly property int shapeWindowIn: 10
+    readonly property int shapeWindowGap: 7
+
+    // Preview: a picture, and a foot with what it says and what it does
+    readonly property int stage: 248
+    readonly property int stageScreens: 264
+    readonly property int foot: 52
+    readonly property int footLeft: 20
+    readonly property int footRight: 10
+    readonly property int footSave: 72
     readonly property int heroPadding: 24
-    readonly property int heroBottom: 14
     readonly property int heroLabelTop: 20
-    readonly property int heroName: 116 // livery's largest is 96
-    readonly property int heroValue: 168
-    readonly property int heroProfile: 124
-    readonly property int heroNameSmall: 40
+    readonly property int heroName: 96
     readonly property int heroNameLeast: 32 // ours: then it is cut
-    readonly property int heroRise: 58
-    readonly property int heroValueRise: 58 // ours: board A3 has 78, with nothing under it either way
-    readonly property int heroRiseSmall: 18
+    readonly property int heroRise: 18 // ours: from the bottom to a title with nothing under it
     readonly property real heroBearing: 0.05 // of the size: the room a letter keeps on its left
     readonly property real heroRing: 0.68 // of the size
     readonly property real heroRingLine: 0.097
-    readonly property real heroLightWide: 0.9 // of the banner
+    readonly property real heroLightWide: 0.9 // of the picture
     readonly property real heroLightTall: 1.3
     readonly property real heroLightAt: 0.85
+    readonly property real heroLightEnd: 0.7
     readonly property real heroMiddle: 0.45
     readonly property real heroShadeTop: 0.16
     readonly property real heroShadeMiddle: 0.36
@@ -65,6 +111,7 @@ Singleton {
     // The screen it draws, with your changes on it: ours
     readonly property int deskLeast: 760 // the pills side by side; narrower, they get smaller
     readonly property int deskGap: 6
+    readonly property var offPills: [150, 184, 190]
     readonly property int deskWords: 72 // from the window's edge to its lines
     readonly property var deskLines: [0.5, 0.72, 0.34]
     readonly property int deskShow: 1600 // ms, a window over what hides from it
@@ -81,23 +128,28 @@ Singleton {
     readonly property int niriRing: 4
     readonly property color niriRingColor: "#7fc8ff"
 
-    // Appearance: a window in the theme
-    readonly property int sampleRight: 32
-    readonly property int sampleTop: 62
-    readonly property int sampleWidth: 184
-    readonly property int sampleHeight: 116
-    readonly property int sampleLeast: 800 // ours: a narrower banner leaves it out
-    readonly property var sampleLines: [0.82, 0.64]
+    // Appearance: windows in the theme
+    readonly property int sampleTop: 60
+    readonly property int sampleHeight: 128
+    readonly property int sampleGap: 8
+    readonly property real samplePart: 0.645 // of the two, the first one
+    readonly property int sampleLeast: 700 // ours: a narrower banner leaves out what is at its right
+    readonly property var sampleLines: [0.78, 0.64]
+    readonly property var sampleOther: [0.6, 0.88, 0.72, 0.8, 0.4]
     readonly property int sampleLine: 5
-    readonly property real sampleButton: 0.38
-    readonly property int sampleButtonHeight: 18
+    readonly property int themeLine: 4
 
     // Sound: the volume in the banner
-    readonly property int volumeRise: 58 // ours: at 80, the board's, the number touches its label
-    readonly property int volumeBottom: 62
-    readonly property int volumeBar: 8
+    readonly property int volumeTop: 46
+    readonly property int volumeBar: 64
+    readonly property int volumeGap: 6
     readonly property int volumeStep: 2 // ours: for one notch of the wheel
     readonly property int notch: 120 // what Qt calls one notch
+
+    // Network: how strong it is
+    readonly property int signal: 220
+    readonly property int signalLine: 10 // ours
+    readonly property int networkTop: 56
 
     // The island it draws: its own sizes
     readonly property int islandTop: 12
@@ -126,10 +178,12 @@ Singleton {
     // What niri needs, as lines to copy: ours
     readonly property int includes: 8 // how deep niri's config may include others
     readonly property int codePadding: 16
-    readonly property int pickWidth: 200
+    readonly property int pickWidth: 150
 
     // Displays: ours, but for the dot grid and the lit edge
-    readonly property real screensPart: 0.72 // of their place, so there is room to drag
+    readonly property int screenIslandWidth: 40
+    readonly property int screenIslandHeight: 11
+    readonly property real screensPart: 0.76 // of their place, so there is room to drag
     readonly property int gridStep: 20
     readonly property int gridDot: 1
     readonly property int edgeLight: 2
@@ -150,10 +204,10 @@ Singleton {
     // Privacy, apps, about and profiles: ours
     readonly property int hourWidth: 88
     readonly property int nameWidth: 200
-    readonly property int appIcon: 72 // in the banner, and smaller as it shrinks
-    readonly property int appIconSmall: 44
-    readonly property int saveGap: 20 // from the save bar to the window's edge
-    readonly property int mark: 112 // livery's, in the hero
+    readonly property int appIcon: 72 // in the banner
+    readonly property int mark: 180 // livery's, in the banner
+    readonly property int markRight: 40
+    readonly property int aboutRise: 44
     readonly property int meterWidth: 160
     readonly property int meterEvery: 3000 // ms
     readonly property int valueWidth: 148
@@ -169,11 +223,6 @@ Singleton {
     readonly property int welcomeStep: 28
     readonly property int welcomeKeys: 4 // ours: how many show before "and more"
     readonly property int pickLine: 2
-    readonly property int shapeScreen: 64
-    readonly property int shapeTop: 8
-    readonly property int shapeTall: 12
-    readonly property int shapeIsland: 70
-    readonly property int shapeNotch: 76
 
     // Motion: the easing, drawn
     readonly property int curveTop: 40

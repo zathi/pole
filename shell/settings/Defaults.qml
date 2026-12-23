@@ -56,7 +56,7 @@ Singleton {
     }
     Process {
         id: ask
-        command: ["sh", "-c", `for type; do echo "now $type $(xdg-mime query default "$type")"; done
+        command: ["sh", "-c", `for type; do echo "now $type $(xdg-mime query default "$type")" & done; wait
             IFS=:; for folder in \${XDG_DATA_HOME:-$HOME/.local/share} $XDG_DATA_DIRS; do
                 [ -r "$folder/applications/mimeinfo.cache" ] && sed -n 's/^\\([^=[]*\\)=/able \\1 /p' "$folder/applications/mimeinfo.cache"
             done; true`, "sh", ...[].concat(...root.kinds.map(k => k.types))]

@@ -6,7 +6,7 @@ import qs.kit
 import qs.settings
 
 // What this computer is, how full it is, and the systems it can still start.
-Column {
+Cards {
     id: root
 
     readonly property var facts: [["Host", Quickshell.env("HOSTNAME") || host.text().trim()], ["Up for", Computer.uptime], ["System", Computer.facts.os],
@@ -17,7 +17,6 @@ Column {
         .filter(m => m[2])
     readonly property var made: Computer.generations
 
-    spacing: Spec.gap
     Component.onCompleted: {
         Computer.refresh();
         Computer.users++;
@@ -37,101 +36,83 @@ Column {
         color: look.textBody
     }
 
-    Carry { width: parent.width }
-    Column {
-        width: parent.width
-        spacing: Spec.labelGap
+    Carry { at: "right" }
+    Card {
+        at: "left"
+        label: "This computer"
         visible: root.facts.length > 0
 
-        SmallLabel { text: "This computer" }
-        Group {
-            width: parent.width
+        Repeater {
+            model: root.facts.length
+            visible: false // the card counts its visible rows
 
-            Repeater {
-                model: root.facts.length
-                visible: false // the group counts its visible rows
-
-                SettingRow {
-                    id: fact
-
-                    required property int index
-                    title: root.facts[index]?.[0] ?? ""
-
-                    Value { text: root.facts[fact.index]?.[1] ?? "" }
-                }
+            Fact {
+                required property int index
+                title: root.facts[index]?.[0] ?? ""
+                value: root.facts[index]?.[1] ?? ""
             }
         }
     }
-    Column {
-        width: parent.width
-        spacing: Spec.labelGap
+    Card {
+        at: "right"
+        label: "In use"
         visible: root.meters.length > 0
 
-        SmallLabel { text: "In use" }
-        Group {
-            width: parent.width
+        Repeater {
+            model: root.meters.length
+            visible: false // the group counts its visible rows
 
-            Repeater {
-                model: root.meters.length
-                visible: false // the group counts its visible rows
+            SettingRow {
+                id: meter
 
-                SettingRow {
-                    id: meter
+                required property int index
+                readonly property var is: root.meters[index] ?? ["", 0, ""]
+                title: is[0]
 
-                    required property int index
-                    readonly property var is: root.meters[index] ?? ["", 0, ""]
-                    title: is[0]
+                Row {
+                    spacing: Livery.spaceControls
 
-                    Row {
-                        spacing: Livery.spaceControls
-
-                        Sectors {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Spec.meterWidth
-                            value: meter.is[1]
-                        }
-                        Value {
-                            width: Spec.valueWidth
-                            horizontalAlignment: Text.AlignRight
-                            text: meter.is[2]
-                        }
+                    Sectors {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Spec.meterWidth
+                        value: meter.is[1]
+                    }
+                    Value {
+                        width: Spec.valueWidth
+                        horizontalAlignment: Text.AlignRight
+                        text: meter.is[2]
                     }
                 }
             }
         }
     }
-    Column {
-        width: parent.width
-        spacing: Spec.labelGap
+    Card {
+        at: "left"
+        label: "NixOS generations"
         visible: root.made.length > 0
 
-        SmallLabel { text: "NixOS generations" }
-        Group {
-            width: parent.width
+        Repeater {
+            model: root.made
+            visible: false // the group counts its visible rows
 
-            Repeater {
-                model: root.made
-                visible: false // the group counts its visible rows
+            SettingRow {
+                id: generation
 
-                SettingRow {
-                    id: generation
+                required property var modelData
+                title: modelData.number
+                text: `${modelData.date} · ${modelData.version}`
 
-                    required property var modelData
-                    title: modelData.number
-                    text: `${modelData.date} · ${modelData.version}`
-
-                    Status {
-                        visible: generation.modelData.now || generation.modelData.booted
-                        flag: generation.modelData.now ? look.signalOk : look.textTertiary
-                        text: generation.modelData.now ? "In use" : "Started with"
-                    }
+                Status {
+                    visible: generation.modelData.now || generation.modelData.booted
+                    flag: generation.modelData.now ? look.signalOk : look.textTertiary
+                    text: generation.modelData.now ? "In use" : "Started with"
                 }
             }
-            SettingRow {
-                title: "Start an older one"
-                text: "Restart, and pick it in the menu before the system starts"
-                visible: root.made.length > 1
-            }
+        }
+        SettingRow {
+            title: "Start an older one"
+            text: "Restart, and pick it in the menu before the system starts"
+            visible: root.made.length > 1
         }
     }
 }

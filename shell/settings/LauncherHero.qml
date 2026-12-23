@@ -32,7 +32,7 @@ Hero {
         anchors.horizontalCenter: parent?.horizontalCenter
         y: Spec.heroPadding
         width: Math.min(Launcher.Spec.width, root.width - 2 * Spec.heroPadding)
-        height: root.height - y - 2 * Spec.heroBottom - Livery.sizeHeightDefault
+        height: root.tall - 2 * y
         radius: Launcher.Spec.radius
         color: Ink.shell.bgFloat
         border.width: Spec.line

@@ -1,5 +1,7 @@
 import QtQuick
 import Quickshell
+import Quickshell
+import Quickshell.Widgets
 import qs
 import qs.kit
 import qs.settings
@@ -40,7 +42,17 @@ Hero {
 
     onScreensChanged: fit()
     title: screens.length === 0 ? "Displays" : ""
-    aside: "Pole does not change niri's config"
+    buttons: [
+        Button {
+            text: "Copy the lines"
+            kind: Draft.count > 0 ? "secondary" : "primary" // save comes first
+            visible: NiriFile.displayLines.length > 0
+            onClicked: {
+                Quickshell.execDetached(["wl-copy", "--", NiriFile.write(NiriFile.displayLines)]);
+                finish();
+            }
+        }
+    ]
     caption: screens.length === 0 ? NiriFile.outputsWhy
         : screens.length === 1 ? "1 screen" : `${screens.length} screens · drag one to where it stands`
 
@@ -62,7 +74,7 @@ Hero {
     Item {
         id: area
         width: parent.width
-        height: root.height - Livery.sizeHeightDefault - Spec.heroBottom
+        height: root.tall
         onWidthChanged: root.fit()
         onHeightChanged: root.fit()
 
@@ -84,11 +96,12 @@ Hero {
                 z: hand.pressed ? 1 : 0
                 width: (screen?.w ?? 0) * root.frame.k
                 height: (screen?.h ?? 0) * root.frame.k
-                radius: Livery.radiusControl
-                color: hand.pressed || hand.containsMouse && moves ? Livery.bgHover : Livery.bgControl
-                border.width: Spec.line
-                border.color: Livery.lineDefault
-                activeFocusOnTab: moves
+                readonly property bool picked: modelData === Pages.picked?.name
+
+                radius: Livery.radiusControlL
+                color: Livery.bgHover
+                activeFocusOnTab: true
+                onActiveFocusChanged: if (activeFocus) Pages.screen = modelData
                 Accessible.role: Accessible.Button
                 Accessible.name: screen?.label ?? ""
 
@@ -98,32 +111,66 @@ Hero {
                 Keys.onPressed: event => {
                     Modality.keys = true;
                     const by = { [Qt.Key_Left]: [-1, 0], [Qt.Key_Right]: [1, 0], [Qt.Key_Up]: [0, -1], [Qt.Key_Down]: [0, 1] }[event.key];
-                    if (!by)
+                    if (!by || !moves)
                         return;
                     root.push(screen, by[0], by[1]);
                     event.accepted = true;
                 }
 
-                Column {
-                    anchors.centerIn: parent
-                    width: parent.width - 2 * Livery.spaceIconLabel
+                ClippingRectangle {
+                    anchors.fill: parent
+                    radius: box.radius
+                    color: "transparent"
 
-                    Label {
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                        type: Livery.typeTitlePointer
-                        color: Livery.textPrimary
-                        text: box.modelData
+                    Backdrop {}
+                    Rectangle {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: Spec.themeIslandTop
+                        width: Spec.screenIslandWidth
+                        height: Spec.screenIslandHeight
+                        radius: height / 2
+                        color: Ink.shell.bgFloat
+                        visible: Pages.isOn("island", Draft.view) && !Draft.view.islandOff.includes(box.modelData)
                     }
-                    Label {
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                        type: Livery.typeLabelPointer
-                        font.letterSpacing: 0
-                        color: Livery.textSecondary
-                        text: box.screen ? box.screen.mode.replace("x", "×") : ""
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: -Spec.pickLine
+                    radius: box.radius + Spec.pickLine
+                    color: "transparent"
+                    border.width: Spec.pickLine
+                    border.color: box.picked ? Livery.signalSelect : hand.containsMouse ? Livery.textTertiary : Livery.lineDefault
+                }
+                Rectangle {
+                    x: Spec.menuRow
+                    y: parent.height - height - x
+                    width: Math.min(Math.max(first.implicitWidth, second.implicitWidth) + 2 * Spec.menuRow, parent.width - 2 * x)
+                    height: tag.height + 2 * Spec.point
+                    radius: Livery.radiusControl
+                    color: Livery.bgFloat
+
+                    Column {
+                        id: tag
+                        x: Spec.menuRow
+                        y: Spec.point
+                        width: parent.width - 2 * x
+
+                        Label {
+                            id: first
+                            width: parent.width
+                            elide: Text.ElideRight
+                            font.weight: Livery.typeTitlePointer.weight
+                            text: box.modelData
+                        }
+                        Label {
+                            id: second
+                            width: parent.width
+                            elide: Text.ElideRight
+                            type: Livery.typeLabelPointer
+                            font.letterSpacing: 0
+                            color: Livery.textSecondary
+                            text: box.screen ? box.screen.mode.replace("x", " × ") : ""
+                        }
                     }
                 }
                 FocusRing {
@@ -144,7 +191,6 @@ Hero {
                     }
 
                     anchors.fill: parent
-                    enabled: box.moves
                     hoverEnabled: true
                     preventStealing: true
                     cursorShape: Qt.PointingHandCursor
@@ -155,7 +201,7 @@ Hero {
                         root.dragged = box.modelData;
                     }
                     onPositionChanged: event => {
-                        if (!pressed)
+                        if (!pressed || !box.moves)
                             return;
                         box.pull = Qt.point(box.pull.x + event.x - from.x, box.pull.y + event.y - from.y);
                         root.ghost = place();

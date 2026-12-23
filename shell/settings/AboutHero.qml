@@ -9,9 +9,7 @@ Hero {
     id: root
 
     title: "Pole"
-    label: Computer.version
-    size: Spec.heroValue
-    rise: Spec.heroValueRise
+    rise: Spec.aboutRise
     caption: "Built on livery"
     buttons: [
         Button {
@@ -23,15 +21,24 @@ Hero {
         }
     ]
 
+    Label {
+        x: Spec.heroPadding
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Spec.heroLabelTop
+        type: Livery.typeLabelPointer
+        font.pixelSize: Livery.typeCaptionPointer.size
+        font.letterSpacing: 0
+        color: Livery.textSecondary
+        text: Computer.version
+    }
     Image {
         anchors.right: parent.right
-        anchors.rightMargin: Spec.sampleRight
-        y: Spec.sampleTop
+        anchors.rightMargin: Spec.markRight
+        anchors.verticalCenter: parent.verticalCenter
         width: Spec.mark
         height: Spec.mark
         sourceSize: Qt.size(2 * Spec.mark, 2 * Spec.mark)
         source: Livery.theme === "light" ? "livery-mark-paper.svg" : "livery-mark.svg"
-        opacity: root.rest
-        visible: opacity > 0
+        visible: root.width >= Spec.sampleLeast
     }
 }

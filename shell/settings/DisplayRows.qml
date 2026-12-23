@@ -5,10 +5,12 @@ import qs.kit
 import qs.settings
 
 // How each screen shows its picture. It changes nothing: it writes the lines.
-Column {
+Cards {
     id: root
 
-    readonly property var groups: NiriFile.screens.map(s => ({ screen: s, rows: rowsOf(s) }))
+    // the one picked on the banner, or the first
+    readonly property var screen: Pages.picked
+    readonly property var rows: screen ? rowsOf(screen) : []
     readonly property var rotations: ["normal", "90", "180", "270"]
 
     function say(fact: string, value: var): string {
@@ -22,7 +24,7 @@ Column {
         return [
             { fact: "mode", title: "Resolution", of: [...new Set(modes)], text: "" },
             { fact: "rate", title: "Refresh rate", of: [...new Set(rates)].sort((a, b) => b - a), text: "" },
-            { fact: "vrr", title: "Variable refresh rate", of: ["off", "on demand", "on"],
+            { fact: "vrr", title: "Variable refresh", of: ["off", "on demand", "on"],
                 text: s.vrrReady ? "On demand is only for the windows with a rule that asks for it" : "This screen does not have it", none: !s.vrrReady },
             { fact: "scale", title: "Scale", of: scales.sort((a, b) => a - b), text: "How big everything on it is" },
             { fact: "transform", title: "Rotation", text: "Counter-clockwise",
@@ -37,75 +39,58 @@ Column {
         NiriFile.setScreen(s.name, { mode: value, rate: rates.sort((a, b) => Math.abs(a - s.rate) - Math.abs(b - s.rate))[0] });
     }
 
-    spacing: Spec.gap
     Component.onCompleted: NiriFile.refresh()
 
-    Repeater {
-        model: ScriptModel { values: root.groups.map(g => g.screen.name) }
+    Card {
+        at: "left"
+        label: root.screen ? [root.screen.name, root.screen.label.replace(root.screen.name, "").replace(/^\W+/, "")].filter(t => t !== "").join(" · ") : ""
+        visible: root.rows.length > 0
 
-        Column {
-            id: group
+        Repeater {
+            model: root.rows.length
+            visible: false // the card counts its visible rows
 
-            required property int index
-            required property string modelData
-            readonly property var entry: root.groups[index] ?? { screen: null, rows: [] }
+            SettingRow {
+                id: row
 
-            width: root.width
-            spacing: Spec.labelGap
-            visible: entry.rows.length > 0
+                required property int index
+                readonly property var setting: root.rows[index] ?? { fact: "mode", title: "", of: [], text: "" }
+                readonly property var value: root.screen?.[setting.fact]
+                readonly property var was: NiriFile.kept.find(s => s.name === root.screen?.name)?.[setting.fact]
 
-            SmallLabel { text: group.entry.screen?.label ?? "" }
-            Group {
-                width: parent.width
+                title: setting.title
+                text: setting.text
+                enabled: !setting.none
+                changed: value !== was
+                delta: `${root.say(setting.fact, was)} → ${root.say(setting.fact, value)}`
 
-                Repeater {
-                    model: group.entry.rows.length
-                    visible: false // the group counts its visible rows
-
-                    SettingRow {
-                        id: row
-
-                        required property int index
-                        readonly property var setting: group.entry.rows[index] ?? { fact: "mode", title: "", of: [], text: "" }
-                        readonly property var value: group.entry.screen?.[setting.fact]
-                        readonly property var was: NiriFile.kept.find(s => s.name === group.modelData)?.[setting.fact]
-
-                        title: setting.title
-                        text: setting.text
-                        enabled: !setting.none
-                        changed: value !== was
-                        delta: width < Spec.deltaWidth ? "" : `${root.say(setting.fact, was)} → ${root.say(setting.fact, value)}`
-
-                        Loader {
-                            sourceComponent: row.setting.of.length > 4 || ["mode", "rate"].includes(row.setting.fact) ? list : few
-                        }
-                        Component {
-                            id: list
-                            Select {
-                                width: Spec.pickWidth
-                                model: row.setting.of.map(v => root.say(row.setting.fact, v))
-                                current: row.setting.of.indexOf(row.value)
-                                Accessible.name: row.title
-                                onChosen: i => root.set(group.entry.screen, row.setting.fact, row.setting.of[i])
-                            }
-                        }
-                        Component {
-                            id: few
-                            Segmented {
-                                model: row.setting.of.map(v => root.say(row.setting.fact, v))
-                                current: row.setting.of.indexOf(row.value)
-                                Accessible.name: row.title
-                                onChosen: i => root.set(group.entry.screen, row.setting.fact, row.setting.of[i])
-                            }
-                        }
+                Loader {
+                    sourceComponent: row.setting.of.length > 5 || ["mode", "rate"].includes(row.setting.fact) ? list : few
+                }
+                Component {
+                    id: list
+                    Select {
+                        width: Spec.pickWidth
+                        model: row.setting.of.map(v => root.say(row.setting.fact, v))
+                        current: row.setting.of.indexOf(row.value)
+                        Accessible.name: row.title
+                        onChosen: i => root.set(root.screen, row.setting.fact, row.setting.of[i])
+                    }
+                }
+                Component {
+                    id: few
+                    Segmented {
+                        model: row.setting.of.map(v => root.say(row.setting.fact, v))
+                        current: row.setting.of.indexOf(row.value)
+                        Accessible.name: row.title
+                        onChosen: i => root.set(root.screen, row.setting.fact, row.setting.of[i])
                     }
                 }
             }
         }
     }
-
-    Group {
-        width: parent.width
+    Card {
+        at: "left"
         visible: NiriFile.off.length > 0 || NiriFile.why !== ""
 
         SettingRow {
@@ -116,7 +101,7 @@ Column {
         }
         Repeater {
             model: NiriFile.off
-            visible: false // the group counts its visible rows
+            visible: false // the card counts its visible rows
 
             SettingRow {
                 required property var modelData
@@ -126,9 +111,7 @@ Column {
             }
         }
     }
-
     Lines {
-        width: parent.width
         lines: NiriFile.displayLines
         home: "_children of wayland.windowManager.niri.settings"
         file: "the top level"

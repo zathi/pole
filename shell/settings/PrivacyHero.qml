@@ -33,13 +33,13 @@ Hero {
     Grid {
         id: grid
 
-        readonly property real tall: (root.height - Spec.heroPadding - 2 * Spec.heroBottom - Livery.sizeHeightDefault - rowSpacing) / 2
+        readonly property real tall: (root.tall - 2 * Spec.heroPadding - rowSpacing) / 2
 
         x: Spec.heroPadding
         y: Spec.heroPadding
         columns: 3
-        rowSpacing: Spec.labelGap
-        columnSpacing: Spec.labelGap
+        rowSpacing: Spec.margin
+        columnSpacing: Spec.margin
 
         Repeater {
             model: root.kinds
@@ -68,7 +68,6 @@ Hero {
                         font.letterSpacing: 0
                         color: Livery.textTertiary
                         text: tile.modelData.from
-                        visible: root.shrink < Spec.heroMiddle
                     }
                     Label {
                         width: parent.width

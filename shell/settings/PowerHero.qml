@@ -19,20 +19,8 @@ Hero {
         : Power.available ? `${Power.percent}%` : Power.hasProfiles ? Pages.capital(Power.profile) : "No profiles"
     titleColor: changing !== "" || Power.available || Power.hasProfiles ? Livery.textPrimary : Livery.textTertiary
     ring: changing === "" && !Power.available && Power.hasProfiles ? Profile.flag(Power.profile, Livery) : null
-    size: changing !== "" || Power.available ? Spec.heroValue : Spec.heroProfile
-    rise: Spec.heroValueRise
-    caption: view.standby ? `Standby after ${view.standbyAfter} min` : "Standby is off"
+    caption: [view.standby ? `Standby after ${view.standbyAfter} min` : "Standby is off", locks ? `lock after ${view.lockAfter} min` : "lock by itself is off"].join(" · ")
     aside: `Up ${Computer.uptime}`
-    buttons: [
-        Label {
-            anchors.verticalCenter: parent?.verticalCenter
-            type: Livery.typeLabelPointer
-            font.letterSpacing: 0
-            color: Livery.textBody
-            opacity: root.rest
-            text: root.locks ? `Lock after ${root.view.lockAfter} min` : "Lock by itself is off"
-        }
-    ]
 
     Component.onCompleted: Computer.users++
     Component.onDestruction: Computer.users--

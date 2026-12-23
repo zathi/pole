@@ -4,39 +4,54 @@ import qs.kit
 import qs.config
 import qs.settings
 
-// One page: its banner, what you changed on it, and its settings in groups.
+// One page: its preview, which stays, and under it its tabs and its cards, in two
+// columns, which scroll.
 Item {
     id: root
 
     required property var page
-    property bool tight: false
-    property real covered: 0 // at the bottom, by the save bar
-    // The banner gets smaller as the page scrolls and stays at the top. False: it
-    // scrolls away with the rest.
-    readonly property bool stays: true
-    property string found // the setting a search led to
+    readonly property var tabs: Pages.under(page.name)?.tabs ?? []
     readonly property var names: Pages.names(page)
     readonly property var changed: [...new Set(names.concat(page.own ?? []))].filter(n => Draft.changed(n))
-    readonly property var ours: names.filter(n => Draft.profileSet(Config.profile)[n] !== undefined) // the profile in force has its own
     property var before: null // what the reset took away, while it can come back
+    // what turns on all that is here, and whether it is
+    readonly property bool switched: Pages.switches(page.name)
+    readonly property bool on: !switched || Draft.base[page.power]
 
-    function reveal(name: string): void {
-        found = name;
+    // Where the preview goes, and what is left for the rest. On the side, one day, it is
+    // these two that change.
+    readonly property rect above: Qt.rect(0, 0, width, (page.tall ? Spec.stageScreens : Spec.stage) + Spec.foot)
+    readonly property rect below: Qt.rect(0, above.height + Spec.margin, width, height - above.height - Spec.margin)
+
+    signal went(string page)
+
+    // to a setting by its name, or to anything here with that title
+    function reveal(what: string): void {
+        Pages.found = what;
         Qt.callLater(() => {
-            for (let g = 0; g < groups.count; g++)
-                groups.itemAt(g).reveal(name);
+            const it = seek(column, what);
+            if (it)
+                show(it);
         });
     }
-    // under the banner, small by then
+    function seek(item: Item, what: string): Item {
+        for (const child of item.children) {
+            if (!child.visible)
+                continue;
+            const it = child.name === what || child.title === what || child.label === what ? child : seek(child, what);
+            if (it)
+                return it;
+        }
+        return null;
+    }
     function show(item: Item): void {
         const y = item.mapToItem(scroll.contentItem, 0, 0).y;
-        const top = Spec.pageTop + (stays ? Spec.heroSmall : 0) + Spec.sectionGap;
-        if (y + item.height > scroll.contentY + scroll.height - Spec.pageBottom - root.covered || y < scroll.contentY + top)
-            scroll.contentY = Math.max(0, Math.min(scroll.contentHeight - scroll.height, y - top - Spec.sectionGap));
+        if (y < scroll.contentY || y + item.height > scroll.contentY + scroll.height)
+            scroll.contentY = Math.max(0, Math.min(scroll.contentHeight - scroll.height, y - Spec.cardHead));
     }
 
     onPageChanged: {
-        found = "";
+        Pages.found = "";
         before = null;
         scroll.contentY = 0;
     }
@@ -47,101 +62,48 @@ Item {
         onTriggered: root.before = null
     }
 
+    Loader {
+        id: banner
+        x: root.above.x
+        y: root.above.y
+        width: root.above.width
+        height: root.above.height
+        source: Pages.hero
+        onLoaded: arrive.restart()
+
+        NumberAnimation {
+            id: arrive
+            target: banner
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Motion.fade
+        }
+    }
+
     ScrollArea {
         id: scroll
-        anchors.fill: parent
-        contentHeight: column.y + column.height + Spec.pageBottom + root.covered
-
-        Item {
-            z: 1
-            y: root.stays ? scroll.contentY : 0
-            width: parent.width
-            height: Spec.pageTop + banner.height
-
-            Rectangle {
-                width: parent.width
-                height: parent.height + Spec.heroUnder
-                color: Livery.bgPanel
-                visible: root.stays && scroll.contentY > 0
-            }
-            Loader {
-                id: banner
-                x: column.x
-                y: Spec.pageTop
-                width: column.width
-                source: Pages.hero
-                onLoaded: arrive.restart()
-
-                NumberAnimation {
-                    id: arrive
-                    target: banner
-                    property: "opacity"
-                    from: 0
-                    to: 1
-                    duration: Motion.fade
-                }
-
-                Binding {
-                    target: banner.item
-                    property: "shrink"
-                    value: root.stays ? Math.max(0, Math.min(1, scroll.contentY / (Spec.hero - Spec.heroSmall))) : 0
-                }
-            }
-        }
+        x: root.below.x - Spec.bleed
+        y: root.below.y - Spec.bleed
+        width: root.below.width + 2 * Spec.bleed
+        height: root.below.height + Spec.bleed
+        contentHeight: column.y + column.height + Spec.margin
 
         Column {
             id: column
-            x: root.tight ? Spec.pageTop : Spec.padding
-            y: Spec.pageTop + Spec.hero + Spec.sectionGap
-            width: root.width - 2 * x
-            spacing: Spec.sectionGap
+            x: Spec.bleed
+            y: Spec.bleed
+            width: root.below.width
+            spacing: Spec.margin
 
-            // always there on a page with settings, so that a first change moves nothing
-            Item {
-                width: parent.width
-                height: Livery.sizeHeightDefault
-                visible: root.names.length + (root.page.own ?? []).length > 0
-
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Livery.spaceIconLabel
-
-                    Point {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: root.changed.length + root.ours.length > 0
-                    }
-                    Label {
-                        color: root.changed.length + root.ours.length > 0 ? look.textBody : look.textTertiary
-                        text: [root.changed.length > 0 ? `${root.changed.length} changed` : "",
-                            root.ours.length > 0 ? `${root.ours.length} changed in ${Pages.capital(Config.profile)}` : ""].filter(t => t !== "").join(" · ") || "Nothing changed here"
-                    }
-                }
-                Row {
-                    anchors.right: parent.right
-
-                    HoldButton {
-                        text: root.changed.length === 1 ? "Reset 1 change" : `Reset ${root.changed.length} changes`
-                        verb: "Reset"
-                        visible: root.changed.length > 0
-                        onConfirmed: {
-                            root.before = root.changed.reduce((all, n) => Object.assign(all, { [n]: Draft.base[n] }), {});
-                            undo.restart();
-                            Draft.reset(root.changed);
-                        }
-                    }
-                    Button {
-                        text: "Undo reset"
-                        visible: root.before !== null && root.changed.length === 0
-                        onClicked: {
-                            Draft.put(root.before);
-                            root.before = null;
-                        }
-                    }
-                }
+            PageTabs {
+                visible: root.tabs.length > 1
+                pages: root.tabs
+                current: root.tabs.indexOf(root.page.name)
+                onChosen: page => root.went(page)
             }
 
-            Group {
-                width: parent.width
+            Card {
                 visible: Config.broken || Config.unsaved
 
                 SettingRow {
@@ -162,61 +124,131 @@ Item {
                     visible: Config.unsaved
                 }
             }
+            Card {
+                visible: root.switched
 
-            Loader {
-                width: parent.width
-                source: root.page.rows ?? ""
-                visible: status === Loader.Ready
-            }
+                SettingRow {
+                    readonly property string name: root.page.power ?? ""
+                    readonly property var over: Draft.profileSet(Config.profile)[name] // the profile in force has its own
+                    title: Pages.settings[name]?.title ?? ""
+                    text: over === undefined ? Pages.settings[name]?.text ?? ""
+                        : `${Pages.capital(Config.profile)} has its own: ${Pages.say(name, over)}. This is for the rest of the time`
+                    least: Spec.powerRow
 
-            Repeater {
-                id: groups
-                model: root.page.groups
-
-                Column {
-                    id: group
-
-                    required property var modelData
-
-                    function reveal(name: string): void {
-                        for (let i = 0; i < rows.count; i++)
-                            if (rows.itemAt(i).name === name)
-                                root.show(rows.itemAt(i));
-                    }
-
-                    width: column.width
-                    spacing: Spec.labelGap
-                    visible: modelData[1].some(n => Pages.shows(n))
-
-                    SmallLabel {
-                        text: group.modelData[0]
-                        visible: text !== ""
-                    }
-                    Group {
-                        width: parent.width
-
-                        Repeater {
-                            id: rows
-                            model: group.modelData[1]
-                            visible: false // the group counts its visible rows
-
-                            Setting {
-                                required property string modelData
-                                name: modelData
-                                visible: Pages.shows(name)
-                                selected: root.found === name
-                            }
+                    BigToggle {
+                        on: root.on
+                        Accessible.name: parent.parent.title
+                        onToggled: on => {
+                            Draft.put({ [root.page.power]: on });
+                            Draft.show(root.page.power, "");
                         }
                     }
                 }
             }
 
-            // and what is drawn its own way after them
-            Loader {
+            // out of reach, and dim, until it is on (board O1)
+            Column {
                 width: parent.width
-                source: root.page.more ?? ""
-                visible: status === Loader.Ready
+                spacing: Spec.margin
+                enabled: root.on
+                opacity: root.on ? 1 : Spec.powerOff
+                Behavior on opacity { NumberAnimation { duration: Motion.morph } }
+
+                Column {
+                    id: wide
+                    width: parent.width
+                    spacing: Spec.margin
+                    visible: rows.item?.cards.some(c => c.at === "top") ?? false
+                }
+                Grid {
+                    id: columns
+                    width: parent.width
+                    columns: width < Spec.twoColumns ? 1 : 2
+                    spacing: Spec.margin
+
+                    component Side: Column {
+                        id: side
+
+                        property string at
+
+                        readonly property real part: root.page.part ?? 1 // of the first, to 1 of the second
+
+                        width: columns.columns === 1 ? columns.width
+                            : (columns.width - columns.spacing) * (at === "left" ? part : 1) / (part + 1)
+                        spacing: Spec.margin
+
+                        Repeater {
+                            model: root.page.groups.filter(g => g[2] === side.at)
+
+                            Card {
+                                id: group
+
+                                required property var modelData
+
+                                label: modelData[0]
+                                visible: modelData[1].some(n => Pages.shows(n))
+
+                                Repeater {
+                                    model: group.modelData[1]
+                                    visible: false // the card counts its visible rows
+
+                                    Setting {
+                                        required property string modelData
+                                        name: modelData
+                                        visible: Pages.shows(name)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Side { id: left; at: "left" }
+                    Side { id: right; at: "right" }
+                }
             }
+
+            Item {
+                width: parent.width
+                height: Livery.sizeHeightDefault
+                visible: root.changed.length > 0 || root.before !== null
+
+                Label {
+                    x: Livery.spacePanel
+                    anchors.verticalCenter: parent.verticalCenter
+                    type: Livery.typeCaptionPointer
+                    color: look.textTertiary
+                    text: root.changed.length === 0 ? "As it came" : root.changed.length === 1 ? "1 setting here is not as it came" : `${root.changed.length} settings here are not as they came`
+                }
+                HoldButton {
+                    anchors.right: parent.right
+                    text: root.changed.length === 1 ? "Reset it" : "Reset them"
+                    verb: "reset"
+                    visible: root.changed.length > 0
+                    onConfirmed: {
+                        root.before = root.changed.reduce((all, n) => Object.assign(all, { [n]: Draft.base[n] }), {});
+                        undo.restart();
+                        Draft.reset(root.changed);
+                    }
+                }
+                Button {
+                    anchors.right: parent.right
+                    text: "Undo reset"
+                    visible: root.before !== null && root.changed.length === 0
+                    onClicked: {
+                        Draft.put(root.before);
+                        root.before = null;
+                    }
+                }
+            }
+        }
+    }
+
+    // the cards the page draws itself, each into its place
+    Loader {
+        id: rows
+        source: root.page.rows ?? ""
+        onLoaded: {
+            for (const card of item.cards)
+                card.parent = ({ top: wide, left, right })[card.at];
         }
     }
 }

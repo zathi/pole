@@ -6,13 +6,12 @@ import qs.settings
 
 // The power profile, which is the computer's and not a setting of Pole's, and what
 // happens when you step away.
-Column {
+Cards {
     id: root
 
-    spacing: Spec.gap
-
-    Group {
-        width: parent.width
+    Card {
+        at: "left"
+        label: "Now"
 
         SettingRow {
             title: "Power profile"
@@ -22,27 +21,17 @@ Column {
             ProfilePicker {}
         }
     }
-    Column {
-        width: parent.width
-        spacing: Spec.labelGap
+    Card {
+        at: "right"
+        label: "When you step away"
 
-        SmallLabel { text: "When you step away" }
-        Group {
-            width: parent.width
-
-            IdleLine { width: parent.width }
-            Setting { name: "standby" }
-        }
+        IdleLine { width: parent.width }
+        Setting { name: "standby" }
     }
-    Column {
-        width: parent.width
-        spacing: Spec.labelGap
+    Card {
+        at: "left"
+        label: "Power saver"
 
-        SmallLabel { text: "Power saver" }
-        Group {
-            width: parent.width
-
-            Setting { name: "followPowerSaver" }
-        }
+        Setting { name: "followPowerSaver" }
     }
 }

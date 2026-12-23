@@ -120,6 +120,7 @@ FocusScope {
 
         ShapePicker {
             id: shapes
+            direct: true
             width: parent.width
             visible: root.name === "island"
             onPicked: root.next()
@@ -199,7 +200,7 @@ FocusScope {
             visible: root.name === "theme"
 
             Sample {
-                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width
                 ink: Livery.palettes[Config.now.theme]
                 text: Pages.shown("theme", Config.now.theme)
             }

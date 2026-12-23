@@ -22,8 +22,6 @@ Hero {
     }
 
     title: Dates.hour(now, view.clock === "12")
-    size: width < Spec.sampleLeast ? Spec.heroName : view.clock === "12" ? Spec.heroName : Spec.heroValue
-    rise: Spec.heroValueRise
     label: `${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][now.getDay()]} ${Dates.write(now, false)}`
     caption: view.calendars.length === 1 ? "1 calendar folder" : `${view.calendars.length} calendar folders`
 
@@ -34,14 +32,13 @@ Hero {
 
     front: Grid {
         id: month
-        readonly property int tall: Math.floor((Spec.hero - 2 * Spec.heroPadding) / 7)
+        readonly property int tall: Math.floor((root.tall - 2 * Spec.heroPadding) / 7)
 
         anchors.right: parent?.right
         anchors.rightMargin: Spec.heroPadding
         y: Spec.heroPadding
         columns: root.columns
-        opacity: root.rest
-        visible: opacity > 0 && root.width >= Spec.sampleLeast
+        visible: root.width >= Spec.sampleLeast
 
         component Day: Label {
             width: Spec.monthDay

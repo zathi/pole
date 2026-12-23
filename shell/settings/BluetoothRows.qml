@@ -6,29 +6,34 @@ import qs.services
 import qs.settings
 
 // Bluetooth, with the list the quick settings have.
-Column {
-    id: root
-
-    spacing: Spec.gap
-
-    Group {
-        width: parent.width
+Cards {
+    Card {
+        at: "top"
+        label: "Devices"
+        head: Toggle {
+            on: Bluetooth.on
+            visible: Bluetooth.available && !Bluetooth.blocked
+            Accessible.name: "Bluetooth"
+            onToggled: on => Bluetooth.set(on)
+        }
 
         SettingRow {
-            title: "Bluetooth"
-            text: !Bluetooth.available ? Bluetooth.why : Bluetooth.blocked ? "A switch on this computer turned it off" : ""
-            enabled: Bluetooth.available && !Bluetooth.blocked
+            title: Bluetooth.available ? "Bluetooth is off" : "No Bluetooth"
+            text: !Bluetooth.available ? Pages.capital(Bluetooth.why) : Bluetooth.blocked ? "A switch on this computer turned it off" : ""
+            enabled: false
+            visible: !Bluetooth.on
+        }
+        Item {
+            width: parent?.width ?? 0
+            height: list.height + Livery.spaceIconLabel
+            visible: Bluetooth.on
 
-            Toggle {
-                on: Bluetooth.on
-                Accessible.name: "Bluetooth"
-                onToggled: on => Bluetooth.set(on)
+            Panels.BluetoothPage {
+                id: list
+                x: Livery.spacePanel
+                width: parent.width - 2 * x
+                full: true
             }
         }
-    }
-    Panels.BluetoothPage {
-        width: parent.width
-        full: true
-        visible: Bluetooth.on
     }
 }

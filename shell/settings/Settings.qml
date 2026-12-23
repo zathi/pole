@@ -103,8 +103,9 @@ Scope {
         target: "settings"
 
         function open(page: string): string {
-            // "lock" is enough for "lock & login"
-            const to = page === "" ? "" : Pages.all.find(p => p.name.startsWith(page.toLowerCase()))?.name;
+            // "lock" is enough for "lock & login"; a page of the menu opens on its first tab
+            const starts = p => p.name.toLowerCase().startsWith(page.toLowerCase());
+            const to = page === "" ? "" : (Pages.all.find(starts)?.name ?? Pages.menu.find(starts)?.tabs[0]);
             if (to === undefined)
                 return "the pages are " + Pages.all.map(p => p.name).join(", ");
             Shared.show("settings", to);
@@ -126,7 +127,7 @@ Scope {
             readonly property var own: Object.values(Niri.windows).find(w => w.pid === Quickshell.processId && w.title === title) ?? null
             readonly property int number: own?.id ?? -1
             property bool placed: false
-            readonly property int startWidth: Math.min(Spec.width, (screen?.width ?? Spec.width) - 2 * Spec.padding)
+            readonly property int startWidth: Math.min(Spec.width, (screen?.width ?? Spec.width) - 2 * Spec.gap)
             readonly property int startHeight: Math.min(Spec.height, (screen?.height ?? Spec.height) - 2 * Livery.spacePage)
 
             function raise(): void {
@@ -179,34 +180,27 @@ Scope {
 
                 Side {
                     id: side
+                    x: Spec.margin
+                    y: Spec.margin
                     width: implicitWidth
-                    height: parent.height
+                    height: parent.height - 2 * y
                     compact: window.width < Spec.fold
                     page: kept.page
                     z: 1
-                    onChosen: (page, setting) => {
+                    onChosen: (page, what) => {
                         kept.page = page;
-                        if (setting !== "")
-                            Qt.callLater(() => view.reveal(setting));
+                        if (what !== "")
+                            Qt.callLater(() => view.reveal(what));
                     }
                 }
                 PageView {
                     id: view
-                    anchors.left: side.right
-                    anchors.right: parent.right
-                    height: parent.height
-                    page: Pages.find(kept.page) ?? Pages.all[0]
-                    tight: side.compact
-                    covered: bar.visible ? bar.height + Spec.saveGap : 0
-                }
-                SaveBar {
-                    id: bar
-                    anchors.horizontalCenter: view.horizontalCenter
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: Spec.saveGap
-                    changes: Draft.count
-                    onSaved: body.save()
-                    onDiscarded: Draft.discard()
+                    x: side.x + side.width + Spec.margin
+                    y: Spec.margin
+                    width: parent.width - x - Spec.margin
+                    height: parent.height - y
+                    page: Pages.find(kept.page) ?? Pages.find("appearance")
+                    onWent: page => kept.page = page
                 }
                 Shortcut {
                     sequences: [StandardKey.Save]

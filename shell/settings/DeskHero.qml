@@ -10,7 +10,8 @@ import qs.settings
 Hero {
     id: root
 
-    readonly property string kind: Pages.scene // look, island, note or pills
+    readonly property string kind: Pages.scene // look, wall, island, note or pills
+    readonly property bool off: !Pages.isOn(low ? Pages.bottom : "island", view) && ["island", "pills"].includes(kind)
     readonly property var view: Draft.view
     readonly property bool low: kind === "pills"
     readonly property var pictures: Shared.wallpapers
@@ -77,7 +78,7 @@ Hero {
     }
     function notify(from: string, text: string): void {
         quiet();
-        if (goes > 0)
+        if (goes > 0 || !view.island)
             return;
         const app = ["quietApps", "mutedApps"].includes(Draft.touched) ? Pages.nameOf(Draft.last.about) : "Messages";
         said = from !== "" ? { from, text } : { from: app, text: "Dinner at eight?" };
@@ -101,6 +102,11 @@ Hero {
     Timer {
         id: points
         interval: Spec.deskShow
+    }
+
+    SystemClock {
+        id: now
+        precision: SystemClock.Minutes
     }
 
     onKindChanged: play("")
@@ -131,11 +137,11 @@ Hero {
     }
 
     pictured: Draft.wallpaper !== ""
-    ink: windowed ? Ink.shell : pictured ? Dark : Livery // the words are on the window, or on the picture
-    raised: low
-    caption: kind === "look" ? (pictures.length === 0 ? `No images in ${Pages.say("wallpaperFolder", view.wallpaperFolder)}`
+    caption: off ? low ? "Off · nothing at the bottom" : "Off · nothing at the top"
+        : kind === "note" && !view.island ? "The island is off"
+        : kind === "look" ? "The whole shell wears it"
+        : kind === "wall" ? (pictures.length === 0 ? `No images in ${Pages.say("wallpaperFolder", view.wallpaperFolder)}`
             : at < 0 ? "" : `${Draft.wallpaper.split("/").pop()} · ${at + 1} of ${pictures.length}`)
-        : low && !view.shelf ? `The ${Pages.bottom} is off`
         : low && ["windowPreviews", "previewAfter"].includes(Draft.touched) ? view.windowPreviews
             ? `The windows of an app show after ${Pages.say("previewAfter", view.previewAfter)}` : "No window previews"
         : low && Draft.touched === "dockShows" ? { all: "Every open app", screen: "The pinned, and what is open on this screen", pinned: "Only the pinned" }[view.dockShows]
@@ -145,7 +151,6 @@ Hero {
             off: `The ${Pages.bottom} is off on every screen` }[view.bottomPills]
         : kind === "note" ? ["Stays " + Pages.say("closeAfter", view.closeAfter), "Goes straight to the list", "Not shown, and not kept"][goes]
         : Draft.touched === "breakReminder" && view.breakReminder === 0 ? "No break reminder"
-        : !view.island ? "The island is off"
         : gone ? `On ${output} it comes only for what you open`
         : Draft.touched === "openAfter" ? view.openAfter === 0 ? "Opens only with a click" : `Opens after the pointer rests ${Pages.say("openAfter", view.openAfter)} on it`
         : Draft.touched === "islandPage" ? `Opens on ${Pages.say("islandPage", view.islandPage)}`
@@ -154,11 +159,11 @@ Hero {
         : view.islandClean ? "Stays clean · the rest comes beside it"
         : [hangs ? "Hangs from the edge" : "Floats", view.topStrip === "reserve" ? "windows stop below it" : "hides from a window"].join(" · ")
     buttons: [
-        Button { icon: "previous"; tip: "Previous wallpaper"; visible: root.kind === "look" && root.pictures.length > 1; onClicked: root.turn(-1) },
-        Button { icon: "next"; tip: "Next wallpaper"; visible: root.kind === "look" && root.pictures.length > 1; onClicked: root.turn(1) },
+        Button { icon: "previous"; tip: "Previous wallpaper"; visible: root.kind === "wall" && root.pictures.length > 1; onClicked: root.turn(-1) },
+        Button { icon: "next"; tip: "Next wallpaper"; visible: root.kind === "wall" && root.pictures.length > 1; onClicked: root.turn(1) },
         Button {
             text: "Play a notification"
-            visible: root.kind === "island" || root.kind === "note"
+            visible: !root.off && (root.kind === "island" || root.kind === "note")
             enabled: root.view.island && !root.open && !again.running && root.goes === 0
             onClicked: root.notify("", "")
         }
@@ -179,8 +184,8 @@ Hero {
         readonly property var ink: Livery.palettes[root.view.theme] ?? Livery.palettes.dark
 
         width: root.width
-        height: Math.max(Spec.hero, width * (Screen.height / Math.max(1, Screen.width)))
-        y: down * (root.height - height)
+        height: root.kind === "look" ? root.tall : Math.max(root.tall, width * (Screen.height / Math.max(1, Screen.width)))
+        y: down * (root.tall - height)
         Behavior on down { Morph {} }
 
         // a window, in the theme you picked
@@ -227,13 +232,47 @@ Hero {
             Lines { anchors.bottom: parent.bottom; anchors.bottomMargin: Spec.deskWords }
         }
 
+        // off: only where they would be
+        component Outline: DashedRim {
+            color: Dark.textPrimary
+            radius: height / 2
+            visible: root.off
+        }
+        Outline {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: root.hangs ? 0 : Spec.islandTop
+            width: Spec.openWidth
+            height: Spec.openHeight
+            radius: Spec.openRadius
+            visible: root.off && !root.low
+        }
+        Repeater {
+            model: root.low ? Spec.offPills : []
+
+            Outline {
+                required property int index
+                required property int modelData
+                x: [Livery.spacePanel, (desk.width - width) / 2, desk.width - width - Livery.spacePanel][index]
+                y: desk.height - height - Livery.spaceIconLabel
+                width: modelData
+                height: Livery.sizeHeightTouch
+            }
+        }
         Sketch {
             id: sketch
+            visible: !root.off || root.low
             anchors.horizontalCenter: parent.horizontalCenter
             hangs: root.hangs
             away: root.gone || root.view.topStrip === "auto" && root.windowed && !root.peek
             open: root.open && !root.view.islandClean
 
+            Label {
+                anchors.centerIn: parent
+                type: Livery.typeTitlePointer
+                color: Ink.shell.textPrimary
+                opacity: root.open ? 0 : 1
+                text: Dates.hour(now.date, root.view.clock === "12")
+            }
             Column {
                 anchors.centerIn: parent
                 width: Spec.openWidth - 2 * Spec.openPadding
@@ -298,20 +337,38 @@ Hero {
             scale: desk.k
             transformOrigin: Item.TopLeft
             hangs: root.hangs
-            up: root.there
+            up: root.there && !root.off
             named: root.view.showIdentity
             view: root.view
             points: points.running
         }
     }
 
-    front: Sample {
-        ink: desk.ink
-        text: Pages.shown("theme", root.view.theme)
-        anchors.right: parent?.right
-        anchors.rightMargin: Spec.sampleRight
-        y: Spec.sampleTop
-        opacity: root.kind === "look" ? root.rest : 0
-        visible: opacity > 0 && root.width >= Spec.sampleLeast
+    front: Item {
+        id: themed
+        anchors.fill: parent
+        opacity: root.kind === "look" ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Motion.fade } }
+
+        // two windows in the theme, over the desk
+        Sample {
+            id: first
+            x: Spec.heroPadding
+            y: Spec.sampleTop
+            width: other.visible ? (root.width - 2 * x - Spec.sampleGap) * Spec.samplePart : root.width - 2 * x
+            ink: desk.ink
+            text: Pages.shown("theme", root.view.theme)
+        }
+        Sample {
+            id: other
+            x: first.x + first.width + Spec.sampleGap
+            y: Spec.sampleTop
+            width: root.width - x - Spec.heroPadding
+            ink: desk.ink
+            lines: Spec.sampleOther
+            buttons: false
+            visible: root.width >= Spec.sampleLeast
+        }
     }
 }
