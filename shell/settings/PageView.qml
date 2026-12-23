@@ -4,8 +4,8 @@ import qs.kit
 import qs.config
 import qs.settings
 
-// One page: its preview, which stays, and under it its tabs and its cards, in two
-// columns, which scroll.
+// One page: its preview, which stays, and under it or beside it its tabs and its
+// cards, which scroll.
 Item {
     id: root
 
@@ -18,10 +18,14 @@ Item {
     readonly property bool switched: Pages.switches(page.name)
     readonly property bool on: !switched || Draft.base[page.power]
 
-    // Where the preview goes, and what is left for the rest. On the side, one day, it is
-    // these two that change.
-    readonly property rect above: Qt.rect(0, 0, width, (page.tall ? Spec.stageScreens : Spec.stage) + Spec.foot)
-    readonly property rect below: Qt.rect(0, above.height + Spec.margin, width, height - above.height - Spec.margin)
+    // the preview beside the settings, where you picked that and there is room for it
+    property bool folded: false // the menu
+    readonly property int beside: folded ? Spec.stageSideLess : Spec.stageSide
+    readonly property bool sided: Config.now.settingsPreview === "side" && width - beside - Spec.margin >= Spec.besideLeast
+    readonly property rect above: sided ? Qt.rect(0, 0, beside, height - Spec.margin)
+        : Qt.rect(0, 0, width, (page.tall ? Spec.stageScreens : Spec.stage) + Spec.foot)
+    readonly property rect below: sided ? Qt.rect(above.width + Spec.margin, 0, width - above.width - Spec.margin, height)
+        : Qt.rect(0, above.height + Spec.margin, width, height - above.height - Spec.margin)
 
     signal went(string page)
 

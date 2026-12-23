@@ -233,7 +233,7 @@ Singleton {
                 ["Recordings", ["recordFolder", "recordFps", "recordQuality", "recordSound", "recordMic", "recordPointer"], "right"]] },
         { name: "about", icon: "file", hero: "AboutHero.qml",
             text: "This computer, and what Pole is made of", groups: [], rows: "AboutRows.qml",
-            finds: ["Copy settings", "Paste settings", "Up for", "System", "Compositor", "NixOS generations", "Hardware", "Processor", "Graphics", "Graphics memory", "Memory", "Disk", "Motherboard", "Screens"] }
+            finds: ["Copy settings", "Paste settings", "Up for", "System", "Compositor", "NixOS generations", "Where the preview goes", "Hardware", "Processor", "Graphics", "Graphics memory", "Memory", "Disk", "Motherboard", "Screens"] }
     ]
 
     // The menu: a page is one entry above or a few of them, as tabs. now is a word on

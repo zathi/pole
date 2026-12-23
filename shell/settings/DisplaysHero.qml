@@ -40,7 +40,11 @@ Hero {
     }
 
     onScreensChanged: fit()
-    title: screens.length === 0 ? "Displays" : ""
+    // upright, the one you picked is named under them
+    readonly property var named: upright ? screens.find(s => s.name === Pages.picked?.name) ?? null : null
+    title: screens.length === 0 ? "Displays" : named?.name ?? ""
+    largest: named ? Livery.typeDisplayMPointer.size : Spec.heroName
+    rise: named ? Spec.aboutRise : Spec.heroRise
     caption: screens.length === 0 ? NiriFile.outputsWhy
         : screens.length === 1 ? "1 screen" : `${screens.length} screens · drag one to where it stands`
 
@@ -59,10 +63,23 @@ Hero {
         }
     }
 
+    Label {
+        x: Spec.heroPadding
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Spec.heroLabelTop
+        width: parent.width - 2 * x
+        elide: Text.ElideRight
+        type: Livery.typeLabelPointer
+        font.pixelSize: Livery.typeCaptionPointer.size * grow
+        font.letterSpacing: 0
+        color: Livery.textSecondary
+        text: [root.named?.label.split(" · ")[1] ?? "", root.named?.mode.replace("x", " × ") ?? ""].filter(t => t !== "").join(" · ")
+        visible: root.named !== null
+    }
     Item {
         id: area
         width: parent.width
-        height: root.tall
+        height: root.named ? root.tall * Spec.screensTall : root.tall
         onWidthChanged: root.fit()
         onHeightChanged: root.fit()
 
@@ -132,7 +149,7 @@ Hero {
                 Rectangle {
                     x: Spec.menuRow
                     y: parent.height - height - x
-                    width: Math.min(Math.max(first.implicitWidth, second.implicitWidth) + 2 * Spec.menuRow, parent.width - 2 * x)
+                    width: Math.min(Math.max(first.implicitWidth, second.visible ? second.implicitWidth : 0) + 2 * Spec.menuRow, parent.width - 2 * x)
                     height: tag.height + 2 * Spec.point
                     radius: Livery.radiusControl
                     color: Livery.bgFloat
@@ -158,6 +175,7 @@ Hero {
                             font.letterSpacing: 0
                             color: Livery.textSecondary
                             text: box.screen ? box.screen.mode.replace("x", " × ") : ""
+                            visible: root.named === null
                         }
                     }
                 }

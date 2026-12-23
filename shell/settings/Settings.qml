@@ -218,6 +218,7 @@ Scope {
                     id: view
                     x: side.x + side.width + Spec.margin
                     y: Spec.margin
+                    folded: side.compact
                     width: parent.width - x - Spec.margin
                     height: parent.height - y
                     page: Pages.find(kept.page) ?? Pages.find("appearance")

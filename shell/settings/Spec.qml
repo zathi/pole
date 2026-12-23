@@ -87,6 +87,27 @@ Singleton {
     // Preview: a picture, and a foot with what it says and what it does
     readonly property int stage: 248
     readonly property int stageScreens: 264
+    readonly property int stageSide: 400 // beside the settings: how wide
+    readonly property int stageSideLess: 360 // with the menu folded
+    readonly property int uprightTop: 72 // there, from the top to what is drawn
+    readonly property int volumeWide: 112
+    readonly property int signalWide: 280
+    readonly property int signalTop: 110
+    readonly property int markWide: 240
+    readonly property int markTop: 100
+    readonly property real screensTall: 0.6 // of the preview; the name of the screen is under it
+    readonly property int samplesTall: 518 // the two windows, one over the other
+    readonly property int samplesUnder: 94 // at least, for the shelf
+    readonly property int samplesWhole: 300 // a lower window has fewer lines
+    readonly property var sampleTallLines: [0.84, 0.76, 0.9, 0.62, 0.8, 0.88, 0.54]
+    readonly property int besideLeast: 400 // ours: with less than this for the settings, it goes on top
+
+    // Where the preview goes, drawn
+    readonly property int placeTall: 116
+    readonly property real placeMenu: 0.18
+    readonly property int placeGap: 6
+    readonly property int placeStage: 42
+    readonly property real placePart: 0.42
     readonly property int foot: 52
     readonly property int footLeft: 20
     readonly property int footRight: 10

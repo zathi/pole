@@ -14,7 +14,7 @@ Hero {
     // the bars of the wi-fi in use, lit up to how strong it is
     readonly property real strong: Network.wired ? 1 : Network.joined?.signalStrength ?? 0
 
-    drop: Spec.networkTop
+    drop: upright ? -1 : Spec.networkTop
     point: !Network.connected ? Livery.textDisabled : Network.online ? Livery.signalOk : Livery.signalCaution
     label: state
     title: !Network.connected ? "No network" : Privacy.hides("networks") ? "Your network" : Network.name
@@ -33,14 +33,13 @@ Hero {
     // an arc for each third, over a point: the icon, very large
     Shape {
         id: arcs
-        readonly property real k: Spec.signal / Kit.Spec.glyphGrid
+        readonly property real k: width / Kit.Spec.glyphGrid
 
-        anchors.right: parent.right
-        anchors.rightMargin: Spec.heroPadding
-        anchors.verticalCenter: parent.verticalCenter
-        width: Spec.signal
-        height: Spec.signal
-        visible: root.width >= Spec.sampleLeast && Network.wired === null && Network.hasWifi
+        x: root.upright ? (parent.width - width) / 2 : parent.width - width - Spec.heroPadding
+        y: root.upright ? Spec.signalTop : (parent.height - height) / 2
+        width: root.upright ? Spec.signalWide : Spec.signal
+        height: width
+        visible: (root.upright || root.width >= Spec.sampleLeast) && Network.wired === null && Network.hasWifi
         preferredRendererType: Shape.CurveRenderer
 
         component Arc: ShapePath {

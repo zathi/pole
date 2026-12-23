@@ -388,20 +388,25 @@ Hero {
         Sample {
             id: first
             x: Spec.heroPadding
-            y: Spec.sampleTop
-            width: other.visible ? (root.width - 2 * x - Spec.sampleGap) * Spec.samplePart : root.width - 2 * x
+            readonly property real two: Math.min(Spec.samplesTall, root.tall - y - Spec.samplesUnder) - Spec.sampleGap // tall, together
+            y: root.upright ? Spec.uprightTop : Spec.sampleTop
+            width: other.visible && !root.upright ? (root.width - 2 * x - Spec.sampleGap) * Spec.samplePart : root.width - 2 * x
+            height: root.upright ? two * Spec.samplePart : Spec.sampleHeight
+            upright: root.upright
+            lines: root.upright ? Spec.sampleTallLines.slice(0, height < Spec.samplesWhole ? 3 : undefined) : Spec.sampleLines
             ink: desk.ink
             text: Pages.shown("theme", root.light ? "light" : root.view.theme)
         }
         Sample {
             id: other
-            x: first.x + first.width + Spec.sampleGap
-            y: Spec.sampleTop
+            x: root.upright ? first.x : first.x + first.width + Spec.sampleGap
+            y: root.upright ? first.y + first.height + Spec.sampleGap : Spec.sampleTop
             width: root.width - x - Spec.heroPadding
+            height: root.upright ? first.two - first.height : Spec.sampleHeight
             ink: desk.ink
             lines: Spec.sampleOther
             buttons: false
-            visible: root.width >= Spec.sampleLeast
+            visible: root.upright || root.width >= Spec.sampleLeast
         }
     }
 }

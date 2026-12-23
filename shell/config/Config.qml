@@ -135,6 +135,9 @@ Singleton {
         notesFor: { is: 0, of: [0, 1, 7, 30] }, // days; 0 is until you clear them
         lockFollowsTheme: { is: false }, // the lock is dark until you say so
 
+        // the settings themselves: where the preview of a page goes
+        settingsPreview: { is: "top", of: ["top", "side"] },
+
         // For niri, and which app opens what: kept, and nothing uses them yet. Pole will
         // write them to a file of its own that niri includes. Each has only what differs
         // from what is in force; see NiriFile.qml and Defaults.qml
