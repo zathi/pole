@@ -14,7 +14,7 @@ Item {
     implicitHeight: grid.height + 2 * Livery.spaceSection
 
     function yes(on: bool): string {
-        return on ? "yes" : "no";
+        return on ? "Yes" : "No";
     }
     function time(seconds: real): string {
         const whole = Math.floor(seconds);
@@ -40,21 +40,21 @@ Item {
             available: Pole.Niri.available
             why: Pole.Niri.why
             facts: !available ? [] : [
-                ["workspace", Pole.Niri.focusedWorkspace ? `${Pole.Niri.focusedWorkspace.output} ${Pole.Niri.focusedWorkspace.idx}` : "none"],
-                ["workspaces", Pole.Niri.workspaces.length],
-                ["windows", Object.keys(Pole.Niri.windows).length],
-                ["focused", Pole.Niri.focusedWindow?.app_id ?? "none"],
-                ["title", Pole.Niri.focusedWindow?.title ?? ""],
-                ["scrolled to", Pole.Niri.views[Pole.Niri.focusedWorkspace?.id]?.x ?? "unknown"],
-                ["gap", Pole.Niri.gap],
-                ["centres a single column", root.yes(Pole.Niri.centersSingle)],
-                ["overview", Pole.Niri.overview ? "open" : "closed"],
-                ["keyboard", Pole.Niri.layouts[Pole.Niri.layout] ?? "unknown"],
-                ["screen streams", `${Pole.Casts.list.length} active of ${Pole.Niri.casts.length}`]
-            ].concat(Pole.Casts.list.map(c => [c.app || "unknown app", c.live ? "live" : "not live"]))
+                ["Workspace", Pole.Niri.focusedWorkspace ? `${Pole.Niri.focusedWorkspace.output} ${Pole.Niri.focusedWorkspace.idx}` : "None"],
+                ["Workspaces", Pole.Niri.workspaces.length],
+                ["Windows", Object.keys(Pole.Niri.windows).length],
+                ["Focused", Pole.Niri.focusedWindow?.app_id ?? "None"],
+                ["Title", Pole.Niri.focusedWindow?.title ?? ""],
+                ["Scrolled to", Pole.Niri.views[Pole.Niri.focusedWorkspace?.id]?.x ?? "Unknown"],
+                ["Gap", Pole.Niri.gap],
+                ["Centres a single column", root.yes(Pole.Niri.centersSingle)],
+                ["Overview", Pole.Niri.overview ? "Open" : "Closed"],
+                ["Keyboard", Pole.Niri.layouts[Pole.Niri.layout] ?? "Unknown"],
+                ["Screen streams", `${Pole.Casts.list.length} active of ${Pole.Niri.casts.length}`]
+            ].concat(Pole.Casts.list.map(c => [c.app || "Unknown app", c.live ? "Live" : "Not live"]))
 
             Button {
-                text: "toggle overview"
+                text: "Toggle overview"
                 size: Livery.sizeHeightDense
                 enabled: Pole.Niri.available
                 onClicked: Pole.Niri.toggleOverview()
@@ -63,37 +63,37 @@ Item {
 
         Card {
             width: root.cell
-            name: "music"
+            name: "Music"
             available: Pole.Players.available
             why: Pole.Players.why
             facts: !available ? [] : [
-                ["source", Pole.Players.source],
-                ["title", Pole.Players.title],
-                ["artist", Pole.Players.artist],
-                ["album", Pole.Players.album],
-                ["state", Pole.Players.playing ? "playing" : "paused"],
-                ["position", `${root.time(Pole.Players.position)} of ${root.time(Pole.Players.length)}`],
-                ["cover", root.yes(Pole.Players.cover !== "")],
-                ["players", Pole.Players.players.length]
+                ["Source", Pole.Players.source],
+                ["Title", Pole.Players.title],
+                ["Artist", Pole.Players.artist],
+                ["Album", Pole.Players.album],
+                ["State", Pole.Players.playing ? "Playing" : "Paused"],
+                ["Position", `${root.time(Pole.Players.position)} of ${root.time(Pole.Players.length)}`],
+                ["Cover", root.yes(Pole.Players.cover !== "")],
+                ["Players", Pole.Players.players.length]
             ]
 
             Row {
                 spacing: Livery.spaceIconLabel
 
                 Button {
-                    text: "previous"
+                    text: "Previous"
                     size: Livery.sizeHeightDense
                     enabled: Pole.Players.current?.canGoPrevious ?? false
                     onClicked: Pole.Players.previous()
                 }
                 Button {
-                    text: Pole.Players.playing ? "pause" : "play"
+                    text: Pole.Players.playing ? "Pause" : "Play"
                     size: Livery.sizeHeightDense
                     enabled: Pole.Players.current?.canTogglePlaying ?? false
                     onClicked: Pole.Players.toggle()
                 }
                 Button {
-                    text: "next"
+                    text: "Next"
                     size: Livery.sizeHeightDense
                     enabled: Pole.Players.current?.canGoNext ?? false
                     onClicked: Pole.Players.next()
@@ -103,10 +103,10 @@ Item {
 
         Card {
             width: root.cell
-            name: "notifications"
+            name: "Notifications"
             available: Pole.Notifications.available
             why: Pole.Notifications.why
-            facts: !available ? [] : [["waiting", Pole.Notifications.list.length]].concat(
+            facts: !available ? [] : [["Waiting", Pole.Notifications.list.length]].concat(
                 Pole.Notifications.list.slice(-5).map(n =>
                     [`${n.appName} ${Qt.formatTime(Pole.Notifications.times[n.id], "HH:mm")}`, n.summary]))
 
@@ -114,13 +114,13 @@ Item {
                 spacing: Livery.spaceIconLabel
 
                 Button {
-                    text: "take them"
+                    text: "Take them"
                     size: Livery.sizeHeightDense
                     enabled: !Pole.Notifications.claimed && Pole.Bus.ready && Pole.Notifications.owner === 0
                     onClicked: Pole.Notifications.claim()
                 }
                 Button {
-                    text: "clear"
+                    text: "Clear"
                     size: Livery.sizeHeightDense
                     enabled: Pole.Notifications.list.length > 0
                     onClicked: Pole.Notifications.clear()
@@ -130,17 +130,17 @@ Item {
 
         Card {
             width: root.cell
-            name: "sound"
+            name: "Sound"
             available: Pole.Audio.available
             why: Pole.Audio.why
             facts: !available ? [] : [
-                ["output", Pole.Audio.nameOf(Pole.Audio.sink)],
-                ["volume", `${Pole.Audio.volume}${Pole.Audio.muted ? ", muted" : ""}`],
-                ["outputs", Pole.Audio.sinks.length],
-                ["input", Pole.Audio.hasSource ? Pole.Audio.nameOf(Pole.Audio.source) : "none"],
-                ["input volume", `${Pole.Audio.sourceVolume}${Pole.Audio.sourceMuted ? ", muted" : ""}`],
-                ["inputs", Pole.Audio.sources.length],
-                ["listening", Pole.Audio.listeners.join(", ") || "nobody"]
+                ["Output", Pole.Audio.nameOf(Pole.Audio.sink)],
+                ["Volume", `${Pole.Audio.volume}${Pole.Audio.muted ? ", muted" : ""}`],
+                ["Outputs", Pole.Audio.sinks.length],
+                ["Input", Pole.Audio.hasSource ? Pole.Audio.nameOf(Pole.Audio.source) : "None"],
+                ["Input volume", `${Pole.Audio.sourceVolume}${Pole.Audio.sourceMuted ? ", muted" : ""}`],
+                ["Inputs", Pole.Audio.sources.length],
+                ["Listening", Pole.Audio.listeners.join(", ") || "Nobody"]
             ]
 
             Slider {
@@ -154,13 +154,13 @@ Item {
                 spacing: Livery.spaceIconLabel
 
                 Button {
-                    text: "step down"
+                    text: "Step down"
                     size: Livery.sizeHeightDense
                     enabled: Pole.Audio.available
                     onClicked: Pole.Audio.step(false, false)
                 }
                 Button {
-                    text: "step up"
+                    text: "Step up"
                     size: Livery.sizeHeightDense
                     enabled: Pole.Audio.available
                     onClicked: Pole.Audio.step(true, false)
@@ -174,32 +174,32 @@ Item {
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     type: Livery.typeCaptionPointer
-                    text: "mute"
+                    text: "Mute"
                 }
             }
         }
 
         Card {
             width: root.cell
-            name: "battery"
+            name: "Battery"
             available: Pole.Power.available
             why: Pole.Power.why
             facts: (!available ? [] : [
-                ["charge", Pole.Power.percent],
-                ["state", Pole.Power.charging ? "charging" : Pole.Power.unplugged ? "in use" : "plugged in"],
-                ["minutes left", Pole.Power.minutes || "unknown"]
+                ["Charge", Pole.Power.percent],
+                ["State", Pole.Power.charging ? "Charging" : Pole.Power.unplugged ? "In use" : "Plugged in"],
+                ["Minutes left", Pole.Power.minutes || "Unknown"]
             ]).concat(Pole.Power.devices.map(d => [d.model, Math.round(d.percentage * 100)]))
         }
 
         Card {
             width: root.cell
-            name: "power profile"
+            name: "Power profile"
             available: Pole.Power.hasProfiles
             why: Pole.Power.profilesWhy
-            facts: !available ? [] : [["in use", Pole.Power.profile]]
+            facts: !available ? [] : [["In use", Pole.Power.title(Pole.Power.profile)]]
 
             Segmented {
-                model: Pole.Power.profiles
+                model: Pole.Power.profiles.map(Pole.Power.title)
                 current: Pole.Power.profiles.indexOf(Pole.Power.profile)
                 visible: Pole.Power.hasProfiles
                 onChosen: i => Pole.Power.setProfile(Pole.Power.profiles[i])
@@ -208,43 +208,43 @@ Item {
 
         Card {
             width: root.cell
-            name: "network"
+            name: "Network"
             available: Pole.Network.available
             why: Pole.Network.why
             facts: !available ? [] : [
-                ["connection", Pole.Network.name || "none"],
-                ["online", root.yes(Pole.Network.online)],
-                ["sign-in page", root.yes(Pole.Network.portal)],
-                ["wi-fi", Pole.Network.hasWifi ? (Pole.Network.wifiOn ? "on" : "off") : Pole.Network.wifiWhy]
+                ["Connection", Pole.Network.name || "None"],
+                ["Online", root.yes(Pole.Network.online)],
+                ["Sign-in page", root.yes(Pole.Network.portal)],
+                ["Wi-Fi", Pole.Network.hasWifi ? (Pole.Network.wifiOn ? "On" : "Off") : Pole.Network.wifiWhy]
             ].concat(Pole.Network.networks.slice(0, 5).map(n => [n.name, Math.round(n.signalStrength * 100)]))
         }
 
         Card {
             width: root.cell
-            name: "bluetooth"
+            name: "Bluetooth"
             available: Pole.Bluetooth.available
             why: Pole.Bluetooth.why
             facts: !available ? [] : [
-                ["on", root.yes(Pole.Bluetooth.on)],
-                ["blocked", root.yes(Pole.Bluetooth.blocked)]
-            ].concat(Pole.Bluetooth.mine.map(d => [d.name, d.connected ? "connected" : "not connected"]))
+                ["On", root.yes(Pole.Bluetooth.on)],
+                ["Blocked", root.yes(Pole.Bluetooth.blocked)]
+            ].concat(Pole.Bluetooth.mine.map(d => [d.name, d.connected ? "Connected" : "Not connected"]))
         }
 
         Card {
             width: root.cell
-            name: "background apps"
+            name: "Background apps"
             available: Pole.Tray.available
             why: Pole.Tray.why
-            facts: !available ? [] : Pole.Tray.items.length === 0 ? [["apps", "none"]]
+            facts: !available ? [] : Pole.Tray.items.length === 0 ? [["Apps", "None"]]
                 : Pole.Tray.items.map(item => [Pole.Tray.label(item), Pole.Tray.state(item)])
         }
 
         Card {
             width: root.cell
-            name: "brightness"
+            name: "Brightness"
             available: Pole.Backlight.available
             why: Pole.Backlight.why
-            facts: !available ? [] : [["screen", Pole.Backlight.device], ["brightness", Pole.Backlight.percent]]
+            facts: !available ? [] : [["Screen", Pole.Backlight.device], ["Brightness", Pole.Backlight.percent]]
 
             Slider {
                 width: parent.width
@@ -257,10 +257,10 @@ Item {
 
         Card {
             width: root.cell
-            name: "transfers"
+            name: "Transfers"
             available: Pole.Transfers.available
             why: Pole.Transfers.why
-            facts: Pole.Transfers.list.length === 0 ? [["running", "none"]]
+            facts: Pole.Transfers.list.length === 0 ? [["Running", "None"]]
                 : Pole.Transfers.list.map(t => [t.name,
                     `${t.done} of ${t.total}${t.stalled ? ", stalled" : ""}`])
         }

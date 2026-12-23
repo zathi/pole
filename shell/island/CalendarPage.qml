@@ -45,7 +45,7 @@ Item {
                     x: Livery.spacePanel
                     anchors.verticalCenter: parent.verticalCenter
                     color: row.index === 0 ? Livery.textPrimary : Livery.textTertiary
-                    text: row.index === 0 ? "today" : `${Agenda.weekdays[row.day.getDay()].slice(0, 3)} ${row.day.getDate()}`
+                    text: row.index === 0 ? "Today" : `${Agenda.weekdays[row.day.getDay()].slice(0, 3)} ${row.day.getDate()}`
                 }
                 Row {
                     id: line
@@ -71,7 +71,7 @@ Item {
                             Mono {
                                 id: at
                                 color: event.invite ? Livery.signalAsk : Livery.textTertiary
-                                text: event.modelData.allDay ? "all day" : event.modelData.unsure ? "unknown time zone" : Agenda.time(event.modelData.start)
+                                text: event.modelData.allDay ? "All day" : event.modelData.unsure ? "Unknown time zone" : Agenda.time(event.modelData.start)
                             }
                             Mono {
                                 width: Math.min(implicitWidth, (line.room - (line.more > 0 ? Livery.spaceSection : 0))
@@ -79,7 +79,7 @@ Item {
                                 elide: Text.ElideRight
                                 color: Livery.textPrimary
                                 font.weight: event.modelData.kind === "important" ? Spec.clockWeight : type.weight
-                                text: Privacy.hides("calendar") ? "an event" : event.modelData.title
+                                text: Privacy.hides("calendar") ? "An event" : event.modelData.title
                             }
                         }
                     }
@@ -89,7 +89,7 @@ Item {
                     }
                     Mono {
                         color: Livery.textDisabled
-                        text: "nothing"
+                        text: "Nothing"
                         visible: row.events.length === 0
                     }
                 }

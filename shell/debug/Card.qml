@@ -27,7 +27,7 @@ Column {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             flag: root.available ? Livery.signalOk : Livery.textTertiary
-            text: root.available ? "available" : "not available"
+            text: root.available ? "Available" : "Not available"
         }
     }
     Rectangle {

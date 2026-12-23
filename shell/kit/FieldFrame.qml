@@ -38,7 +38,7 @@ Item {
         anchors.right: parent.right
         type: Livery.typeCaptionPointer
         color: root.look.textTertiary
-        text: "optional"
+        text: "Optional"
         visible: root.optional
     }
 

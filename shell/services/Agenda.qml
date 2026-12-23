@@ -21,9 +21,9 @@ Singleton {
     property string text // the files, as last read
     property string made // what else the events were made from, see basis()
     readonly property bool available: events.length > 0
-    readonly property string why: available ? "" : "no calendar"
+    readonly property string why: available ? "" : "No calendar"
 
-    readonly property var weekdays: ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+    readonly property var weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     readonly property date now: clock.date
     readonly property date today: new Date(now.getFullYear(), now.getMonth(), now.getDate())
     readonly property real hours: now.getHours() + now.getMinutes() / 60
@@ -52,7 +52,7 @@ Singleton {
     function until(d: date): string {
         const minutes = Math.max(1, Math.ceil((d - now) / 60000));
         const h = Math.floor(minutes / 60), m = minutes % 60;
-        return h >= 24 ? weekdays[d.getDay()] : "in " + [h ? `${h} h` : "", m ? `${m} min` : ""].filter(t => t).join(" ");
+        return h >= 24 ? weekdays[d.getDay()] : "In " + [h ? `${h} h` : "", m ? `${m} min` : ""].filter(t => t).join(" ");
     }
     // Besides the files, the events depend on whose invites they are, on the computer's
     // time zone, and on the day: the zones are looked up around it.

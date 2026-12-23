@@ -15,7 +15,7 @@ Panel {
     readonly property date today: clock.date
     property date at: new Date()
     readonly property bool isToday: Dates.same(at, today)
-    readonly property var weekdays: ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+    readonly property var weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     // the first day of the week the month starts in
     readonly property date start: Dates.week(new Date(at.getFullYear(), at.getMonth(), 1))
     readonly property int weeks: {
@@ -84,8 +84,8 @@ Panel {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Livery.spaceChip
 
-                Button { icon: "previous"; iconSize: Kit.Spec.iconSmall; tip: "earlier"; tipKey: "pgup"; onClicked: root.month(-1) }
-                Button { icon: "next"; iconSize: Kit.Spec.iconSmall; tip: "later"; tipKey: "pgdn"; onClicked: root.month(1) }
+                Button { icon: "previous"; iconSize: Kit.Spec.iconSmall; tip: "Earlier"; tipKey: "PgUp"; onClicked: root.month(-1) }
+                Button { icon: "next"; iconSize: Kit.Spec.iconSmall; tip: "Later"; tipKey: "PgDn"; onClicked: root.month(1) }
             }
         }
 
@@ -149,7 +149,7 @@ Panel {
                     focused: false
                     interactive: !number
                     Accessible.role: number ? Accessible.StaticText : Accessible.Button
-                    Accessible.name: number ? `week ${Dates.number(week)}` : Dates.write(day, false)
+                    Accessible.name: number ? `Week ${Dates.number(week)}` : Dates.write(day, false)
                     // the week is counted by its Thursday, whatever day it starts on
                     readonly property date week: new Date(day.getFullYear(), day.getMonth(), day.getDate() + (4 - Dates.first))
                     onClicked: root.at = day
@@ -202,7 +202,7 @@ Panel {
         Label {
             type: Livery.typeCaptionPointer
             color: root.look.textTertiary
-            text: Agenda.available ? "nothing" : Agenda.why
+            text: Agenda.available ? "Nothing" : Agenda.why
             visible: root.events.length === 0
         }
         Repeater {
@@ -221,7 +221,7 @@ Panel {
                     type: Livery.typeLabelPointer
                     font.letterSpacing: 0
                     color: event.invite ? root.look.signalAsk : root.look.textTertiary
-                    text: event.modelData.allDay ? "all day" : event.modelData.unsure ? "?"
+                    text: event.modelData.allDay ? "All day" : event.modelData.unsure ? "?"
                         : Dates.time(event.modelData.start)
                 }
                 Label {
@@ -230,7 +230,7 @@ Panel {
                     width: parent.width - x
                     elide: Text.ElideRight
                     font.weight: event.modelData.kind === "important" ? Kit.Spec.partWeight : type.weight
-                    text: Privacy.hides("calendar") ? "an event" : event.modelData.title
+                    text: Privacy.hides("calendar") ? "An event" : event.modelData.title
                 }
             }
         }

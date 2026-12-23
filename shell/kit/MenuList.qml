@@ -9,7 +9,7 @@ Roving {
 
     property var model: []
     property int current: -1 // the value in force, in a select
-    property string empty: "nothing here"
+    property string empty: "Nothing here"
 
     signal chosen(int index)
 

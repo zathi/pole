@@ -82,7 +82,7 @@ Rectangle {
         Label {
             type: Livery.typeLabelPointer
             color: Livery.textTertiary
-            text: "r replay · ← → kerb"
+            text: "R replay · ← → kerb"
         }
 
         Grid {
@@ -92,8 +92,8 @@ Rectangle {
 
             Cell {
                 width: root.cell
-                name: "point"
-                note: "on, off, and each flag"
+                name: "Point"
+                note: "On, off, and each flag"
                 Mid {
                     Row {
                         spacing: Livery.spaceIconLabel
@@ -110,7 +110,7 @@ Rectangle {
 
             Cell {
                 width: root.cell
-                name: "sectors"
+                name: "Sectors"
                 note: "0, 40 and 100 %"
                 Mid {
                     Column {
@@ -124,8 +124,8 @@ Rectangle {
 
             Cell {
                 width: root.cell
-                name: "ruler"
-                note: "a night schedule, and the day at 10:30"
+                name: "Ruler"
+                note: "A night schedule, and the day at 10:30"
                 Mid {
                     Column {
                         spacing: Livery.spaceControls
@@ -137,8 +137,8 @@ Rectangle {
 
             Cell {
                 width: root.cell
-                name: "ring"
-                note: "banded, plain, empty"
+                name: "Ring"
+                note: "Banded, plain, empty"
                 Mid { Ring { banded: true; flag: Livery.signalCritical } }
                 Mid { Ring {} }
                 Mid { Ring { empty: true } }
@@ -146,8 +146,8 @@ Rectangle {
 
             Cell {
                 width: root.cell
-                name: "rim"
-                note: "blue: a message"
+                name: "Rim"
+                note: "Blue: a message"
                 Mid {
                     Item {
                         width: root.sample
@@ -168,8 +168,8 @@ Rectangle {
 
             Cell {
                 width: root.cell
-                name: "chequer"
-                note: "once, two seconds"
+                name: "Chequer"
+                note: "Once, two seconds"
                 Mid {
                     Item {
                         width: chequer.width
@@ -193,8 +193,8 @@ Rectangle {
 
             Cell {
                 width: root.cell
-                name: "bracket"
-                note: "the one in force"
+                name: "Bracket"
+                note: "The one in force"
                 Mid {
                     Item {
                         width: root.sample
@@ -204,7 +204,7 @@ Rectangle {
                         Label {
                             x: Livery.spacePanel
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "work"
+                            text: "Work"
                         }
                     }
                 }
@@ -212,8 +212,8 @@ Rectangle {
 
             Cell {
                 width: root.cell
-                name: "kerb"
-                note: "drag past the end, or hold →"
+                name: "Kerb"
+                note: "Drag past the end, or hold →"
                 Mid {
                     Item {
                         width: root.sliderSample + Spec.sectorGap + Spec.kerbMax
@@ -246,17 +246,17 @@ Rectangle {
 
             Cell {
                 width: root.cell
-                name: "pill"
-                note: "a difference, a count"
-                Mid { Label { color: Livery.textTertiary; text: "boot" } }
+                name: "Pill"
+                note: "A difference, a count"
+                Mid { Label { color: Livery.textTertiary; text: "Boot" } }
                 Mid { Pill { text: "−0.4" } }
                 Mid { Pill { text: "3" } }
             }
 
             Cell {
                 width: root.cell
-                name: "panel"
-                note: "slides from its edge"
+                name: "Panel"
+                note: "Slides from its edge"
                 ground: "transparent"
                 Mid {
                     Item {
@@ -272,8 +272,8 @@ Rectangle {
 
             Cell {
                 width: root.cell
-                name: "well"
-                note: "rows that belong together"
+                name: "Well"
+                note: "Rows that belong together"
                 ground: Livery.bgPanel
                 Mid {
                     Well {
@@ -286,8 +286,8 @@ Rectangle {
 
             Cell {
                 width: root.cell
-                name: "heartbeat"
-                note: "live, and still"
+                name: "Heartbeat"
+                note: "Live, and still"
                 Mid { Heartbeat {} }
                 Mid { Heartbeat { beating: false } }
             }
@@ -303,12 +303,12 @@ Rectangle {
 
                 Repeater {
                     model: [
-                        ["display s", Livery.typeDisplaySPointer],
-                        ["section", Livery.typeSectionPointer],
-                        ["title", Livery.typeTitlePointer],
-                        ["body", Livery.typeBodyPointer],
-                        ["caption", Livery.typeCaptionPointer],
-                        ["label 16:00", Livery.typeLabelPointer]
+                        ["Display S", Livery.typeDisplaySPointer],
+                        ["Section", Livery.typeSectionPointer],
+                        ["Title", Livery.typeTitlePointer],
+                        ["Body", Livery.typeBodyPointer],
+                        ["Caption", Livery.typeCaptionPointer],
+                        ["Label 16:00", Livery.typeLabelPointer]
                     ]
 
                     Label {

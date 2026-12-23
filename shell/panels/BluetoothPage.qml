@@ -36,7 +36,7 @@ Column {
 
     PageHead {
         id: head
-        title: "bluetooth"
+        title: "Bluetooth"
         visible: !root.full
         on: Bluetooth.on
         usable: Bluetooth.available && !Bluetooth.blocked
@@ -45,7 +45,7 @@ Column {
     }
     EmptyState {
         anchors.horizontalCenter: parent.horizontalCenter
-        text: !Bluetooth.available ? Bluetooth.why : Bluetooth.blocked ? "a switch on this computer turned it off" : "bluetooth is off"
+        text: !Bluetooth.available ? Bluetooth.why : Bluetooth.blocked ? "A switch on this computer turned it off" : "Bluetooth is off"
         visible: !Bluetooth.on
     }
     ScrollArea {
@@ -61,12 +61,12 @@ Column {
             width: parent.width
             spacing: Livery.spaceIconLabel
 
-            SmallLabel { text: "my devices"; visible: Bluetooth.mine.length > 0 }
+            SmallLabel { text: "My devices"; visible: Bluetooth.mine.length > 0 }
             Devices { devices: Bluetooth.mine }
             Row {
                 spacing: Livery.spaceIconLabel
 
-                SmallLabel { text: "nearby" }
+                SmallLabel { text: "Nearby" }
                 Loading {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: Bluetooth.scanning
@@ -116,12 +116,12 @@ Column {
 
                         Button {
                             size: Livery.sizeHeightDense
-                            text: place.connected ? "disconnect" : "connect"
+                            text: place.connected ? "Disconnect" : "Connect"
                             onClicked: place.connected ? place.modelData.disconnect() : place.modelData.connect()
                         }
                         HoldButton {
                             height: Livery.sizeHeightDense
-                            text: "forget"
+                            text: "Forget"
                             onConfirmed: place.modelData.forget()
                         }
                     }

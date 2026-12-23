@@ -5,7 +5,7 @@ import qs
 Control {
     id: root
 
-    property string text: "drop files or "
+    property string text: "Drop files or "
     property string problem // "over 50 mb"
     readonly property bool over: demo === "hover" || area.containsDrag
     readonly property color ink: !enabled ? root.look.textDisabled : over || ringed ? root.look.textPrimary : root.look.textBody
@@ -18,7 +18,7 @@ Control {
     radius: Spec.menuRadius
     focused: false
     Accessible.role: Accessible.Button
-    Accessible.name: "drop files or browse"
+    Accessible.name: "Drop files or browse"
     onClicked: browsed()
 
     DropArea {
@@ -60,12 +60,12 @@ Control {
 
                 Label {
                     color: root.ink
-                    text: root.over ? "drop to add" : root.text
+                    text: root.over ? "Drop to add" : root.text
                 }
                 Label {
                     color: root.enabled ? root.look.textPrimary : root.look.textDisabled
                     font.underline: true
-                    text: "browse"
+                    text: "Browse"
                     visible: !root.over
                 }
             }

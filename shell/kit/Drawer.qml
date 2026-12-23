@@ -48,8 +48,8 @@ Modal {
             id: close
             anchors.right: parent.right
             focus: true
-            text: "esc"
-            Accessible.name: "close"
+            text: "Esc"
+            Accessible.name: "Close"
             onClicked: root.close()
         }
         Column {

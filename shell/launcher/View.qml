@@ -197,7 +197,7 @@ FocusScope {
                 anchors.right: tail.left
                 anchors.margins: Livery.spaceControls
                 anchors.verticalCenter: parent.verticalCenter
-                placeholder: "apps, files, settings, actions"
+                placeholder: "Apps, files, settings, actions"
 
                 // × ÷ − √ as they are typed
                 onTextEdited: {
@@ -385,9 +385,9 @@ FocusScope {
                     height: Kit.Spec.paletteRow
                     color: Livery.textBody
                     text: root.sign === "/" && !Files.available ? Files.why
-                        : root.sign === "@" && root.words === "" ? Niri.why || "no open windows"
-                        : root.sign === "/" && root.words.length < Spec.fileLetters ? "type the name of a file"
-                        : Files.looking ? "searching" : `no matches for “${root.words}”`
+                        : root.sign === "@" && root.words === "" ? Niri.why || "No open windows"
+                        : root.sign === "/" && root.words.length < Spec.fileLetters ? "Type the name of a file"
+                        : Files.looking ? "Searching" : `No matches for “${root.words}”`
                     visible: root.nothing && !root.summing && root.query.trim() !== ""
                 }
                 Repeater {
@@ -470,7 +470,7 @@ FocusScope {
                 type: Livery.typeLabelPointer
                 font.letterSpacing: 0
                 color: Livery.textTertiary
-                text: root.nothing ? "no results" : root.results.length === 1 ? "1 result" : `${root.results.length} results`
+                text: root.nothing ? "No results" : root.results.length === 1 ? "1 result" : `${root.results.length} results`
                 visible: root.query.trim() !== "" && !root.summing
             }
             // the prefixes; only their keys when the way to a window needs the room
@@ -482,7 +482,7 @@ FocusScope {
                 visible: root.query.trim() === ""
 
                 Repeater {
-                    model: [{ key: "=", text: "calculate" }, { key: ">", text: "actions" }, { key: "/", text: "files" }, { key: "@", text: "windows" }].filter(p => Search.prefixes.includes(p.key))
+                    model: [{ key: "=", text: "Calculate" }, { key: ">", text: "Actions" }, { key: "/", text: "Files" }, { key: "@", text: "Windows" }].filter(p => Search.prefixes.includes(p.key))
 
                     KeyHint {
                         required property var modelData
@@ -497,15 +497,15 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Kit.Spec.paletteFooterGap
 
-                KeyHint { keys: ["↑", "↓"]; text: "move"; visible: root.results.length > 1 && !prefixes.visible }
-                KeyHint { keys: ["tab"]; text: "group"; visible: root.grouped }
-                KeyHint { keys: ["←", "→"]; text: "adjust"; visible: (root.result?.dial ?? null) !== null }
-                KeyHint { keys: ["ctrl", "↵"]; text: "go to its window"; visible: root.result?.live ?? false }
-                KeyHint { keys: ["↵"]; text: root.result?.hold ? "hold" : "open"; visible: (root.result?.run ?? null) !== null }
-                KeyHint { keys: ["↑"]; text: "earlier"; visible: root.summing && Sums.past.length > 0 }
-                KeyHint { keys: ["↵"]; text: "copy"; visible: root.summing && sheet.ready }
-                KeyHint { keys: ["shift", "↵"]; text: "paste"; visible: root.summing && sheet.ready }
-                KeyHint { keys: ["esc"]; text: "close" }
+                KeyHint { keys: ["↑", "↓"]; text: "Move"; visible: root.results.length > 1 && !prefixes.visible }
+                KeyHint { keys: ["Tab"]; text: "Group"; visible: root.grouped }
+                KeyHint { keys: ["←", "→"]; text: "Adjust"; visible: (root.result?.dial ?? null) !== null }
+                KeyHint { keys: ["Ctrl", "↵"]; text: "Go to its window"; visible: root.result?.live ?? false }
+                KeyHint { keys: ["↵"]; text: root.result?.hold ? "Hold" : "Open"; visible: (root.result?.run ?? null) !== null }
+                KeyHint { keys: ["↑"]; text: "Earlier"; visible: root.summing && Sums.past.length > 0 }
+                KeyHint { keys: ["↵"]; text: "Copy"; visible: root.summing && sheet.ready }
+                KeyHint { keys: ["Shift", "↵"]; text: "Paste"; visible: root.summing && sheet.ready }
+                KeyHint { keys: ["Esc"]; text: "Close" }
             }
         }
     }

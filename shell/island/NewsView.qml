@@ -38,7 +38,7 @@ Item {
             type: Livery.typeCaptionPointer
             font.weight: Spec.clockWeight
             elide: Text.ElideMiddle
-            text: root.kind === "break" ? "break reminder" : root.what?.text ?? ""
+            text: root.kind === "break" ? "Break reminder" : root.what?.text ?? ""
             visible: text !== ""
         }
     }
@@ -77,7 +77,7 @@ Item {
             id: later
             anchors.verticalCenter: parent.verticalCenter
             size: Livery.sizeHeightDense
-            text: "later"
+            text: "Later"
             visible: root.kind === "break"
             onClicked: News.later()
         }

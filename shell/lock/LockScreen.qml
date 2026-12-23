@@ -15,7 +15,7 @@ FocusScope {
     required property string output // the screen's name
     property bool island: true
     property string who: Quickshell.env("USER") ?? ""
-    property string verb: "unlock"
+    property string verb: "Unlock"
     property var first: null // sees each key before the password does, and says if it took it
     // the login, before any session
     property bool greets: false
@@ -151,17 +151,17 @@ FocusScope {
                     }
                     Hint {
                         key: "← →"
-                        text: "account"
+                        text: "Account"
                         visible: root.accounts !== null
                     }
                     Hint {
-                        key: "tab"
+                        key: "Tab"
                         text: root.session
                         visible: root.session !== ""
                     }
                     Hint {
-                        key: "esc"
-                        text: "screen off"
+                        key: "Esc"
+                        text: "Screen off"
                         visible: Niri.available && !root.greets
                     }
                 }

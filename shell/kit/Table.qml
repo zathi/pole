@@ -14,7 +14,7 @@ Roving {
     property var selected: [] // indexes
     property string sortKey
     property bool descending: true
-    property string empty: "nothing here yet"
+    property string empty: "Nothing here yet"
     property int heading: -1 // the header the keyboard is on, or -1 on the rows
 
     readonly property real free: {

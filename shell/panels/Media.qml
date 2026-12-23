@@ -62,7 +62,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         kind: "primary"
         icon: Players.playing ? "pause" : "play"
-        tip: Players.playing ? "pause" : "play"
+        tip: Players.playing ? "Pause" : "Play"
         enabled: Players.current?.canTogglePlaying ?? false
         onClicked: Players.toggle()
     }

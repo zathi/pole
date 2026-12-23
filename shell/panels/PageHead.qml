@@ -24,7 +24,7 @@ Item {
         id: arrow
         kind: "ghost"
         icon: "previous"
-        tip: "back"
+        tip: "Back"
         onClicked: root.back()
     }
     Label {

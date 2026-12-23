@@ -40,7 +40,7 @@ Column {
             size: Livery.sizeHeightDense
             icon: "previous"
             iconSize: Spec.iconSmall
-            tip: "previous"
+            tip: "Previous"
             enabled: root.current > 1
             onClicked: root.chosen(root.current - 1)
         }
@@ -58,7 +58,7 @@ Column {
                 radius: Livery.radiusControlS
                 interactive: modelData > 0
                 loading: modelData > 0 && modelData === root.loadingPage
-                Accessible.name: "page " + modelData
+                Accessible.name: "Page " + modelData
                 onClicked: root.chosen(modelData)
 
                 Rectangle {
@@ -89,7 +89,7 @@ Column {
             size: Livery.sizeHeightDense
             icon: "next"
             iconSize: Spec.iconSmall
-            tip: "next"
+            tip: "Next"
             enabled: root.current < root.pages
             onClicked: root.chosen(root.current + 1)
         }

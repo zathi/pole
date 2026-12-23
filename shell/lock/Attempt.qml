@@ -105,9 +105,9 @@ Scope {
             return;
         }
         tries++;
-        problem = result === Attempt.Broken ? "the password could not be checked"
+        problem = result === Attempt.Broken ? "The password could not be checked"
             : tries >= Spec.tries && said !== "" ? said
-            : "wrong password, try again";
+            : "Wrong password, try again";
         refused();
     }
 

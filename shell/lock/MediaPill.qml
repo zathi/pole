@@ -58,7 +58,7 @@ Control {
     }
     Tooltip {
         id: tip
-        text: Players.playing ? "pause" : "play"
+        text: Players.playing ? "Pause" : "Play"
         wanted: root.hovered || root.ringed
     }
 }

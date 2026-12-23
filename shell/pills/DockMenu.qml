@@ -32,17 +32,17 @@ Menu {
             app.windows.map(id => ({ text: Niri.windows[id].title || app.name, window: id,
                 run: () => Niri.focusWindow(id) })),
             [
-                app.entry && { text: app.windows.length > 0 ? "new window" : "open",
+                app.entry && { text: app.windows.length > 0 ? "New window" : "Open",
                     run: () => Apps.start(app.windows.length > 0 && another ? another.command : app.entry.command) },
                 ...own.filter(a => a !== another).map(a => ({ text: a.name, run: () => Apps.start(a.command) }))
             ],
             [
-                away.length > 0 && { text: away.length > 1 ? "bring all here" : "bring here", run: () => Apps.bring(away, here) },
-                sound.length > 0 && { text: quiet ? "unmute" : "mute", run: () => Sounds.mute(sound, !quiet) },
-                app.entry && (Apps.isPinned(key) ? { text: "unpin from dock", run: () => Apps.unpin(key) }
-                    : { text: "pin to dock", run: () => Apps.pin(key) })
+                away.length > 0 && { text: away.length > 1 ? "Bring all here" : "Bring here", run: () => Apps.bring(away, here) },
+                sound.length > 0 && { text: quiet ? "Unmute" : "Mute", run: () => Sounds.mute(sound, !quiet) },
+                app.entry && (Apps.isPinned(key) ? { text: "Unpin from dock", run: () => Apps.unpin(key) }
+                    : { text: "Pin to dock", run: () => Apps.pin(key) })
             ],
-            [app.windows.length > 0 && { text: many ? "close all" : "close", run: () => app.windows.forEach(id => Apps.close(id)) }]
+            [app.windows.length > 0 && { text: many ? "Close all" : "Close", run: () => app.windows.forEach(id => Apps.close(id)) }]
         ].map(group => group.filter(row => row)).filter(group => group.length > 0);
 
         rows = groups.reduce((all, group) => all.length > 0 ? [...all, { separator: true }, ...group] : group, []);

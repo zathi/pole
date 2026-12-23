@@ -51,7 +51,7 @@ Singleton {
     function tellBattery(): void {
         if (on && left >= 0)
             Moments.show({ key: "battery", kind: "critical", hold: Options.closeAfter,
-                what: { text: `battery ${left}% · plug in`, value: Power.minutes > 0 ? `${Power.minutes} min` : "" } });
+                what: { text: `Battery ${left}% · plug in`, value: Power.minutes > 0 ? `${Power.minutes} min` : "" } });
     }
 
     // ── disk ─────────────────────────────────────────────────────────────

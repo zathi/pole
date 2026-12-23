@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import qs
 
-// Keys and what they do: KeyHint { keys: ["↑", "↓"]; text: "move" }
+// Keys and what they do: KeyHint { keys: ["↑", "↓"]; text: "Move" }
 Row {
     id: root
 

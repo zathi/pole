@@ -27,7 +27,7 @@ LockPill {
         Label {
             type: Livery.typeLabelPointer
             color: Look.lock.textSecondary
-            text: "offline"
+            text: "Offline"
         }
     }
     Row {
@@ -52,13 +52,13 @@ LockPill {
         visible: root.keyboard && text !== ""
         type: Livery.typeLabelPointer
         color: Look.lock.textSecondary
-        text: (Niri.layouts[Niri.layout] ?? "").toLowerCase()
+        text: Niri.layouts[Niri.layout] ?? ""
     }
     Button {
         id: button
         size: Livery.sizeHeightDense
         icon: "power"
-        tip: "power"
+        tip: "Power"
         open: menu.opened
         onClicked: menu.opened ? menu.close() : menu.open()
 
@@ -76,7 +76,7 @@ LockPill {
                 Entry {
                     id: sleep
                     width: Spec.menuWidth
-                    text: "sleep"
+                    text: "Sleep"
                     KeyNavigation.down: restart
                     onClicked: {
                         menu.close();
@@ -86,14 +86,14 @@ LockPill {
                 HoldButton {
                     id: restart
                     width: Spec.menuWidth
-                    text: "restart"
+                    text: "Restart"
                     KeyNavigation.down: off
                     onConfirmed: Quickshell.execDetached(["systemctl", "reboot"])
                 }
                 HoldButton {
                     id: off
                     width: Spec.menuWidth
-                    text: "shut down"
+                    text: "Shut down"
                     onConfirmed: Quickshell.execDetached(["systemctl", "poweroff"])
                 }
             }

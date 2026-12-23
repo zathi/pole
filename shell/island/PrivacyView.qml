@@ -22,7 +22,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeCaptionPointer
             color: Livery.textTertiary
-            text: "hiding"
+            text: "Hiding"
             visible: root.open
         }
     }

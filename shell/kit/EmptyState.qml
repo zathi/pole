@@ -9,7 +9,7 @@ Column {
 
     readonly property var look: Look.of(QsWindow.window)
 
-    property string text: "simply lovely."
+    property string text: "Simply lovely."
     property string action
 
     signal acted

@@ -37,7 +37,7 @@ Singleton {
     // "now", then how long ago, for one that waited behind something
     function when(note: Notification): string {
         const minutes = Math.floor((Date.now() - (Notifications.times[note?.id] ?? Date.now())) / 60000);
-        return minutes < 1 ? "now" : minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h`;
+        return minutes < 1 ? "Now" : minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h`;
     }
 
     function claim(): void {

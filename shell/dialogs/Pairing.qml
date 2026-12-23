@@ -32,7 +32,7 @@ Scope {
         kind = what;
         path = device;
         root.code = code ?? "";
-        name = root.device?.name || "a device";
+        name = root.device?.name || "A device";
         asking = true;
         if (!again)
             turn++;

@@ -75,7 +75,7 @@ Item {
         Label {
             type: Livery.typeCaptionPointer
             color: Livery.textTertiary
-            text: "a sum, or units: 10 km in mi"
+            text: "A sum, or units: 10 km in mi"
             visible: root.result.empty ?? false
         }
     }

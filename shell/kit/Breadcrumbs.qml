@@ -61,7 +61,7 @@ Row {
                 implicitHeight: Livery.sizeHeightKey
                 radius: Livery.radiusKey
                 visible: step.modelData < 0
-                Accessible.name: "folded levels"
+                Accessible.name: "Folded levels"
                 onClicked: hidden.open()
 
                 Rectangle {

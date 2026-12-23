@@ -55,7 +55,8 @@ Scope {
 
     QtObject {
         id: pages
-        readonly property var names: ["shapes", "parts", "more", "states"]
+        readonly property var names: ["shapes", "parts", "more", "states"] // as `pole call gallery` takes them
+        readonly property var titles: ["Shapes", "Parts", "More", "States"]
         readonly property var files: ["Shapes.qml", "Parts.qml", "More.qml", "States.qml"]
     }
 
@@ -102,7 +103,7 @@ Scope {
                     Tabs {
                         x: Livery.spaceSection
                         anchors.verticalCenter: parent.verticalCenter
-                        model: pages.names
+                        model: pages.titles
                         current: kept.page
                         onChosen: i => kept.page = i
                     }
@@ -112,7 +113,7 @@ Scope {
                         anchors.verticalCenter: parent.verticalCenter
                         type: Livery.typeLabelPointer
                         color: Livery.textTertiary
-                        text: `t theme ${Livery.theme} · m motion ${Motion.reduced ? "reduced" : "full"} · esc close`
+                        text: `T theme ${Livery.theme} · M motion ${Motion.reduced ? "reduced" : "full"} · Esc close`
                     }
                 }
 

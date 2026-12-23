@@ -14,7 +14,7 @@ Base {
 
     property string output
 
-    readonly property var weekdays: ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+    readonly property var weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     readonly property bool sharing: Sharing.on
     property bool offline: false
     readonly property bool speaks: sharing || offline && has("network") || Power.available
@@ -96,7 +96,7 @@ Base {
             opens: "background apps"
             quiet: Livery.textTertiary
             visible: Tray.items.length > 0 && root.has("apps")
-            Accessible.name: `background apps, ${Tray.items.length}`
+            Accessible.name: `Background apps, ${Tray.items.length}`
 
             Mono {
                 anchors.verticalCenter: parent.verticalCenter
@@ -117,7 +117,7 @@ Base {
             readonly property var waiting: Notifications.list
             opens: "notifications"
             visible: root.has("bell")
-            Accessible.name: waiting.length > 0 ? `notifications, ${waiting.length}` : "notifications"
+            Accessible.name: waiting.length > 0 ? `Notifications, ${waiting.length}` : "Notifications"
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
@@ -142,7 +142,7 @@ Base {
             readonly property bool sound: root.has("volume") && Audio.available
             readonly property bool there: net || sound || Power.available
             visible: there
-            Accessible.name: "quick settings"
+            Accessible.name: "Quick settings"
             onScrolled: up => Audio.step(up, false)
 
             Icon {
@@ -160,7 +160,7 @@ Base {
             Mono {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Livery.textBody
-                text: "offline"
+                text: "Offline"
                 visible: status.net && root.offline
             }
             Icon {
@@ -176,7 +176,7 @@ Base {
             }
             Mono {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "muted"
+                text: "Muted"
                 visible: status.sound && Audio.muted
             }
             Icon {

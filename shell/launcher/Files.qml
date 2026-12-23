@@ -11,7 +11,7 @@ Singleton {
 
     property string query
     property bool available: false
-    readonly property string why: available ? "" : "file search needs fd"
+    readonly property string why: available ? "" : "File search needs fd"
     readonly property bool looking: wait.running || finder.running
     property var found: [] // paths; a folder ends in "/"
 

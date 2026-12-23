@@ -28,13 +28,13 @@ Column {
         SmallLabel {
             x: Kit.Spec.menuItemPadding
             anchors.verticalCenter: parent.verticalCenter
-            text: "pinned"
+            text: "Pinned"
         }
         Keycap {
             anchors.right: parent.right
             anchors.rightMargin: Kit.Spec.menuItemPadding
             anchors.verticalCenter: parent.verticalCenter
-            text: Apps.pinned.length > 1 ? `ctrl 1–${Apps.pinned.length}` : "ctrl 1"
+            text: Apps.pinned.length > 1 ? `Ctrl 1–${Apps.pinned.length}` : "Ctrl 1"
         }
     }
     Row {

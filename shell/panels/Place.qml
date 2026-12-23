@@ -35,7 +35,7 @@ Item {
         loading: root.busy
         Accessible.role: Accessible.Button
         Accessible.name: root.name
-        Accessible.description: root.connected ? "connected" : root.text
+        Accessible.description: root.connected ? "Connected" : root.text
         onClicked: root.clicked()
 
         Rectangle {

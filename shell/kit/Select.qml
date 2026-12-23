@@ -10,7 +10,7 @@ Control {
     property alias label: frame.label
     property alias help: frame.help
     property alias problem: frame.problem
-    property string empty: "nothing to pick"
+    property string empty: "Nothing to pick"
 
     signal chosen(int index)
 

@@ -17,7 +17,7 @@ Singleton {
     readonly property var wifi: devices.find(d => d.type === Net.DeviceType.Wifi) ?? null
 
     readonly property bool hasWifi: wifi !== null
-    readonly property string wifiWhy: hasWifi ? "" : available ? "this computer has no wi-fi" : why
+    readonly property string wifiWhy: hasWifi ? "" : available ? "This computer has no Wi-Fi" : why
     readonly property bool wifiOn: hasWifi && Net.Networking.wifiEnabled
     // known ones first, then the strongest
     readonly property var networks: wifi ? [...wifi.networks.values].sort((a, b) =>
@@ -35,7 +35,7 @@ Singleton {
         if (!wired)
             return joined?.name ?? "";
         const own = wired.network?.name ?? "";
-        return own === "" || own === wired.name || /^wired connection \d+$/i.test(own) ? "wired" : own;
+        return own === "" || own === wired.name || /^wired connection \d+$/i.test(own) ? "Wired" : own;
     }
 
     signal failed(string network, string reason)

@@ -10,7 +10,7 @@ Singleton {
 
     readonly property bool available: adapter !== null
     readonly property bool bluez: Bus.systemOwner("org.bluez") !== 0
-    readonly property string why: available ? "" : bluez ? "this computer has no bluetooth" : "bluetooth is not running"
+    readonly property string why: available ? "" : bluez ? "This computer has no Bluetooth" : "Bluetooth is not running"
 
     readonly property var adapter: bluez ? Bluez.Bluetooth.defaultAdapter : null
     readonly property bool on: adapter?.enabled ?? false

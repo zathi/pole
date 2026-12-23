@@ -10,7 +10,7 @@ Singleton {
 
     readonly property bool upower: Bus.systemOwner("org.freedesktop.UPower") !== 0
     readonly property bool available: battery !== null
-    readonly property string why: available ? "" : upower ? "this computer has no battery" : "UPower is not running"
+    readonly property string why: available ? "" : upower ? "This computer has no battery" : "UPower is not running"
 
     readonly property UPowerDevice battery:
         upower && (UPower.displayDevice?.isLaptopBattery ?? false) ? UPower.displayDevice : null
@@ -25,6 +25,10 @@ Singleton {
         d.ready && !d.powerSupply && d.type !== UPowerDeviceType.LinePower) : []
 
     readonly property bool hasProfiles: Bus.systemOwner("org.freedesktop.UPower.PowerProfiles") !== 0
+    // how a profile is written; its name is what the launcher and the settings keep
+    function title(name: string): string {
+        return ({ "performance": "Performance", "balanced": "Balanced", "power saver": "Power saver" })[name] ?? name;
+    }
     readonly property string profilesWhy: hasProfiles ? "" : "power-profiles-daemon is not running"
     readonly property var profiles: !hasProfiles ? []
         : (PowerProfiles.hasPerformanceProfile ? ["performance"] : []).concat(["balanced", "power saver"])

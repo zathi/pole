@@ -56,7 +56,7 @@ function read(text) {
             if (marks.length > 1) {
                 const last = marks[marks.length - 1];
                 if (marks.filter(k => k === last).length > 1 && marks.some(k => k !== last))
-                    fail("that number doesn't read right", at.from, at.to);
+                    fail("That number doesn't read right", at.from, at.to);
                 digits = marks.every(k => k === last) ? digits.split(last).join("")
                     : digits.split(last === "." ? "," : ".").join("");
             }
@@ -88,10 +88,10 @@ function sum(text, ans) {
             return;
         const bare = !left.unit ? left : !right.unit ? right : null;
         if (bare)
-            fail("this needs a unit too", bare.from, bare.to);
+            fail("This needs a unit too", bare.from, bare.to);
         const from = right.unit.toLowerCase(), to = left.unit.toLowerCase();
         if (from !== to && from in heat)
-            fail("temperatures need the same unit", right.from, right.to);
+            fail("Temperatures need the same unit", right.from, right.to);
         const value = convert(right.value, from, to);
         if (value === null)
             fail(`${right.unit} and ${left.unit} don't mix`, right.from, right.to);
@@ -138,14 +138,14 @@ function sum(text, ans) {
                 continue;
             }
             if (right.unit && !over && left.unit)
-                fail("two units can't be multiplied", left.from, right.to);
+                fail("Two units can't be multiplied", left.from, right.to);
             if (over && right.unit) {
                 if (!left.unit)
-                    fail("can't divide by a unit", right.from, right.to);
+                    fail("Can't divide by a unit", right.from, right.to);
                 match(left, right);
             }
             if (over && right.value === 0)
-                fail("can't divide by zero", right.from, right.to);
+                fail("Can't divide by zero", right.from, right.to);
             left = { value: over ? left.value / right.value : left.value * right.value,
                 unit: over && right.unit ? undefined : left.unit || right.unit, from: left.from, to: right.to };
         }
@@ -173,10 +173,10 @@ function sum(text, ans) {
         }
         const up = minus();
         if (base.unit || up.unit)
-            fail("a unit can't have a power", base.from, up.to);
+            fail("A unit can't have a power", base.from, up.to);
         const value = Math.pow(base.value, up.value);
         if (isNaN(value))
-            fail("that power has no real answer", base.from, up.to);
+            fail("That power has no real answer", base.from, up.to);
         return { value, from: base.from, to: up.to };
     }
     function after() {
@@ -200,7 +200,7 @@ function sum(text, ans) {
         if (t.word !== undefined) {
             if (t.word === "ans") {
                 if (ans === null)
-                    fail("there is no last answer yet", t.from, t.to);
+                    fail("There is no last answer yet", t.from, t.to);
                 return { value: ans, from: t.from, to: t.to };
             }
             if (t.word in constants)
@@ -214,7 +214,7 @@ function sum(text, ans) {
                 // km in mi: one of it
                 if (isUnit(t))
                     return { value: 1, unit: name(t), from: t.from, to: t.to };
-                fail(`don't know “${text.slice(t.from, t.to)}”`, t.from, t.to);
+                fail(`Don't know “${text.slice(t.from, t.to)}”`, t.from, t.to);
             }
             if (ended()) {
                 whole = false;
@@ -226,7 +226,7 @@ function sum(text, ans) {
                 fail(`${t.word} takes no unit`, inner.from, inner.to);
             const value = functions[t.word](inner.value);
             if (t.word === "√" || t.word === "sqrt" ? inner.value < 0 : isNaN(value))
-                fail(t.word === "√" || t.word === "sqrt" ? "a negative number has no real root" : `${t.word} has no answer there`, inner.from, inner.to);
+                fail(t.word === "√" || t.word === "sqrt" ? "A negative number has no real root" : `${t.word} has no answer there`, inner.from, inner.to);
             if (!isFinite(value))
                 fail(`${t.word} has no answer there`, inner.from, inner.to);
             return { value, unit: inner.unit, from: t.from, to: inner.to };
@@ -241,19 +241,19 @@ function sum(text, ans) {
             if (next(")"))
                 return { value: inner.value, unit: inner.unit, from: t.from, to: tokens[i++].to };
             if (!ended())
-                fail("something is missing here", tokens[i].from, tokens[i].to);
+                fail("Something is missing here", tokens[i].from, tokens[i].to);
             ghosts++;
             whole = false;
             return { value: inner.value, unit: inner.unit, from: t.from, to: inner.to };
         }
-        fail(t.sign === ")" ? "nothing opens this bracket" : "something is missing here", t.from, t.to);
+        fail(t.sign === ")" ? "Nothing opens this bracket" : "Something is missing here", t.from, t.to);
     }
 
     const at = plus();
     if (!ended())
-        fail(next(")") ? "nothing opens this bracket" : "something is missing here", tokens[i].from, tokens[i].to);
+        fail(next(")") ? "Nothing opens this bracket" : "Something is missing here", tokens[i].from, tokens[i].to);
     if (!isFinite(at.value))
-        fail("that is too big to write", at.from, at.to);
+        fail("That is too big to write", at.from, at.to);
     // 18 km alone says nothing yet
     return { value: at.value, unit: at.unit, whole: whole && !(at.unit && tokens.length === 2), ghosts };
 }
@@ -272,7 +272,7 @@ function solve(text, ans) {
             if (!known(to)) {
                 const half = to === "" || Object.keys(heat).concat(...units.map(Object.keys)).some(n => n.startsWith(to));
                 if (!half)
-                    fail(`don't know “${asked[2]}”`, start, start + to.length);
+                    fail(`Don't know “${asked[2]}”`, start, start + to.length);
                 return { value: amount.value, unit: from, whole: false, ghosts: 0 };
             }
             const value = convert(amount.value, from.toLowerCase(), to);

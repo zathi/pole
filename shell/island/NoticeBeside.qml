@@ -18,7 +18,7 @@ Item {
 
     readonly property string kind: kept?.kind ?? ""
     readonly property bool note: kind === "notification"
-    readonly property string title: !note ? "" : Privacy.hides("notifications") ? "new notification"
+    readonly property string title: !note ? "" : Privacy.hides("notifications") ? "New notification"
         : Notes.plain(kept.what?.summary || kept.what?.body || "")
 
     implicitWidth: note ? words.width + 2 * Spec.glancePadding

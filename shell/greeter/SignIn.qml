@@ -13,7 +13,7 @@ Attempt {
         console.warn("greetd:", why);
         open = checking = false;
         lit = 0;
-        problem = "the session could not start";
+        problem = "The session could not start";
     }
 
     function begin(): bool {

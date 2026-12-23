@@ -57,7 +57,7 @@ Control {
         font.pixelSize: type === Livery.typeLabelPointer ? Kit.Spec.monoField : type.size
         font.letterSpacing: 0
         color: root.selected || root.hovered ? Livery.textPrimary : Livery.textBody
-        plain: root.hidden ? (root.copy.kind === "image" ? "an image" : "some text") : root.picture ? `image · ${root.copy.width} × ${root.copy.height}`
+        plain: root.hidden ? (root.copy.kind === "image" ? "An image" : "Some text") : root.picture ? `Image · ${root.copy.width} × ${root.copy.height}`
             : root.copy.text.trim().replace(/\s+/g, " ").slice(0, Spec.copyLetters)
         query: root.query
     }

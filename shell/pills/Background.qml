@@ -92,7 +92,7 @@ Panel {
             width: parent.width
             spacing: Livery.spaceControls
 
-            SmallLabel { text: "on the pill" }
+            SmallLabel { text: "On the pill" }
 
             Item {
                 width: parent.width
@@ -123,7 +123,7 @@ Panel {
                     anchors.verticalCenter: parent.verticalCenter
                     type: Livery.typeCaptionPointer
                     color: Livery.textTertiary
-                    text: "drag an app here"
+                    text: "Drag an app here"
                     visible: Pins.pinned.length === 0 && Tray.items.length > 0
                 }
                 Kerb {
@@ -138,7 +138,7 @@ Panel {
                 }
             }
 
-            SmallLabel { text: "background apps" }
+            SmallLabel { text: "Background apps" }
 
             Rectangle {
                 width: parent.width
@@ -180,7 +180,7 @@ Panel {
                     anchors.centerIn: parent
                     type: Livery.typeCaptionPointer
                     color: Livery.textTertiary
-                    text: !Tray.available ? Tray.why : Tray.items.length === 0 ? "no background apps" : "all of them are on the pill"
+                    text: !Tray.available ? Tray.why : Tray.items.length === 0 ? "No background apps" : "All of them are on the pill"
                     visible: Pins.others.length === 0
                 }
             }
@@ -200,8 +200,8 @@ Panel {
                 KeyHint {
                     id: hint
                     anchors.right: parent.right
-                    keys: ["p"]
-                    text: root.told && Pins.pinned.includes(root.told) ? "remove from pill" : "add to pill"
+                    keys: ["P"]
+                    text: root.told && Pins.pinned.includes(root.told) ? "Remove from pill" : "Add to pill"
                     visible: root.told !== null
                 }
             }

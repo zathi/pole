@@ -17,16 +17,16 @@ Page {
 
     Sample {
         width: root.cell
-        name: "button"
-        note: "primary once per surface, last. hold to delete: press to arm, then hold"
+        name: "Button"
+        note: "Primary once per surface, last. Hold to delete: press to arm, then hold"
         Row {
             spacing: Livery.spaceIconLabel
-            Button { kind: "primary"; text: "keep"; key: "↵"; onClicked: saved.finish() }
-            Button { id: saved; text: "save"; onClicked: finish() }
-            Button { kind: "ghost"; text: "details" }
-            Button { icon: "add"; tip: "add"; tipKey: "a" }
+            Button { kind: "primary"; text: "Keep"; key: "↵"; onClicked: saved.finish() }
+            Button { id: saved; text: "Save"; onClicked: finish() }
+            Button { kind: "ghost"; text: "Details" }
+            Button { icon: "add"; tip: "Add"; tipKey: "A" }
         }
-        HoldButton { text: "delete"; onConfirmed: root.rate = 0 }
+        HoldButton { text: "Delete"; onConfirmed: root.rate = 0 }
         Row {
             spacing: Livery.spaceIconLabel
             Button { size: Livery.sizeHeightDense; text: "28"; anchors.verticalCenter: parent.verticalCenter }
@@ -36,8 +36,8 @@ Page {
     }
     Sample {
         width: root.cell
-        name: "toggle"
-        note: "applies at once. space flips it"
+        name: "Toggle"
+        note: "Applies at once. Space flips it"
         Row {
             spacing: Livery.spacePanel
             Toggle { on: root.light; onToggled: on => root.light = on }
@@ -47,51 +47,51 @@ Page {
     }
     Sample {
         width: root.cell
-        name: "segmented"
-        note: "two to four short values. ← → move and pick"
+        name: "Segmented"
+        note: "Two to four short values. ← → move and pick"
         Segmented { model: ["60", "144", "165"]; current: root.rate; onChosen: i => root.rate = i }
-        Segmented { model: ["map", "points", "off"]; current: root.rate; onChosen: i => root.rate = i }
+        Segmented { model: ["Map", "Points", "Off"]; current: root.rate; onChosen: i => root.rate = i }
     }
     Sample {
         width: root.cell
-        name: "checkbox and radio"
-        note: "both need save"
+        name: "Checkbox and radio"
+        note: "Both need save"
         Row {
             spacing: Livery.spaceGroup
-            Checkbox { text: "off"; on: !root.sync; onToggled: root.sync = !root.sync }
-            Checkbox { text: "on"; on: root.sync; onToggled: root.sync = !root.sync }
-            Checkbox { text: "some"; some: true }
+            Checkbox { text: "Off"; on: !root.sync; onToggled: root.sync = !root.sync }
+            Checkbox { text: "On"; on: root.sync; onToggled: root.sync = !root.sync }
+            Checkbox { text: "Some"; some: true }
         }
         RadioGroup {
             across: true
-            model: ["balanced", "performance"]
+            model: ["Balanced", "Performance"]
             current: root.mode
             onChosen: i => root.mode = i
         }
     }
     Sample {
         width: root.cell
-        name: "field"
-        note: "checked when you leave it, then as you fix it. try user@ in the second"
-        Field { width: parent.width; label: "device name"; text: "studio"; help: "shown to other devices" }
+        name: "Field"
+        note: "Checked when you leave it, then as you fix it. Try user@ in the second"
+        Field { width: parent.width; label: "Device name"; text: "Studio"; help: "Shown to other devices" }
         Field {
             width: parent.width
-            label: "email"
+            label: "Email"
             text: "user@"
-            help: "for sign-in only"
-            rule: text => /@./.test(text) ? "" : "add the part after @"
+            help: "For sign-in only"
+            rule: text => /@./.test(text) ? "" : "Add the part after @"
             Component.onCompleted: verify()
         }
     }
     Sample {
         width: root.cell
-        name: "search"
+        name: "Search"
         note: "/ focuses it, esc clears it, letters you typed go bold"
         SearchField { id: finder; width: parent.width }
         Column {
             width: parent.width
             Repeater {
-                model: ["zed", "zen browser", "resolution"].filter(t => t.includes(finder.text.toLowerCase()))
+                model: ["Zed", "Zen Browser", "Resolution"].filter(t => t.toLowerCase().includes(finder.text.toLowerCase()))
                 Entry {
                     required property string modelData
                     width: parent.width
@@ -103,23 +103,23 @@ Page {
     }
     Sample {
         width: root.cell
-        name: "select"
-        note: "five or more. enter or ↓ opens it on the current item"
+        name: "Select"
+        note: "Five or more. Enter or ↓ opens it on the current item"
         Select {
             width: parent.width
-            label: "resolution"
+            label: "Resolution"
             model: ["3840 × 2160", "2560 × 1440", "2560 × 1080", "1920 × 1200", "1920 × 1080", "1680 × 1050", "1600 × 900", "1440 × 900", "1366 × 768", "1280 × 720"]
             current: root.resolution
             onChosen: i => root.resolution = i
         }
-        Select { width: parent.width; model: []; empty: "no outputs found" }
+        Select { width: parent.width; model: []; empty: "No outputs found" }
     }
     Sample {
         width: root.cell
-        name: "menu"
-        note: "arrows, home and end move, enter picks, esc gives the keyboard back"
+        name: "Menu"
+        note: "Arrows, Home and End move, Enter picks, Esc gives the keyboard back"
         Button {
-            text: "actions"
+            text: "Actions"
             open: actions.opened
             onClicked: actions.open()
             Menu {
@@ -138,57 +138,57 @@ Page {
                 width: implicitWidth
                 height: implicitHeight
                 model: [
-                    { text: "open", shortcut: ["↵"] },
-                    { text: "copy path", shortcut: ["c"] },
-                    { text: "rename", shortcut: ["f2"] },
+                    { text: "Open", shortcut: ["↵"] },
+                    { text: "Copy path", shortcut: ["C"] },
+                    { text: "Rename", shortcut: ["F2"] },
                     { separator: true },
-                    { text: "delete for good", danger: true }
+                    { text: "Delete for good", danger: true }
                 ]
             }
         }
     }
     Sample {
         width: root.cell
-        name: "slider"
-        note: "drag, scroll, ← →, shift for ten. past an end it stretches"
+        name: "Slider"
+        note: "Drag, scroll, ← →, Shift for ten. Past an end it stretches"
         Slider { width: parent.width; value: root.volume; onMoved: v => root.volume = v }
         Slider { width: parent.width; value: 100 }
         Slider { width: parent.width; value: 40; enabled: false }
     }
     Sample {
         width: root.cell
-        name: "row and group"
-        note: "one setting, one control. the last row opens a page"
+        name: "Row and group"
+        note: "One setting, one control. The last row opens a page"
         Group {
             width: parent.width
             SettingRow {
-                title: "open on hover"
-                text: "grows one step when the pointer is near"
+                title: "Open on hover"
+                text: "Grows one step when the pointer is near"
                 Toggle { on: root.hover; onToggled: on => root.hover = on }
             }
-            SettingRow { title: "scale"; text: "text grows with it"; changed: true; delta: "1 → 1.25" }
-            SettingRow { title: "keybinds"; opens: true; Icon { name: "next"; size: Spec.iconSmall; color: Livery.textTertiary } }
+            SettingRow { title: "Scale"; text: "Text grows with it"; changed: true; delta: "1 → 1.25" }
+            SettingRow { title: "Keybinds"; opens: true; Icon { name: "next"; size: Spec.iconSmall; color: Livery.textTertiary } }
         }
     }
     Sample {
         width: root.cell
-        name: "chip"
-        note: "labels only. the point carries the state"
+        name: "Chip"
+        note: "Labels only. The point carries the state"
         Row {
             spacing: Livery.spaceControls
-            Chip { text: "off → on" }
-            Chip { tag: true; text: "suggested" }
+            Chip { text: "Off → on" }
+            Chip { tag: true; text: "Suggested" }
         }
         Row {
             spacing: Livery.spaceControls
-            Status { text: "connected" }
-            Status { flag: Livery.signalCritical; text: "recording" }
+            Status { text: "Connected" }
+            Status { flag: Livery.signalCritical; text: "Recording" }
         }
     }
     Sample {
         width: root.cell
-        name: "meter"
-        note: "sectors for progress, a bar for capacity, a level for sound, points up to three"
+        name: "Meter"
+        note: "Sectors for progress, a bar for capacity, a level for sound, points up to three"
         Sectors { width: parent.width; value: 2 / 3 }
         Bar { width: parent.width; value: 0.44 }
         Row {
@@ -199,73 +199,73 @@ Page {
     }
     Sample {
         width: root.cell
-        name: "tabs"
-        note: "change what you see. ← → move, enter shows"
+        name: "Tabs"
+        note: "Change what you see. ← → move, Enter shows"
         Tabs {
-            model: ["now playing", "lyrics", "queue"]
+            model: ["Now playing", "Lyrics", "Queue"]
             current: root.view
             onChosen: i => root.view = i
         }
     }
     Sample {
         width: root.cell
-        name: "tooltip"
-        note: "after 600 ms, no fade. rest the pointer on the icon"
+        name: "Tooltip"
+        note: "After 600 ms, no fade. Rest the pointer on the icon"
         Item {
             width: tip.implicitWidth
             height: tip.implicitHeight
             Surface { anchors.fill: parent; radius: Livery.radiusControlS }
-            TooltipBody { id: tip; text: "screenshot"; key: "print" }
+            TooltipBody { id: tip; text: "Screenshot"; key: "Print" }
         }
-        Button { icon: "screenshot"; tip: "screenshot"; tipKey: "print" }
+        Button { icon: "screenshot"; tip: "Screenshot"; tipKey: "Print" }
     }
     Sample {
         width: root.cell
-        name: "toast"
-        note: "five seconds, longer under the pointer"
+        name: "Toast"
+        note: "Five seconds, longer under the pointer"
         Toast {
             id: toast
             width: parent.width
-            title: "download finished"
-            text: "nixos-26.11.iso · 2.4 gb"
-            action: "open"
+            title: "Download finished"
+            text: "nixos-26.11.iso · 2.4 GB"
+            action: "Open"
             finished: true
             Component.onCompleted: { stays = true; open = true; }
         }
-        Button { text: "show again"; onClicked: { toast.stays = false; toast.show(); } }
+        Button { text: "Show again"; onClicked: { toast.stays = false; toast.show(); } }
     }
     Sample {
         width: root.cell
-        name: "dialog"
-        note: "the keyboard starts on cancel and never leaves until it closes"
+        name: "Dialog"
+        note: "The keyboard starts on cancel and never leaves until it closes"
         Button {
-            text: "disconnect"
+            text: "Disconnect"
             onClicked: ask.open()
             Dialog {
                 id: ask
-                question: "disconnect Headphones?"
-                text: "sound moves to the speakers"
-                answer: "disconnect"
+                question: "Disconnect Headphones?"
+                text: "Sound moves to the speakers"
+                answer: "Disconnect"
                 onAnswered: close()
             }
         }
     }
     Sample {
         width: root.cell
-        name: "empty state"
-        note: "calm when all is well"
+        name: "Empty state"
+        note: "Calm when all is well"
         EmptyState { anchors.horizontalCenter: parent.horizontalCenter }
     }
     Sample {
         width: root.cell
-        name: "keycap"
-        note: "only keys that work right there"
+        name: "Keycap"
+        note: "Only keys that work right there"
         Row {
             spacing: Livery.spacePanel
-            KeyHint { keys: ["mod", "space"] }
-            KeyHint { keys: ["↵"]; text: "open" }
-            KeyHint { keys: ["esc"]; text: "close" }
-            KeyHint { keys: ["↑", "↓"]; text: "move" }
+            KeyHint { keys: ["Mod", "Space"] }
+            KeyHint { keys: ["↵"]; text: "Open" }
+            KeyHint { keys: ["Esc"]; text: "Close" }
+            KeyHint { keys: ["↑", "↓"]; text: "Move" }
         }
     }
 }

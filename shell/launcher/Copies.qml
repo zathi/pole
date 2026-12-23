@@ -12,7 +12,7 @@ Singleton {
     id: root
 
     property bool available: false
-    readonly property string why: available ? "" : "the clipboard history needs wl-clipboard"
+    readonly property string why: available ? "" : "The clipboard history needs wl-clipboard"
     property var all: []
     readonly property int loose: all.filter(c => !c.pinned).length
 

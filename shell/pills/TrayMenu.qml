@@ -23,8 +23,8 @@ Menu {
             disabled: !entry.enabled
         });
         if (inside.length > 0)
-            return [{ text: "back", icon: "previous", back: true }, { separator: true }, ...own];
-        const ours = { text: pinned ? "remove from pill" : "add to pill", pin: true, disabled: !pinned && Pins.full };
+            return [{ text: "Back", icon: "previous", back: true }, { separator: true }, ...own];
+        const ours = { text: pinned ? "Remove from pill" : "Add to pill", pin: true, disabled: !pinned && Pins.full };
         return own.length > 0 ? [...own, { separator: true }, ours] : [ours];
     }
 

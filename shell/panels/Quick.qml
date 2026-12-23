@@ -23,45 +23,45 @@ Panel {
     // what each tile says and does
     readonly property var facts: ({
         "network": {
-            name: Network.hasWifi ? "wi-fi" : "network",
-            text: !Network.available ? "not running" : Network.hasWifi && !Network.wifiOn && !Network.wired ? "off"
-                : Network.connected && Privacy.hides("networks") ? "connected" : Network.name || "not connected",
+            name: Network.hasWifi ? "Wi-Fi" : "Network",
+            text: !Network.available ? "Not running" : Network.hasWifi && !Network.wifiOn && !Network.wired ? "Off"
+                : Network.connected && Privacy.hides("networks") ? "Connected" : Network.name || "Not connected",
             lit: Network.wifiOn, able: Network.available, ok: !Network.hasWifi && Network.connected,
             acts: Network.hasWifi, page: Network.hasWifi ? "wi-fi" : "",
             act: () => Network.setWifi(!Network.wifiOn)
         },
         "bluetooth": {
-            name: "bluetooth",
-            text: !Bluetooth.available ? (Bluetooth.bluez ? "no adapter" : "not running") : Bluetooth.blocked ? "blocked"
-                : !Bluetooth.on ? "off" : Bluetooth.mine.filter(d => d.connected).map(d => d.name).join(", ") || "on",
+            name: "Bluetooth",
+            text: !Bluetooth.available ? (Bluetooth.bluez ? "No adapter" : "Not running") : Bluetooth.blocked ? "Blocked"
+                : !Bluetooth.on ? "Off" : Bluetooth.mine.filter(d => d.connected).map(d => d.name).join(", ") || "On",
             lit: Bluetooth.on, able: Bluetooth.available, acts: !Bluetooth.blocked,
             page: Bluetooth.available ? "bluetooth" : "",
             act: () => Bluetooth.set(!Bluetooth.on)
         },
         "microphone": {
-            name: "microphone",
-            text: !Audio.hasSource ? "none" : Audio.sourceMuted ? "muted" : "on",
+            name: "Microphone",
+            text: !Audio.hasSource ? "None" : Audio.sourceMuted ? "Muted" : "On",
             lit: Audio.hasSource && Audio.sourceMuted, able: Audio.hasSource, acts: true, page: "",
             act: () => Audio.muteSource(!Audio.sourceMuted)
         },
         "record": {
-            name: "record",
-            text: Shared.recording > 0 ? "stop recording" : "screen or area",
+            name: "Record",
+            text: Shared.recording > 0 ? "Stop recording" : "Screen or area",
             lit: Shared.recording > 0, able: (Shared.offered.record ?? false) || Shared.recording > 0, acts: true, page: "",
             act: () => Shared.recording > 0 ? Shared.stopRecording() : Shared.show("record", "")
         },
         "screenshot": {
-            name: "screenshot", text: "area, window or screen",
+            name: "Screenshot", text: "Area, window or screen",
             lit: false, able: Shared.offered.screenshot ?? false, acts: true, page: "",
             act: () => Shared.show("screenshot", "")
         },
         "light theme": {
-            name: "light theme", text: Livery.theme === "light" ? "on" : "off",
+            name: "Light theme", text: Livery.theme === "light" ? "On" : "Off",
             lit: Livery.theme === "light", able: true, acts: true, page: "",
             act: () => Config.set("theme", Livery.theme === "light" ? "dark" : "light")
         },
         "colour picker": {
-            name: "colour picker", text: "copies a colour",
+            name: "Colour picker", text: "Copies a colour",
             lit: false, able: Niri.available, acts: true, page: "",
             act: () => {
                 Shared.hide("quick settings");
@@ -181,7 +181,7 @@ Panel {
 
                             Label {
                                 type: Livery.typeTitlePointer
-                                text: "your space"
+                                text: "Your space"
                             }
                             Label {
                                 type: Livery.typeLabelPointer
@@ -191,14 +191,14 @@ Panel {
                                     const minutes = Math.floor(parseFloat(uptime.text()) / 60) || 0;
                                     const d = Math.floor(minutes / 1440), h = Math.floor(minutes / 60) % 24;
                                     const up = [d ? `${d} d` : "", h ? `${h} h` : "", d ? "" : `${minutes % 60} min`].filter(t => t).join(" ");
-                                    return `up ${up}` + (Power.available ? ` · ${Power.percent}%` : "");
+                                    return `Up ${up}` + (Power.available ? ` · ${Power.percent}%` : "");
                                 }
                             }
                         }
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
                             type: Livery.typeTitlePointer
-                            text: "edit tiles"
+                            text: "Edit tiles"
                             visible: root.editing
                         }
                         Row {
@@ -208,18 +208,18 @@ Panel {
 
                             Button {
                                 kind: "ghost"
-                                text: "edit"
+                                text: "Edit"
                                 onClicked: root.edit(true)
                             }
                             Button {
                                 icon: "settings"
-                                tip: "settings"
+                                tip: "Settings"
                                 enabled: Shared.offered.settings ?? false
                                 onClicked: Shared.show("settings", "")
                             }
                             Button {
                                 icon: "power"
-                                tip: "power"
+                                tip: "Power"
                                 onClicked: Shared.show("power", "")
                             }
                         }
@@ -229,12 +229,12 @@ Panel {
                             visible: root.editing
 
                             Button {
-                                text: "reset"
+                                text: "Reset"
                                 onClicked: Tiles.reset()
                             }
                             Button {
                                 kind: "primary"
-                                text: "done"
+                                text: "Done"
                                 onClicked: root.edit(false)
                             }
                         }
@@ -396,7 +396,7 @@ Panel {
                     }
 
                     SmallLabel {
-                        text: "add"
+                        text: "Add"
                         visible: root.editing && Tiles.spare.length > 0
                     }
                     Grid {
@@ -435,7 +435,7 @@ Panel {
                             x: Spec.tilePadding
                             anchors.verticalCenter: parent.verticalCenter
                             font.weight: Kit.Spec.partWeight
-                            text: "power"
+                            text: "Power"
                         }
                         Label {
                             anchors.right: rings.left
@@ -443,7 +443,7 @@ Panel {
                             anchors.verticalCenter: parent.verticalCenter
                             type: Livery.typeCaptionPointer
                             color: root.look.textSecondary
-                            text: Power.profile
+                            text: Power.title(Power.profile)
                         }
                         Roving {
                             id: rings
@@ -455,7 +455,7 @@ Panel {
                             count: Power.profiles.length
                             wraps: false
                             Accessible.role: Accessible.Grouping
-                            Accessible.name: "power profile"
+                            Accessible.name: "Power profile"
                             onActiveFocusChanged: index = Math.max(0, Power.profiles.indexOf(Power.profile))
                             onMoved: i => Power.setProfile(Power.profiles[i])
 
@@ -478,7 +478,7 @@ Panel {
                                         focusItem: rings
                                         focused: rings.ringed && rings.index === index
                                         Accessible.role: Accessible.RadioButton
-                                        Accessible.name: modelData
+                                        Accessible.name: Power.title(modelData)
                                         Accessible.checked: chosen
                                         onClicked: Power.setProfile(modelData)
 
@@ -494,7 +494,7 @@ Panel {
                                                 "balanced": root.look.signalCaution })[profile.modelData] ?? root.look.textPrimary
                                         }
                                         Tooltip {
-                                            text: profile.modelData
+                                            text: Power.title(profile.modelData)
                                             wanted: profile.hovered
                                         }
                                     }
@@ -505,7 +505,7 @@ Panel {
 
                     Amount {
                         width: parent.width
-                        name: "brightness"
+                        name: "Brightness"
                         value: Backlight.percent
                         step: Backlight.step
                         enabled: !root.editing
@@ -514,7 +514,7 @@ Panel {
                     }
                     Amount {
                         width: parent.width
-                        name: Audio.muted ? "muted" : "volume"
+                        name: Audio.muted ? "Muted" : "Volume"
                         value: Audio.volume
                         step: Audio.step
                         enabled: Audio.available && !root.editing

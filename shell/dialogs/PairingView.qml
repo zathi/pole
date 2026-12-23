@@ -37,9 +37,9 @@ FocusScope {
             width: parent.width
             icon: "bluetooth"
             title: `${root.pairing.name} wants to ${root.kind === "allow" && root.known ? "connect" : "pair"}`
-            text: root.kind === "confirm" ? "check that it shows the same code"
-                : root.kind === "show" ? "type this code on it, then enter"
-                : root.kind === "type" ? "type the code it shows, or the one in its manual" : ""
+            text: root.kind === "confirm" ? "Check that it shows the same code"
+                : root.kind === "show" ? "Type this code on it, then Enter"
+                : root.kind === "type" ? "Type the code it shows, or the one in its manual" : ""
         }
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -64,15 +64,15 @@ FocusScope {
             Button {
                 id: no
                 focus: true
-                text: root.kind === "show" ? "cancel" : "not now"
-                key: "esc"
+                text: root.kind === "show" ? "Cancel" : "Not now"
+                key: "Esc"
                 KeyNavigation.right: yes
                 onClicked: root.pairing.answer(false, "")
             }
             Button {
                 id: yes
                 kind: "primary"
-                text: root.kind === "allow" && root.known ? "connect" : "pair"
+                text: root.kind === "allow" && root.known ? "Connect" : "Pair"
                 key: activeFocus || field.input.activeFocus ? "↵" : ""
                 visible: root.kind !== "show"
                 enabled: root.kind !== "type" || field.text !== ""

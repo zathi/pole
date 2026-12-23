@@ -7,7 +7,7 @@ import qs.island
 Item {
     EmptyState {
         anchors.centerIn: parent
-        text: "no lyrics for this track"
+        text: "No lyrics for this track"
         visible: !Lyrics.available
     }
     ListView {

@@ -53,7 +53,7 @@ FocusScope {
     Tabs {
         x: Spec.fullPadding - Kit.Spec.fieldPadding // the words line up with the page, not the tab
         y: Spec.tabsTop
-        model: ["your space", "now playing", "calendar"]
+        model: ["Your space", "Now playing", "Calendar"]
         current: root.tab
         activeFocusOnTab: false
         onChosen: i => root.go(root.tabs[i])
@@ -67,8 +67,9 @@ FocusScope {
 
         Segmented {
             anchors.verticalCenter: parent.verticalCenter
+            readonly property var names: ({ "music": "Now", "music/lyrics": "Lyrics", "music/week": "Week" })
             readonly property var pages: ["music"].concat(Lyrics.available ? ["music/lyrics"] : [], ["music/week"])
-            model: pages.map(p => p === "music" ? "now" : p.slice(6))
+            model: pages.map(p => names[p])
             current: pages.indexOf(root.wanted)
             onChosen: i => root.go(pages[i])
             visible: root.wanted.startsWith("music/")

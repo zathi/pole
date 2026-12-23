@@ -60,7 +60,7 @@ Modal {
                 anchors.verticalCenter: parent.verticalCenter
                 font.pixelSize: Spec.paletteText
                 color: root.look.textTertiary
-                text: "search or run a command"
+                text: "Search or run a command"
                 visible: input.text === ""
             }
             TextInput {
@@ -79,7 +79,7 @@ Modal {
                 selectionColor: root.look.lineDefault
                 selectedTextColor: root.look.textPrimary
                 cursorDelegate: Caret {}
-                Accessible.name: "search or run a command"
+                Accessible.name: "Search or run a command"
                 Keys.onUpPressed: root.move(-1)
                 Keys.onDownPressed: root.move(1)
                 Keys.onReturnPressed: root.run(root.current)
@@ -96,7 +96,7 @@ Modal {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.loading
                 }
-                Keycap { text: "esc" }
+                Keycap { text: "Esc" }
             }
         }
         Rectangle {
@@ -160,7 +160,7 @@ Modal {
                     x: Spec.menuItemPadding
                     height: Spec.paletteRow
                     color: root.look.textTertiary
-                    text: "searching"
+                    text: "Searching"
                     visible: root.loading && root.results.length === 0
                 }
                 Column {
@@ -173,13 +173,13 @@ Modal {
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
                         color: root.look.textBody
-                        text: `no results for “${root.query}”`
+                        text: `No results for “${root.query}”`
                     }
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
                         type: Livery.typeCaptionPointer
                         color: root.look.textTertiary
-                        text: "try fewer letters"
+                        text: "Try fewer letters"
                     }
                 }
             }
@@ -196,7 +196,7 @@ Modal {
             spacing: Spec.paletteFooterGap
 
             Repeater {
-                model: [{ keys: ["↑", "↓"], text: "move" }, { keys: ["↵"], text: "open" }, { keys: ["esc"], text: "close" }]
+                model: [{ keys: ["↑", "↓"], text: "Move" }, { keys: ["↵"], text: "Open" }, { keys: ["Esc"], text: "Close" }]
 
                 KeyHint {
                     required property var modelData

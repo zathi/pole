@@ -10,7 +10,7 @@ FocusScope {
     id: root
 
     required property QtObject auth
-    property string verb: "unlock"
+    property string verb: "Unlock"
     property var first: null // see LockScreen
     readonly property bool failed: auth.problem !== "" && auth.typed === ""
     readonly property int dots: auth.typed.length > 0 ? auth.typed.length
@@ -63,7 +63,7 @@ FocusScope {
         inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
         readOnly: root.auth.checking || root.auth.open
         Accessible.role: Accessible.EditableText
-        Accessible.name: "password"
+        Accessible.name: "Password"
         Accessible.passwordEdit: true
         Accessible.description: root.auth.problem
         onTextEdited: {
@@ -97,7 +97,7 @@ FocusScope {
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeBodyTouch
             color: Look.lock.textTertiary
-            text: root.auth.question.toLowerCase() || "password"
+            text: root.auth.question || "Password"
             visible: root.dots === 0
         }
         RectangularShadow {
@@ -149,7 +149,7 @@ FocusScope {
         anchors.right: submit.left
         anchors.rightMargin: Livery.spaceIconLabel
         anchors.verticalCenter: parent.verticalCenter
-        text: "caps"
+        text: "Caps"
         visible: Caps.on
     }
     Button {

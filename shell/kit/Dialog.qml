@@ -9,7 +9,7 @@ Modal {
     property string question
     property string text
     property string answer
-    property string wayOut: "cancel"
+    property string wayOut: "Cancel"
     property bool working: false // the answer is running
 
     signal answered
@@ -48,7 +48,7 @@ Modal {
 
             Keycap {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "esc"
+                text: "Esc"
             }
             Button {
                 id: out

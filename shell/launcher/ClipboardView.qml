@@ -67,7 +67,7 @@ FocusScope {
                 anchors.right: count.left
                 anchors.margins: Livery.spaceControls
                 anchors.verticalCenter: parent.verticalCenter
-                placeholder: "search clipboard"
+                placeholder: "Search clipboard"
                 onTextChanged: root.picked = ""
 
                 Keys.onPressed: event => {
@@ -130,7 +130,7 @@ FocusScope {
                     height: Kit.Spec.paletteRow
                     color: Livery.textBody
                     text: !Copies.available ? Copies.why
-                        : Copies.all.length === 0 ? "nothing copied yet" : `no matches for “${input.text.trim()}”`
+                        : Copies.all.length === 0 ? "Nothing copied yet" : `No matches for “${input.text.trim()}”`
                     visible: root.copies.length === 0
                 }
                 Repeater {
@@ -149,7 +149,7 @@ FocusScope {
                         SmallLabel {
                             x: Kit.Spec.menuItemPadding
                             height: Kit.Spec.paletteLabel
-                            text: slot.modelData.pinned ? "pinned" : "recent"
+                            text: slot.modelData.pinned ? "Pinned" : "Recent"
                             visible: root.copies[0].pinned && slot.modelData.pinned !== root.copies[slot.index - 1]?.pinned
                         }
                         CopyRow {
@@ -179,10 +179,10 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Kit.Spec.paletteFooterGap
 
-                KeyHint { keys: ["↵"]; text: Options.pastes ? "paste" : "copy"; visible: root.copy !== null }
-                KeyHint { keys: ["del"]; text: "remove"; visible: root.copy !== null }
-                KeyHint { keys: ["ctrl", "p"]; text: root.copy?.pinned ? "unpin" : "pin"; visible: root.copy !== null }
-                KeyHint { keys: ["esc"]; text: "close" }
+                KeyHint { keys: ["↵"]; text: Options.pastes ? "Paste" : "Copy"; visible: root.copy !== null }
+                KeyHint { keys: ["Del"]; text: "Remove"; visible: root.copy !== null }
+                KeyHint { keys: ["Ctrl", "P"]; text: root.copy?.pinned ? "Unpin" : "Pin"; visible: root.copy !== null }
+                KeyHint { keys: ["Esc"]; text: "Close" }
             }
             HoldButton {
                 id: clear
@@ -190,7 +190,7 @@ FocusScope {
                 anchors.rightMargin: Livery.spaceControls
                 anchors.verticalCenter: parent.verticalCenter
                 implicitHeight: Livery.sizeHeightDense
-                text: Copies.loose === 1 ? "clear 1 item" : `clear ${Copies.loose} items`
+                text: Copies.loose === 1 ? "Clear 1 item" : `Clear ${Copies.loose} items`
                 visible: Copies.loose > 0
                 onConfirmed: Copies.clear()
                 onVisibleChanged: if (!visible) input.forceActiveFocus()

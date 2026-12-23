@@ -93,12 +93,12 @@ Control {
 
         Side {
             icon: root.wide ? "previous" : "next"
-            tip: root.wide ? "one column" : "two columns"
+            tip: root.wide ? "One column" : "Two columns"
             onClicked: root.widened()
         }
         Side {
             icon: "close"
-            tip: "remove"
+            tip: "Remove"
             onClicked: root.removed()
         }
     }

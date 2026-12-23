@@ -82,7 +82,7 @@ Scope {
                 return;
             root.checking = false;
             root.problem = root.flow.supplementaryIsError && root.flow.supplementaryMessage.trim()
-                || "wrong password, try again";
+                || "Wrong password, try again";
             flash.restart();
         }
     }

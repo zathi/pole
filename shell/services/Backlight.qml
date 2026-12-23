@@ -9,7 +9,7 @@ Singleton {
     id: root
 
     readonly property bool available: device !== "" && top > 0
-    readonly property string why: available ? "" : "this screen has no brightness control"
+    readonly property string why: available ? "" : "This screen has no brightness control"
 
     // elsewhere only to test on a computer without one
     readonly property string folder: Quickshell.env("POLE_BACKLIGHT") || "/sys/class/backlight"

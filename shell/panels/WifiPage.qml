@@ -58,7 +58,7 @@ Column {
 
     PageHead {
         id: head
-        title: "wi-fi"
+        title: "Wi-Fi"
         visible: !root.full
         on: Network.wifiOn
         usable: Network.hasWifi
@@ -67,7 +67,7 @@ Column {
     }
     EmptyState {
         anchors.horizontalCenter: parent.horizontalCenter
-        text: Network.hasWifi ? "wi-fi is off" : Network.wifiWhy
+        text: Network.hasWifi ? "Wi-Fi is off" : Network.wifiWhy
         visible: !Network.wifiOn
     }
     Row {
@@ -78,7 +78,7 @@ Column {
         Label {
             type: Livery.typeCaptionPointer
             color: root.parent?.look?.textTertiary ?? Livery.textTertiary
-            text: "looking for networks"
+            text: "Looking for networks"
         }
     }
     Rectangle {
@@ -109,9 +109,9 @@ Column {
                         readonly property bool failed: root.wrong === modelData.name
 
                         name: !Privacy.hides("networks") ? modelData.name
-                            : modelData.connected ? "your network" : modelData.known ? "a network you know" : "a network"
-                        text: failed && root.reason !== "password" ? "could not connect"
-                            : !root.simple(modelData) && !modelData.known ? "needs a company sign-in" : ""
+                            : modelData.connected ? "Your network" : modelData.known ? "A network you know" : "A network"
+                        text: failed && root.reason !== "password" ? "Could not connect"
+                            : !root.simple(modelData) && !modelData.known ? "Needs a company sign-in" : ""
                         connected: modelData.connected
                         busy: modelData.stateChanging
                         locked: Network.locked(modelData) && !modelData.known
@@ -126,7 +126,7 @@ Column {
 
                             Button {
                                 size: Livery.sizeHeightDense
-                                text: place.modelData.connected ? "disconnect" : "connect"
+                                text: place.modelData.connected ? "Disconnect" : "Connect"
                                 onClicked: {
                                     root.opened = "";
                                     if (place.modelData.connected)
@@ -137,7 +137,7 @@ Column {
                             }
                             HoldButton {
                                 height: Livery.sizeHeightDense
-                                text: "forget"
+                                text: "Forget"
                                 visible: root.full && place.modelData.known
                                 onConfirmed: {
                                     root.opened = "";
@@ -161,9 +161,9 @@ Column {
                             Field {
                                 id: password
                                 width: parent.width - join.width - Livery.spaceIconLabel
-                                label: "password"
+                                label: "Password"
                                 echoMode: TextInput.Password
-                                help: place.failed ? "wrong password, try again" : ""
+                                help: place.failed ? "Wrong password, try again" : ""
                                 onAccepted: parent.send()
                                 onVisibleChanged: if (visible) input.forceActiveFocus()
                             }
@@ -173,7 +173,7 @@ Column {
                                 readonly property Item box: password.input.parent
                                 y: box.y + (box.height - height) / 2
                                 kind: "primary"
-                                text: "connect"
+                                text: "Connect"
                                 onClicked: parent.send()
                             }
                         }

@@ -11,7 +11,7 @@ FocusScope {
 
     property alias text: input.text
     property alias input: input
-    property string placeholder: "search"
+    property string placeholder: "Search"
     property bool slash: true // "/" focuses it, outside text fields
     property bool loading: false
     property string demo: "" // gallery only
@@ -103,8 +103,8 @@ FocusScope {
             }
             Keycap {
                 enabled: root.enabled
-                text: input.activeFocus && input.text !== "" ? "esc" : "/"
-                visible: text === "esc" || (root.slash && !input.activeFocus)
+                text: input.activeFocus && input.text !== "" ? "Esc" : "/"
+                visible: text === "Esc" || (root.slash && !input.activeFocus)
             }
         }
     }

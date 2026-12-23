@@ -14,7 +14,7 @@ Item {
     property bool replying: false
     readonly property string answers: Notes.answers(note)
     readonly property bool hidden: Privacy.hides("notifications")
-    readonly property string title: hidden ? "new notification" : Notes.plain(note?.summary ?? "")
+    readonly property string title: hidden ? "New notification" : Notes.plain(note?.summary ?? "")
     readonly property string body: hidden ? "" : Notes.plain(note?.body ?? "")
 
     signal done
@@ -70,7 +70,7 @@ Item {
         type: Livery.typeCaptionPointer
         color: Livery.textTertiary
         visible: !root.replying
-        text: root.answers === "reply" ? "click to reply" : root.answers === "open" ? "click to open"
+        text: root.answers === "reply" ? "Click to reply" : root.answers === "open" ? "Click to open"
             : root.title === "" ? "" : root.body
     }
 
@@ -100,7 +100,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeCaptionPointer
             color: Livery.textTertiary
-            text: root.note?.inlineReplyPlaceholder || "reply"
+            text: root.note?.inlineReplyPlaceholder || "Reply"
             opacity: field.text === "" ? 1 : 0
         }
         Keycap {

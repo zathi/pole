@@ -103,11 +103,11 @@ Scope {
             if (was === "starting") {
                 // you closed the question: 60 for which window, 126 for the password
                 if (root.wanted && code !== 60 && code !== 126)
-                    root.failed("the recording did not start");
+                    root.failed("The recording did not start");
             } else if (code === 0) {
-                Shared.finished(`saved to ${Options.videos === Options.usualVideos ? "videos" : root.path.split("/").slice(-2)[0]}`);
+                Shared.finished(`Saved to ${Options.videos === Options.usualVideos ? "Videos" : root.path.split("/").slice(-2)[0]}`);
             } else {
-                root.failed("the recording stopped by itself");
+                root.failed("The recording stopped by itself");
             }
         }
     }

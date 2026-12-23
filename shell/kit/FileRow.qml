@@ -43,7 +43,7 @@ Item {
         }
         Status {
             flag: root.problem !== "" ? root.look.signalCaution : root.look.signalOk
-            text: root.problem || "added"
+            text: root.problem || "Added"
             visible: root.progress >= 1 || root.problem !== ""
         }
     }

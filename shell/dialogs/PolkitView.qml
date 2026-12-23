@@ -41,7 +41,7 @@ FocusScope {
             checking: root.polkit.checking
             ready: root.polkit.prompt !== ""
             shows: root.polkit.visible
-            placeholder: root.polkit.prompt.replace(/:\s*$/, "").toLowerCase() || "password"
+            placeholder: root.polkit.prompt.replace(/:\s*$/, "") || "Password"
             onSent: text => root.polkit.answer(text)
         }
         Item {
@@ -64,7 +64,7 @@ FocusScope {
                     elide: Text.ElideRight
                     type: Livery.typeCaptionPointer
                     color: root.polkit.problem !== "" ? Livery.textBody : Livery.textTertiary
-                    text: root.polkit.problem || (root.polkit.finger ? "or touch the fingerprint reader" : "")
+                    text: root.polkit.problem || (root.polkit.finger ? "Or touch the fingerprint reader" : "")
                 }
             }
             Row {
@@ -75,13 +75,13 @@ FocusScope {
                 KeyHint {
                     anchors.verticalCenter: parent.verticalCenter
                     keys: ["↵"]
-                    text: "allow"
+                    text: "Allow"
                     visible: field.typing
                 }
                 Button {
                     id: cancel
-                    text: "cancel"
-                    key: "esc"
+                    text: "Cancel"
+                    key: "Esc"
                     onClicked: root.polkit.cancel()
                 }
             }

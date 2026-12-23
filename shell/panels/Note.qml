@@ -18,7 +18,7 @@ Control {
     readonly property var actions: more > 0 ? [] : note?.actions.filter(a => a.identifier !== "default" && a.identifier !== "inline-reply" && a.text) ?? []
     readonly property bool ready: note?.hints["category"] === "transfer.complete"
     readonly property bool hidden: Privacy.hides("notifications")
-    readonly property string title: hidden ? "new notification" : plain(note?.summary ?? "")
+    readonly property string title: hidden ? "New notification" : plain(note?.summary ?? "")
     readonly property string body: hidden ? "" : plain(note?.body ?? "")
 
     signal dismissed
@@ -131,7 +131,7 @@ Control {
                 focused: false
                 opacity: shown ? 1 : 0
                 Accessible.role: Accessible.Button
-                Accessible.name: "dismiss"
+                Accessible.name: "Dismiss"
                 onClicked: root.dismissed()
 
                 Rectangle {

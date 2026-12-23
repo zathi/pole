@@ -23,7 +23,7 @@ Row {
 
     Value {
         // room for three digits, so the others stay still
-        text: `${String(root.fps).padStart(3)} fps`
+        text: `${String(root.fps).padStart(3)} FPS`
         visible: root.fps >= 0
     }
     Value {

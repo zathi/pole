@@ -11,8 +11,8 @@ Singleton {
     readonly property string time: Dates.time(clock.date)
     readonly property real hours: clock.hours + clock.minutes / 60
     readonly property int minute: clock.minutes
-    readonly property string day: locale.toString(clock.date, "dddd d MMMM").toLowerCase()
-    readonly property string shortDay: locale.toString(clock.date, "ddd d MMM").toLowerCase()
+    readonly property string day: locale.toString(clock.date, "dddd d MMMM")
+    readonly property string shortDay: locale.toString(clock.date, "ddd d MMM")
     // Counted before a Pole that was killed while locked: the notifications went with
     // it, the number did not. Lock.qml sets it.
     property int kept: 0

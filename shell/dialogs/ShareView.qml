@@ -35,7 +35,7 @@ FocusScope {
         return root.share.listed ? DesktopEntries.heuristicLookup(window.app_id ?? "") : null;
     }
     function nameOf(window: var): string {
-        return entryOf(window)?.name || window.app_id || "window";
+        return entryOf(window)?.name || window.app_id || "Window";
     }
     function start(): void {
         windowed = !share.screens;
@@ -71,10 +71,10 @@ FocusScope {
             icon: "display"
             picture: root.share.entry?.icon ?? ""
             title: `${root.share.name} wants to share your screen`
-            text: "pick what it can see, it sees nothing else"
+            text: "Pick what it can see, it sees nothing else"
         }
         Tabs {
-            model: ["screens", "windows"]
+            model: ["Screens", "Windows"]
             current: root.windowed ? 1 : 0
             visible: root.share.screens && root.share.windows
             onChosen: i => {
@@ -97,7 +97,7 @@ FocusScope {
                 id: nothing
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Livery.spaceSection
-                text: "no windows open"
+                text: "No windows open"
                 visible: grid.count === 0
             }
             Roving {
@@ -171,7 +171,7 @@ FocusScope {
                             glyph: window ? "window" : "display"
                             title: window ? window.title || root.nameOf(window) : of
                             detail: monitor ? `${Math.round(monitor.width * monitor.devicePixelRatio)} × ${Math.round(monitor.height * monitor.devicePixelRatio)} · ${holds} ${holds === 1 ? "window" : "windows"}`
-                                : place ? `workspace ${place.name || place.idx}` : ""
+                                : place ? `Workspace ${place.name || place.idx}` : ""
                             focusItem: grid
                             focused: false // its own ring is around the picture alone
                             ringedInside: grid.ringed && index === grid.index
@@ -189,15 +189,15 @@ FocusScope {
             Button {
                 id: no
                 focus: true
-                text: "cancel"
-                key: "esc"
+                text: "Cancel"
+                key: "Esc"
                 KeyNavigation.right: yes
                 onClicked: root.share.answer("")
             }
             Button {
                 id: yes
                 kind: "primary"
-                text: root.target === "" ? "share" : `share ${root.target}`
+                text: root.target === "" ? "Share" : `Share ${root.target}`
                 key: activeFocus ? "↵" : ""
                 enabled: root.picked !== null
                 KeyNavigation.left: no

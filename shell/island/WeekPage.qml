@@ -16,7 +16,7 @@ Item {
 
     EmptyState {
         anchors.centerIn: parent
-        text: "nothing played this week"
+        text: "Nothing played this week"
         visible: !Listening.any
     }
     Item {
@@ -26,7 +26,7 @@ Item {
         Column {
             spacing: Livery.spaceChip
 
-            Mono { text: "this week" }
+            Mono { text: "This week" }
             Words {
                 type: Livery.typeDisplaySPointer
                 text: Listening.write(Listening.total)
@@ -34,7 +34,7 @@ Item {
             Words {
                 type: Livery.typeCaptionPointer
                 color: Livery.textTertiary
-                text: root.week.before === 0 ? "nothing last week"
+                text: root.week.before === 0 ? "Nothing last week"
                     : `${root.change < 0 ? "−" : "+"}${Listening.write(Math.abs(root.change))} on last week`
             }
         }
@@ -77,7 +77,7 @@ Item {
         Mono {
             id: heading
             x: parent.width - Spec.half
-            text: "most played"
+            text: "Most played"
             visible: Listening.top.length > 0
         }
         Column {

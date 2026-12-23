@@ -8,5 +8,5 @@ Ring {
     flag: Livery.textPrimary
     implicitWidth: Spec.privacyRing
     Accessible.role: Accessible.StaticText
-    Accessible.name: "hiding what is yours"
+    Accessible.name: "Hiding what is yours"
 }

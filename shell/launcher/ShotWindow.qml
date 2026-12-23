@@ -297,14 +297,14 @@ PanelWindow {
 
                 Segmented {
                     anchors.verticalCenter: parent.verticalCenter
-                    model: ["photo", "video"]
+                    model: ["Photo", "Video"]
                     current: root.shot.video ? 1 : 0
                     onChosen: i => root.shot.video = i === 1
                     onPicked: root.shot.start("save")
                 }
                 Segmented {
                     anchors.verticalCenter: parent.verticalCenter
-                    model: root.shot.modes
+                    model: ["Region", "Window", "Screen"] // shot.modes
                     current: root.shot.modes.indexOf(root.shot.mode)
                     onChosen: i => root.shot.mode = root.shot.modes[i]
                     onPicked: root.shot.start("save")
@@ -312,20 +312,20 @@ PanelWindow {
                 Button {
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "ghost"
-                    text: `delay ${root.shot.delay} s`
+                    text: `Delay ${root.shot.delay} s`
                     onClicked: root.shot.nextDelay()
                 }
                 Button {
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "ghost"
-                    text: root.shot.sound ? "sound on" : "sound off"
+                    text: root.shot.sound ? "Sound on" : "Sound off"
                     visible: root.shot.video
                     onClicked: root.shot.sound = !root.shot.sound
                 }
                 Button {
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "ghost"
-                    text: root.shot.microphone ? "microphone on" : "microphone off"
+                    text: root.shot.microphone ? "Microphone on" : "Microphone off"
                     visible: root.shot.video
                     onClicked: root.shot.microphone = !root.shot.microphone
                 }
@@ -333,22 +333,22 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     type: Livery.typeCaptionPointer
                     color: Livery.textTertiary
-                    text: "asks for your password"
+                    text: "Asks for your password"
                     visible: root.shot.video && root.shot.recorder.asks && root.shot.mode !== "window" && root.shot.problem === ""
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     type: Livery.typeCaptionPointer
                     color: Livery.signalCaution
-                    text: root.shot.video && !root.shot.recorder.found ? "it needs gpu-screen-recorder"
+                    text: root.shot.video && !root.shot.recorder.found ? "It needs gpu-screen-recorder"
                         : root.shot.video || root.shot.mode === "window" ? root.shot.problem : root.shot.blind || root.shot.problem
                     visible: text !== ""
                 }
                 Button {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "copy"
-                    tip: "copy"
-                    tipKey: "ctrl c"
+                    text: "Copy"
+                    tip: "Copy"
+                    tipKey: "Ctrl C"
                     enabled: root.shot.ready
                     visible: !root.shot.video
                     onClicked: root.shot.start("copy")
@@ -356,7 +356,7 @@ PanelWindow {
                 Button {
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "primary"
-                    text: !root.shot.video ? "save" : root.shot.recorder.on ? "stop" : "record"
+                    text: !root.shot.video ? "Save" : root.shot.recorder.on ? "Stop" : "Record"
                     key: "↵"
                     enabled: root.shot.ready
                     onClicked: root.shot.start("save")
@@ -394,7 +394,7 @@ PanelWindow {
             }
             Button {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "cancel"
+                text: "Cancel"
                 onClicked: root.shot.close()
             }
         }

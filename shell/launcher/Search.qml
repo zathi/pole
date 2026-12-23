@@ -47,8 +47,8 @@ Singleton {
     function ago(at: real): string {
         const minutes = Math.floor((Date.now() - at) / 60000);
         const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86400000);
-        return minutes < 1 ? "now" : minutes < 60 ? `${minutes} min ago`
-            : days < 1 ? `${Math.floor(minutes / 60)} h ago` : days === 1 ? "yesterday" : `${days} days ago`;
+        return minutes < 1 ? "Now" : minutes < 60 ? `${minutes} min ago`
+            : days < 1 ? `${Math.floor(minutes / 60)} h ago` : days === 1 ? "Yesterday" : `${days} days ago`;
     }
 
     function place(window: var): string {
@@ -56,16 +56,16 @@ Singleton {
         if (!space)
             return "";
         const away = space.output !== Niri.focusedWorkspace?.output;
-        return `workspace ${space.idx}` + (away ? ` · ${space.output}` : "");
+        return `Workspace ${space.idx}` + (away ? ` · ${space.output}` : "");
     }
     function column(window: var): string {
         const pos = window.layout?.pos_in_scrolling_layout;
-        return pos ? `column ${pos[0]}` : "floating";
+        return pos ? `Column ${pos[0]}` : "Floating";
     }
 
     function appResult(app: var): var {
         return {
-            key: "app:" + app.id, text: app.name, group: "apps", sub: app.genericName || app.comment, app: app.icon || "?",
+            key: "app:" + app.id, text: app.name, group: "Apps", sub: app.genericName || app.comment, app: app.icon || "?",
             source: app,
             run: () => Apps.launch(app),
             other: () => {
@@ -82,28 +82,28 @@ Singleton {
         const title = window.title ?? "";
         return {
             key: "window:" + window.id, text: title === "" || title === name ? name : name === "" ? title : `${name} — ${title}`,
-            group: "windows", sub: [place(window), column(window)].filter(s => s !== "").join(" · "),
+            group: "Windows", sub: place(window) === "" ? column(window) : `${place(window)} · ${column(window).toLowerCase()}`,
             app: app?.icon || "?", window, run: () => Niri.focusWindow(window.id)
         };
     }
     function fileResult(path: string): var {
         return {
-            key: "file:" + path, text: Files.nameOf(path), group: "files", sub: Files.folderOf(path),
+            key: "file:" + path, text: Files.nameOf(path), group: "Files", sub: Files.folderOf(path),
             icon: path.endsWith("/") ? "folder" : "file", run: () => Apps.start(["xdg-open", path])
         };
     }
     function wallpaperResult(path: string): var {
         return {
-            key: "wallpaper:" + path, text: Files.nameOf(path).replace(/\.[^.]+$/, "").replace(/-/g, " "), group: "wallpapers", sub: "",
-            state: path === Shared.wallpaper ? "now" : "", picture: path, run: () => Shared.setWallpaper(path)
+            key: "wallpaper:" + path, text: Files.nameOf(path).replace(/\.[^.]+$/, "").replace(/-/g, " "), group: "Wallpapers", sub: "",
+            state: path === Shared.wallpaper ? "Now" : "", picture: path, run: () => Shared.setWallpaper(path)
         };
     }
     function dialResult(dial: var): var {
-        return { key: "setting:" + dial.key, text: dial.text, words: dial.words, group: "settings", icon: dial.icon, sub: "", dial };
+        return { key: "setting:" + dial.key, text: dial.text, words: dial.words, group: "Settings", icon: dial.icon, sub: "", dial };
     }
     function actionResult(action: var): var {
         return {
-            key: "action:" + action.key, text: action.text, words: action.words, group: "actions", icon: action.icon,
+            key: "action:" + action.key, text: action.text, words: action.words, group: "Actions", icon: action.icon,
             sub: action.where ?? "", hold: action.hold ?? false, run: action.run
         };
     }
@@ -155,7 +155,7 @@ Singleton {
                 return null;
             const open = app ? Apps.windowsOf(app)[0] : undefined;
             return Object.assign(app ? appResult(app) : fileResult(key.slice(5)), {
-                group: "recent", live: open !== undefined, state: open ? place(open) || "running" : ago(Memory.picks[key].at)
+                group: "Recent", live: open !== undefined, state: open ? place(open) || "Running" : ago(Memory.picks[key].at)
             }, open?.title ? { sub: open.title } : {});
         }).filter(r => r).slice(0, Spec.recents);
     }
@@ -194,7 +194,7 @@ Singleton {
         if (found.length > 0 || Files.looking && !Options.out.includes("files"))
             return found;
         return [{
-            key: "web", text: "search the web", group: "", sub: "", icon: "web",
+            key: "web", text: "Search the web", group: "", sub: "", icon: "web",
             run: () => Apps.start(["xdg-open", Options.web + encodeURIComponent(query.trim())])
         }];
     }

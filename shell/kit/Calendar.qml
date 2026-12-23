@@ -73,7 +73,7 @@ Item {
                 spacing: Spec.calendarGap
 
                 Repeater {
-                    model: [{ by: -1, icon: "previous", tip: "earlier" }, { by: 1, icon: "next", tip: "later" }]
+                    model: [{ by: -1, icon: "previous", tip: "Earlier" }, { by: 1, icon: "next", tip: "Later" }]
 
                     Button {
                         required property var modelData

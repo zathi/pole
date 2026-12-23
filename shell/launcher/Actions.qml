@@ -15,26 +15,26 @@ Singleton {
     }
 
     readonly property var all: [
-        { key: "overview", text: "overview", words: "windows workspaces", icon: "window", there: Niri.available,
+        { key: "overview", text: "Overview", words: "windows workspaces", icon: "window", there: Niri.available,
             run: () => Niri.toggleOverview() },
         ...Power.profiles.map(name => ({
-            key: name, text: name, words: "power profile", icon: "powerProfile", there: true,
-            where: name === Power.profile ? "power profile · in use" : "power profile",
+            key: name, text: Power.title(name), words: "power profile", icon: "powerProfile", there: true,
+            where: name === Power.profile ? "Power profile · in use" : "Power profile",
             run: () => Power.setProfile(name)
         })),
-        { key: "next wallpaper", text: "next wallpaper", words: "wallpaper background", icon: "image", there: Search.images.length > 1,
+        { key: "next wallpaper", text: "Next wallpaper", words: "wallpaper background", icon: "image", there: Search.images.length > 1,
             run: () => turnWallpaper(1) },
-        { key: "previous wallpaper", text: "previous wallpaper", words: "wallpaper background", icon: "image", there: Search.images.length > 1,
+        { key: "previous wallpaper", text: "Previous wallpaper", words: "wallpaper background", icon: "image", there: Search.images.length > 1,
             run: () => turnWallpaper(-1) },
-        { key: "screens off", text: "turn the screens off", words: "monitor display", icon: "display", there: Niri.available,
+        { key: "screens off", text: "Turn the screens off", words: "monitor display", icon: "display", there: Niri.available,
             run: () => Niri.act({ PowerOffMonitors: {} }) },
-        { key: "sleep", text: "sleep", words: "suspend", icon: "nightLight", there: true,
+        { key: "sleep", text: "Sleep", words: "suspend", icon: "nightLight", there: true,
             run: () => Quickshell.execDetached(["systemctl", "suspend"]) },
-        { key: "log out", text: "log out", words: "quit exit leave", icon: "user", there: Niri.available, hold: true,
+        { key: "log out", text: "Log out", words: "quit exit leave", icon: "user", there: Niri.available, hold: true,
             run: () => Niri.act({ Quit: { skip_confirmation: true } }) },
-        { key: "restart", text: "restart", words: "reboot", icon: "power", there: true, hold: true,
+        { key: "restart", text: "Restart", words: "reboot", icon: "power", there: true, hold: true,
             run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
-        { key: "shut down", text: "shut down", words: "power off", icon: "power", there: true, hold: true,
+        { key: "shut down", text: "Shut down", words: "power off", icon: "power", there: true, hold: true,
             run: () => Quickshell.execDetached(["systemctl", "poweroff"]) }
     ].filter(a => a.there)
 }

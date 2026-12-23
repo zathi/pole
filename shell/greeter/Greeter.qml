@@ -51,7 +51,7 @@ Scope {
             const session = Sessions.current;
             if (!session) {
                 auth.stop();
-                auth.fell("no session is installed");
+                auth.fell("No session is installed");
                 return;
             }
             Kept.keep(Accounts.current, session.id);
@@ -82,7 +82,7 @@ Scope {
                 auth: root.auth
                 output: window.modelData.name
                 who: Accounts.current
-                verb: "sign in"
+                verb: "Sign in"
                 accounts: Accounts.names.length > 1 ? garage : null
                 session: Sessions.list.length > 1 ? Sessions.current.name : ""
                 first: root.press

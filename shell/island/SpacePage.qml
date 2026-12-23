@@ -44,13 +44,13 @@ Item {
 
         Mono {
             anchors.verticalCenter: parent.verticalCenter
-            text: "next up"
+            text: "Next up"
         }
         Words {
             x: Spec.nextLabel
             anchors.verticalCenter: parent.verticalCenter
             color: Livery.textTertiary
-            text: "nothing next"
+            text: "Nothing next"
             visible: !Agenda.next
         }
         Row {
@@ -72,7 +72,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, root.width / 2)
                 elide: Text.ElideRight
-                text: !Agenda.next ? "" : Privacy.hides("calendar") ? "an event" : Agenda.next.title
+                text: !Agenda.next ? "" : Privacy.hides("calendar") ? "An event" : Agenda.next.title
             }
         }
         Words {
@@ -89,14 +89,14 @@ Item {
         spacing: Livery.spaceIconLabel
 
         Button {
-            text: "screenshot"
-            key: "s"
+            text: "Screenshot"
+            key: "S"
             enabled: Actions.offers("screenshot")
             onClicked: Actions.go("screenshot")
         }
         // each lights up when the phase that builds it lands
-        Button { text: "record"; key: "r"; enabled: Actions.offers("record"); onClicked: Actions.go("record") }
-        Button { text: "clipboard"; key: "v"; enabled: Actions.offers("clipboard"); onClicked: Actions.go("clipboard") }
-        Button { text: "settings"; key: ","; enabled: Actions.offers("settings"); onClicked: Actions.go("settings") }
+        Button { text: "Record"; key: "R"; enabled: Actions.offers("record"); onClicked: Actions.go("record") }
+        Button { text: "Clipboard"; key: "V"; enabled: Actions.offers("clipboard"); onClicked: Actions.go("clipboard") }
+        Button { text: "Settings"; key: ","; enabled: Actions.offers("settings"); onClicked: Actions.go("settings") }
     }
 }

@@ -9,9 +9,9 @@ Singleton {
     property int first: 1 // the day a week starts on: 0 is Sunday, 1 Monday
     property bool numbered: false // a month shows the numbers of its weeks
 
-    readonly property var months: ["january", "february", "march", "april", "may", "june", "july",
-        "august", "september", "october", "november", "december"]
-    readonly property var days: [0, 1, 2, 3, 4, 5, 6].map(i => ["s", "m", "t", "w", "t", "f", "s"][(first + i) % 7])
+    readonly property var months: ["January", "February", "March", "April", "May", "June", "July",
+        "August", "September", "October", "November", "December"]
+    readonly property var days: [0, 1, 2, 3, 4, 5, 6].map(i => ["S", "M", "T", "W", "T", "F", "S"][(first + i) % 7])
 
     // the first day of the week that day is in
     function week(d: var): var {
@@ -46,12 +46,12 @@ Singleton {
         return time ? `${day} · ${two(d.getHours())}:${two(d.getMinutes())}` : day;
     }
 
-    // "18 dec 2026 · 09:30", with or without the dot, or null
+    // "18 Dec 2026 · 09:30", with or without the dot, or null
     function read(text: string, time: bool): var {
         const m = text.trim().match(/^(\d{1,2})\s+([a-z]{3,})\s+(\d{4})(?:\s*·?\s*(\d{1,2}):(\d{2}))?$/i);
         if (!m || (time && m[4] === undefined))
             return null;
-        const month = months.findIndex(name => name.startsWith(m[2].toLowerCase()));
+        const month = months.findIndex(name => name.toLowerCase().startsWith(m[2].toLowerCase()));
         const d = new Date(+m[3], month, +m[1], +(m[4] ?? 0), +(m[5] ?? 0));
         const real = month >= 0 && d.getMonth() === month && d.getDate() === +m[1] && +(m[4] ?? 0) < 24 && +(m[5] ?? 0) < 60;
         return real ? d : null;

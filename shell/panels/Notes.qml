@@ -18,8 +18,8 @@ Panel {
     readonly property var rows: {
         const out = [];
         const notes = [...Notifications.list].sort((a, b) => root.at(b) - root.at(a) || b.id - a.id);
-        for (const day of ["today", "earlier"]) {
-            const here = notes.filter(n => Dates.same(root.at(n), clock.date) === (day === "today"));
+        for (const day of ["Today", "Earlier"]) {
+            const here = notes.filter(n => Dates.same(root.at(n), clock.date) === (day === "Today"));
             if (here.length === 0)
                 continue;
             out.push({ day });
@@ -101,12 +101,12 @@ Panel {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeTitlePointer
-            text: "notifications"
+            text: "Notifications"
         }
         Button {
             anchors.right: parent.right
             size: Livery.sizeHeightDense
-            text: "clear all"
+            text: "Clear all"
             enabled: root.cards.length > 0
             onClicked: Notifications.clear()
         }
@@ -155,7 +155,7 @@ Panel {
                     EmptyState {
                         id: empty
                         anchors.centerIn: parent
-                        text: Notifications.available ? "simply lovely." : Notifications.why
+                        text: Notifications.available ? "Simply lovely." : Notifications.why
                     }
                 }
                 Repeater {

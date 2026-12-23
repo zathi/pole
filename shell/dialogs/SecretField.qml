@@ -132,7 +132,7 @@ FocusScope {
         icon: "next"
         size: Spec.submit
         radius: size / 2
-        Accessible.name: "allow"
+        Accessible.name: "Allow"
         onClicked: {
             input.forceActiveFocus();
             root.send();

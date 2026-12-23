@@ -6,8 +6,8 @@ import qs
 Control {
     id: root
 
-    property string text // at rest: "delete"
-    property string verb: text // "hold to <verb>"
+    property string text // at rest: "Delete"
+    property string verb: text.charAt(0).toLowerCase() + text.slice(1) // "Hold to <verb>"
     property bool armed: false
     property real progress: 0 // of the hold
     property real remaining: 0 // of the armed time
@@ -107,7 +107,7 @@ Control {
     }
     QtObject {
         id: armedText
-        readonly property string text: "hold to " + root.verb
+        readonly property string text: "Hold to " + root.verb
         readonly property real implicitWidth: Math.ceil(metrics.advanceWidth)
     }
 }

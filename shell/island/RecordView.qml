@@ -36,7 +36,7 @@ Item {
             type: Livery.typeCaptionPointer
             color: Livery.textTertiary
             elide: Text.ElideRight
-            text: Beside.who.toLowerCase()
+            text: Beside.who
             visible: root.open && text !== ""
         }
         PrivacyRing {
@@ -49,7 +49,7 @@ Item {
         x: root.width - width - (root.height - height) / 2
         anchors.verticalCenter: parent.verticalCenter
         size: Livery.sizeHeightDense
-        text: Beside.own ? "stop" : "show"
+        text: Beside.own ? "Stop" : "Show"
         visible: root.can && (root.open || !root.beside)
         onClicked: Beside.own ? Beside.stop() : Beside.show()
     }

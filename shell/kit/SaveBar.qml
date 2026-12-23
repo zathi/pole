@@ -37,7 +37,7 @@ Item {
         }
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.saving ? "saving" : root.changes === 1 ? "1 unsaved change" : `${root.changes} unsaved changes`
+            text: root.saving ? "Saving" : root.changes === 1 ? "1 unsaved change" : `${root.changes} unsaved changes`
         }
         Loading {
             anchors.verticalCenter: parent.verticalCenter
@@ -51,13 +51,13 @@ Item {
 
         Button {
             kind: "ghost"
-            text: "discard"
+            text: "Discard"
             visible: !root.saving
             onClicked: root.discarded()
         }
         Button {
             kind: "primary"
-            text: "save"
+            text: "Save"
             key: activeFocus ? "↵" : ""
             enabled: !root.saving
             onClicked: root.saved()

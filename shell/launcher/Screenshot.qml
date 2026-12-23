@@ -36,7 +36,7 @@ Scope {
     property int window: 0
     // of a recording the system asks it
     readonly property var listed: video ? [] : windows
-    readonly property string whyNoWindows: video ? "the system asks which window" : !Niri.available ? Niri.why : windows.length === 0 ? "no windows open" : ""
+    readonly property string whyNoWindows: video ? "The system asks which window" : !Niri.available ? Niri.why : windows.length === 0 ? "No windows open" : ""
     readonly property bool ready: video ? recorder.found : mode === "window" ? whyNoWindows === "" : sees
 
     readonly property string opened: Shared.open
@@ -135,7 +135,7 @@ Scope {
             if (stage === "")
                 return;
             if (!result || !result.saveToFile(path)) {
-                problem = saves ? "it could not be saved" : "it could not be copied";
+                problem = saves ? "It could not be saved" : "It could not be copied";
                 stage = "picking";
                 return;
             }
@@ -164,7 +164,7 @@ Scope {
     }
 
     function saved(path: string): void {
-        Shared.finished(`saved to ${Options.pictures === Options.usualPictures ? "pictures" : path.split("/").slice(-2)[0]}`);
+        Shared.finished(`Saved to ${Options.pictures === Options.usualPictures ? "Pictures" : path.split("/").slice(-2)[0]}`);
     }    readonly property string stills: passing + "/stills"
     readonly property string passing: Quickshell.env("XDG_RUNTIME_DIR") + "/pole"
     function newPath(format: string): string {
@@ -190,7 +190,7 @@ Scope {
             root.sees = code === 0;
             if (root.stage === "") // left meanwhile
                 root.clean();
-            root.blind = code === 0 ? "" : code === 127 ? "it needs grim" : "the screen could not be read";
+            root.blind = code === 0 ? "" : code === 127 ? "It needs grim" : "The screen could not be read";
             if (root.stage === "taking" && root.sees)
                 root.take(shots.instances.find(w => w.here));
             else if (root.stage !== "")

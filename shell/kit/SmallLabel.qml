@@ -1,8 +1,8 @@
 import QtQuick
 import qs
 
-// Mono 10: what a group of rows is. livery draws it in capitals; Pole writes
-// everything in lowercase.
+// Mono 10: what a group of rows is. livery's boards draw it in capitals; Pole
+// writes it in sentence case, like all its text.
 Label {
     id: root
 

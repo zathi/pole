@@ -30,8 +30,8 @@ Item {
 
     EmptyState {
         anchors.centerIn: parent
-        text: "nothing playing"
-        action: Listening.any ? "week" : ""
+        text: "Nothing playing"
+        action: Listening.any ? "Week" : ""
         onActed: root.go("music/week")
         visible: !Players.available
     }
@@ -98,14 +98,14 @@ Item {
 
             Transport {
                 glyph: "shuffle"
-                name: "shuffle"
+                name: "Shuffle"
                 enabled: (root.player?.shuffleSupported && root.player?.canControl) ?? false
                 lit: root.player?.shuffle ?? false
                 onClicked: root.player.shuffle = !root.player.shuffle
             }
             Transport {
                 glyph: "skipPrevious"
-                name: "previous"
+                name: "Previous"
                 enabled: root.player?.canGoPrevious ?? false
                 onClicked: Players.previous()
             }
@@ -118,7 +118,7 @@ Item {
             }
             Transport {
                 glyph: "skipNext"
-                name: "next"
+                name: "Next"
                 enabled: root.player?.canGoNext ?? false
                 onClicked: Players.next()
             }
@@ -129,12 +129,12 @@ Item {
             spacing: Livery.spaceIconLabel
 
             Button {
-                text: "lyrics"
+                text: "Lyrics"
                 visible: Lyrics.available
                 onClicked: root.go("music/lyrics")
             }
             Button {
-                text: "week"
+                text: "Week"
                 onClicked: root.go("music/week")
             }
         }

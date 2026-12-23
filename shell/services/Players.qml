@@ -11,7 +11,7 @@ Singleton {
     id: root
 
     readonly property bool available: current !== null
-    readonly property string why: available ? "" : "no app is playing"
+    readonly property string why: available ? "" : "No app is playing"
 
     // playerctld only repeats another player
     readonly property list<MprisPlayer> players:
@@ -23,7 +23,7 @@ Singleton {
 
     readonly property bool playing: current?.isPlaying ?? false
     readonly property bool hidden: Privacy.hides("music")
-    readonly property string title: hidden && current ? "music" : current?.trackTitle ?? ""
+    readonly property string title: hidden && current ? "Music" : current?.trackTitle ?? ""
     readonly property string artist: hidden ? "" : current?.trackArtist ?? ""
     readonly property string album: hidden ? "" : current?.trackAlbum ?? ""
     readonly property string cover: hidden ? "" : current?.trackArtUrl ?? ""

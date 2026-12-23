@@ -49,7 +49,7 @@ Scope {
                 return services.dump();
             }
 
-            title: "pole debug"
+            title: "Pole debug"
             implicitWidth: 1240
             implicitHeight: 860
             color: Livery.bgGround

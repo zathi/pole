@@ -2,6 +2,12 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## 0.4.1 (not published yet)
+
+- **Text:** everything is written in sentence case, with acronyms and keys as usual (CPU, Wi-Fi, Esc). Names of apps, networks, files and tracks stay as they come.
+- **Settings:** the lock has a switch to follow the theme, and night is in the list of themes.
+- **Fixed:** the banners keep their colours in the light theme.
+
 ## 0.4.0 (not published yet)
 
 - **Theme:** the whole shell follows it. The island, the shelf, the launcher, the panels, the first run and game mode change with the windows of pole.

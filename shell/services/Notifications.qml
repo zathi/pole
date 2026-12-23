@@ -17,9 +17,9 @@ Singleton {
     property bool claimed: false
     readonly property bool available: claimed && owner === Quickshell.processId
     readonly property string why: available ? ""
-        : !Bus.ready ? "looking for the notification server"
-        : owner ? "another program shows the notifications"
-        : "nothing shows the notifications yet"
+        : !Bus.ready ? "Looking for the notification server"
+        : owner ? "Another program shows the notifications"
+        : "Nothing shows the notifications yet"
 
     readonly property list<Notification> here: server.item?.trackedNotifications.values ?? []
     // Those that wait for you. A transient one is only shown, never kept.

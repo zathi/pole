@@ -10,7 +10,7 @@ Singleton {
     id: root
 
     readonly property bool available: Pipewire.ready && (sink?.audio ?? null) !== null
-    readonly property string why: available ? "" : !Pipewire.ready ? "PipeWire is not running" : "no sound device"
+    readonly property string why: available ? "" : !Pipewire.ready ? "PipeWire is not running" : "No sound device"
 
     readonly property PwNode sink: Pipewire.defaultAudioSink
     readonly property PwNode source: Pipewire.defaultAudioSource

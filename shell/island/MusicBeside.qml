@@ -43,14 +43,14 @@ Item {
         Row {
             anchors.verticalCenter: parent.verticalCenter
 
-            Key { glyph: "skipPrevious"; name: "previous"; enabled: Players.current?.canGoPrevious ?? false; onClicked: Players.previous() }
+            Key { glyph: "skipPrevious"; name: "Previous"; enabled: Players.current?.canGoPrevious ?? false; onClicked: Players.previous() }
             Key {
                 glyph: Players.playing ? "pause" : "play"
                 name: glyph
                 enabled: Players.current?.canTogglePlaying ?? false
                 onClicked: Players.toggle()
             }
-            Key { glyph: "skipNext"; name: "next"; enabled: Players.current?.canGoNext ?? false; onClicked: Players.next() }
+            Key { glyph: "skipNext"; name: "Next"; enabled: Players.current?.canGoNext ?? false; onClicked: Players.next() }
         }
     }
     Level {

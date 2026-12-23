@@ -7,7 +7,7 @@ import Quickshell.Services.SystemTray
 // Background apps, through the tray protocol (SNI).
 Singleton {
     readonly property bool available: Bus.sessionOwner("org.kde.StatusNotifierWatcher") !== 0
-    readonly property string why: available ? "" : "background apps cannot be seen"
+    readonly property string why: available ? "" : "Background apps cannot be seen"
 
     readonly property var items: [...SystemTray.items.values].sort((a, b) => a.id.localeCompare(b.id))
 

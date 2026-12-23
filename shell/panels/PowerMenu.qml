@@ -34,7 +34,7 @@ Panel {
             id: lock
             width: grid.cell
             height: Livery.sizeHeightTouch
-            text: "lock"
+            text: "Lock"
             KeyNavigation.right: sleep
             KeyNavigation.down: restart
             onClicked: {
@@ -46,7 +46,7 @@ Panel {
             id: sleep
             width: grid.cell
             height: Livery.sizeHeightTouch
-            text: "sleep"
+            text: "Sleep"
             KeyNavigation.left: lock
             KeyNavigation.down: off
             onClicked: root.run(["systemctl", "suspend"])
@@ -55,7 +55,7 @@ Panel {
             id: restart
             width: grid.cell
             height: Livery.sizeHeightTouch
-            text: "restart"
+            text: "Restart"
             KeyNavigation.right: off
             KeyNavigation.up: lock
             onConfirmed: root.run(["systemctl", "reboot"])
@@ -64,7 +64,7 @@ Panel {
             id: off
             width: grid.cell
             height: Livery.sizeHeightTouch
-            text: "shut down"
+            text: "Shut down"
             KeyNavigation.left: restart
             KeyNavigation.up: sleep
             onConfirmed: root.run(["systemctl", "poweroff"])
