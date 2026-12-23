@@ -32,7 +32,7 @@ Item {
         }
         Label {
             width: parent.width
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: root.look.textTertiary
             wrapMode: Text.WordWrap
             text: root.over.length > 0 ? `${Pages.capital(Config.profile)} has its own: ${root.over.map(n => `${Pages.settings[n].title} ${Pages.say(n, Draft.profileSet(Config.profile)[n])}`).join(", ")}. This is for the rest of the time`

@@ -88,7 +88,7 @@ Modal {
         Label {
             id: hint
             width: parent.width
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: look.textSecondary
             wrapMode: Text.WordWrap
             text: root.bind === "" ? "With Mod, Ctrl or Alt, or a key such as F5 or Print"

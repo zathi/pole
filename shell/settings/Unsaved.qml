@@ -55,7 +55,7 @@ Item {
             Label {
                 width: parent.width
                 elide: Text.ElideRight
-                type: Livery.typeCaptionPointer
+                type: Livery.typeBodyPointer
                 color: Livery.textTertiary
                 text: root.where
             }

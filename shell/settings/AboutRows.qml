@@ -64,6 +64,7 @@ Cards {
 
     component Value: Label {
         type: Livery.typeLabelPointer
+        font.pixelSize: Livery.typeBodyPointer.size * grow
         font.letterSpacing: 0
         color: look.textBody
     }
