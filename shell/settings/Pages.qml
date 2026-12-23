@@ -107,7 +107,11 @@ Singleton {
         lockOnSuspend: { title: "Lock on suspend", text: "Before the computer sleeps", why: () => alone },
         lockFollowsTheme: { title: "Lock screen", text: "Wears the theme too; off, it is dark" },
         lockMedia: { title: "Music on the lock", text: "What plays, with its buttons" },
-        lockCount: { title: "Notification count on the lock", text: "How many wait, never what they say" },
+        lockCount: { title: "Notification count on the lock", text: "How many wait" },
+        lockText: { title: "What the last one says", text: "Beside the count, for anyone to read; privacy can still hide it",
+            why: () => Draft.base.lockCount ? "" : "The count is off" },
+        notesFor: { title: "Keep them for", text: "In the list, which starts empty each time Pole does",
+            names: { 0: "until cleared", 1: "1 day", 7: "7 days", 30: "30 days" } },
 
         privacyMode: { title: "Hide what is yours", text: "Sharing also counts a recording of the screen",
             names: { off: "never", sharing: "while sharing", on: "always" } }
@@ -159,7 +163,7 @@ Singleton {
             finds: ["What the search looks in", "Hide an app", "What you opened", "What you copied"] },
         { name: "notifications", icon: "notifications", hero: "DeskHero.qml", scene: "note",
             text: "What may show on the island, and for how long. Quiet and muted apps",
-            groups: [["", ["closeAfter", "lockCount"], "left"]], rows: "AppRows.qml",
+            groups: [["", ["closeAfter", "notesFor"], "left"], ["On the lock", ["lockCount", "lockText"], "left"]], rows: "AppRows.qml",
             finds: ["Apps"], own: ["quietApps", "mutedApps"] },
         { name: "clock & calendar", icon: "calendar", hero: "ClockHero.qml",
             text: "How the time and the weeks are written, and your calendars",
@@ -191,7 +195,7 @@ Singleton {
             groups: [], rows: "PowerRows.qml", finds: ["Power profile"], own: ["standby", "standbyAfter", "lockAfter", "followPowerSaver", "saverBelow"] },
         { name: "lock & login", tab: "Lock and login", icon: "lock", hero: "LockHero.qml",
             text: "When the screen locks, and what it shows then",
-            groups: [["When", ["lockByItself", "lockAfter", "lockOnSuspend"], "left"], ["On the lock", ["lockFollowsTheme", "lockMedia", "lockCount"], "right"]] },
+            groups: [["When", ["lockByItself", "lockAfter", "lockOnSuspend"], "left"], ["On the lock", ["lockFollowsTheme", "lockMedia", "lockCount", "lockText"], "right"]] },
         { name: "privacy", tab: "Privacy", icon: "permission", hero: "PrivacyHero.qml",
             text: "What others do not get to see",
             groups: [["", ["privacyMode"], "left"]], rows: "PrivacyRows.qml",
@@ -259,8 +263,8 @@ Singleton {
     })[Draft.touched] ?? find(open)?.scene ?? ""
     readonly property string hero: ({
         reduceMotion: "MotionHero.qml", followPowerSaver: "MotionHero.qml",
-        standby: "PowerHero.qml", standbyAfter: "PowerHero.qml",
-        lockMedia: "LockHero.qml", lockCount: "LockHero.qml", privacyMode: "PrivacyHero.qml"
+        standby: "PowerHero.qml", standbyAfter: "PowerHero.qml", dimAfter: "PowerHero.qml", suspendAfter: "PowerHero.qml",
+        lockMedia: "LockHero.qml", lockCount: "LockHero.qml", lockText: "LockHero.qml", privacyMode: "PrivacyHero.qml"
     })[Draft.touched] ?? (Draft.touched !== "" && scene !== "" ? "DeskHero.qml" : (find(open) ?? all[0]).hero)
 
     function find(name: string): var {

@@ -2,8 +2,10 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import qs.config
 import qs.kit
 import qs.services
+import qs.lock
 
 // The time and what waits, as the lock and the standby write them.
 Singleton {
@@ -17,6 +19,16 @@ Singleton {
     // it, the number did not. Lock.qml sets it.
     property int kept: 0
     readonly property int waiting: kept + Notifications.list.length
+
+    // the newest of those that wait, in one line, or "" when that stays private
+    readonly property string last: {
+        if (!Options.says || Privacy.hides("notifications") || Notifications.list.length === 0)
+            return "";
+        const at = n => Notifications.times[n.id]?.getTime() ?? 0;
+        const note = [...Notifications.list].sort((a, b) => at(b) - at(a) || b.id - a.id)[0];
+        const body = note.body.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+        return [note.appName, note.summary, body].filter(t => t !== "").join(" · ");
+    }
 
     SystemClock {
         id: clock

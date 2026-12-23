@@ -16,5 +16,8 @@ Singleton {
     readonly property bool lockOnSuspend: Config.now.lockOnSuspend
     readonly property bool media: Config.now.lockMedia // the music pill on the lock
     readonly property bool followsTheme: Config.now.lockFollowsTheme // dark otherwise
+    readonly property real dimAfter: Config.now.dimAfter // minutes; 0 is never
+    readonly property real suspendAfter: Config.now.suspendAfter // minutes; 0 is never
+    readonly property bool says: Config.now.lockText // what the last of them says
     readonly property bool count: Config.now.lockCount // how many notifications wait
 }

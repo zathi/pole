@@ -204,6 +204,14 @@ FocusScope {
                 color: Look.lock.textBody
                 text: Now.waiting + " waiting"
             }
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: text !== ""
+                width: Math.min(implicitWidth, Spec.noteWidth)
+                elide: Text.ElideRight
+                color: Look.lock.textPrimary
+                text: Now.last
+            }
         }
         StatusPill {
             anchors.right: parent.right

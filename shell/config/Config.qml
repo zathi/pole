@@ -110,12 +110,16 @@ Singleton {
 
         // standby and lock
         standby: { is: true },
+        dimAfter: { is: 0, of: [0, 1, 2, 5] }, // minutes; 0 is never
+        suspendAfter: { is: 0, of: [0, 15, 30, 60] }, // minutes; 0 is never
         standbyAfter: { is: 5, of: [2, 5, 10] }, // minutes
         lockByItself: { is: false }, // off until you turn it on
         lockAfter: { is: 10, of: [0, 5, 10, 15, 30] }, // minutes; 0 is never
         lockOnSuspend: { is: true },
         lockMedia: { is: true },
         lockCount: { is: true },
+        lockText: { is: false }, // what the last one says, beside how many wait
+        notesFor: { is: 0, of: [0, 1, 7, 30] }, // days; 0 is until you clear them
         lockFollowsTheme: { is: false } // the lock is dark until you say so
     })
 
@@ -132,7 +136,7 @@ Singleton {
     // What locks the screen is not a profile's to change, nor what is yours in any of them.
     readonly property list<string> inProfiles: ["theme", "reduceMotion", "followPowerSaver", "island", "shelf", "islandShape", "topStrip",
         "topReturns", "bottomPills", "showIdentity", "closeAfter", "breakReminder", "standby", "standbyAfter",
-        "lockMedia", "lockCount", "lockFollowsTheme", "privacyMode"]
+        "lockMedia", "lockCount", "lockText", "lockFollowsTheme", "privacyMode"]
     readonly property var profiles: isSet(saved.profiles) ? saved.profiles : ({})
     property string profile // the one in force, or "". Written by Settings
     property var byHand: ({}) // chosen on a surface while the profile or the hour says something else; until it changes

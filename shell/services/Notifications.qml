@@ -44,6 +44,27 @@ Singleton {
         return claimed;
     }
 
+    // the ones that waited too long go, whoever is there to see it
+    readonly property real days: Config.now.notesFor // 0 keeps them
+    onDaysChanged: age()
+    function age(): void {
+        if (days === 0)
+            return;
+        const now = Date.now(), since = Object.assign({}, times);
+        for (const notification of [...list]) {
+            since[notification.id] = since[notification.id] ?? new Date(now); // from before a reload
+            if (now - since[notification.id] >= days * 86400000)
+                notification.expire();
+        }
+        times = since;
+    }
+    Timer {
+        interval: 600000
+        running: root.days > 0
+        repeat: true
+        onTriggered: root.age()
+    }
+
     LazyLoader {
         id: server
         active: root.claimed

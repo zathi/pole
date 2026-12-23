@@ -51,6 +51,7 @@ Hero {
             on: root.view.lockCount
             Point { anchors.verticalCenter: parent.verticalCenter; flag: root.pills.signalAsk }
             Label { anchors.verticalCenter: parent.verticalCenter; color: root.pills.textBody; text: `${Lock.Now.waiting || 2} waiting` }
+            Label { anchors.verticalCenter: parent.verticalCenter; color: root.pills.textPrimary; text: "Messages · Dinner at eight?"; visible: root.view.lockText }
         }
     }
 }

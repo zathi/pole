@@ -70,6 +70,7 @@ Singleton {
     readonly property int pillGap: 12
     readonly property int cover: 28
     readonly property int trackWidth: 260
+    readonly property int noteWidth: 420 // what the last notification says: ours
     readonly property int batteryWidth: 36
     readonly property int batteryHeight: 6
     readonly property int menuWidth: 200 // old board 18, L6
