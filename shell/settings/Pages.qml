@@ -166,7 +166,7 @@ Singleton {
         { name: "sound", icon: "volume", hero: "SoundHero.qml",
             text: "Where sound goes, and where it comes from. Volume, speakers and microphone",
             groups: [["Volume keys", ["volumeStep", "volumeLimit"], "right"]], rows: "SoundRows.qml",
-            finds: ["Plays on", "Listens with", "Level", "Try the speakers", "Players"], own: ["ignoredPlayers"] },
+            finds: ["Plays on", "Listens with", "Level", "Try the speakers", "Players", "Volume of each app"], own: ["ignoredPlayers"] },
         { name: "displays", tab: "Screens", icon: "display", hero: "DisplaysHero.qml", tall: true,
             text: "Pick here and copy the lines; Pole does not change niri's config", groups: [], rows: "DisplayRows.qml",
             finds: ["Resolution", "Refresh rate", "Variable refresh", "Scale", "Rotation"] },

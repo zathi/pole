@@ -62,6 +62,7 @@ Cards {
             }
         }
     }
+    AppVolumes { at: "right" }
     Parts {
         at: "right"
         name: "ignoredPlayers"
