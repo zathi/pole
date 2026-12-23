@@ -15,6 +15,7 @@ Item {
     readonly property bool critical: kind === "critical"
     readonly property string title: kind === "charging" ? "Charging" : kind === "break" ? "Break reminder"
         : key === "battery" ? "Low battery" : critical ? "Disk" : key === "reminder" ? "Reminder" : key === "rain" ? "Rain" : "Done"
+    readonly property real needs: lines.implicitHeight
     readonly property string value: moment?.what?.value ?? ""
 
     signal used
@@ -26,31 +27,21 @@ Item {
     NoteIcon {
         id: icon
         anchors.verticalCenter: parent.verticalCenter
-        size: Spec.cardIcon
         glyph: root.kind === "charging" ? "charging" : root.key === "battery" ? "battery" : root.critical ? "folder"
             : root.kind === "break" ? "clock" : root.key === "reminder" ? "calendar" : root.key === "rain" ? "notifications" : "done"
         ink: root.critical ? Livery.signalCritical : Livery.textPrimary
     }
-    Column {
+    Lines {
+        id: lines
         anchors.left: icon.right
         anchors.leftMargin: Livery.spaceControls
         anchors.right: end.left
         anchors.rightMargin: Livery.spaceControls
         anchors.verticalCenter: parent.verticalCenter
-
-        Label {
-            width: parent.width
-            elide: Text.ElideRight
-            type: Livery.typeTitlePointer
-            text: root.title
-        }
-        Label {
-            width: parent.width
-            elide: Text.ElideRight
-            color: Livery.textSecondary
-            text: root.kind === "charging" ? `${root.moment.what.percent}%` : root.moment?.what?.text ?? ""
-            visible: text !== ""
-        }
+        height: implicitHeight
+        title: root.title
+        text: root.kind === "charging" ? `${root.moment.what.percent}%` : root.moment?.what?.text ?? ""
+        card: true
     }
     Row {
         id: end

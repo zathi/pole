@@ -68,8 +68,8 @@ Scope {
             // over what keeps space at the bottom, as the shelf
             exclusionMode: ExclusionMode.Normal
             exclusiveZone: 0
-            implicitWidth: Math.ceil((Spec.cardWidth + Spec.cornerEdge + Spec.cornerSlide) * k)
-            implicitHeight: Math.ceil((Spec.tallHeight + 2 * Spec.cornerEdge) * k)
+            implicitWidth: Math.ceil((Spec.cardWidth + Spec.cornerEdge + Spec.cornerShadow) * k)
+            implicitHeight: Math.ceil((card.height + Spec.cornerEdge + Spec.cornerShadow) * k)
             color: "transparent"
             WlrLayershell.namespace: "pole-corner"
             WlrLayershell.layer: WlrLayer.Overlay
@@ -81,10 +81,11 @@ Scope {
 
                 property real grown: 0
 
-                readonly property bool tall: window.kind === "level"
+                readonly property bool level: window.kind === "level"
+                readonly property real needs: level ? 0 : note.visible ? note.needs : said.needs
 
-                width: tall ? Spec.tallWidth : Spec.cardWidth
-                height: tall ? Spec.tallHeight : Spec.cardHeight
+                width: level ? Spec.levelCardWidth : Spec.cardWidth
+                height: Math.max(Spec.cardHeight, Math.ceil(needs) + 2 * Spec.cardLeft)
                 x: parent.width - (width + Spec.cornerEdge - Spec.cornerSlide * (1 - grown)) * window.k
                 y: parent.height - (height + Spec.cornerEdge) * window.k
                 scale: window.k
@@ -113,7 +114,7 @@ Scope {
                 HoverHandler { onHoveredChanged: root.over = hovered }
                 Elevation {
                     anchors.fill: parent
-                    elevation: Livery.elevationFloating.filter(l => l.blur === 0)
+                    elevation: Spec.elevation(Livery.theme === "light")
                     radius: Livery.radiusCard
                 }
                 Rectangle {
@@ -121,23 +122,25 @@ Scope {
                     radius: Livery.radiusCard
                     color: Livery.bgGroup
                 }
-                Tall {
+                LevelCard {
                     anchors.fill: parent
                     what: visible ? root.kept.what : "volume"
-                    visible: card.tall
+                    visible: card.level
                 }
                 NoteRow {
+                    id: note
+                    card: true
                     anchors.fill: parent
                     anchors.leftMargin: Spec.cardLeft
                     anchors.rightMargin: Spec.cardRight
-                    iconSize: Spec.cardIcon
                     note: visible ? root.kept.what : null
-                    alarm: note?.urgency === NotificationUrgency.Critical
+                    alarm: root.kept?.what?.urgency === NotificationUrgency.Critical
                     visible: window.kind === "notification"
                     onDismissed: Island.Moments.end(root.kept.key)
                     onUsed: Island.Moments.end(root.kept.key)
                 }
                 Said {
+                    id: said
                     anchors.fill: parent
                     anchors.leftMargin: Spec.cardLeft
                     anchors.rightMargin: Spec.cardRight
