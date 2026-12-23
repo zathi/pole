@@ -25,6 +25,10 @@ One field for apps, open windows, files, settings and actions, in the middle of 
 
 It is all you see at first. Everything else is a switch in settings, which the launcher finds.
 
+### The panel
+
+Off until you turn it on. A tap of Mod opens it in the middle of the screen: the time, what is playing, notifications, sound, network and Bluetooth, in one of three layouts. Start typing and it becomes the launcher.
+
 ### The island
 
 Off until you turn it on.
@@ -69,7 +73,7 @@ The clock, the date, what is playing and the password. It locks when you ask; lo
 
 ## What is missing
 
-- **Signs without the island.** With it off, nothing shows the volume as it changes, or that the screen is being recorded or shared.
+- **Signs without the island.** With it off, nothing shows that the screen is being recorded or shared. The volume as it changes shows only with the panel on.
 - **Settings of Niri.** What you pick for displays, windows, keyboard and keybinds is saved, but Niri does not use it yet.
 - **Sounds.** Pole is silent for now.
 - **Desktop widgets** and a page for Spotify.
