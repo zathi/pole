@@ -2,11 +2,40 @@ pragma Singleton
 
 import Quickshell
 
-// Dates as livery writes them: the day, the month in words, 24 hours.
+// Dates as livery writes them: the day, the month in words, 24 hours. The three
+// choices are the person's; shell/settings sets them.
 Singleton {
+    property bool twelve: false // 12 hours, with am and pm
+    property int first: 1 // the day a week starts on: 0 is Sunday, 1 Monday
+    property bool numbered: false // a month shows the numbers of its weeks
+
     readonly property var months: ["january", "february", "march", "april", "may", "june", "july",
         "august", "september", "october", "november", "december"]
-    readonly property var days: ["m", "t", "w", "t", "f", "s", "s"] // weeks start on Monday
+    readonly property var days: [0, 1, 2, 3, 4, 5, 6].map(i => ["s", "m", "t", "w", "t", "f", "s"][(first + i) % 7])
+
+    // the first day of the week that day is in
+    function week(d: var): var {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() - first + 7) % 7);
+    }
+    // the number of the week that day is in, as ISO 8601 counts: by its Thursday
+    function number(d: var): int {
+        const thursday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 4 - (d.getDay() || 7));
+        return Math.floor(Math.round((thursday - new Date(thursday.getFullYear(), 0, 1)) / 864e5) / 7) + 1;
+    }
+
+    // 14:05, or 2:05
+    function digits(d: var, twelve: bool): string {
+        return `${twelve ? d.getHours() % 12 || 12 : two(d.getHours())}:${two(d.getMinutes())}`;
+    }
+    function half(d: var, twelve: bool): string {
+        return !twelve ? "" : d.getHours() < 12 ? " am" : " pm";
+    }
+    function hour(d: var, twelve: bool): string {
+        return digits(d, twelve) + half(d, twelve);
+    }
+    function time(d: var): string {
+        return hour(d, twelve);
+    }
 
     function two(n: int): string {
         return String(n).padStart(2, "0");

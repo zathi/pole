@@ -13,11 +13,8 @@ Item {
     property var today: new Date()
     property var at: picked // the day the keyboard is on
     readonly property bool ringed: activeFocus && Modality.keys
-    // Monday of the week the month starts in
-    readonly property var start: {
-        const first = new Date(at.getFullYear(), at.getMonth(), 1);
-        return new Date(at.getFullYear(), at.getMonth(), 1 - (first.getDay() + 6) % 7);
-    }
+    // the first day of the week the month starts in
+    readonly property var start: Dates.week(new Date(at.getFullYear(), at.getMonth(), 1))
     readonly property int weeks: {
         const last = new Date(at.getFullYear(), at.getMonth() + 1, 0);
         return Math.ceil((Math.round((last - start) / 864e5) + 1) / 7);

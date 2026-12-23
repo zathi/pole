@@ -25,7 +25,6 @@ Singleton {
     readonly property int markWidth: 26
     readonly property int markHeight: 3
     readonly property int rest: 300 // the pointer on the edge before they come back
-    readonly property int linger: 1000 // after the pointer leaves
     readonly property int changed: 2000 // after a workspace change
     readonly property int top: 35 // what the island reserves
     readonly property int reach: 1 // the row of pixels that feels the pointer while they are away
@@ -59,9 +58,11 @@ Singleton {
     readonly property int dockPadding: 12
     readonly property int cell: 36
     readonly property int icon: 24
-    readonly property int iconPointed: 30
-    readonly property int iconBeside: 26
-    readonly property int iconSource: 60 // drawn from twice the largest, so it stays sharp
+    readonly property var icons: ({ small: 20, medium: icon, large: 30 }) // ours: the small and the large
+    readonly property int iconRoom: cell - icon // around one, in its cell
+    readonly property int iconPointed: 6 // this much larger under the pointer
+    readonly property int iconBeside: 2
+    readonly property int iconSource: 72 // drawn from twice the largest, so it stays sharp
     readonly property int dockLine: 20
     readonly property int lineGap: 4
     readonly property int tick: 2
@@ -74,7 +75,6 @@ Singleton {
 
     readonly property int menuWidest: 320 // ours: a window title longer than this is cut
     // live previews: ours, until there is a board
-    readonly property int previewDelay: 1000
     readonly property int previewLinger: 300 // to cross from the dock to the previews
     readonly property int previewHeight: 120
     readonly property int previewWidest: 214

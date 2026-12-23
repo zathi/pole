@@ -10,7 +10,12 @@ Base {
 
     property string output
     property string pointed // the app under the pointer
-    readonly property int at: Apps.keys.indexOf(pointed)
+    // the settings' banner shows what is not saved yet
+    property int icon: Spec.icons[Options.icons]
+    property bool grows: Options.grows
+    property string shows: Options.shows
+    readonly property var keys: Apps.on(output, shows)
+    readonly property int at: grows ? keys.indexOf(pointed) : -1
 
     implicitWidth: row.width + 2 * Spec.dockPadding
     implicitHeight: Spec.dockHeight
@@ -62,7 +67,7 @@ Base {
         }
         Repeater {
             id: apps
-            model: ScriptModel { values: Apps.keys }
+            model: ScriptModel { values: root.keys }
 
             DockApp {
                 required property string modelData
@@ -70,6 +75,7 @@ Base {
 
                 app: Apps.all[modelData] ?? null
                 output: root.output
+                icon: root.icon
                 near: root.at < 0 ? -1 : Math.abs(index - root.at)
                 onPointed: on => {
                     if (on)

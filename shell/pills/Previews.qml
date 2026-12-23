@@ -18,6 +18,8 @@ Singleton {
     property var next: null // { key, output, at }: the app under the pointer
 
     function point(app: string, screen: string, x: real): void {
+        if (!Options.previews)
+            return;
         next = { key: app, output: screen, at: x };
         leave.stop();
         if (open)
@@ -49,7 +51,7 @@ Singleton {
 
     Timer {
         id: wait
-        interval: Spec.previewDelay
+        interval: Options.previewAfter
         onTriggered: root.show()
     }
     // time to cross the gap between the dock and the previews

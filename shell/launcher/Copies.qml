@@ -30,8 +30,26 @@ Singleton {
     function add(copy: var): void {
         const before = all.find(c => c.id === copy.id);
         const next = [Object.assign({ pinned: before?.pinned ?? false, at: Date.now() }, copy), ...all.filter(c => c.id !== copy.id)];
+        keep(fitting(next));
+    }
+    // no more than you want to keep, and none older
+    function fitting(list: var): var {
         let loose = 0;
-        keep(next.filter(c => c.pinned || ++loose <= Spec.copies));
+        return list.filter(c => c.pinned || ++loose <= Options.copies && (Options.copiesFor === 0 || Date.now() - c.at < Options.copiesFor));
+    }
+    function prune(): void {
+        const next = fitting(all);
+        if (next.length < all.length)
+            keep(next);
+    }
+    readonly property int most: Options.copies
+    onMostChanged: prune()
+    Timer {
+        interval: Spec.copiesEvery
+        running: Options.copiesFor > 0 && root.loose > 0
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.prune()
     }
     function remove(copy: var): void {
         keep(all.filter(c => c.id !== copy.id));

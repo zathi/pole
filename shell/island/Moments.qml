@@ -10,9 +10,9 @@ import qs.island
 Singleton {
     id: root
 
-    // most important first ("priority")
-    readonly property var order: ["critical", "recording", "call", "level", "notification", "timer",
-        "charging", "finished", "weather", "break"]
+    // most important first ("priority"). The first two are always so
+    // the others are yours to order, and one that is not here does not show
+    readonly property var order: ["critical", "recording", ...Options.moments]
 
     // { key, kind, what, output, hold, left }; hold 0 stays until something ends it
     property var list: []
@@ -28,10 +28,23 @@ Singleton {
         return Niri.focusedWorkspace?.output ?? Quickshell.screens[0]?.name ?? "";
     }
 
+    // where a moment goes: there, or on a screen where the island rests
+    function place(): string {
+        const there = here();
+        return !Options.off.includes(there) ? there : Quickshell.screens.find(s => !Options.off.includes(s.name))?.name ?? there;
+    }
+    // the page the full island opens on
+    function page(): string {
+        const last = Kept.data.page;
+        return Options.page !== "last" ? Options.page : ["space", "music", "calendar"].includes(last) ? last : "space";
+    }
+
     // Showing a key again keeps its place and gives it its full time back.
     function show(moment: var): void {
+        if (!order.includes(moment.kind))
+            return;
         stop();
-        const next = Object.assign({ output: here(),
+        const next = Object.assign({ output: place(),
             hold: 0, what: null }, moment);
         next.left = next.hold;
         const at = list.findIndex(m => m.key === next.key);
@@ -72,6 +85,11 @@ Singleton {
         clock.restart();
     }
 
+    onOrderChanged: {
+        stop();
+        const rank = m => order.indexOf(m.kind);
+        list = list.filter(m => rank(m) >= 0).sort((a, b) => rank(a) - rank(b));
+    }
     onListChanged: go()
     onPinnedChanged: pinned ? stop() : go()
     onHeldChanged: {

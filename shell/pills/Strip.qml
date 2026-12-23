@@ -21,7 +21,7 @@ PanelWindow {
     readonly property bool hides: Options.bottom === "auto"
 
     // after the start, and never while this screen is being shared
-    readonly property bool allowed: Shared.started && Options.bottom !== "off" && !Sharing.shows(output)
+    readonly property bool allowed: Shared.started && Options.bottom !== "off" && !Options.off.includes(output) && !Sharing.shows(output)
     readonly property bool wanted: !hides || !covered || called || moved || Niri.overview
         || (["background apps", "quick settings", "notifications", "calendar"].includes(Shared.open) && Shared.output === output)
         || (Shared.open === "launcher" && Shared.output === output)
@@ -79,7 +79,7 @@ PanelWindow {
     implicitHeight: Math.ceil(2 * Spec.reserved * k) // the pills, and an app's name above them
     // up to the top of the dock, and the space to a window. niri adds its own gap to
     // what is reserved, so that is taken off
-    exclusiveZone: Options.bottom !== "reserve" ? 0
+    exclusiveZone: Options.bottom !== "reserve" || Options.off.includes(output) ? 0
         : Math.max(0, Math.ceil(tallest * k + Spec.windowGap - gap))
 
     WlrLayershell.namespace: "pole-pills"
@@ -138,7 +138,7 @@ PanelWindow {
         }
         Timer {
             id: leave
-            interval: Spec.linger
+            interval: Options.linger
             onTriggered: root.called = false
         }
 
@@ -160,7 +160,7 @@ PanelWindow {
                 height: Spec.markHeight
                 radius: height / 2
                 color: Dark.textTertiary
-                opacity: root.hides && root.allowed && !modelData.up ? 1 : 0
+                opacity: root.hides && root.allowed && !root.up && modelData.used ? 1 : 0
 
                 Behavior on opacity { NumberAnimation { duration: Motion.fade } }
             }
@@ -172,7 +172,8 @@ PanelWindow {
             screenWidth: root.modelData.width
             screenHeight: root.modelData.height
             hanging: root.hanging
-            up: root.up && Niri.available
+            used: Options.minimap && Niri.available
+            up: root.up && used
         }
         Dock {
             id: dock
@@ -184,7 +185,7 @@ PanelWindow {
             id: paddock
             output: root.output
             hanging: root.hanging
-            up: root.up
+            up: root.up && used
             readonly property size taken: up ? Qt.size(touch.width * root.k, touch.height * root.k) : Qt.size(0, 0)
             onTakenChanged: Corner.tell(root.output, taken)
             Component.onDestruction: Corner.tell(root.output, Qt.size(0, 0))

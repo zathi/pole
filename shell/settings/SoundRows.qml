@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Services.Mpris
 import qs
 import qs.kit
 import qs.services
@@ -80,6 +81,19 @@ Column {
         current: Audio.sink
         onChosen: node => Audio.useSink(node)
     }
+    Column {
+        width: parent.width
+        spacing: Spec.labelGap
+
+        SmallLabel { text: "volume" }
+        Group {
+            width: parent.width
+
+            Setting { name: "volumeStep" }
+            Setting { name: "volumeLimit" }
+            SpeakerTest {}
+        }
+    }
     Side {
         label: "input"
         none: "no microphone"
@@ -104,5 +118,13 @@ Column {
             }
         }
         onChosen: node => Audio.useSource(node)
+    }
+    Parts {
+        width: parent.width
+        name: "ignoredPlayers"
+        label: "players"
+        none: "an app shows up here once it plays"
+        parts: [...new Set([...Mpris.players.values.filter(p => !p.dbusName.endsWith(".playerctld")).map(p => p.identity), ...Draft.base.ignoredPlayers])]
+            .filter(p => p !== "").sort().map(p => [p, p, "off, pole does not show what it plays"])
     }
 }

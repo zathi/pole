@@ -17,8 +17,12 @@ Base {
     readonly property var weekdays: ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
     readonly property bool sharing: Sharing.on
     property bool offline: false
-    readonly property bool speaks: sharing || offline || Power.available
+    readonly property bool speaks: sharing || offline && has("network") || Power.available
     readonly property bool named: Options.identity && !speaks
+    function has(part: string): bool {
+        return !Options.cornerOff.includes(part);
+    }
+    used: has("bell") || status.there || has("clock") || has("date") || named || sharing || has("apps") && Tray.items.length > 0
 
     side: Qt.AlignRight
     implicitWidth: row.width + 2 * Spec.paddockPadding
@@ -77,7 +81,7 @@ Base {
             visible: root.named
         }
         Repeater {
-            model: ScriptModel { values: Pins.pinned }
+            model: ScriptModel { values: root.has("apps") ? Pins.pinned : [] }
 
             TrayApp {
                 required property var modelData
@@ -91,7 +95,7 @@ Base {
             id: apps
             opens: "background apps"
             quiet: Dark.textTertiary
-            visible: Tray.items.length > 0
+            visible: Tray.items.length > 0 && root.has("apps")
             Accessible.name: `background apps, ${Tray.items.length}`
 
             Mono {
@@ -105,13 +109,14 @@ Base {
             width: Spec.hairline
             height: Spec.paddockLine
             color: Dark.lineHairline
-            visible: apps.visible
+            visible: apps.visible && (root.has("bell") || status.there || clock.visible)
         }
 
         Spot {
             id: bell
             readonly property var waiting: Notifications.list
             opens: "notifications"
+            visible: root.has("bell")
             Accessible.name: waiting.length > 0 ? `notifications, ${waiting.length}` : "notifications"
 
             Icon {
@@ -133,6 +138,10 @@ Base {
         Spot {
             id: status
             opens: "quick settings"
+            readonly property bool net: root.has("network")
+            readonly property bool sound: root.has("volume") && Audio.available
+            readonly property bool there: net || sound || Power.available
+            visible: there
             Accessible.name: "quick settings"
             onScrolled: up => Audio.step(up, false)
 
@@ -141,34 +150,34 @@ Base {
                 size: Spec.paddockIcon
                 name: Network.hasWifi && !Network.wired ? "wifi" : "web"
                 color: Network.connected ? status.ink : Dark.textDisabled
-                visible: !root.offline
+                visible: status.net && !root.offline
             }
             Point {
                 anchors.verticalCenter: parent.verticalCenter
                 flag: Dark.signalCaution
-                visible: root.offline
+                visible: status.net && root.offline
             }
             Mono {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Dark.textBody
                 text: "offline"
-                visible: root.offline
+                visible: status.net && root.offline
             }
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
                 size: Spec.paddockIcon
                 name: "volume"
                 color: Audio.muted ? Dark.textTertiary : status.ink
-                visible: Audio.available
+                visible: status.sound
             }
             Blocks {
                 value: Audio.volume / 100
-                visible: Audio.available && !Audio.muted
+                visible: status.sound && !Audio.muted
             }
             Mono {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "muted"
-                visible: Audio.available && Audio.muted
+                visible: status.sound && Audio.muted
             }
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
@@ -192,6 +201,7 @@ Base {
             id: clock
             opens: "calendar"
             corner: true
+            visible: root.has("clock") || root.has("date")
             Accessible.name: `${time.text}, ${date.text}`
 
             Column {
@@ -201,13 +211,15 @@ Base {
                     id: time
                     font.weight: Kit.Spec.partWeight
                     color: Dark.textPrimary
-                    text: `${Dates.two(now.date.getHours())}:${Dates.two(now.date.getMinutes())}`
+                    text: Dates.time(now.date)
+                    visible: root.has("clock")
                 }
                 Label {
                     id: date
                     type: Livery.typeCaptionPointer
                     color: clock.ink
                     text: `${root.weekdays[now.date.getDay()]} ${now.date.getDate()} ${Dates.months[now.date.getMonth()].slice(0, 3)}`
+                    visible: root.has("date")
                 }
             }
         }

@@ -323,6 +323,13 @@ PanelWindow {
                     visible: root.shot.video
                     onClicked: root.shot.sound = !root.shot.sound
                 }
+                Button {
+                    anchors.verticalCenter: parent.verticalCenter
+                    kind: "ghost"
+                    text: root.shot.microphone ? "microphone on" : "microphone off"
+                    visible: root.shot.video
+                    onClicked: root.shot.microphone = !root.shot.microphone
+                }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     type: Livery.typeCaptionPointer

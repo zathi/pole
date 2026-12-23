@@ -27,6 +27,11 @@ Singleton {
         store.setText(JSON.stringify(next));
     }
 
+    function clear(): void {
+        picks = {};
+        store.setText("{}");
+    }
+
     FileView {
         id: store
         path: root.folder + "/launcher.json"

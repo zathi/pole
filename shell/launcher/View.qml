@@ -165,7 +165,7 @@ FocusScope {
     Binding {
         target: Files
         property: "query"
-        value: root.sign === "" || root.sign === "/" ? root.words : ""
+        value: root.sign === "/" || root.sign === "" && !Options.out.includes("files") ? root.words : ""
     }
     Timer {
         running: true
@@ -482,7 +482,7 @@ FocusScope {
                 visible: root.query.trim() === ""
 
                 Repeater {
-                    model: [{ key: "=", text: "calculate" }, { key: ">", text: "actions" }, { key: "/", text: "files" }, { key: "@", text: "windows" }]
+                    model: [{ key: "=", text: "calculate" }, { key: ">", text: "actions" }, { key: "/", text: "files" }, { key: "@", text: "windows" }].filter(p => Search.prefixes.includes(p.key))
 
                     KeyHint {
                         required property var modelData

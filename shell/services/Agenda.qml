@@ -46,7 +46,8 @@ Singleton {
         return between(day(n), day(n + 1));
     }
     function time(d: date): string {
-        return [d.getHours(), d.getMinutes()].map(n => String(n).padStart(2, "0")).join(":");
+        const h = d.getHours(), m = String(d.getMinutes()).padStart(2, "0");
+        return Config.now.clock === "12" ? `${h % 12 || 12}:${m} ${h < 12 ? "am" : "pm"}` : `${String(h).padStart(2, "0")}:${m}`;
     }
     function until(d: date): string {
         const minutes = Math.max(1, Math.ceil((d - now) / 60000));

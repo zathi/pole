@@ -29,7 +29,11 @@ Singleton {
         }
         return found;
     }
-    readonly property var keys: Object.keys(all)
+    // on one screen: all of them, the pinned and what is open there, or only the pinned
+    function on(output: string, which: string): var {
+        const here = id => Niri.workspaces.find(w => w.id === Niri.windows[id]?.workspace_id)?.output === output;
+        return Object.keys(all).filter(key => which === "all" || isPinned(key) || which === "screen" && all[key].windows.some(here));
+    }
 
     readonly property var installed: [...DesktopEntries.applications.values].sort((a, b) => a.id.localeCompare(b.id))
     readonly property var pinned: {

@@ -208,6 +208,58 @@ Singleton {
         return [all];
     }
 
+    // --- windows
+
+    property var windows: ({}) // the choices: gaps, corner, ring, width, follows
+    readonly property var layoutNode: nodes.filter(n => n.name === "layout").pop() ?? null
+    readonly property var ringNode: Kdl.child(layoutNode, "focus-ring")
+    // the last rule for every window that says something of its corners
+    readonly property var cornerNode: nodes.filter(n => n.name === "window-rule" && Kdl.child(n, "geometry-corner-radius")
+        && !n.children.some(c => c.name === "match" || c.name === "exclude")).pop() ?? null
+    readonly property color ringColor: {
+        const said = Kdl.read(ringNode, ["active-color"]);
+        return typeof said === "string" && /^#[0-9a-fA-F]{6}$/.test(said) ? said : Spec.niriRingColor;
+    }
+    readonly property var windowWas: ({
+        gaps: Number(Kdl.read(layoutNode, ["gaps"]) ?? Spec.niriGaps),
+        corner: Math.round(Number(Kdl.read(cornerNode, ["geometry-corner-radius"]) ?? 0)),
+        ring: !Kdl.child(ringNode, "off"),
+        width: Number(Kdl.read(ringNode, ["width"]) ?? Spec.niriRing),
+        follows: written("focus-follows-mouse") !== undefined
+    })
+    function windowValue(name: string): var {
+        return windows[name] ?? windowWas[name];
+    }
+    function dropWindow(name: string): void {
+        const next = Object.assign({}, windows);
+        delete next[name];
+        windows = next;
+    }
+    function setWindow(name: string, value: var): void {
+        if (value === windowWas[name])
+            return dropWindow(name);
+        windows = Object.assign({}, windows, { [name]: value });
+    }
+    readonly property var windowLines: {
+        const all = [];
+        let layout = Kdl.node("layout");
+        if ("gaps" in windows)
+            layout = Kdl.put(layout, "gaps", Kdl.node("gaps", [windows.gaps]));
+        if ("ring" in windows || "width" in windows) {
+            let ring = Kdl.put(ringNode ?? Kdl.node("focus-ring"), "width", Kdl.node("width", [windowValue("width")]));
+            ring = Kdl.put(ring, "on", null);
+            layout = Kdl.put(layout, "focus-ring", Kdl.put(ring, "off", windowValue("ring") ? null : Kdl.node("off")));
+        }
+        if (layout.children.length > 0)
+            all.push(layout);
+        // off is without the line; the row says so
+        if (windows.follows)
+            all.push(Kdl.node("input", [], [Kdl.node("focus-follows-mouse")]));
+        return all;
+    }
+    readonly property var cornerLines: !("corner" in windows) ? [] : [Kdl.node("window-rule", [], [
+        Kdl.node("geometry-corner-radius", [windows.corner]), Kdl.node("clip-to-geometry", [true])])]
+
     // --- binds
 
     readonly property var bound: nodes.filter(n => n.name === "binds").reduce((all, n) => all.concat(n.children), [])

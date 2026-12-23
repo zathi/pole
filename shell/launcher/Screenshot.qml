@@ -1,5 +1,4 @@
 import QtQuick
-import QtCore
 import Quickshell
 import Quickshell.Io
 import qs
@@ -21,6 +20,7 @@ Scope {
     property string mode: "region"
     property bool video: false
     property bool sound: false // what the computer plays, in the recording
+    property bool microphone: false
     readonly property Recorder recorder: recorder
     property string output
     property rect region // on that screen; the next picture starts from the last one
@@ -64,6 +64,8 @@ Scope {
         output = screen.name;
         mode = "region";
         delay = 0;
+        sound = Options.sound;
+        microphone = Options.microphone;
         problem = "";
         // the one in use first, then by last used
         const used = w => w.is_focused ? Infinity : (w.focus_timestamp?.secs ?? 0) + (w.focus_timestamp?.nanos ?? 0) / 1e9;
@@ -128,7 +130,7 @@ Scope {
         }
     }
     function take(from: var): void {
-        const saves = then === "save", path = saves ? newPath() : passing + "/copy.png";
+        const saves = then === "save", copy = passing + "/copy.png", path = saves ? newPath(Options.format) : copy;
         from.crop(result => {
             if (stage === "")
                 return;
@@ -139,33 +141,34 @@ Scope {
             }
             close();
             if (saves)
-                Shared.finished("saved to pictures");
-            else
-                Paster.copyImage(path);
+                saved(path);
+            // a png on the clipboard, which every app takes
+            if (!saves || Options.copiesToo && (path.endsWith(".png") || result.saveToFile(copy)))
+                Paster.copyImage(path.endsWith(".png") ? path : copy);
         });
     }
     function record(): void {
         const screen = Quickshell.screens.find(s => s.name === output);
         const r = mode === "screen" ? Qt.rect(0, 0, screen.width, screen.height) : region;
         close();
-        recorder.start(mode === "window" ? "window" : Qt.rect(screen.x + r.x, screen.y + r.y, r.width, r.height), sound);
+        recorder.start(mode === "window" ? "window" : Qt.rect(screen.x + r.x, screen.y + r.y, r.width, r.height), sound, microphone);
     }
     function takeWindow(): void {
-        const id = windows[window].window.id, saves = then === "save", path = saves ? newPath() : null;
+        const id = windows[window].window.id, saves = then === "save", path = saves ? newPath("png") : null;
         close();
-        Niri.act({ ScreenshotWindow: { id, write_to_disk: saves, show_pointer: false, path } });
+        Niri.act({ ScreenshotWindow: { id, write_to_disk: saves, show_pointer: Options.pointer, path } });
         if (saves) {
             written.path = path;
             written.running = true;
         }
     }
 
-    // where niri puts its own
-    readonly property string pictures: StandardPaths.writableLocation(StandardPaths.PicturesLocation).toString().replace("file://", "") + "/Screenshots"
-    readonly property string stills: passing + "/stills"
+    function saved(path: string): void {
+        Shared.finished(`saved to ${Options.pictures === Options.usualPictures ? "pictures" : path.split("/").slice(-2)[0]}`);
+    }    readonly property string stills: passing + "/stills"
     readonly property string passing: Quickshell.env("XDG_RUNTIME_DIR") + "/pole"
-    function newPath(): string {
-        return `${pictures}/screenshot_${Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss")}.png`;
+    function newPath(format: string): string {
+        return `${Options.pictures}/screenshot_${Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss")}.${format}`;
     }
 
     Recorder {
@@ -179,9 +182,9 @@ Scope {
     Process {
         id: grim
         command: ["sh", "-c", `mkdir -p "$1"; umask 077; mkdir -p "$2" || exit; command -v grim > /dev/null || exit 127
-            n=$3; dir=$2; shift 3; for o; do grim -t ppm -o "$o" "$dir/$n-$o.ppm" & all="$all $!"; done
+            n=$3; dir=$2; c=$4; shift 4; for o; do grim $c -t ppm -o "$o" "$dir/$n-$o.ppm" & all="$all $!"; done
             for p in $all; do wait "$p" || exit 1; done`,
-            "sh", root.pictures, root.stills, root.times + 1, ...Quickshell.screens.map(s => s.name)]
+            "sh", Options.pictures, root.stills, root.times + 1, Options.pointer ? "-c" : "", ...Quickshell.screens.map(s => s.name)]
         onExited: code => {
             root.times++;
             root.sees = code === 0;
@@ -194,14 +197,16 @@ Scope {
                 root.stage = "picking";
         }
     }
-    // niri answers before the file is there
+    // niri answers before the file is there, and it only writes png. A jpg takes the place of it
     Process {
         id: written
         property string path
-        command: ["sh", "-c", 'for i in $(seq 50); do [ -s "$1" ] && exit 0; sleep .1; done; exit 1', "sh", path]
+        readonly property string last: path.replace(/png$/, Options.format)
+        command: ["sh", "-c", `for i in $(seq 50); do [ -s "$1" ] && break; sleep .1; done; [ -s "$1" ] || exit 1
+            [ "$1" = "$2" ] || { sleep .2; ffmpeg -v error -nostdin -y -i "$1" -q:v 2 "$2" && rm -- "$1"; }`, "sh", path, last]
         onExited: code => {
             if (code === 0)
-                Shared.finished("saved to pictures");
+                root.saved(last);
             else
                 console.warn("screenshot: niri did not write", path);
         }

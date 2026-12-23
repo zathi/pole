@@ -33,7 +33,8 @@ FocusScope {
             Paster.copyImage(Copies.pathOf(copy));
         else
             Paster.copy(copy.text);
-        Paster.paste();
+        if (Options.pastes)
+            Paster.paste();
     }
     // the one below takes the selection
     function remove(): void {
@@ -178,7 +179,7 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Kit.Spec.paletteFooterGap
 
-                KeyHint { keys: ["↵"]; text: "paste"; visible: root.copy !== null }
+                KeyHint { keys: ["↵"]; text: Options.pastes ? "paste" : "copy"; visible: root.copy !== null }
                 KeyHint { keys: ["del"]; text: "remove"; visible: root.copy !== null }
                 KeyHint { keys: ["ctrl", "p"]; text: root.copy?.pinned ? "unpin" : "pin"; visible: root.copy !== null }
                 KeyHint { keys: ["esc"]; text: "close" }

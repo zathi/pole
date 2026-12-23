@@ -12,7 +12,7 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property var prefixes: ["=", ">", "/", "@"]
+    readonly property var prefixes: Options.out.includes("calculator") ? [">", "/", "@"] : ["=", ">", "/", "@"]
     readonly property var images: Shared.wallpapers
 
     function prefix(query: string): string {
@@ -40,7 +40,7 @@ Singleton {
     function rank(items: var, looking: string, score: var): var {
         return items.map((item, at) => ({ item, at, score: looking === "" ? 1 : score(item) }))
             .filter(r => r.score > 0)
-            .sort((a, b) => b.score - a.score || Memory.count(b.item.key) - Memory.count(a.item.key) || a.at - b.at)
+            .sort((a, b) => b.score - a.score || (Options.byName ? a.item.text.localeCompare(b.item.text) : Memory.count(b.item.key) - Memory.count(a.item.key)) || a.at - b.at)
             .map(r => r.item);
     }
 
@@ -112,7 +112,7 @@ Singleton {
         return rank(Object.values(Niri.windows).map(windowResult), looking, r => fit(r.text, looking));
     }
     function apps(looking: string): var {
-        return rank(Apps.all.map(appResult), looking, r => fit(r.text, looking) * 2
+        return rank(Apps.all.filter(a => !Options.hidden.includes(a.id)).map(appResult), looking, r => fit(r.text, looking) * 2
             || (fit(r.source.genericName, looking) > 1 || r.source.keywords.some(k => fit(k, looking) > 1) ? 1 : 0));
     }
     function files(looking: string): var {
@@ -149,6 +149,8 @@ Singleton {
         const pins = Apps.pinned.map(a => "app:" + a.id);
         return Memory.recent.filter(key => !pins.includes(key)).map(key => {
             const app = key.startsWith("app:") ? Apps.find(key.slice(4)) : null;
+            if (app && Options.hidden.includes(app.id))
+                return null;
             if (!app && !key.startsWith("file:"))
                 return null;
             const open = app ? Apps.windowsOf(app)[0] : undefined;
@@ -186,8 +188,10 @@ Singleton {
         // the wallpaper itself comes before its file, and what turns it before the list
         const pictures = wallpapers(looking), asked = isWallpaper(looking);
         const few = group => group(looking).slice(0, Spec.perGroup);
-        const found = [].concat(few(settings), few(windows), few(apps), asked ? few(actions) : [], pictures, few(files), asked ? [] : few(actions));
-        if (found.length > 0 || Files.looking)
+        // a prefix still finds what is left out here
+        const some = (name, group) => Options.out.includes(name) ? [] : few(group);
+        const found = [].concat(some("settings", settings), some("windows", windows), few(apps), asked ? few(actions) : [], pictures, some("files", files), asked ? [] : few(actions));
+        if (found.length > 0 || Files.looking && !Options.out.includes("files"))
             return found;
         return [{
             key: "web", text: "search the web", group: "", sub: "", icon: "web",

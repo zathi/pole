@@ -23,6 +23,9 @@ Hero {
     readonly property bool there: view.bottomPills !== "off" && (view.bottomPills === "reserve" || !windowed || peek)
 
     property bool open: false // the island, with a notification
+    property int stays: 0 // ms
+    readonly property string output: QsWindow.window?.screen?.name ?? ""
+    readonly property bool gone: view.islandOff.includes(output) // no island on this screen
     property var said: ({ from: "", text: "" })
     // where a notification of the app changed last goes: 0 the island, 1 the list, 2 nowhere
     readonly property int goes: !["quietApps", "mutedApps"].includes(Draft.touched) ? 0
@@ -34,6 +37,7 @@ Hero {
     // what a change does, played once
     function play(name: string): void {
         later.stop();
+        hide.stop();
         peek = true;
         windowed = kind === "pills";
         if (name === "islandShape" && view.islandShape === "auto") {
@@ -45,7 +49,21 @@ Hero {
             if (!peek)
                 later.restart();
         }
-        if (name === "breakReminder" && view.breakReminder > 0)
+        points.running = name === "dockGrows" && view.dockGrows;
+        const about = Draft.last.about;
+        if (name === "pillsLinger") {
+            windowed = true;
+            peek = true;
+            hide.restart();
+        }
+        if (name === "levelFor" || ["momentsOff", "momentOrder"].includes(name) && about === "level")
+            tell(name, "level", "volume", "40%");
+        else if (["momentsOff", "momentOrder"].includes(name) && about !== "")
+            tell(name, about, ...{ notification: ["messages", "dinner at eight?"], charging: ["charging", "80%"],
+                finished: ["ready", "saved to pictures"], break: ["break reminder", "time to stretch"] }[about]);
+        else if (name === "islandClean")
+            notify("messages", "dinner at eight?");
+        else if (name === "breakReminder" && view.breakReminder > 0)
             notify("break reminder", `after ${view.breakReminder} h at the computer`);
         else if (kind === "note")
             notify("", "");
@@ -63,7 +81,26 @@ Hero {
             return;
         const app = ["quietApps", "mutedApps"].includes(Draft.touched) ? Pages.nameOf(Draft.last.about) : "messages";
         said = from !== "" ? { from, text } : { from: app, text: "dinner at eight?" };
+        stays = view.closeAfter * 1000;
         again.restart();
+    }
+    function tell(name: string, kind: string, from: string, text: string): void {
+        quiet();
+        if (view.momentsOff.includes(kind))
+            return;
+        said = { from, text };
+        stays = kind === "level" ? view.levelFor * 1000 : view.closeAfter * 1000;
+        again.restart();
+    }
+    // the pointer left: it waits, then hides
+    Timer {
+        id: hide
+        interval: root.view.pillsLinger * 1000
+        onTriggered: { root.peek = false; later.restart(); }
+    }
+    Timer {
+        id: points
+        interval: Spec.deskShow
     }
 
     onKindChanged: play("")
@@ -89,7 +126,7 @@ Hero {
     }
     Timer {
         id: stay
-        interval: root.view.closeAfter * 1000
+        interval: root.stays
         onTriggered: root.open = false
     }
 
@@ -97,10 +134,21 @@ Hero {
     raised: low
     caption: kind === "look" ? (pictures.length === 0 ? `no images in ${Pages.say("wallpaperFolder", view.wallpaperFolder)}`
             : at < 0 ? "" : `${Draft.wallpaper.split("/").pop()} · ${at + 1} of ${pictures.length}`)
+        : low && ["windowPreviews", "previewAfter"].includes(Draft.touched) ? view.windowPreviews
+            ? `the windows of an app show after ${Pages.say("previewAfter", view.previewAfter)}` : "no window previews"
+        : low && Draft.touched === "dockShows" ? { all: "every open app", screen: "the pinned, and what is open on this screen", pinned: "only the pinned" }[view.dockShows]
+        : low && Draft.touched === "pillsLinger" ? `hides ${Pages.say("pillsLinger", view.pillsLinger)} after the pointer leaves`
+        : low && view.pillsOff.includes(output) ? `no ${Pages.bottom} on ${output}`
         : low ? { reserve: "windows stop above it", auto: "away from a window, back when the pointer rests on the edge",
             off: `the ${Pages.bottom} is off on every screen` }[view.bottomPills]
         : kind === "note" ? ["stays " + Pages.say("closeAfter", view.closeAfter), "goes straight to the list", "not shown, and not kept"][goes]
         : Draft.touched === "breakReminder" && view.breakReminder === 0 ? "no break reminder"
+        : gone ? `on ${output} it comes only for what you open`
+        : Draft.touched === "openAfter" ? view.openAfter === 0 ? "opens only with a click" : `opens after the pointer rests ${Pages.say("openAfter", view.openAfter)} on it`
+        : Draft.touched === "islandPage" ? `opens on ${Pages.say("islandPage", view.islandPage)}`
+        : Draft.touched === "momentsOff" && view.momentsOff.includes(Draft.last.about) ? "this one does not show"
+        : Draft.touched === "levelFor" ? `volume and brightness stay ${Pages.say("levelFor", view.levelFor)}`
+        : view.islandClean ? "stays clean · the rest comes beside it"
         : [hangs ? "hangs from the edge" : "floats", view.topStrip === "reserve" ? "windows stop below it" : "hides from a window"].join(" · ")
     buttons: [
         Button { icon: "previous"; tip: "previous wallpaper"; visible: root.kind === "look" && root.pictures.length > 1; onClicked: root.turn(-1) },
@@ -175,8 +223,8 @@ Hero {
             id: sketch
             anchors.horizontalCenter: parent.horizontalCenter
             hangs: root.hangs
-            away: root.view.topStrip === "auto" && root.windowed && !root.peek
-            open: root.open
+            away: root.gone || root.view.topStrip === "auto" && root.windowed && !root.peek
+            open: root.open && !root.view.islandClean
 
             Column {
                 anchors.centerIn: parent
@@ -188,14 +236,49 @@ Hero {
                 Label {
                     type: Livery.typeLabelPointer
                     font.letterSpacing: 0
-                    color: Dark.textTertiary
+                    color: Ink.shell.textTertiary
                     text: root.said.from
                 }
                 Label {
                     width: parent.width
                     elide: Text.ElideRight
                     type: Livery.typeTitlePointer
-                    color: Dark.textPrimary
+                    color: Ink.shell.textPrimary
+                    text: root.said.text
+                }
+            }
+        }
+
+        // kept clean, what it would say
+        Rectangle {
+            id: beside
+            readonly property bool on: root.open && root.view.islandClean && !root.gone
+            property real out: on ? 1 : 0
+            Behavior on out { Morph {} }
+
+            z: -1
+            x: sketch.x + sketch.width + out * (Spec.besideGap + sketch.ear) - (1 - out) * width
+            y: sketch.y
+            width: line.width + 2 * Spec.openPadding
+            height: Spec.restHeight
+            radius: Spec.restRadius
+            topLeftRadius: root.hangs ? 0 : radius
+            topRightRadius: topLeftRadius
+            color: Ink.shell.bgFloat
+            opacity: out
+            visible: out > 0
+
+            Row {
+                id: line
+                x: Spec.openPadding
+                height: parent.height
+                spacing: Livery.spaceControls
+
+                Point { anchors.verticalCenter: parent.verticalCenter; flag: Ink.shell.signalAsk }
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    type: Livery.typeCaptionPointer
+                    color: Ink.shell.textPrimary
                     text: root.said.text
                 }
             }
@@ -209,6 +292,8 @@ Hero {
             hangs: root.hangs
             up: root.there
             named: root.view.showIdentity
+            view: root.view
+            points: points.running
         }
     }
 

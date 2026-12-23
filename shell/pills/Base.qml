@@ -10,6 +10,7 @@ Item {
 
     property int side: Qt.AlignHCenter // or AlignLeft, AlignRight: the corner it belongs to
     property bool up: true
+    property bool used: true // false: there is none, hidden or not
     property bool hanging: false
     property bool outlined: true
     property real below: Spec.edge

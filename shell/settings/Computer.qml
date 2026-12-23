@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.kit
 import qs.services
 import qs.settings
 
@@ -109,7 +110,7 @@ Singleton {
                     if (what === "generation") {
                         const words = said.split(" ");
                         const [number, date, now, booted] = words;
-                        made.push({ number, date: Qt.formatDateTime(new Date(date * 1000), "d MMM, hh:mm").toLowerCase(), now: now === "1", booted: booted === "1", version: words[4] ?? "" });
+                        made.push({ number, date: `${Qt.formatDate(new Date(date * 1000), "d MMM").toLowerCase()}, ${Dates.time(new Date(date * 1000))}`, now: now === "1", booted: booted === "1", version: words[4] ?? "" });
                     } else if (what === "disk") {
                         const [used, size] = said.split(/\s+/).map(Number);
                         root.disk = size > 0 ? used / size : 0;

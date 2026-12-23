@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
+import qs.config
 
 // Sound out and in, in percent.
 Singleton {
@@ -15,7 +16,9 @@ Singleton {
     readonly property PwNode source: Pipewire.defaultAudioSource
     readonly property bool hasSource: Pipewire.ready && (source?.audio ?? null) !== null
 
-    // another program can go past 100; Pole shows and sets 0 to 100
+    readonly property int limit: Config.now.volumeLimit // the highest Pole sets
+
+    // another program can go past 100; Pole shows 0 to 100
     readonly property int volume: percent(sink)
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property int sourceVolume: percent(source)
@@ -41,11 +44,12 @@ Singleton {
 
     function setVolume(to: int): void {
         if (available)
-            sink.audio.volume = Math.max(0, Math.min(100, to)) / 100;
+            sink.audio.volume = Math.max(0, Math.min(limit, to)) / 100;
     }
     // false at the end, where the kerb takes the push
     function step(up: bool, small: bool): bool {
-        const to = Steps.from(volume, up, small);
+        const next = Steps.by(volume, up, small ? Steps.fine : Config.now.volumeStep);
+        const to = up ? Math.max(volume, Math.min(limit, next)) : next;
         if (!available || to === volume)
             return false;
         setVolume(to);

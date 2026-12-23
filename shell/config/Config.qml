@@ -31,6 +31,29 @@ Singleton {
         closeAfter: { is: 5, of: [3, 5, 8] }, // seconds
         breakReminder: { is: 2, of: [0, 1, 2] }, // hours of use; 0 is off
         games: { is: [] }, // app ids
+        momentOrder: { is: ["level", "notification", "charging", "finished", "break"] }, // the first wins; see Moments.qml
+        momentsOff: { is: [] }, // of those
+        openAfter: { is: 1, of: [0, 0.3, 1, 2] }, // seconds the pointer is still; 0 is only by a click
+        islandPage: { is: "space", of: ["space", "music", "calendar", "last"] },
+        levelFor: { is: 1.5, of: [1, 1.5, 3] }, // seconds
+        islandClean: { is: false }, // what it would show goes beside it
+        islandOff: { is: [] }, // screens where it does not rest
+
+        // the bottom pills
+        dockIcons: { is: "medium", of: ["small", "medium", "large"] },
+        dockGrows: { is: true },
+        windowPreviews: { is: true },
+        previewAfter: { is: 1, of: [0.5, 1, 2] }, // seconds
+        dockShows: { is: "all", of: ["all", "screen", "pinned"] },
+        minimap: { is: true },
+        cornerOff: { is: [] }, // apps, bell, network, volume, clock, date
+        pillsLinger: { is: 1, of: [0.5, 1, 3] }, // seconds
+        pillsOff: { is: [] }, // screens
+
+        // clock
+        clock: { is: "24", of: ["24", "12"] },
+        weekStart: { is: "monday", of: ["monday", "sunday"] },
+        weekNumbers: { is: false },
 
         // calendar
         calendars: { is: [`${Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share"}/pole/calendars`] },
@@ -47,6 +70,31 @@ Singleton {
         // launcher
         webSearch: { is: "https://duckduckgo.com/?q=" }, // the words go at the end
         openAtLogin: { is: [] }, // desktop ids, in the order they open
+        searchOff: { is: [] }, // files, windows, settings, calculator
+        appsOrder: { is: "used", of: ["used", "name"] }, // between two that fit the same
+        hiddenApps: { is: [] }, // desktop ids
+
+        // clipboard
+        clipboardEnter: { is: "paste", of: ["paste", "copy"] },
+        copiesKept: { is: 100, of: [20, 50, 100, 200] }, // besides the pinned
+        copiesFor: { is: 0, of: [0, 1, 24] }, // hours; 0 is until you log out
+
+        // capture
+        shotFolder: { is: "" }, // "" is Screenshots in your pictures folder
+        shotFormat: { is: "png", of: ["png", "jpg"] },
+        shotCopies: { is: false }, // also on the clipboard when it is saved
+        shotPointer: { is: false },
+        recordFolder: { is: "" }, // "" is Recordings in your videos folder
+        recordFps: { is: 60, of: [30, 60, 120] },
+        recordQuality: { is: "very_high", of: ["medium", "high", "very_high", "ultra"] },
+        recordSound: { is: false },
+        recordMic: { is: false },
+        recordPointer: { is: true },
+
+        // sound
+        volumeStep: { is: 5, of: [1, 2, 5, 10] },
+        volumeLimit: { is: 100, of: [60, 80, 100] },
+        ignoredPlayers: { is: [] }, // by the name they give
 
         // standby and lock
         standby: { is: true },
