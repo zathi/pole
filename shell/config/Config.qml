@@ -121,6 +121,10 @@ Singleton {
         // sound
         volumeStep: { is: 5, of: [1, 2, 5, 10] },
         volumeLimit: { is: 100, of: [60, 80, 100] },
+        // what Pole itself plays: see services/Chimes.qml
+        sounds: { is: true },
+        soundStyle: { is: "soft", of: ["soft", "tap", "livery"] }, // the folders in shell/sounds
+        soundVolume: { is: 70, of: Array.from({ length: 21 }, (_, i) => i * 5) }, // percent
         ignoredPlayers: { is: [] }, // by the name they give
 
         // power
