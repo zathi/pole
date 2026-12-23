@@ -54,7 +54,10 @@ PanelWindow {
     property var moment // the moment inside, kept while it leaves
     property bool replying: false
 
-    readonly property bool resting: shown === restView && !change.running
+    // not change.running: with reduced motion it ends inside the call that starts it,
+    // and what is bound to it never hears that it ended
+    property bool changing: false
+    readonly property bool resting: shown === restView && !changing
     readonly property bool catching: guest !== null || replying || full
 
     onFullChanged: if (!full) soft = false
@@ -71,6 +74,7 @@ PanelWindow {
         // whatever just closed, a pointer left there is not waiting for the island
         if (wanted === restView)
             hover.moved = false;
+        changing = true;
         change.restart();
     }
 
@@ -169,6 +173,7 @@ PanelWindow {
         }
         PauseAnimation { duration: Motion.delay }
         NumberAnimation { target: inside; property: "opacity"; to: 1; duration: Motion.fade }
+        ScriptAction { script: root.changing = false }
     }
 
     // what a click on it, or Esc, does
@@ -260,7 +265,7 @@ PanelWindow {
     }
 
     property bool hangs: false
-    readonly property bool mayTurn: (resting || (shown === gameView && !change.running)) && !hover.near && hangs !== under.hangs
+    readonly property bool mayTurn: (resting || (shown === gameView && !changing)) && !hover.near && hangs !== under.hangs
     onMayTurnChanged: mayTurn ? turn.restart() : turn.stop()
     onHangsChanged: Shared.hanging = Object.assign({}, Shared.hanging, { [output]: hangs })
     Component.onCompleted: hangs = under.hangs
