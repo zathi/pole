@@ -12,8 +12,8 @@ Singleton {
 
     readonly property list<string> calendars: Config.now.calendars
     readonly property list<string> addresses: Config.now.addresses // yours: an invite comes from someone else
-    onCalendarsChanged: read()
-    onAddressesChanged: read()
+    onCalendarsChanged: Qt.callLater(read) // once the command has the new ones
+    onAddressesChanged: Qt.callLater(read)
 
     property var events: [] // as the files have them
     property bool ready: false // read once
