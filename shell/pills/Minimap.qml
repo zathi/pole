@@ -173,6 +173,7 @@ Base {
     }
 
     side: Qt.AlignLeft
+    outlined: false // as it was drawn
     implicitWidth: Spec.mapWidth
     implicitHeight: Spec.tall
 

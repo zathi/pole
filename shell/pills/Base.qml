@@ -12,6 +12,7 @@ Item {
     property bool up: true
     property bool used: true // false: there is none, hidden or not
     property bool hanging: false
+    property bool outlined: true
     property var ink: Livery // its colours; the settings' banner has those of a theme not saved yet
     property alias cut: body.clip // nothing shows outside the shape while it grows
     default property alias content: body.data
@@ -56,20 +57,22 @@ Item {
     }
     Rectangle {
         anchors.fill: parent
-        anchors.margins: -Spec.hairline
-        radius: height / 2
-        color: "transparent"
-        border.width: Spec.hairline
-        border.color: root.ink.lineHairline
-        opacity: 1 - root.hang
-    }
-    Rectangle {
-        anchors.fill: parent
         color: root.ink.bgFloat
         topLeftRadius: root.between(height / 2, root.side === Qt.AlignLeft ? 0 : height / 2)
         topRightRadius: root.between(height / 2, root.side === Qt.AlignRight ? 0 : height / 2)
         bottomLeftRadius: root.between(height / 2, 0)
         bottomRightRadius: root.between(height / 2, 0)
+    }
+
+    // inside the shape, so a pill with it is as tall as one without
+    Rectangle {
+        anchors.fill: parent
+        radius: height / 2
+        color: "transparent"
+        border.width: Spec.hairline
+        border.color: root.ink.lineHairline
+        opacity: 1 - root.hang
+        visible: root.outlined
     }
 
     // one on each side that is free; in a corner, one on the edge above instead
