@@ -18,7 +18,8 @@ TextInput {
     font.pixelSize: Kit.Spec.paletteText * Kit.TextSize.of(QsWindow.window)
     selectionColor: Livery.lineDefault
     selectedTextColor: Livery.textPrimary
-    cursorDelegate: Caret {}
+    property bool served: false // the keys come from another window: see mod/TypeAhead.qml
+    cursorDelegate: Caret { visible: root.activeFocus || root.served }
     Accessible.name: placeholder
 
     Label {

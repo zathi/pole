@@ -6,6 +6,7 @@ import qs.gallery
 import qs.island
 import qs.launcher
 import qs.lock
+import qs.mod
 import qs.panels
 import qs.pills
 import qs.services
@@ -24,6 +25,7 @@ ShellRoot {
     Dialogs {}
     Lock {}
     Settings {}
+    Mod {}
 
     Gallery {}
     Debug {}
