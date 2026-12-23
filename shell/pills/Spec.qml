@@ -13,7 +13,8 @@ Singleton {
 
     // "Bottom pills"
     readonly property int edge: 4
-    readonly property int reserved: 48
+    readonly property int tall: 45 // all three, the minimap's own height
+    readonly property int reserved: edge + tall
     readonly property int windowGap: 2 // what is seen between a window and the dock
     readonly property int hairline: 1
     readonly property int most: 3 // pinned background apps
@@ -29,11 +30,8 @@ Singleton {
     readonly property int top: 35 // what the island reserves
     readonly property int reach: 1 // the row of pixels that feels the pointer while they are away
 
-    // the minimap of the shell before this one, unchanged. Its 45 px and a 4 px
-    // edge are 1 px more than the reserved 48, so it sits 3 px from the bottom.
+    // the minimap of the shell before this one, unchanged
     readonly property int mapWidth: 150
-    readonly property int mapHeight: 45
-    readonly property int mapEdge: reserved - mapHeight
     readonly property int mapMarkX: 23
     readonly property int mapMarkWidth: 4
     readonly property int mapX: 40
@@ -53,7 +51,7 @@ Singleton {
     readonly property int mapCooldown: 150 // between two workspaces
 
     // "Dock"; the padding and the hairline are from the board
-    readonly property int dockHeight: 44
+    readonly property int dockHeight: tall
     readonly property int dockPadding: 12
     readonly property int cell: 36
     readonly property int icon: 24
@@ -80,7 +78,7 @@ Singleton {
     readonly property int previewNarrowest: 90
 
     // "Paddock"; the measures are from the board
-    readonly property int paddockHeight: 40
+    readonly property int paddockHeight: tall
     readonly property int paddockPadding: 14
     readonly property int paddockGap: 10
     readonly property int paddockIcon: 16

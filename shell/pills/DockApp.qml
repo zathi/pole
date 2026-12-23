@@ -71,7 +71,7 @@ Item {
     // its name, as the app writes it
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: -height - Livery.spaceChip - (Spec.dockHeight - Spec.cell) / 2 // clear of the dock
+        y: -height - Livery.spaceChip - Math.ceil((Spec.dockHeight - Spec.cell) / 2) // clear of the dock
         width: name.implicitWidth + 2 * Kit.Spec.tagPaddingX
         height: name.implicitHeight + 2 * Kit.Spec.tagPaddingY
         radius: Livery.radiusKey

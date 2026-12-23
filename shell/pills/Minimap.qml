@@ -173,10 +173,8 @@ Base {
     }
 
     side: Qt.AlignLeft
-    outlined: false
-    below: Spec.mapEdge
     implicitWidth: Spec.mapWidth
-    implicitHeight: Spec.mapHeight
+    implicitHeight: Spec.tall
 
     // one mark per workspace; the active one is purple, and taller
     Repeater {
