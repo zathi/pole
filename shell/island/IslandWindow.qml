@@ -23,7 +23,7 @@ PanelWindow {
     readonly property bool off: Options.off.includes(output) // here it only shows what you open, and what is critical
     readonly property var notice: {
         const now = Moments.current;
-        if (now?.output !== output || Startup.playing)
+        if (now?.output !== output || Startup.playing || Options.corner)
             return null;
         if (off && now.kind !== "critical")
             return null;

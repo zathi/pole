@@ -12,7 +12,7 @@ import qs.island
 Singleton {
     id: root
 
-    property bool on: false // the island is up and can show them
+    property bool on: false // the island, or the corner, is up and can show them
 
     // a click on it: a reply, the app's own action, or nothing
     function answers(note: Notification): string {

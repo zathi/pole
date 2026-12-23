@@ -167,4 +167,19 @@ Singleton {
     readonly property int partGap: 4
     readonly property int partTop: 8
     readonly property int partText: 15
+
+    // With the island off, what it would say: a card in the corner of the screen, as on
+    // the same boards. It is taller only for what does not fit.
+    readonly property int cornerEdge: 16
+    readonly property int cornerSlide: 24 // it comes in from this far
+    readonly property int cornerShadow: 64 // room for its shadow
+    readonly property int cardWidth: 380
+    readonly property int cardHeight: 56
+    readonly property int cardLeft: 8 // and over and under what is on it
+    readonly property int cardRight: 20
+    readonly property int cardText: 14
+    readonly property int cardLines: 2 // under the name
+    readonly property int levelCardWidth: 320
+    readonly property int levelCardPadding: 20
+    readonly property int levelCardGap: 14
 }

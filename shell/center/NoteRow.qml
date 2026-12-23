@@ -19,6 +19,9 @@ Control {
         const title = Island.Notes.plain(note?.summary ?? ""), body = Island.Notes.plain(note?.body ?? "");
         return hidden ? "New notification" : [title, body].filter(t => t).join(": ");
     }
+    property bool card: false // in the corner, where it may be taller
+    readonly property real needs: lines.implicitHeight
+    property bool alarm: false // its app calls it critical, and it says so
     property bool torn: false // on its way out
 
     signal dismissed // once it is gone
@@ -71,25 +74,18 @@ Control {
             anchors.verticalCenter: parent.verticalCenter
             note: root.note
         }
-        Column {
+        Lines {
+            id: lines
             anchors.left: icon.right
             anchors.leftMargin: Livery.spaceControls
             anchors.right: when.left
             anchors.rightMargin: Livery.spaceControls
             anchors.verticalCenter: parent.verticalCenter
-
-            Label {
-                width: parent.width
-                elide: Text.ElideRight
-                type: Livery.typeTitlePointer
-                text: Island.Notes.plain(root.note?.appName ?? "") || "Notification"
-            }
-            Label {
-                width: parent.width
-                elide: Text.ElideRight
-                color: Livery.textSecondary
-                text: root.said
-            }
+            height: implicitHeight
+            title: Island.Notes.plain(root.note?.appName ?? "") || "Notification"
+            text: root.said
+            alarm: root.alarm
+            card: root.card
         }
         When {
             id: when
