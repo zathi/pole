@@ -25,6 +25,7 @@ Rectangle {
     component Small: Label {
         anchors.verticalCenter: parent.verticalCenter
         type: Livery.typeLabelPointer
+        font.pixelSize: Livery.typeBodyPointer.size * grow
         font.letterSpacing: 0
         color: root.look.textTertiary
     }
@@ -68,8 +69,8 @@ Rectangle {
             y: column.y + (column.visibleChildren[index]?.y ?? 0)
             width: root.width
             height: Spec.line
-            color: root.look.lineSubtle
-            visible: index > 0
+            color: root.look.lineHairline
+            visible: index > 0 && column.visibleChildren[index]?.sub !== true
         }
     }
 }

@@ -8,11 +8,11 @@ Cards {
     id: root
 
     readonly property var rows: [
-        { name: "gaps", title: "Space between windows", text: "And around them, in px", of: [0, 48, 2] },
-        { name: "corner", title: "Rounded corners", text: "In px; what is outside them is cut", of: [0, 32, 1] },
-        { name: "ring", title: "Focus ring", text: "A line around the window in use" },
+        { name: "gaps", title: "Space between windows", hint: "And around them, in px", of: [0, 48, 2] },
+        { name: "corner", title: "Rounded corners", hint: "In px; what is outside them is cut", of: [0, 32, 1] },
+        { name: "ring", title: "Focus ring", hint: "A line around the window in use" },
         { name: "width", title: "Ring width", text: NiriFile.windowValue("ring") ? "In px" : "The focus ring is off", of: [1, 10, 1], needs: "ring" },
-        { name: "follows", title: "Focus follows the mouse", text: "The window under the pointer is the one in use" }
+        { name: "follows", title: "Focus follows the mouse", hint: "The window under the pointer is the one in use" }
     ]
 
     function say(value: var): string {
@@ -51,7 +51,8 @@ Cards {
                 readonly property var was: NiriFile.windowWas[setting.name]
 
                 title: setting.title
-                text: setting.text
+                text: setting.text ?? ""
+                hint: setting.hint ?? ""
                 enabled: !setting.needs || NiriFile.windowValue(setting.needs)
                 changed: value !== was
                 delta: `${root.say(was)} → ${root.say(value)}`

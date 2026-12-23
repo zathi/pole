@@ -27,7 +27,7 @@ Cards {
             { fact: "rate", title: "Refresh rate", of: [...new Set(rates)].sort((a, b) => b - a), text: "" },
             { fact: "vrr", title: "Variable refresh", of: ["off", "on demand", "on"],
                 text: s.vrrReady ? "On demand is only for the windows with a rule that asks for it" : "This screen does not have it", none: !s.vrrReady },
-            { fact: "scale", title: "Scale", of: scales.sort((a, b) => a - b), text: "How big everything on it is" },
+            { fact: "scale", title: "Scale", of: scales.sort((a, b) => a - b), hint: "How big everything on it is" },
             { fact: "transform", title: "Rotation", text: "Counter-clockwise",
                 of: rotations.includes(s.transform) ? rotations : [...rotations, s.transform] }
         ];
@@ -61,7 +61,8 @@ Cards {
                 readonly property var was: NiriFile.kept.find(s => s.name === root.screen?.name)?.[setting.fact]
 
                 title: setting.title
-                text: setting.text
+                text: setting.text ?? ""
+                hint: setting.hint ?? ""
                 enabled: !setting.none
                 changed: value !== was
                 delta: `${root.say(setting.fact, was)} → ${root.say(setting.fact, value)}`

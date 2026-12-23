@@ -12,11 +12,11 @@ Cards {
 
     readonly property var kinds: [
         { kind: "notifications", title: "Notification text", text: "The app still shows, what it says does not" },
-        { kind: "clipboard", title: "Clipboard previews", text: "In the clipboard history" },
-        { kind: "calendar", title: "Event titles", text: "On the island and in the calendar" },
-        { kind: "networks", title: "Network names", text: "In quick settings and in settings" },
-        { kind: "music", title: "What plays", text: "The song and who plays it" },
-        { kind: "recents", title: "Recent apps", text: "In the launcher, before you type" }
+        { kind: "clipboard", title: "Clipboard previews", hint: "In the clipboard history" },
+        { kind: "calendar", title: "Event titles", hint: "On the island and in the calendar" },
+        { kind: "networks", title: "Network names", hint: "In quick settings and in settings" },
+        { kind: "music", title: "What plays", hint: "The song and who plays it" },
+        { kind: "recents", title: "Recent apps", hint: "In the launcher, before you type" }
     ]
 
     // Pole's own window aside, each app once
@@ -46,7 +46,8 @@ Cards {
                 readonly property bool on: Draft.base.hides.includes(modelData.kind)
 
                 title: modelData.title
-                text: modelData.text
+                text: modelData.text ?? ""
+                hint: modelData.hint ?? ""
                 changed: !on
 
                 Toggle {

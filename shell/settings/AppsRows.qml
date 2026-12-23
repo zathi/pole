@@ -139,7 +139,7 @@ Cards {
         }
         SettingRow {
             title: "Add an app"
-            text: "Pole opens it once each time you sign in"
+            hint: "Pole opens it once each time you sign in"
 
             Select {
                 width: Spec.pickWidth
