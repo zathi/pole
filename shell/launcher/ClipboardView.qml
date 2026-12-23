@@ -59,7 +59,7 @@ FocusScope {
                 x: Livery.spacePanel
                 anchors.verticalCenter: parent.verticalCenter
                 name: "clipboard"
-                color: Dark.textTertiary
+                color: Livery.textTertiary
             }
             QueryInput {
                 id: input
@@ -100,7 +100,7 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 type: Livery.typeLabelPointer
                 font.letterSpacing: 0
-                color: Dark.textTertiary
+                color: Livery.textTertiary
                 text: root.copies.length === 1 ? "1 item" : `${root.copies.length} items`
                 visible: root.copies.length > 0
             }
@@ -108,7 +108,7 @@ FocusScope {
         Rectangle {
             width: parent.width
             height: Kit.Spec.line
-            color: Dark.lineSubtle
+            color: Livery.lineSubtle
         }
 
         ScrollArea {
@@ -128,7 +128,7 @@ FocusScope {
                 Label {
                     x: Kit.Spec.menuItemPadding
                     height: Kit.Spec.paletteRow
-                    color: Dark.textBody
+                    color: Livery.textBody
                     text: !Copies.available ? Copies.why
                         : Copies.all.length === 0 ? "nothing copied yet" : `no matches for “${input.text.trim()}”`
                     visible: root.copies.length === 0
@@ -168,7 +168,7 @@ FocusScope {
         Rectangle {
             width: parent.width
             height: Kit.Spec.line
-            color: Dark.lineSubtle
+            color: Livery.lineSubtle
         }
         Item {
             width: parent.width

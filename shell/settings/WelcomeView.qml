@@ -60,7 +60,7 @@ FocusScope {
                     width: Spec.welcomeStep
                     height: Kit.Spec.sectorHeight
                     radius: Kit.Spec.sectorRadius
-                    color: index <= root.step ? Dark.textPrimary : Dark.lineDefault
+                    color: index <= root.step ? Livery.textPrimary : Livery.lineDefault
                 }
             }
         }
@@ -81,13 +81,13 @@ FocusScope {
             }
             Label {
                 width: parent.width
-                color: Dark.textTertiary
+                color: Livery.textTertiary
                 wrapMode: Text.Wrap
                 text: ({
                     welcome: `${root.steps.length === 4 ? "three" : "two"} choices and you're done. all of it is in settings later`,
                     island: "the island at the top of the screen changes as you pick",
                     keys: "pole sets no key by itself, and does not change niri's config. copy these lines into it",
-                    theme: `the windows of pole change; the island, the ${Pages.bottom} and the lock stay black`
+                    theme: `the island, the ${Pages.bottom} and the windows of pole all change together`
                 })[root.name] ?? ""
             }
         }
@@ -107,7 +107,7 @@ FocusScope {
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
                         type: Livery.typeLabelPointer
-                        color: Dark.textTertiary
+                        color: Livery.textTertiary
                         text: `0${parent.index + 1}`
                     }
                     Label {
@@ -165,7 +165,7 @@ FocusScope {
             }
             Label {
                 type: Livery.typeCaptionPointer
-                color: Dark.textTertiary
+                color: Livery.textTertiary
                 text: `and ${root.free.length - Spec.welcomeKeys} more; change any of them in settings › keybinds`
                 visible: root.free.length > Spec.welcomeKeys
             }
@@ -185,7 +185,7 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - format.width - parent.spacing
                     type: Livery.typeCaptionPointer
-                    color: Dark.textTertiary
+                    color: Livery.textTertiary
                     wrapMode: Text.Wrap
                     text: NiriFile.nix ? "for home-manager, in wayland.windowManager.niri.settings; then rebuild"
                         : `for the binds block of ${NiriFile.shortPath}`

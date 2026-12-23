@@ -19,12 +19,12 @@ Item {
 
         Heartbeat {
             anchors.verticalCenter: parent.verticalCenter
-            flag: root.kind === "critical" ? Dark.signalCritical : Dark.textPrimary
+            flag: root.kind === "critical" ? Livery.signalCritical : Livery.textPrimary
             visible: root.kind === "critical" || root.kind === "break"
         }
         Point {
             anchors.verticalCenter: parent.verticalCenter
-            flag: Dark.signalOk
+            flag: Livery.signalOk
             visible: root.kind === "finished"
         }
         Icon {
@@ -48,8 +48,8 @@ Item {
         height: Spec.levelHeight
         anchors.verticalCenter: parent.verticalCenter
         value: (root.what?.percent ?? 0) / 100
-        lit: Dark.textPrimary
-        unlit: Dark.lineDefault
+        lit: Livery.textPrimary
+        unlit: Livery.lineDefault
         visible: root.kind === "charging"
     }
     Item {
@@ -61,7 +61,7 @@ Item {
         Mono {
             id: value
             anchors.verticalCenter: parent.verticalCenter
-            color: root.kind === "charging" ? Dark.textPrimary : Dark.textTertiary
+            color: root.kind === "charging" ? Livery.textPrimary : Livery.textTertiary
             text: root.kind === "charging" ? `${root.what?.percent ?? 0}%` : root.what?.value ?? ""
             visible: root.kind === "critical" || root.kind === "charging"
         }

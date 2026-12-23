@@ -34,7 +34,7 @@ FocusScope {
         id: box
         anchors.fill: parent
         radius: Livery.radiusControlL
-        color: hover.hovered && !input.activeFocus ? Dark.bgHover : Dark.bgControl
+        color: hover.hovered && !input.activeFocus ? Livery.bgHover : Livery.bgControl
 
         HoverHandler {
             id: hover
@@ -68,7 +68,7 @@ FocusScope {
             focus: true
             activeFocusOnTab: true
             opacity: root.shows ? 1 : 0 // the dots below are what shows
-            color: Dark.textPrimary
+            color: Livery.textPrimary
             font.family: Livery.typeBodyTouch.family
             font.pixelSize: Livery.typeBodyTouch.size
             echoMode: root.shows ? TextInput.Normal : TextInput.Password
@@ -90,7 +90,7 @@ FocusScope {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeBodyTouch
-            color: Dark.textTertiary
+            color: Livery.textTertiary
             text: root.placeholder
             visible: input.length === 0 && !root.checking
         }
@@ -113,7 +113,7 @@ FocusScope {
                     width: Spec.dot
                     height: width
                     radius: width / 2
-                    color: Dark.textPrimary
+                    color: Livery.textPrimary
                 }
             }
         }

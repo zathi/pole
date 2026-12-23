@@ -47,7 +47,7 @@ Base {
                     const w = size(c.width);
                     cut[r] = cut[r] || x + w > Spec.mapInner + gap;
                     for (const t of c.tiles)
-                        blocks[t.id] = { x, y: row.y, w, h: row.h, z: 0, color: "text.disabled" };
+                        blocks[t.id] = { x, y: row.y, w, h: row.h, z: 0, color: "textDisabled" };
                 }
                 return;
             }
@@ -98,7 +98,7 @@ Base {
                         y: row.y + (tabbed ? 0 : top),
                         h: tabbed ? row.h : Math.max(1, bottom - top),
                         z: active ? 1 : 0,
-                        color: active ? "text.primary" : onScreen ? "data.3" : "line.default"
+                        color: active ? "textPrimary" : onScreen ? "data3" : "lineDefault"
                     };
                 });
             }
@@ -114,7 +114,7 @@ Base {
                     w, h,
                     z: active ? 3 : 2,
                     floating: true,
-                    color: active ? "text.primary" : "data.3"
+                    color: active ? "textPrimary" : "data3"
                 };
             }
         });
@@ -190,7 +190,7 @@ Base {
             width: Spec.mapMarkWidth
             height: root.rows[index].h
             radius: width / 2
-            color: Spec.mapInk[index === 1 ? "signal.select" : "text.disabled"]
+            color: root.ink[index === 1 ? "signalSelect" : "textDisabled"]
             visible: root.shown[index] !== null
         }
     }
@@ -236,7 +236,7 @@ Base {
 
                     required property string modelData
                     // a closing window has no entry for an instant
-                    property var spot: root.map.blocks[modelData] ?? { x: 0, y: 0, w: 0, h: 0, z: 0, color: "bg.float" }
+                    property var spot: root.map.blocks[modelData] ?? { x: 0, y: 0, w: 0, h: 0, z: 0, color: "bgFloat" }
 
                     x: spot.x
                     y: spot.y
@@ -244,7 +244,7 @@ Base {
                     width: spot.w
                     height: spot.h
                     radius: Math.min(height > root.rows[0].h ? Spec.mapBlockRadius : Spec.mapBlockRadiusSmall, width / 2, height / 2)
-                    color: Spec.mapInk[spot.color]
+                    color: root.ink[spot.color]
 
                     Behavior on x { Morph {} }
                     Behavior on y { Morph {} }
@@ -264,7 +264,7 @@ Base {
                         anchors.margins: -Spec.hairline
                         z: -1
                         radius: parent.radius + Spec.hairline
-                        color: Spec.mapInk["bg.float"]
+                        color: root.ink.bgFloat
                         visible: block.spot.floating ?? false
                     }
                 }
@@ -280,7 +280,7 @@ Base {
                 radius: Spec.mapFrameRadius
                 color: "transparent"
                 border.width: Spec.mapFrameLine
-                border.color: Spec.mapInk["text.tertiary"]
+                border.color: root.ink.textTertiary
                 visible: root.shown[1] !== null
 
                 Behavior on x { Morph {} }
@@ -312,8 +312,8 @@ Base {
         width: Spec.mapFade
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Qt.alpha(Spec.mapInk["bg.float"], 0) }
-            GradientStop { position: 1; color: Spec.mapInk["bg.float"] }
+            GradientStop { position: 0; color: Qt.alpha(root.ink.bgFloat, 0) }
+            GradientStop { position: 1; color: root.ink.bgFloat }
         }
     }
 

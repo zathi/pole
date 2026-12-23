@@ -22,11 +22,11 @@ LockPill {
 
         Point {
             anchors.verticalCenter: parent.verticalCenter
-            flag: Dark.signalCaution
+            flag: Look.lock.signalCaution
         }
         Label {
             type: Livery.typeLabelPointer
-            color: Dark.textSecondary
+            color: Look.lock.textSecondary
             text: "offline"
         }
     }
@@ -43,7 +43,7 @@ LockPill {
         }
         Label {
             type: Livery.typeLabelPointer
-            color: Dark.textSecondary
+            color: Look.lock.textSecondary
             text: Power.percent + "%"
         }
     }
@@ -51,7 +51,7 @@ LockPill {
         anchors.verticalCenter: parent.verticalCenter
         visible: root.keyboard && text !== ""
         type: Livery.typeLabelPointer
-        color: Dark.textSecondary
+        color: Look.lock.textSecondary
         text: (Niri.layouts[Niri.layout] ?? "").toLowerCase()
     }
     Button {

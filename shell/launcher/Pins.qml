@@ -63,7 +63,7 @@ Column {
                 Rectangle {
                     anchors.fill: parent
                     radius: pin.radius
-                    color: Dark.bgGroup
+                    color: Livery.bgGroup
                     visible: pin.held
                 }
                 Column {

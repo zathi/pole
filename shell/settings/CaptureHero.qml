@@ -19,8 +19,8 @@ Hero {
             view.recordSound ? "sound" : "", view.recordMic ? "microphone" : ""].filter(t => t !== "").join(" · ")
         : [`${folder}/screenshot.${view.shotFormat}`, view.shotCopies ? "and on the clipboard" : ""].filter(t => t !== "").join(" · ")
     buttons: [
-        Button { text: "screenshots"; kind: root.films ? "ghost" : "secondary"; visible: root.films; onClicked: Draft.show("shotFolder", "") },
-        Button { text: "recordings"; kind: "ghost"; visible: !root.films; onClicked: Draft.show("recordFolder", "") }
+        Button { text: "screenshots"; visible: root.films; onClicked: Draft.show("shotFolder", "") },
+        Button { text: "recordings"; visible: !root.films; onClicked: Draft.show("recordFolder", "") }
     ]
 
     Backdrop {}

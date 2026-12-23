@@ -17,7 +17,7 @@ Hero {
 
     label: "output"
     title: !Audio.available ? "–" : Audio.volume === 100 ? "MAX" : Audio.volume
-    titleColor: ready ? Dark.textPrimary : Dark.textDisabled
+    titleColor: ready ? Livery.textPrimary : Livery.textDisabled
     size: Spec.heroValue
     rise: Spec.volumeRise
     caption: !Audio.available ? Audio.why : Audio.nameOf(Audio.sink) + (Audio.muted ? " · muted" : "")
@@ -78,8 +78,8 @@ Hero {
             radius: height / 2
             gap: Livery.spaceChip
             value: Audio.volume / 100
-            lit: root.ready ? Dark.textPrimary : Dark.textDisabled
-            unlit: Dark.lineDefault
+            lit: root.ready ? Livery.textPrimary : Livery.textDisabled
+            unlit: Livery.lineDefault
 
             // the highest pole sets
             Rectangle {
@@ -88,7 +88,7 @@ Hero {
                 width: Spec.awayMark
                 height: Spec.awayTall
                 radius: width / 2
-                color: Dark.signalCaution
+                color: Livery.signalCaution
                 visible: Draft.view.volumeLimit < 100
             }
 

@@ -11,7 +11,7 @@ Hero {
 
     label: "keyboard & mouse"
     title: Niri.layouts[Niri.layout] ?? "no layout"
-    titleColor: Niri.layouts.length > 0 ? Dark.textPrimary : Dark.textTertiary
+    titleColor: Niri.layouts.length > 0 ? Livery.textPrimary : Livery.textTertiary
     caption: !Niri.available ? Niri.why : `a held key repeats ${rate} times a second, after ${delay} ms`
     buttons: Button {
         text: "next layout"

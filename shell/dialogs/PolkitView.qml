@@ -56,14 +56,14 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     implicitWidth: Kit.Spec.fieldPoint
                     implicitHeight: Kit.Spec.fieldPoint
-                    flag: Dark.signalCaution
+                    flag: Livery.signalCaution
                     visible: root.polkit.problem !== ""
                 }
                 Label {
                     width: Math.min(implicitWidth, column.width - keys.width - Livery.spacePanel)
                     elide: Text.ElideRight
                     type: Livery.typeCaptionPointer
-                    color: root.polkit.problem !== "" ? Dark.textBody : Dark.textTertiary
+                    color: root.polkit.problem !== "" ? Livery.textBody : Livery.textTertiary
                     text: root.polkit.problem || (root.polkit.finger ? "or touch the fingerprint reader" : "")
                 }
             }
@@ -89,7 +89,7 @@ FocusScope {
         Rectangle {
             width: parent.width
             height: Kit.Spec.line
-            color: Dark.lineSubtle
+            color: Livery.lineSubtle
         }
         // which rule asks, and whose password it takes
         Item {
@@ -101,7 +101,7 @@ FocusScope {
                 elide: Text.ElideMiddle
                 type: Livery.typeLabelPointer
                 font.letterSpacing: 0
-                color: Dark.textTertiary
+                color: Livery.textTertiary
                 text: root.polkit.ask.action
             }
             Label {
@@ -109,7 +109,7 @@ FocusScope {
                 anchors.right: parent.right
                 type: Livery.typeLabelPointer
                 font.letterSpacing: 0
-                color: Dark.textTertiary
+                color: Livery.textTertiary
                 text: root.polkit.ask.who
             }
         }

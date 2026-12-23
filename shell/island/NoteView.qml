@@ -37,7 +37,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: Spec.notePoint
             implicitHeight: Spec.notePoint
-            flag: root.note?.urgency === NotificationUrgency.Critical ? Dark.signalCritical : Dark.signalAsk
+            flag: root.note?.urgency === NotificationUrgency.Critical ? Livery.signalCritical : Livery.signalAsk
         }
         Mono {
             width: Math.min(implicitWidth, root.width - 2 * Spec.notePadding - parent.spacing - Spec.notePoint
@@ -68,7 +68,7 @@ Item {
         width: parent.width - 2 * Spec.notePadding
         elide: Text.ElideRight
         type: Livery.typeCaptionPointer
-        color: Dark.textTertiary
+        color: Livery.textTertiary
         visible: !root.replying
         text: root.answers === "reply" ? "click to reply" : root.answers === "open" ? "click to open"
             : root.title === "" ? "" : root.body
@@ -86,10 +86,10 @@ Item {
             width: parent.width - enter.width - Livery.spaceControls
             anchors.verticalCenter: parent.verticalCenter
             clip: true
-            color: Dark.textPrimary
+            color: Livery.textPrimary
             font: hint.font
-            selectionColor: Dark.bgInverse
-            selectedTextColor: Dark.textInverse
+            selectionColor: Livery.bgInverse
+            selectedTextColor: Livery.textInverse
             selectByMouse: true
             cursorDelegate: Caret {}
             Keys.onReturnPressed: root.send()
@@ -99,7 +99,7 @@ Item {
             id: hint
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeCaptionPointer
-            color: Dark.textTertiary
+            color: Livery.textTertiary
             text: root.note?.inlineReplyPlaceholder || "reply"
             opacity: field.text === "" ? 1 : 0
         }

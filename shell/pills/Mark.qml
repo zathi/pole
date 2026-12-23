@@ -7,9 +7,10 @@ import qs.pills
 Rectangle {
     property bool focused: false
     property bool asks: false
+    property var ink: Livery
 
     width: focused ? Spec.tickFocused : Spec.tick
     height: Spec.tickHeight
     radius: Spec.tickRadius
-    color: asks ? Dark.signalCaution : focused ? Dark.textPrimary : Dark.textTertiary
+    color: asks ? ink.signalCaution : focused ? ink.textPrimary : ink.textTertiary
 }

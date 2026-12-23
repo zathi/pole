@@ -19,7 +19,7 @@ Item {
         width: parent.width
         height: Spec.days * Spec.dayRow
         radius: Kit.Spec.groupRadius
-        color: Dark.bgGroup
+        color: Livery.bgGroup
         visible: Agenda.available
 
         Repeater {
@@ -38,13 +38,13 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: Kit.Spec.line
-                    color: Dark.lineSubtle
+                    color: Livery.lineSubtle
                     visible: row.index > 0
                 }
                 Mono {
                     x: Livery.spacePanel
                     anchors.verticalCenter: parent.verticalCenter
-                    color: row.index === 0 ? Dark.textPrimary : Dark.textTertiary
+                    color: row.index === 0 ? Livery.textPrimary : Livery.textTertiary
                     text: row.index === 0 ? "today" : `${Agenda.weekdays[row.day.getDay()].slice(0, 3)} ${row.day.getDate()}`
                 }
                 Row {
@@ -70,14 +70,14 @@ Item {
 
                             Mono {
                                 id: at
-                                color: event.invite ? Dark.signalAsk : Dark.textTertiary
+                                color: event.invite ? Livery.signalAsk : Livery.textTertiary
                                 text: event.modelData.allDay ? "all day" : event.modelData.unsure ? "unknown time zone" : Agenda.time(event.modelData.start)
                             }
                             Mono {
                                 width: Math.min(implicitWidth, (line.room - (line.more > 0 ? Livery.spaceSection : 0))
                                     / line.some.length - at.width - Livery.spacePanel)
                                 elide: Text.ElideRight
-                                color: Dark.textPrimary
+                                color: Livery.textPrimary
                                 font.weight: event.modelData.kind === "important" ? Spec.clockWeight : type.weight
                                 text: Privacy.hides("calendar") ? "an event" : event.modelData.title
                             }
@@ -88,7 +88,7 @@ Item {
                         visible: line.more > 0
                     }
                     Mono {
-                        color: Dark.textDisabled
+                        color: Livery.textDisabled
                         text: "nothing"
                         visible: row.events.length === 0
                     }

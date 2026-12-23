@@ -63,7 +63,7 @@ Item {
                 Words {
                     width: parent.width
                     elide: Text.ElideRight
-                    color: Dark.textSecondary
+                    color: Livery.textSecondary
                     text: [Players.artist, Players.album].filter(t => t).join(" — ")
                 }
             }

@@ -29,7 +29,7 @@ Scope {
 
             required property ShellScreen modelData
             readonly property real k: Math.min(width, height) / Spec.height
-            property bool dark: true
+            property bool locks: true
             property bool drawn: false
             property bool missed: false
             property real gone: 0 // 0 is the whole screen, 1 the island
@@ -116,7 +116,7 @@ Scope {
                     }
                     Rectangle {
                         anchors.fill: parent
-                        color: Dark.bgFloat
+                        color: island.ground
                         opacity: Math.max(0, (window.gone - Spec.swallow) / (1 - Spec.swallow))
                     }
                 }

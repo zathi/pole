@@ -9,7 +9,7 @@ import qs.island
 Label {
     readonly property real k: QsWindow.window?.k ?? 1
 
-    color: Dark.textPrimary
+    color: Livery.textPrimary
     font.pixelSize: Math.max(type.size, Spec.typeMin / k)
     renderType: k === 1 ? Text.QtRendering : Text.CurveRendering
 }

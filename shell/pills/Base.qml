@@ -13,6 +13,7 @@ Item {
     property bool used: true // false: there is none, hidden or not
     property bool hanging: false
     property bool outlined: true
+    property var ink: Livery // its colours; the settings' banner has those of a theme not saved yet
     property real below: Spec.edge
     default property alias content: body.data
 
@@ -60,13 +61,13 @@ Item {
         radius: height / 2
         color: "transparent"
         border.width: Spec.hairline
-        border.color: Dark.lineHairline
+        border.color: root.ink.lineHairline
         opacity: 1 - root.hang
         visible: root.outlined
     }
     Rectangle {
         anchors.fill: parent
-        color: Dark.bgFloat
+        color: root.ink.bgFloat
         topLeftRadius: root.between(height / 2, root.side === Qt.AlignLeft ? 0 : height / 2)
         topRightRadius: root.between(height / 2, root.side === Qt.AlignRight ? 0 : height / 2)
         bottomLeftRadius: root.between(height / 2, 0)
@@ -75,6 +76,7 @@ Item {
 
     // one on each side that is free; in a corner, one on the edge above instead
     Ear {
+        ink: root.ink
         width: root.ear
         height: root.ear
         x: root.side === Qt.AlignRight ? root.width - width : root.width
@@ -82,6 +84,7 @@ Item {
         mirrored: root.side === Qt.AlignRight
     }
     Ear {
+        ink: root.ink
         width: root.ear
         height: root.ear
         x: root.side === Qt.AlignLeft ? 0 : -width

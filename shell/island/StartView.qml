@@ -17,7 +17,7 @@ Item {
                 width: Spec.strokeWidth
                 height: Spec.strokeHeight
                 radius: width / 2
-                color: Startup.flash ? Dark.signalAsk : on ? Startup.colors[index] : Dark.lineDefault
+                color: Startup.flash ? Livery.signalAsk : on ? Startup.colors[index] : Livery.lineDefault
             }
         }
     }

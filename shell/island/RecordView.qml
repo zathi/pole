@@ -27,14 +27,14 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             font.pixelSize: Math.max(Spec.timer, Spec.typeMin / k)
             font.weight: Spec.clockWeight
-            color: Dark.textPrimary
+            color: Livery.textPrimary
             text: Beside.time
         }
         Words {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, Spec.satelliteTitle / 2)
             type: Livery.typeCaptionPointer
-            color: Dark.textTertiary
+            color: Livery.textTertiary
             elide: Text.ElideRight
             text: Beside.who.toLowerCase()
             visible: root.open && text !== ""

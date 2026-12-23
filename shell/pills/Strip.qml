@@ -13,7 +13,6 @@ PanelWindow {
     id: root
 
     required property var modelData
-    property bool dark: true // black in every theme, and the kit inside follows
 
     readonly property string output: modelData.name
     readonly property real k: Math.min(modelData.width, modelData.height) / Spec.design
@@ -159,7 +158,7 @@ PanelWindow {
                 width: Spec.markWidth
                 height: Spec.markHeight
                 radius: height / 2
-                color: Dark.textTertiary
+                color: Livery.textTertiary
                 opacity: root.hides && root.allowed && !root.up && modelData.used ? 1 : 0
 
                 Behavior on opacity { NumberAnimation { duration: Motion.fade } }

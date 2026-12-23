@@ -21,7 +21,6 @@ LazyLoader {
     PanelWindow {
         id: window
 
-        property bool dark: true
         readonly property real k: Math.min(screen.width, screen.height) / Spec.design
         readonly property real hang: Shared.hanging[Previews.output] ? 0 : Spec.edge
 

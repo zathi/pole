@@ -30,7 +30,7 @@ Hero {
         width: Spec.mark
         height: Spec.mark
         sourceSize: Qt.size(2 * Spec.mark, 2 * Spec.mark)
-        source: "livery-mark.svg"
+        source: Livery.theme === "light" ? "livery-mark-paper.svg" : "livery-mark.svg"
         opacity: root.rest
         visible: opacity > 0
     }

@@ -24,7 +24,7 @@ Item {
         font.weight: root.weight
         font.letterSpacing: root.tracking * root.size
         font.features: ({ tnum: 1 }) // every digit as wide as the next
-        color: Dark.textPrimary
+        color: Livery.textPrimary
     }
     Part {
         id: time

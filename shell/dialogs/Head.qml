@@ -21,7 +21,7 @@ Item {
         width: Spec.tile
         height: Spec.tile
         radius: Spec.tileRadius
-        color: Dark.bgControl
+        color: Livery.bgControl
 
         Icon {
             anchors.centerIn: parent
@@ -54,7 +54,7 @@ Item {
         }
         Label {
             width: parent.width
-            color: Dark.textSecondary
+            color: Livery.textSecondary
             wrapMode: Text.Wrap
             text: root.text
             visible: text !== ""

@@ -50,7 +50,7 @@ Hero {
             verticalAlignment: Text.AlignVCenter
             type: Livery.typeLabelPointer
             font.letterSpacing: 0
-            color: Dark.textTertiary
+            color: Livery.textTertiary
         }
         Repeater {
             model: [...(root.view.weekNumbers ? [""] : []), ...[0, 1, 2, 3, 4, 5, 6].map(i => ["s", "m", "t", "w", "t", "f", "s"][(root.first + i) % 7])]
@@ -68,7 +68,7 @@ Hero {
                     root.start.getDate() + Math.floor(index / root.columns) * 7 + Math.max(0, column))
                 readonly property bool today: column >= 0 && Dates.same(date, root.now)
 
-                color: column < 0 ? Dark.textTertiary : today ? Dark.textInverse : date.getMonth() === root.now.getMonth() ? Dark.textPrimary : Dark.textDisabled
+                color: column < 0 ? Livery.textTertiary : today ? Livery.textInverse : date.getMonth() === root.now.getMonth() ? Livery.textPrimary : Livery.textDisabled
                 text: column < 0 ? Dates.number(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 4 - root.first)) : date.getDate()
 
                 Rectangle {
@@ -77,7 +77,7 @@ Hero {
                     width: month.tall
                     height: width
                     radius: width / 2
-                    color: Dark.bgInverse
+                    color: Livery.bgInverse
                     visible: day.today
                 }
             }

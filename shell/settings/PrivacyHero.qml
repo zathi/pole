@@ -53,9 +53,9 @@ Hero {
                 width: (root.width - 2 * Spec.heroPadding - 2 * grid.columnSpacing) / 3
                 height: grid.tall
                 radius: Livery.radiusControlL
-                color: Dark.bgFloat
+                color: Livery.bgFloat
                 border.width: Spec.line
-                border.color: Dark.lineDefault
+                border.color: Livery.lineDefault
 
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
@@ -66,7 +66,7 @@ Hero {
                     Label {
                         type: Livery.typeLabelPointer
                         font.letterSpacing: 0
-                        color: Dark.textTertiary
+                        color: Livery.textTertiary
                         text: tile.modelData.from
                         visible: root.shrink < Spec.heroMiddle
                     }
@@ -74,7 +74,7 @@ Hero {
                         width: parent.width
                         elide: Text.ElideRight
                         type: Livery.typeTitlePointer
-                        color: tile.hides ? Dark.textTertiary : Dark.textPrimary
+                        color: tile.hides ? Livery.textTertiary : Livery.textPrimary
                         text: tile.hides ? tile.modelData.hidden : tile.modelData.shown
                     }
                 }

@@ -113,8 +113,9 @@ const dark = `pragma Singleton
 import QtQuick
 import Quickshell
 
-// The same colours for a surface that is black in every theme. It follows the
-// themes that are dark, and stays dark when the theme is light.
+// The same colours for what is on a picture, on a darkened screen or on standby,
+// and has to be light on dark in every theme. It follows the themes that are dark,
+// and stays dark when the theme is light.
 Singleton {
     readonly property var palette: Livery.theme === "light" ? Livery.palettes.dark : Livery.palette
 

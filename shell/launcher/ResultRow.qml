@@ -50,8 +50,8 @@ Control {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.marked ? (root.held ? Dark.bgGroup : "transparent")
-            : root.selected && !root.held ? Dark.bgHover : root.surface("transparent")
+        color: root.marked ? (root.held ? Livery.bgGroup : "transparent")
+            : root.selected && !root.held ? Livery.bgHover : root.surface("transparent")
     }
 
     Item {
@@ -66,7 +66,7 @@ Control {
             active: root.result.picture !== undefined
             sourceComponent: ClippingRectangle {
                 radius: Spec.imageRadius
-                color: Dark.bgGroup
+                color: Livery.bgGroup
 
                 Image {
                     anchors.fill: parent
@@ -87,7 +87,7 @@ Control {
         Icon {
             anchors.centerIn: parent
             name: root.result.icon ?? ""
-            color: root.selected ? Dark.textPrimary : Dark.textSecondary
+            color: root.selected ? Livery.textPrimary : Livery.textSecondary
             visible: name !== ""
         }
     }
@@ -98,7 +98,7 @@ Control {
         anchors.verticalCenter: parent.verticalCenter
         width: Math.min(implicitWidth, tail.x - x - Livery.spaceControls)
         elide: Text.ElideRight
-        color: root.selected || root.hovered ? Dark.textPrimary : Dark.textBody
+        color: root.selected || root.hovered ? Livery.textPrimary : Livery.textBody
         plain: root.result.text
         query: root.query
     }
@@ -109,7 +109,7 @@ Control {
         anchors.rightMargin: Livery.spaceControls
         anchors.verticalCenter: parent.verticalCenter
         type: Livery.typeCaptionPointer
-        color: Dark.textTertiary
+        color: Livery.textTertiary
         elide: Text.ElideRight
         text: root.result.dial?.where() ?? root.result.sub ?? ""
         visible: width > 0
@@ -129,7 +129,7 @@ Control {
             visible: active
             sourceComponent: Slider {
                 implicitWidth: Spec.control
-                ground: root.selected ? Dark.bgHover : Dark.bgFloat
+                ground: root.selected ? Livery.bgHover : Livery.bgFloat
                 activeFocusOnTab: false
                 step: 5
                 value: root.result.dial.value()
@@ -169,13 +169,13 @@ Control {
 
             Point {
                 anchors.verticalCenter: parent.verticalCenter
-                flag: Dark.textPrimary
+                flag: Livery.textPrimary
                 visible: root.result.live ?? false
             }
             Label {
                 type: Livery.typeLabelPointer
                 font.letterSpacing: 0
-                color: Dark.textTertiary
+                color: Livery.textTertiary
                 text: root.result.state ?? ""
             }
         }
@@ -183,7 +183,7 @@ Control {
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: Kit.Spec.fieldPoint
             implicitHeight: Kit.Spec.fieldPoint
-            flag: Dark.signalSelect
+            flag: Livery.signalSelect
             visible: root.selected || root.result.dial !== undefined // controls keep their place
             opacity: root.selected ? 1 : 0
         }

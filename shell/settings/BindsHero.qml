@@ -22,7 +22,7 @@ Hero {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeCaptionPointer
-            color: Dark.textSecondary
+            color: Livery.textSecondary
             text: "launcher"
         }
         BigKeys { bind: root.bind?.name ?? root.first.key }

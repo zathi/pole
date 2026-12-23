@@ -27,7 +27,6 @@ Scope {
         PanelWindow {
             id: window
 
-            property bool dark: true // black in every theme, and the kit follows
             readonly property real k: screen ? Math.min(screen.width, screen.height) / Spec.design : 1
 
             screen: Quickshell.screens.find(s => s.name === Shared.output) ?? Quickshell.screens[0]
@@ -67,7 +66,7 @@ Scope {
                     radius: Math.min(Spec.radius, height / 2)
                     scale: window.k
                     transformOrigin: Item.Top
-                    color: Dark.bgFloat
+                    color: Livery.bgFloat
                     clip: true
                     visible: height > 0
                     Component.onCompleted: grown = Qt.binding(() => root.open)

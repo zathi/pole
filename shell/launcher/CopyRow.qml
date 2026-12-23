@@ -25,7 +25,7 @@ Control {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.selected && !root.held ? Dark.bgHover : root.surface("transparent")
+        color: root.selected && !root.held ? Livery.bgHover : root.surface("transparent")
     }
     ClippingRectangle {
         id: thumbnail
@@ -34,7 +34,7 @@ Control {
         width: root.picture ? Spec.imageWidth : 0
         height: Spec.imageHeight
         radius: Spec.imageRadius
-        color: Dark.bgGroup
+        color: Livery.bgGroup
         visible: root.picture
 
         Image {
@@ -56,7 +56,7 @@ Control {
         type: !root.picture && !root.hidden && Copies.isCode(root.copy.text) ? Livery.typeLabelPointer : Livery.typeBodyPointer
         font.pixelSize: type === Livery.typeLabelPointer ? Kit.Spec.monoField : type.size
         font.letterSpacing: 0
-        color: root.selected || root.hovered ? Dark.textPrimary : Dark.textBody
+        color: root.selected || root.hovered ? Livery.textPrimary : Livery.textBody
         plain: root.hidden ? (root.copy.kind === "image" ? "an image" : "some text") : root.picture ? `image · ${root.copy.width} × ${root.copy.height}`
             : root.copy.text.trim().replace(/\s+/g, " ").slice(0, Spec.copyLetters)
         query: root.query
@@ -72,14 +72,14 @@ Control {
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeLabelPointer
             font.letterSpacing: 0
-            color: Dark.textTertiary
+            color: Livery.textTertiary
             text: Search.ago(root.copy.at)
         }
         Point {
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: Kit.Spec.fieldPoint
             implicitHeight: Kit.Spec.fieldPoint
-            flag: Dark.signalSelect
+            flag: Livery.signalSelect
             visible: root.selected
         }
         Keycap {

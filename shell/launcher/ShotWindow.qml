@@ -11,7 +11,6 @@ PanelWindow {
     id: root
 
     required property var shot // Screenshot.qml
-    property bool dark: true // black in every theme, and the kit follows
     readonly property bool here: shot.output === screen?.name
     readonly property bool picking: shot.stage === "picking"
     readonly property real scale: view.implicitWidth > 0 ? view.implicitWidth / width : 1 // px per unit
@@ -237,7 +236,7 @@ PanelWindow {
             width: Spec.shotList
             height: Math.min(names.contentHeight, 2 * Kit.Spec.menuPadding + Kit.Spec.menuVisible * (Kit.Spec.paletteRow + Kit.Spec.menuGap))
             radius: Spec.radius
-            color: Dark.bgFloat
+            color: Livery.bgFloat
             visible: root.here && root.shot.mode === "window"
 
             ScrollArea {
@@ -255,7 +254,7 @@ PanelWindow {
                     Label {
                         x: Kit.Spec.menuItemPadding
                         height: Kit.Spec.paletteRow
-                        color: Dark.textBody
+                        color: Livery.textBody
                         text: root.shot.whyNoWindows
                         visible: text !== ""
                     }
@@ -286,7 +285,7 @@ PanelWindow {
             width: row.implicitWidth + 2 * Spec.shotPadding
             height: Spec.shotTools
             radius: height / 2
-            color: Dark.bgFloat
+            color: Livery.bgFloat
             visible: root.here
 
             MouseArea { anchors.fill: parent } // clicks on it stay on it
@@ -333,14 +332,14 @@ PanelWindow {
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     type: Livery.typeCaptionPointer
-                    color: Dark.textTertiary
+                    color: Livery.textTertiary
                     text: "asks for your password"
                     visible: root.shot.video && root.shot.recorder.asks && root.shot.mode !== "window" && root.shot.problem === ""
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     type: Livery.typeCaptionPointer
-                    color: Dark.signalCaution
+                    color: Livery.signalCaution
                     text: root.shot.video && !root.shot.recorder.found ? "it needs gpu-screen-recorder"
                         : root.shot.video || root.shot.mode === "window" ? root.shot.problem : root.shot.blind || root.shot.problem
                     visible: text !== ""
@@ -375,7 +374,7 @@ PanelWindow {
         width: wait.implicitWidth + 2 * Spec.shotPadding
         height: Spec.shotTools
         radius: height / 2
-        color: Dark.bgFloat
+        color: Livery.bgFloat
         visible: root.here && root.shot.stage === "waiting" && root.shot.left > 0
 
         Row {
@@ -390,7 +389,7 @@ PanelWindow {
                 horizontalAlignment: Text.AlignHCenter
                 type: Livery.typeLabelPointer
                 font.letterSpacing: 0
-                color: Dark.textPrimary
+                color: Livery.textPrimary
                 text: `${root.shot.left} s`
             }
             Button {

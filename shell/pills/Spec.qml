@@ -31,7 +31,6 @@ Singleton {
 
     // the minimap of the shell before this one, unchanged. Its 45 px and a 4 px
     // edge are 1 px more than the reserved 48, so it sits 3 px from the bottom.
-    readonly property var mapInk: Livery.palettes.dark // its own colours, in every theme
     readonly property int mapWidth: 150
     readonly property int mapHeight: 45
     readonly property int mapEdge: reserved - mapHeight

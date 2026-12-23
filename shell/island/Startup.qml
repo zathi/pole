@@ -20,8 +20,8 @@ Singleton {
     // 10: its stroke stays unlit, and nothing waits for it.
     readonly property var stages: [Niri.available, Audio.available, Network.available, Notifications.available,
         null, Agenda.ready]
-    readonly property var colors: [Dark.signalOk, Dark.signalOk, Dark.signalOk, Dark.signalCaution, Dark.signalCaution,
-        Dark.signalCritical]
+    readonly property var colors: [Livery.signalOk, Livery.signalOk, Livery.signalOk, Livery.signalCaution, Livery.signalCaution,
+        Livery.signalCritical]
     readonly property int next: stages.findIndex((s, i) => s === true && !lit.includes(i))
     property bool late: false // whoever has not answered stays dark
     readonly property bool done: late || (next < 0 && !stages.includes(false))

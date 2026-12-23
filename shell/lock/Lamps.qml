@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs
+import qs.kit
 import qs.lock
 
 // The island at rest, the same as on the desktop, with five lamps in it: they light
@@ -11,11 +12,18 @@ Item {
     required property int lit
     required property string output
     property real k: 1
-    property real lamps: 1 // 0: only the island is left
+    property real lamps: 1 // 0: only the island is left, in the desktop's colours
+    readonly property color ground: blend(Look.lock.bgFloat, Livery.bgFloat)
+    readonly property color hairline: blend(Look.lock.lineHairline, Livery.lineHairline)
 
-    readonly property color on: Dark.signalCritical
+    function blend(from: color, to: color): color {
+        const at = (a, b) => b + (a - b) * lamps;
+        return Qt.rgba(at(from.r, to.r), at(from.g, to.g), at(from.b, to.b), at(from.a, to.a));
+    }
+
+    readonly property color on: Look.lock.signalCritical
     // The unlit red is not a token in livery yet. When it is, this is the only line to change.
-    readonly property color off: Dark.bgDanger
+    readonly property color off: Look.lock.bgDanger
 
     // its shape: what the island says of itself
     readonly property var rest: Shared.resting?.width ? Shared.resting : Spec.island
@@ -43,7 +51,7 @@ Item {
         transform: Scale { xScale: ear.flip ? -1 : 1; origin.x: ear.width / 2 }
 
         ShapePath {
-            fillColor: Dark.bgFloat
+            fillColor: root.ground
             strokeWidth: -1
             PathLine { x: root.ear; y: 0 }
             PathLine { x: root.ear; y: root.ear }
@@ -55,13 +63,13 @@ Item {
     Ear { flip: true }
     Rectangle {
         anchors.fill: parent
-        color: Dark.bgFloat
+        color: root.ground
         topLeftRadius: root.hangs ? 0 : root.radius
         topRightRadius: topLeftRadius
         bottomLeftRadius: root.radius
         bottomRightRadius: root.radius
         border.width: root.hangs ? 0 : 1
-        border.color: Dark.lineHairline
+        border.color: root.hairline
     }
     Row {
         anchors.centerIn: parent

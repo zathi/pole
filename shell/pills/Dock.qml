@@ -36,7 +36,7 @@ Base {
             Icon {
                 anchors.centerIn: parent
                 name: "apps"
-                color: !launcher.enabled ? Dark.textDisabled : launcher.containsMouse ? Dark.textPrimary : Dark.textSecondary
+                color: !launcher.enabled ? root.ink.textDisabled : launcher.containsMouse ? root.ink.textPrimary : root.ink.textSecondary
             }
             MouseArea {
                 id: launcher
@@ -62,7 +62,7 @@ Base {
                 anchors.centerIn: parent
                 width: Spec.hairline
                 height: Spec.dockLine
-                color: Dark.lineHairline
+                color: root.ink.lineHairline
             }
         }
         Repeater {
@@ -76,6 +76,7 @@ Base {
                 app: Apps.all[modelData] ?? null
                 output: root.output
                 icon: root.icon
+                ink: root.ink
                 near: root.at < 0 ? -1 : Math.abs(index - root.at)
                 onPointed: on => {
                     if (on)

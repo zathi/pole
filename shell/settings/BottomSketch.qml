@@ -27,6 +27,7 @@ Item {
     enabled: false
 
     Pills.Minimap {
+        ink: Ink.shell
         output: root.output
         screenWidth: Screen.width
         screenHeight: Screen.height
@@ -34,6 +35,7 @@ Item {
         up: root.there && root.view.minimap && Niri.available
     }
     Pills.Dock {
+        ink: Ink.shell
         output: root.output
         hanging: root.hangs
         up: root.there
@@ -43,6 +45,7 @@ Item {
         pointed: root.points ? keys[Math.floor(keys.length / 2)] ?? "" : ""
     }
     Pills.Base {
+        ink: Ink.shell
         id: corner
 
         side: Qt.AlignRight

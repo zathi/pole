@@ -57,7 +57,6 @@ Scope {
         PanelWindow {
             id: window
 
-            readonly property bool dark: true // it is the island's
             readonly property real k: Math.min(width, height) / Spec.welcomeFor
             // what you open comes first; the card waits behind it
             readonly property bool waits: Shared.open !== "" || Shared.guest !== null || Shared.locked
@@ -129,7 +128,7 @@ Scope {
                     Rectangle {
                         anchors.fill: parent
                         radius: card.radius
-                        color: Dark.bgFloat
+                        color: Livery.bgFloat
                     }
                     Item {
                         anchors.fill: parent

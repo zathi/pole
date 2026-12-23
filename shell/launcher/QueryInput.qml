@@ -12,18 +12,18 @@ TextInput {
     focus: true
     clip: true
     selectByMouse: true
-    color: Dark.textPrimary
+    color: Livery.textPrimary
     font.family: Livery.typeBodyPointer.family
     font.pixelSize: Kit.Spec.paletteText
-    selectionColor: Dark.lineDefault
-    selectedTextColor: Dark.textPrimary
+    selectionColor: Livery.lineDefault
+    selectedTextColor: Livery.textPrimary
     cursorDelegate: Caret {}
     Accessible.name: placeholder
 
     Label {
         anchors.verticalCenter: parent.verticalCenter
         font.pixelSize: root.font.pixelSize
-        color: Dark.textTertiary
+        color: Livery.textTertiary
         text: root.placeholder
         visible: root.text === ""
     }

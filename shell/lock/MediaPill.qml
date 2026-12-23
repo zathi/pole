@@ -19,7 +19,7 @@ Control {
 
     LockPill {
         id: pill
-        color: root.held ? Dark.bgGroup : root.hovered ? Dark.bgHover : Dark.bgFloat
+        color: root.held ? Look.lock.bgGroup : root.hovered ? Look.lock.bgHover : Look.lock.bgFloat
 
         ClippingRectangle {
             anchors.verticalCenter: parent.verticalCenter
@@ -42,13 +42,13 @@ Control {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.enabled
             name: Players.playing ? "pause" : "play"
-            color: Dark.textPrimary
+            color: Look.lock.textPrimary
         }
         Label {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, Spec.trackWidth)
             elide: Text.ElideRight
-            color: Players.playing ? Dark.textPrimary : Dark.textTertiary
+            color: Players.playing ? Look.lock.textPrimary : Look.lock.textTertiary
             text: [Players.title, Players.artist].filter(t => t !== "").join(" — ")
         }
     }

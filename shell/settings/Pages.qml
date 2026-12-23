@@ -13,7 +13,7 @@ Singleton {
     // by its name in Config: what it is called, one line about it, and its values
     // in words where they are not plain already. when hides it.
     readonly property var settings: ({
-        theme: { title: "theme", text: `the island, the ${bottom} and the lock stay black in every one`,
+        theme: { title: "theme", text: `the windows of pole, the island and the ${bottom} all wear it`,
             names: { "high-contrast": "high contrast" } },
         wallpaperFolder: { title: "wallpaper folder", text: "png and jpg images; one you add shows up at once", files: true },
 

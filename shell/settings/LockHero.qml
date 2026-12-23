@@ -11,6 +11,7 @@ Hero {
     id: root
 
     readonly property var view: Draft.view
+    readonly property var pills: view.lockFollowsTheme ? Livery : Dark
 
     title: Lock.Now.time
     size: Spec.heroValue
@@ -30,6 +31,7 @@ Hero {
 
     component Part: Lock.LockPill {
         id: part
+        look: root.pills
         property bool on: true
         anchors.right: parent.right
         opacity: on ? root.rest : 0
@@ -44,13 +46,13 @@ Hero {
 
         Part {
             on: root.view.lockMedia
-            Icon { anchors.verticalCenter: parent.verticalCenter; name: "pause"; color: Dark.textPrimary }
-            Label { anchors.verticalCenter: parent.verticalCenter; color: Dark.textBody; text: "what plays" }
+            Icon { anchors.verticalCenter: parent.verticalCenter; name: "pause"; color: root.pills.textPrimary }
+            Label { anchors.verticalCenter: parent.verticalCenter; color: root.pills.textBody; text: "what plays" }
         }
         Part {
             on: root.view.lockCount
-            Point { anchors.verticalCenter: parent.verticalCenter; flag: Dark.signalAsk }
-            Label { anchors.verticalCenter: parent.verticalCenter; color: Dark.textBody; text: `${Lock.Now.waiting || 2} waiting` }
+            Point { anchors.verticalCenter: parent.verticalCenter; flag: root.pills.signalAsk }
+            Label { anchors.verticalCenter: parent.verticalCenter; color: root.pills.textBody; text: `${Lock.Now.waiting || 2} waiting` }
         }
     }
 }

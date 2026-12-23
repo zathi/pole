@@ -80,7 +80,7 @@ Item {
 
         readonly property real room: 2 * Kit.Spec.rimGlow
         readonly property real line: root.alarm ? Spec.criticalLine : Kit.Spec.line
-        property color color: Dark.signalAsk
+        property color color: Livery.signalAsk
 
         visible: opacity > 0
         opacity: root.flag !== "" ? 1 : 0
@@ -93,7 +93,7 @@ Item {
         }
         function take(): void {
             if (root.flag !== "")
-                color = root.flag === "critical" ? Dark.signalCritical : Dark.signalAsk;
+                color = root.flag === "critical" ? Livery.signalCritical : Livery.signalAsk;
         }
         Component.onCompleted: take()
 
@@ -121,12 +121,12 @@ Item {
         }
     }
 
-    Layer { Line { fillColor: Dark.bgFloat } }
+    Layer { Line { fillColor: Livery.bgFloat } }
     Fine {
         visible: root.hang < 1
-        opacity: Dark.lineHairline.a * (1 - root.hang)
+        opacity: Livery.lineHairline.a * (1 - root.hang)
         Line {
-            strokeColor: Qt.alpha(Dark.lineHairline, 1)
+            strokeColor: Qt.alpha(Livery.lineHairline, 1)
             strokeWidth: Kit.Spec.line
             grow: -Kit.Spec.line / 2
         }
@@ -142,7 +142,7 @@ Item {
         visible: root.saver && root.flag === ""
         opacity: Kit.Spec.rimOpacity
         Line {
-            strokeColor: Dark.textPrimary
+            strokeColor: Livery.textPrimary
             strokeWidth: Kit.Spec.line
             grow: -Kit.Spec.line / 2
         }
@@ -154,7 +154,7 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Motion.fade } }
 
         Line {
-            strokeColor: Dark.textPrimary
+            strokeColor: Livery.textPrimary
             strokeWidth: Kit.Spec.line
             grow: -Kit.Spec.line / 2
             strokeGradient: RadialGradient {
@@ -163,8 +163,8 @@ Item {
                 focalX: centerX
                 focalY: centerY
                 centerRadius: Spec.edgeReach
-                GradientStop { position: 0; color: Qt.alpha(Dark.textPrimary, Spec.edgeLight) }
-                GradientStop { position: 1; color: Qt.alpha(Dark.textPrimary, 0) }
+                GradientStop { position: 0; color: Qt.alpha(Livery.textPrimary, Spec.edgeLight) }
+                GradientStop { position: 1; color: Qt.alpha(Livery.textPrimary, 0) }
             }
         }
     }
@@ -172,7 +172,7 @@ Item {
     Fine {
         visible: root.trace > 0
         Line {
-            strokeColor: Dark.textPrimary
+            strokeColor: Livery.textPrimary
             strokeWidth: Spec.traceLine
             grow: -Spec.traceLine / 2
             trim.end: root.trace

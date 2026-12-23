@@ -29,7 +29,7 @@ Item {
             height: Spec.lyricRow
             elide: Text.ElideRight
             type: Livery.typeSectionPointer
-            color: index === Lyrics.current ? Dark.textPrimary : Dark.textTertiary
+            color: index === Lyrics.current ? Livery.textPrimary : Livery.textTertiary
             text: modelData.text
         }
     }

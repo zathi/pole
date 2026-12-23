@@ -33,7 +33,7 @@ Item {
             }
             Words {
                 type: Livery.typeCaptionPointer
-                color: Dark.textTertiary
+                color: Livery.textTertiary
                 text: root.week.before === 0 ? "nothing last week"
                     : `${root.change < 0 ? "−" : "+"}${Listening.write(Math.abs(root.change))} on last week`
             }
@@ -62,12 +62,12 @@ Item {
                             width: parent.width
                             height: Math.max(Livery.spaceChip, parent.height * root.week.days[bar.index] / root.most)
                             radius: Livery.spaceChip
-                            color: bar.now ? Dark.textPrimary : Dark.lineDefault
+                            color: bar.now ? Livery.textPrimary : Livery.lineDefault
                         }
                     }
                     Mono {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        color: bar.now ? Dark.textPrimary : Dark.textTertiary
+                        color: bar.now ? Livery.textPrimary : Livery.textTertiary
                         text: Dates.days[bar.index]
                     }
                 }

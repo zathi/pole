@@ -103,7 +103,8 @@ Singleton {
         lockAfter: { is: 10, of: [0, 5, 10, 15, 30] }, // minutes; 0 is never
         lockOnSuspend: { is: true },
         lockMedia: { is: true },
-        lockCount: { is: true }
+        lockCount: { is: true },
+        lockFollowsTheme: { is: false } // the lock is dark until you say so
     })
 
     property var saved: ({}) // what the file says, names this version does not know included

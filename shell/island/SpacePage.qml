@@ -14,7 +14,7 @@ Item {
         spacing: Spec.dateGap
 
         Words {
-            color: Dark.textSecondary
+            color: Livery.textSecondary
             text: `${Agenda.weekdays[Agenda.today.getDay()]} ${Agenda.today.getDate()} ${Dates.months[Agenda.today.getMonth()]}`
         }
         Clock { type: Livery.typeDisplayMPointer }
@@ -49,7 +49,7 @@ Item {
         Words {
             x: Spec.nextLabel
             anchors.verticalCenter: parent.verticalCenter
-            color: Dark.textTertiary
+            color: Livery.textTertiary
             text: "nothing next"
             visible: !Agenda.next
         }
@@ -61,11 +61,11 @@ Item {
 
             Point {
                 anchors.verticalCenter: parent.verticalCenter
-                flag: Agenda.next?.kind === "invite" ? Dark.signalAsk : Dark.textTertiary
+                flag: Agenda.next?.kind === "invite" ? Livery.signalAsk : Livery.textTertiary
             }
             Mono {
                 anchors.verticalCenter: parent.verticalCenter
-                color: Agenda.next?.kind === "invite" ? Dark.signalAsk : Dark.textPrimary
+                color: Agenda.next?.kind === "invite" ? Livery.signalAsk : Livery.textPrimary
                 text: Agenda.next ? Agenda.time(Agenda.next.start) : ""
             }
             Words {
@@ -79,7 +79,7 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeCaptionPointer
-            color: Dark.textTertiary
+            color: Livery.textTertiary
             text: Agenda.next ? Agenda.until(Agenda.next.start) : ""
         }
     }

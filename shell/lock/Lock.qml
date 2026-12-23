@@ -55,6 +55,11 @@ Scope {
         }
     }
 
+    Binding {
+        target: Look
+        property: "lockFollows"
+        value: Options.followsTheme
+    }
     Auth {
         id: auth
         onOpenChanged: if (open) leave.start()

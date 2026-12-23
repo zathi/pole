@@ -57,7 +57,7 @@ Hero {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: Dark.textTertiary
+                strokeColor: Livery.textTertiary
                 strokeWidth: Spec.curveLine
                 strokeStyle: ShapePath.DashLine
                 dashPattern: [Spec.curveDash, Spec.curveDash]
@@ -78,7 +78,7 @@ Hero {
             width: Spec.curveDot
             height: Spec.curveDot
             radius: height / 2
-            color: Dark.textPrimary
+            color: Livery.textPrimary
             x: (root.there ? curve.width : 0) - width / 2
             y: (root.there ? 0 : curve.height) - height / 2
             // it jumps back to the start, then goes

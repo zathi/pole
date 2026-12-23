@@ -46,11 +46,13 @@ Hero {
 
     Canvas {
         id: grid
+        readonly property color dot: Livery.lineDefault
         anchors.fill: parent
+        onDotChanged: requestPaint()
         onPaint: {
             const c = getContext("2d");
             c.clearRect(0, 0, width, height);
-            c.fillStyle = Dark.lineDefault;
+            c.fillStyle = dot;
             for (let x = Spec.gridStep; x < width; x += Spec.gridStep)
                 for (let y = Spec.gridStep; y < height; y += Spec.gridStep)
                     c.fillRect(x, y, Spec.gridDot, Spec.gridDot);
@@ -83,9 +85,9 @@ Hero {
                 width: (screen?.w ?? 0) * root.frame.k
                 height: (screen?.h ?? 0) * root.frame.k
                 radius: Livery.radiusControl
-                color: hand.pressed || hand.containsMouse && moves ? Dark.bgHover : Dark.bgControl
+                color: hand.pressed || hand.containsMouse && moves ? Livery.bgHover : Livery.bgControl
                 border.width: Spec.line
-                border.color: Dark.lineDefault
+                border.color: Livery.lineDefault
                 activeFocusOnTab: moves
                 Accessible.role: Accessible.Button
                 Accessible.name: screen?.label ?? ""
@@ -111,7 +113,7 @@ Hero {
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         type: Livery.typeTitlePointer
-                        color: Dark.textPrimary
+                        color: Livery.textPrimary
                         text: box.modelData
                     }
                     Label {
@@ -120,7 +122,7 @@ Hero {
                         elide: Text.ElideRight
                         type: Livery.typeLabelPointer
                         font.letterSpacing: 0
-                        color: Dark.textSecondary
+                        color: Livery.textSecondary
                         text: box.screen ? box.screen.mode.replace("x", "×") : ""
                     }
                 }
@@ -185,7 +187,7 @@ Hero {
             width: (edge?.w ?? 0) * root.frame.k + Spec.edgeLight
             height: (edge?.h ?? 0) * root.frame.k + Spec.edgeLight
             radius: Spec.edgeLight / 2
-            color: Dark.textPrimary
+            color: Livery.textPrimary
             visible: edge !== null
         }
     }

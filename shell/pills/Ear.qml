@@ -9,6 +9,7 @@ Shape {
     id: root
 
     property bool mirrored: false
+    property var ink: Livery
 
     width: Spec.ear
     height: Spec.ear
@@ -21,7 +22,7 @@ Shape {
 
     ShapePath {
         strokeWidth: -1
-        fillColor: Dark.bgFloat
+        fillColor: root.ink.bgFloat
 
         PathArc {
             x: root.width

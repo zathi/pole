@@ -49,7 +49,7 @@ Control {
             id: title
             width: parent.width
             type: Livery.typeCaptionPointer
-            color: root.hovered ? Dark.textPrimary : Dark.textSecondary
+            color: root.hovered ? Livery.textPrimary : Livery.textSecondary
             elide: Text.ElideRight
             text: Niri.windows[root.win]?.title ?? ""
         }
@@ -57,7 +57,7 @@ Control {
             width: root.pictureWidth
             height: root.pictureHeight
             radius: Livery.radiusControlS
-            color: Dark.bgGroup
+            color: Livery.bgGroup
 
             AppIcon {
                 anchors.centerIn: parent

@@ -31,7 +31,7 @@ Item {
         x: Spec.glancePadding
         anchors.verticalCenter: parent.verticalCenter
         name: root.what
-        color: root.off ? Dark.textDisabled : Dark.textPrimary
+        color: root.off ? Livery.textDisabled : Livery.textPrimary
     }
     Item {
         id: track
@@ -49,8 +49,8 @@ Item {
             width: track.width - kerb.width
             height: parent.height
             value: root.value / 100
-            lit: root.off ? Dark.textDisabled : Dark.textPrimary
-            unlit: Dark.lineDefault
+            lit: root.off ? Livery.textDisabled : Livery.textPrimary
+            unlit: Livery.lineDefault
         }
         Kerb {
             id: kerb
@@ -66,7 +66,7 @@ Item {
         width: Spec.levelValue
         horizontalAlignment: Text.AlignRight
         font.weight: Spec.clockWeight
-        color: root.off ? Dark.textDisabled : Dark.textPrimary
+        color: root.off ? Livery.textDisabled : Livery.textPrimary
         text: root.value === 100 ? "MAX" : root.value
     }
 }

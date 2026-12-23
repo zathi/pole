@@ -189,7 +189,7 @@ FocusScope {
                 x: Livery.spacePanel
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                color: Dark.textTertiary
+                color: Livery.textTertiary
             }
             QueryInput {
                 id: input
@@ -275,7 +275,7 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     font.pixelSize: input.font.pixelSize
                     font.letterSpacing: 0
-                    color: Dark.textDisabled
+                    color: Livery.textDisabled
                     text: root.summing ? ")".repeat(sheet.result.ghosts) : ""
                 }
                 Repeater {
@@ -287,7 +287,7 @@ FocusScope {
                         y: input.height - height
                         width: modelData < 0 ? ghosts.implicitWidth / Math.max(1, ghosts.text.length) : input.at(modelData + 1) - x
                         height: Kit.Spec.focusLine
-                        color: Dark.signalSelect
+                        color: Livery.signalSelect
                     }
                 }
             }
@@ -307,7 +307,7 @@ FocusScope {
             y: root.low ? list.height : field.height
             width: parent.width
             height: Kit.Spec.line
-            color: Dark.lineSubtle
+            color: Livery.lineSubtle
             visible: !root.low || list.height > 0
         }
 
@@ -349,7 +349,7 @@ FocusScope {
                     width: (pins.width - (Spec.pins - 1) * Spec.pinGap) / Spec.pins
                     height: Spec.pinHeight
                     radius: Spec.pinRadius
-                    color: Dark.bgGroup
+                    color: Livery.bgGroup
                 }
             }
             Highlight {
@@ -383,7 +383,7 @@ FocusScope {
                 Label {
                     x: Kit.Spec.menuItemPadding
                     height: Kit.Spec.paletteRow
-                    color: Dark.textBody
+                    color: Livery.textBody
                     text: root.sign === "/" && !Files.available ? Files.why
                         : root.sign === "@" && root.words === "" ? Niri.why || "no open windows"
                         : root.sign === "/" && root.words.length < Spec.fileLetters ? "type the name of a file"
@@ -456,7 +456,7 @@ FocusScope {
             y: footer.y - height
             width: parent.width
             height: Kit.Spec.line
-            color: Dark.lineSubtle
+            color: Livery.lineSubtle
         }
         Item {
             id: footer
@@ -469,7 +469,7 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 type: Livery.typeLabelPointer
                 font.letterSpacing: 0
-                color: Dark.textTertiary
+                color: Livery.textTertiary
                 text: root.nothing ? "no results" : root.results.length === 1 ? "1 result" : `${root.results.length} results`
                 visible: root.query.trim() !== "" && !root.summing
             }

@@ -13,6 +13,7 @@ Item {
     property var app
     property string output
     property int icon: Spec.icon
+    property var ink: Livery
     property int near: -1 // how far the pointed app is; -1 when there is none
 
     signal pointed(bool on)
@@ -36,6 +37,7 @@ Item {
         Behavior on size { Morph {} }
     }
     Mark {
+        ink: root.ink
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height + Spec.tickBelow - height
         focused: root.app?.focused ?? false
@@ -73,7 +75,7 @@ Item {
         width: name.implicitWidth + 2 * Kit.Spec.tagPaddingX
         height: name.implicitHeight + 2 * Kit.Spec.tagPaddingY
         radius: Livery.radiusKey
-        color: Dark.bgFloat
+        color: root.ink.bgFloat
         opacity: wait.passed && Previews.key !== root.app?.key ? 1 : 0
         visible: opacity > 0
 
@@ -85,13 +87,13 @@ Item {
             radius: parent.radius + Spec.hairline
             color: "transparent"
             border.width: Spec.hairline
-            border.color: Dark.lineHairline
+            border.color: root.ink.lineHairline
         }
         SmallLabel {
             id: name
             anchors.centerIn: parent
             font.pixelSize: Spec.nameText
-            color: Dark.textPrimary
+            color: root.ink.textPrimary
             text: root.app?.name ?? ""
         }
     }

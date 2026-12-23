@@ -32,9 +32,9 @@ FocusScope {
         id: box
         anchors.fill: parent
         radius: Livery.radiusControlL
-        color: hover.hovered && !input.activeFocus ? Dark.bgHover : Dark.bgControl
+        color: hover.hovered && !input.activeFocus ? Look.lock.bgHover : Look.lock.bgControl
         border.width: root.failed ? Spec.errorLine : 0
-        border.color: Dark.signalCritical
+        border.color: Look.lock.signalCritical
 
         HoverHandler {
             id: hover
@@ -96,7 +96,7 @@ FocusScope {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeBodyTouch
-            color: Dark.textTertiary
+            color: Look.lock.textTertiary
             text: root.auth.question.toLowerCase() || "password"
             visible: root.dots === 0
         }
@@ -107,7 +107,7 @@ FocusScope {
             anchors.verticalCenter: parent.verticalCenter
             radius: height / 2
             blur: Spec.smudgeBlur
-            color: Dark.textBody
+            color: Look.lock.textBody
             opacity: 0
         }
         Item {
@@ -133,7 +133,7 @@ FocusScope {
                         width: Spec.dot
                         height: width
                         radius: width / 2
-                        color: Dark.textPrimary
+                        color: Look.lock.textPrimary
                     }
                 }
             }

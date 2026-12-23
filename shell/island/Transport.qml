@@ -14,8 +14,8 @@ Control {
     property bool lit: true // shuffle is on
     property real side: Spec.transport
 
-    readonly property color ink: !enabled ? Dark.textDisabled
-        : primary ? Dark.buttonPrimaryText : lit ? Dark.textPrimary : Dark.textTertiary
+    readonly property color ink: !enabled ? Livery.textDisabled
+        : primary ? Livery.buttonPrimaryText : lit ? Livery.textPrimary : Livery.textTertiary
 
     implicitWidth: side
     implicitHeight: side
@@ -25,8 +25,8 @@ Control {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.primary && root.enabled ? (root.hovered || root.held ? Dark.textBody : Dark.buttonPrimaryBg)
-            : root.hovered && !root.held ? Dark.bgHover : root.quiet ? "transparent" : Dark.bgGroup
+        color: root.primary && root.enabled ? (root.hovered || root.held ? Livery.textBody : Livery.buttonPrimaryBg)
+            : root.hovered && !root.held ? Livery.bgHover : root.quiet ? "transparent" : Livery.bgGroup
     }
     Icon {
         anchors.centerIn: parent

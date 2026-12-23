@@ -34,13 +34,13 @@ Item {
             type: Livery.typeDisplayMPointer
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Livery.typeSectionPointer.size
-            color: root.ready ? Dark.textPrimary : Dark.textTertiary
+            color: root.ready ? Livery.textPrimary : Livery.textTertiary
             text: root.text
             visible: text !== ""
         }
         Label {
             type: Livery.typeBodyTouch
-            color: Dark.textBody
+            color: Livery.textBody
             text: root.result.error ?? ""
             visible: root.failed
         }
@@ -59,14 +59,14 @@ Item {
                     type: Livery.typeLabelPointer
                     font.pixelSize: Kit.Spec.monoField
                     font.letterSpacing: 0
-                    color: index === 1 ? Dark.textPrimary : Dark.textTertiary
+                    color: index === 1 ? Livery.textPrimary : Livery.textTertiary
                     text: modelData
 
                     Rectangle {
                         anchors.bottom: parent.bottom
                         width: parent.width
                         height: Kit.Spec.focusLine
-                        color: Dark.signalSelect
+                        color: Livery.signalSelect
                         visible: part.index === 1
                     }
                 }
@@ -74,7 +74,7 @@ Item {
         }
         Label {
             type: Livery.typeCaptionPointer
-            color: Dark.textTertiary
+            color: Livery.textTertiary
             text: "a sum, or units: 10 km in mi"
             visible: root.result.empty ?? false
         }

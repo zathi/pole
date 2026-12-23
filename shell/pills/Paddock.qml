@@ -72,7 +72,7 @@ Base {
 
         Point {
             anchors.verticalCenter: parent.verticalCenter
-            flag: Dark.signalCritical
+            flag: Livery.signalCritical
             visible: root.sharing
         }
         Mono {
@@ -94,7 +94,7 @@ Base {
         Spot {
             id: apps
             opens: "background apps"
-            quiet: Dark.textTertiary
+            quiet: Livery.textTertiary
             visible: Tray.items.length > 0 && root.has("apps")
             Accessible.name: `background apps, ${Tray.items.length}`
 
@@ -108,7 +108,7 @@ Base {
             anchors.verticalCenter: parent.verticalCenter
             width: Spec.hairline
             height: Spec.paddockLine
-            color: Dark.lineHairline
+            color: Livery.lineHairline
             visible: apps.visible && (root.has("bell") || status.there || clock.visible)
         }
 
@@ -129,7 +129,7 @@ Base {
                     anchors.right: parent.right
                     implicitWidth: Spec.bellPoint
                     implicitHeight: Spec.bellPoint
-                    flag: bell.waiting.some(n => n.urgency === NotificationUrgency.Critical) ? Dark.signalCritical : Dark.signalAsk
+                    flag: bell.waiting.some(n => n.urgency === NotificationUrgency.Critical) ? Livery.signalCritical : Livery.signalAsk
                     visible: bell.waiting.length > 0
                 }
             }
@@ -149,17 +149,17 @@ Base {
                 anchors.verticalCenter: parent.verticalCenter
                 size: Spec.paddockIcon
                 name: Network.hasWifi && !Network.wired ? "wifi" : "web"
-                color: Network.connected ? status.ink : Dark.textDisabled
+                color: Network.connected ? status.ink : Livery.textDisabled
                 visible: status.net && !root.offline
             }
             Point {
                 anchors.verticalCenter: parent.verticalCenter
-                flag: Dark.signalCaution
+                flag: Livery.signalCaution
                 visible: status.net && root.offline
             }
             Mono {
                 anchors.verticalCenter: parent.verticalCenter
-                color: Dark.textBody
+                color: Livery.textBody
                 text: "offline"
                 visible: status.net && root.offline
             }
@@ -167,7 +167,7 @@ Base {
                 anchors.verticalCenter: parent.verticalCenter
                 size: Spec.paddockIcon
                 name: "volume"
-                color: Audio.muted ? Dark.textTertiary : status.ink
+                color: Audio.muted ? Livery.textTertiary : status.ink
                 visible: status.sound
             }
             Blocks {
@@ -192,7 +192,7 @@ Base {
             }
             Mono {
                 anchors.verticalCenter: parent.verticalCenter
-                color: Dark.textBody
+                color: Livery.textBody
                 text: Power.percent
                 visible: Power.available
             }
@@ -210,7 +210,7 @@ Base {
                 Label {
                     id: time
                     font.weight: Kit.Spec.partWeight
-                    color: Dark.textPrimary
+                    color: Livery.textPrimary
                     text: Dates.time(now.date)
                     visible: root.has("clock")
                 }
@@ -232,9 +232,9 @@ Base {
 
         property string opens
         property bool corner: false
-        property color quiet: Dark.textSecondary
+        property color quiet: Livery.textSecondary
         readonly property bool on: Shared.open === opens && Shared.output === root.output
-        readonly property color ink: on || felt.containsMouse ? Dark.textPrimary : quiet
+        readonly property color ink: on || felt.containsMouse ? Livery.textPrimary : quiet
 
         signal scrolled(bool up)
 
@@ -273,12 +273,12 @@ Base {
         width: Kit.Spec.loadingWidth
         height: Kit.Spec.loadingHeight
         gap: Kit.Spec.loadingGap
-        lit: Dark.textPrimary
-        unlit: Dark.lineDefault
+        lit: Livery.textPrimary
+        unlit: Livery.lineDefault
     }
     component Mono: Label {
         type: Livery.typeLabelPointer
         font.letterSpacing: 0
-        color: Dark.textTertiary
+        color: Livery.textTertiary
     }
 }

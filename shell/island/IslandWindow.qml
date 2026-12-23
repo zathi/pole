@@ -13,7 +13,6 @@ PanelWindow {
     id: root
 
     required property ShellScreen modelData
-    readonly property bool dark: true // black in every theme: the kit inside follows
 
     readonly property string output: modelData.name
     // every measure is for a 1080 px tall screen; portrait uses its shorter side
@@ -441,7 +440,7 @@ PanelWindow {
                 x: (parent.width - width) / 2
                 bottomLeftRadius: height
                 bottomRightRadius: height
-                color: Dark.textTertiary
+                color: Livery.textTertiary
                 opacity: root.off ? 0 : body.gone
                 visible: opacity > 0
             }

@@ -21,7 +21,7 @@ Item {
         Words {
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeCaptionPointer
-            color: Dark.textTertiary
+            color: Livery.textTertiary
             text: "hiding"
             visible: root.open
         }

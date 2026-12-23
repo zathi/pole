@@ -14,7 +14,9 @@ ClippingRectangle {
     id: root
 
     property string title
-    property color titleColor: Dark.textPrimary
+    // on a picture the words are light and the ground under them dark, in every theme
+    readonly property var ink: pictured ? Dark : Livery
+    property color titleColor: ink.textPrimary
     property int size: Spec.heroName
     property int rise: Spec.heroRise // from the bottom to the title
     property var ring: null // the colour of a ring before the title
@@ -46,7 +48,7 @@ ClippingRectangle {
 
     implicitHeight: Math.round(mix(Spec.hero, Spec.heroSmall))
     radius: Livery.radiusCard
-    color: Dark.bgGroup // the rows' own, so that its edge shows on the window
+    color: Livery.bgGroup // the rows' own, so that its edge shows on the window
 
     // the window moves with it
     DragHandler {
@@ -71,9 +73,9 @@ ClippingRectangle {
                 centerRadius: light.reach
                 focalX: centerX
                 focalY: 0
-                GradientStop { position: 0; color: Dark.bgHover }
-                GradientStop { position: Spec.heroMiddle; color: Dark.bgGroup }
-                GradientStop { position: 1; color: Dark.bgGroup }
+                GradientStop { position: 0; color: Livery.bgHover }
+                GradientStop { position: Spec.heroMiddle; color: Livery.bgGroup }
+                GradientStop { position: 1; color: Livery.bgGroup }
             }
             PathRectangle { width: light.width; height: light.height }
         }
@@ -100,7 +102,7 @@ ClippingRectangle {
     component Small: Label {
         type: Livery.typeLabelPointer
         font.letterSpacing: 0
-        color: Dark.textBody
+        color: root.ink.textBody
         opacity: root.rest
         visible: opacity > 0 && text !== ""
     }
@@ -127,7 +129,7 @@ ClippingRectangle {
         anchors.verticalCenter: name.verticalCenter
         implicitWidth: Math.round(root.fitted * Spec.heroRing)
         border.width: Math.round(root.fitted * Spec.heroRingLine)
-        flag: root.ring ?? Dark.textPrimary
+        flag: root.ring ?? root.ink.textPrimary
         visible: root.ring !== null
     }
     Label {

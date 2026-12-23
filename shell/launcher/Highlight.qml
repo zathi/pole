@@ -32,7 +32,7 @@ Rectangle {
     onPlaceChanged: follow()
     onTargetChanged: follow()
 
-    color: Dark.bgHover
+    color: Livery.bgHover
 
     Behavior on x { enabled: root.gliding; Glide {} }
     Behavior on y { enabled: root.gliding; Glide {} }

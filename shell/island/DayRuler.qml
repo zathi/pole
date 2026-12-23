@@ -22,8 +22,8 @@ Item {
     Ruler {
         width: parent.width
         to: Agenda.hours
-        lit: Dark.textPrimary
-        unlit: Dark.lineDefault
+        lit: Livery.textPrimary
+        unlit: Livery.lineDefault
     }
     Repeater {
         model: Agenda.on(0).filter(e => !e.allDay && !e.unsure)
@@ -37,8 +37,8 @@ Item {
             width: block ? Math.max(Kit.Spec.tickWidth, root.at(modelData.end) - root.at(modelData.start)) : Kit.Spec.tickWidth
             height: block ? Spec.markLine : modelData.kind === "important" ? Spec.markTall : Kit.Spec.tickMajor
             radius: Kit.Spec.tickRadius
-            color: modelData.kind === "invite" ? Dark.signalAsk
-                : modelData.kind === "" ? Dark.textTertiary : Dark.textPrimary
+            color: modelData.kind === "invite" ? Livery.signalAsk
+                : modelData.kind === "" ? Livery.textTertiary : Livery.textPrimary
         }
     }
 }

@@ -67,7 +67,7 @@ Scope {
             id: window
 
             required property ShellScreen modelData
-            property bool dark: true
+            property bool locks: true
 
             screen: modelData
             anchors { top: true; bottom: true; left: true; right: true }

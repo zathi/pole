@@ -55,9 +55,9 @@ Roving {
                 Rectangle {
                     anchors.fill: parent
                     radius: item.radius
-                    color: item.surface(Dark.bgGroup)
+                    color: item.surface(Livery.bgGroup)
                     border.width: item.index === root.current ? Spec.pickLine : Spec.line
-                    border.color: item.index === root.current ? Dark.signalSelect : Dark.lineDefault
+                    border.color: item.index === root.current ? Livery.signalSelect : Livery.lineDefault
                 }
                 Rectangle {
                     id: screen
@@ -66,7 +66,7 @@ Roving {
                     width: parent.width - 2 * x
                     height: Spec.shapeScreen
                     radius: Livery.radiusControlS
-                    color: Dark.bgHover
+                    color: Livery.bgHover
 
                     // hanging: solid, or only a line where auto may also put it
                     Rectangle {
@@ -75,9 +75,9 @@ Roving {
                         height: Spec.shapeTall
                         bottomLeftRadius: height / 2
                         bottomRightRadius: height / 2
-                        color: item.modelData.floats ? "transparent" : Dark.bgFloat
+                        color: item.modelData.floats ? "transparent" : Livery.bgFloat
                         border.width: item.modelData.floats ? Spec.line : 0
-                        border.color: Dark.textDisabled
+                        border.color: Livery.textDisabled
                         visible: item.modelData.hangs
                     }
                     Rectangle {
@@ -86,7 +86,7 @@ Roving {
                         width: Spec.shapeIsland
                         height: Spec.shapeTall
                         radius: height / 2
-                        color: Dark.bgFloat
+                        color: Livery.bgFloat
                         visible: item.modelData.floats
                     }
                 }
@@ -99,7 +99,7 @@ Roving {
                     Label { text: item.modelData.value }
                     Label {
                         type: Livery.typeCaptionPointer
-                        color: Dark.textTertiary
+                        color: Livery.textTertiary
                         text: item.modelData.text
                     }
                 }

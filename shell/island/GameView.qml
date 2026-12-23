@@ -18,7 +18,7 @@ Row {
     spacing: Livery.spacePanel
 
     component Value: Mono {
-        color: Dark.textPrimary
+        color: Livery.textPrimary
     }
 
     Value {

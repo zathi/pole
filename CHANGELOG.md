@@ -2,6 +2,12 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## 0.4.0 (not published yet)
+
+- **Theme:** the whole shell follows it. The island, the shelf, the launcher, the panels, the first run and game mode change with the windows of pole.
+- **Settings:** the banners show the shell in a theme before you save it.
+- **Lock:** it stays dark, unless `lockFollowsTheme` is on in `settings.json`. The login is always dark.
+
 ## 0.3.0 (not published yet)
 
 - **Settings:** new pages for wallpaper, launcher & clipboard, clock & calendar, capture and windows, and more options for the island, the shelf and sound.

@@ -39,7 +39,7 @@ Control {
         width: parent.width
         height: root.tall
         radius: Spec.pictureRadius
-        color: root.surface(Dark.bgGroup)
+        color: root.surface(Livery.bgGroup)
 
         Image {
             id: own
@@ -54,7 +54,7 @@ Control {
             anchors.centerIn: parent
             name: root.glyph
             size: Spec.tileIcon
-            color: Dark.textTertiary
+            color: Livery.textTertiary
             visible: own.status !== Image.Ready && !picture.item?.ready
         }
         Loader {
@@ -75,7 +75,7 @@ Control {
         radius: frame.radius
         color: "transparent"
         border.width: Spec.pictureLine
-        border.color: Dark.signalSelect
+        border.color: Livery.signalSelect
         visible: root.selected
     }
     Item {
@@ -95,7 +95,7 @@ Control {
             width: parent.width
             elide: Text.ElideRight
             type: Livery.typeBodyPointer
-            color: root.selected ? Dark.textPrimary : Dark.textBody
+            color: root.selected ? Livery.textPrimary : Livery.textBody
             text: root.title
         }
         Label {
@@ -103,7 +103,7 @@ Control {
             elide: Text.ElideRight
             type: Livery.typeLabelPointer
             font.letterSpacing: 0
-            color: Dark.textTertiary
+            color: Livery.textTertiary
             text: root.detail
         }
     }

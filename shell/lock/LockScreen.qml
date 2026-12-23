@@ -85,12 +85,15 @@ FocusScope {
                 font.letterSpacing: Livery.typeDisplayLPointer.tracking * size
                 lineHeight: Math.round(Livery.typeDisplayLPointer.lineHeight * size)
                 renderType: Text.CurveRendering
+                color: Dark.textPrimary
                 text: Now.time
             }
             Ruler {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Spec.ruler * root.k
                 to: Now.hours
+                lit: Dark.textPrimary
+                mark: Dark.signalCaution
                 unlit: Dark.textTertiary // a line's own grey is lost on a picture
             }
             Label {
@@ -121,6 +124,7 @@ FocusScope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: root.accounts === null
                 type: Livery.typeTitleTouch
+                color: Dark.textPrimary
                 text: root.who
             }
             PasswordField {
@@ -193,11 +197,11 @@ FocusScope {
 
             Point {
                 anchors.verticalCenter: parent.verticalCenter
-                flag: Dark.signalAsk
+                flag: Look.lock.signalAsk
             }
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                color: Dark.textBody
+                color: Look.lock.textBody
                 text: Now.waiting + " waiting"
             }
         }

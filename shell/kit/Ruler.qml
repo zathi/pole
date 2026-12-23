@@ -14,6 +14,7 @@ Item {
     property real to: 0
     property color lit: root.look.textPrimary
     property color unlit: root.look.lineDefault
+    property color mark: root.look.signalCaution // hour 16
 
     // how much of hour i is inside the schedule, 0 to 1
     function inside(i: int): real {
@@ -38,14 +39,14 @@ Item {
             width: Spec.tickWidth
             height: index % 6 === 0 ? Spec.tickMajor : Spec.tickMinor
             radius: Spec.tickRadius
-            color: start ? root.look.signalCaution : root.unlit
+            color: start ? root.mark : root.unlit
 
             Rectangle {
                 anchors.bottom: parent.bottom
                 width: parent.width
                 height: parent.height * root.inside(tick.index)
                 radius: parent.radius
-                color: tick.start ? root.look.signalCaution : root.lit
+                color: tick.start ? root.mark : root.lit
             }
         }
     }
