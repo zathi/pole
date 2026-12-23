@@ -82,6 +82,7 @@ Hero {
             radius: Livery.radiusControlL
             gap: Spec.volumeGap
             value: Audio.volume / 100
+            high: Audio.muted ? 1 : Audio.loud / 100
             lit: root.ready ? Livery.textPrimary : Livery.textDisabled
             unlit: Livery.lineDefault
 
