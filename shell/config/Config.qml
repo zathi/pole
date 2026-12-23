@@ -34,6 +34,9 @@ Singleton {
         reduceMotion: { is: false },
         followPowerSaver: { is: true },
 
+        // the panel that Mod opens
+        panelLayout: { is: "mosaic", of: ["mosaic", "wide", "today"] },
+
         // island and bar. Pole starts as a launcher and nothing else: these two bring the rest, each with everything it does
         island: { is: false }, // also what it says by itself: notifications, volume, recording
         shelf: { is: false }, // the minimap, the dock and the corner
