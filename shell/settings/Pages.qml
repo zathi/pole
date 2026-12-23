@@ -85,6 +85,7 @@ Singleton {
         lockAfter: { title: "lock after", text: "without touching anything",
             names: { 0: "never", 5: "5 min", 10: "10 min", 15: "15 min", 30: "30 min" }, why: () => alone },
         lockOnSuspend: { title: "lock on suspend", text: "before the computer sleeps", why: () => alone },
+        lockFollowsTheme: { title: "follow the theme", text: "the island, the pills and the password on the lock; off, they are dark" },
         lockMedia: { title: "music on the lock", text: "what plays, with its buttons" },
         lockCount: { title: "notification count on the lock", text: "how many wait, never what they say" },
 
@@ -162,7 +163,7 @@ Singleton {
             finds: ["volume", "output device", "microphone", "input device", "try the speakers", "players"], own: ["volumeStep", "volumeLimit", "ignoredPlayers"] },
         { name: "lock & login", section: "system", icon: "lock", hero: "LockHero.qml",
             text: "when the screen locks, and what it shows then",
-            groups: [["when", ["lockByItself", "lockAfter", "lockOnSuspend"]], ["on the lock", ["lockMedia", "lockCount"]]] },
+            groups: [["when", ["lockByItself", "lockAfter", "lockOnSuspend"]], ["on the lock", ["lockFollowsTheme", "lockMedia", "lockCount"]]] },
         { name: "privacy", section: "system", icon: "permission", hero: "PrivacyHero.qml",
             text: "what others do not get to see",
             groups: [], rows: "PrivacyRows.qml",

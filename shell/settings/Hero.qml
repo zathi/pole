@@ -15,7 +15,7 @@ ClippingRectangle {
 
     property string title
     // on a picture the words are light and the ground under them dark, in every theme
-    readonly property var ink: pictured ? Dark : Livery
+    property var ink: pictured ? Dark : Livery
     property color titleColor: ink.textPrimary
     property int size: Spec.heroName
     property int rise: Spec.heroRise // from the bottom to the title
@@ -28,8 +28,9 @@ ClippingRectangle {
     property real up: raised ? 1 : 0
     property real shrink: 0
     readonly property real rest: 1 - shrink // for what leaves as it shrinks
-    default property alias content: body.data
-    property alias front: front.data // over that ground
+    property alias back: back.data // the picture, under that ground
+    default property alias content: body.data // what is drawn, over it and in its own colours
+    property alias front: front.data
     property alias buttons: row.data
 
     function mix(from: real, to: real): real {
@@ -81,7 +82,7 @@ ClippingRectangle {
         }
     }
     Item {
-        id: body
+        id: back
         anchors.fill: parent
     }
     Rectangle {
@@ -93,6 +94,10 @@ ClippingRectangle {
             GradientStop { position: Spec.heroMiddle; color: Qt.alpha(Dark.bgGround, Spec.heroShadeMiddle) }
             GradientStop { position: 1; color: Qt.alpha(Dark.bgGroup, Spec.heroShadeBottom) }
         }
+    }
+    Item {
+        id: body
+        anchors.fill: parent
     }
     Item {
         id: front

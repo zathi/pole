@@ -26,7 +26,7 @@ Hero {
         : [view.appsOrder === "name" ? "by name" : "most used first", view.searchOff.includes("calculator") ? "" : "= calculates",
             view.hiddenApps.length > 0 ? `${view.hiddenApps.length} hidden` : ""].filter(t => t !== "").join(" · ")
 
-    Backdrop {}
+    back: Backdrop {}
 
     front: Rectangle {
         anchors.horizontalCenter: parent?.horizontalCenter

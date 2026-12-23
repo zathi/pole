@@ -15,7 +15,7 @@ Singleton {
     // meaning: files out there have it.
     readonly property var all: ({
         // appearance
-        theme: { is: "dark", of: ["dark", "light", "high-contrast", "oled"] },
+        theme: { is: "dark", of: ["dark", "light", "night", "high-contrast", "oled"] },
         wallpaperFolder: { is: Quickshell.env("HOME") + "/Pictures/wallpapers" },
 
         // motion
@@ -120,7 +120,7 @@ Singleton {
     // What locks the screen is not a profile's to change, nor what is yours in any of them.
     readonly property list<string> inProfiles: ["theme", "reduceMotion", "followPowerSaver", "islandShape", "topStrip",
         "topReturns", "bottomPills", "showIdentity", "closeAfter", "breakReminder", "standby", "standbyAfter",
-        "lockMedia", "lockCount", "privacyMode"]
+        "lockMedia", "lockCount", "lockFollowsTheme", "privacyMode"]
     readonly property var profiles: isSet(saved.profiles) ? saved.profiles : ({})
     property string profile // the one in force, or "". Written by Settings
     property var byHand: ({}) // chosen on a surface while the profile says something else; until it changes

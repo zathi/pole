@@ -17,7 +17,7 @@ Hero {
     caption: [`${gap} px apart`, corner > 0 ? `corners of ${corner} px` : "square corners", ring ? `a ring of ${line} px` : "no ring"].join(" · ")
     aside: "pole does not change niri's config"
 
-    Backdrop {}
+    back: Backdrop {}
 
     Repeater {
         model: 2

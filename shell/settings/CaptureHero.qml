@@ -23,7 +23,7 @@ Hero {
         Button { text: "recordings"; visible: !root.films; onClicked: Draft.show("recordFolder", "") }
     ]
 
-    Backdrop {}
+    back: Backdrop {}
 
     front: Item {
         id: frame

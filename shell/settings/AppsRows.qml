@@ -11,7 +11,6 @@ import qs.settings
 Column {
     id: root
 
-
     readonly property var engines: [
         ["duckduckgo", "https://duckduckgo.com/?q="],
         ["google", "https://www.google.com/search?q="],
@@ -83,11 +82,12 @@ Column {
                     Accessible.name: "search the web with"
                     onChosen: i => {
                         root.typing = i === root.engines.length;
-                        if (!root.typing)
-                            {
-                                Draft.put({ webSearch: root.engines[i][1] });
-                                Draft.show("webSearch", "");
-                            }
+                        if (root.typing) {
+                            Qt.callLater(() => address.input.forceActiveFocus(Qt.OtherFocusReason));
+                            return;
+                        }
+                        Draft.put({ webSearch: root.engines[i][1] });
+                        Draft.show("webSearch", "");
                     }
                 }
             }
@@ -101,12 +101,23 @@ Column {
                     readonly property string kept: Draft.base.webSearch
                     mono: true
                     input.Accessible.name: "search address"
-                    rule: text => /^https?:\/\/[^\s\/]+\S*$/.test(text.trim()) ? "" : "start with https://"
+                    rule: text => {
+                        const typed = text.trim();
+                        // the words go right after it, so a bare name of a site is not enough
+                        return !/^https?:\/\//.test(typed) ? "start with https://"
+                            : typed.split("://").length > 2 ? "there are two addresses here"
+                            : /^https?:\/\/([\w-]+\.)*[\w-]+(:\d+)?\/\S*$/.test(typed) ? "" : "add what follows, like /find?q=";
+                    }
                     onKeptChanged: text = kept
                     Component.onCompleted: text = kept
 
                     Connections {
                         target: address.input
+                        // the first letter takes the place of the old address, wherever the click was
+                        function onActiveFocusChanged(): void {
+                            if (address.input.activeFocus)
+                                Qt.callLater(address.input.selectAll);
+                        }
                         function onEditingFinished(): void {
                             if (!address.verify())
                                 return;

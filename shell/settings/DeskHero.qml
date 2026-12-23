@@ -131,6 +131,7 @@ Hero {
     }
 
     pictured: Draft.wallpaper !== ""
+    ink: windowed ? Ink.shell : pictured ? Dark : Livery // the words are on the window, or on the picture
     raised: low
     caption: kind === "look" ? (pictures.length === 0 ? `no images in ${Pages.say("wallpaperFolder", view.wallpaperFolder)}`
             : at < 0 ? "" : `${Draft.wallpaper.split("/").pop()} · ${at + 1} of ${pictures.length}`)
@@ -161,6 +162,13 @@ Hero {
         }
     ]
 
+    back: Item {
+        y: desk.y
+        width: desk.width
+        height: desk.height
+
+        Backdrop {}
+    }
     Item {
         id: desk
 
@@ -172,8 +180,6 @@ Hero {
         height: Math.max(Spec.hero, width * (Screen.height / Math.max(1, Screen.width)))
         y: down * (root.height - height)
         Behavior on down { Morph {} }
-
-        Backdrop {}
 
         // a window, in the theme you picked
         Rectangle {

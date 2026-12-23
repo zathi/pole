@@ -11,7 +11,7 @@ Hero {
     id: root
 
     readonly property var view: Draft.view
-    readonly property var pills: view.lockFollowsTheme ? Livery : Dark
+    readonly property var pills: view.lockFollowsTheme ? Ink.shell : Dark
 
     title: Lock.Now.time
     size: Spec.heroValue
@@ -23,7 +23,7 @@ Hero {
         Button { text: "lock now"; onClicked: Shared.lockNow() }
     ]
 
-    Lock.Backdrop {
+    back: Lock.Backdrop {
         width: parent.width
         height: Spec.hero
         k: Spec.hero / Lock.Spec.height
