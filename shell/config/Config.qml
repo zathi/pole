@@ -125,7 +125,7 @@ Singleton {
         standby: { is: true },
         dimAfter: { is: 0, of: [0, 1, 2, 5] }, // minutes; 0 is never
         suspendAfter: { is: 0, of: [0, 15, 30, 60] }, // minutes; 0 is never
-        standbyAfter: { is: 5, of: [2, 5, 10] }, // minutes
+        standbyAfter: { is: 5, of: [2, 5, 10, 15, 30] }, // minutes, never more than lockAfter: see settled()
         lockByItself: { is: false }, // off until you turn it on
         lockAfter: { is: 10, of: [0, 5, 10, 15, 30] }, // minutes; 0 is never
         lockOnSuspend: { is: true },
@@ -171,7 +171,15 @@ Singleton {
     readonly property var hours: base.themeByDay && day ? { theme: "light" } : ({})
     onHoursChanged: if (base.themeByDay) byHand = {}
 
-    readonly property var now: Object.assign({}, base, hours, profileSet(profile), byHand)
+    readonly property var now: settled(Object.assign({}, base, hours, profileSet(profile), byHand))
+
+    // Standby comes before the lock or with it. Without a lock there is no end to it
+    function latest(values: var): real {
+        return values.lockByItself && values.lockAfter > 0 ? values.lockAfter : Infinity;
+    }
+    function settled(values: var): var {
+        return values.standbyAfter > latest(values) ? Object.assign({}, values, { standbyAfter: latest(values) }) : values;
+    }
 
     function isSet(value: var): bool {
         return value !== null && typeof value === "object" && !Array.isArray(value);

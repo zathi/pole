@@ -83,6 +83,10 @@ Singleton {
         }
         edits = next;
     }
+        const whole = Object.assign({}, base, values);
+        values = Object.assign({}, values);
+        if (whole.standbyAfter > Config.latest(whole))
+            values.standbyAfter = Config.latest(whole);
     // one part of a choice made of several; undefined takes it out
     function putIn(name: string, key: string, value: var): void {
         const next = Object.assign({}, base[name], { [key]: value });

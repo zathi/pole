@@ -36,7 +36,7 @@ Item {
             color: root.look.textTertiary
             wrapMode: Text.WordWrap
             text: root.over.length > 0 ? `${Pages.capital(Config.profile)} has its own: ${root.over.map(n => `${Pages.settings[n].title} ${Pages.say(n, Draft.profileSet(Config.profile)[n])}`).join(", ")}. This is for the rest of the time`
-                : "Drag a mark; standby is a black screen with a dim clock"
+                : "Drag a mark; standby is a black screen with a dim clock, and never later than the lock"
         }
     }
     Item {
@@ -63,8 +63,9 @@ Item {
             color: root.look.textPrimary
             visible: standby.enabled
         }
-        // under the line, where standby never comes this far
+        // under the line, until the name of standby needs the place
         Label {
+            id: never
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: Spec.awayLabel
@@ -72,6 +73,8 @@ Item {
             font.letterSpacing: 0
             color: root.look.textTertiary
             text: "Never"
+            opacity: standby.x + standby.labelEnd + Livery.spaceIconLabel > x ? 0 : 1
+            Behavior on opacity { NumberAnimation { duration: Motion.fade } }
         }
 
         // one name under the line and the other over it, so that two close marks never touch
@@ -81,6 +84,7 @@ Item {
             called: "Standby"
             enabled: Draft.base.standby
             under: true
+            most: Config.latest(Draft.base)
         }
         Mark {
             id: lock
@@ -96,14 +100,18 @@ Item {
         property string setting
         property string called
         property bool under: false
+        readonly property real labelEnd: name.x + name.width
+        property real most: Infinity
+        property int beside: 0 // where standby was when this began to move
         readonly property int value: Draft.base[setting]
-        readonly property var stops: [...Config.all[setting].of].sort((a, b) => root.place(a) - root.place(b))
+        readonly property var stops: Config.all[setting].of.filter(m => m <= most).sort((a, b) => root.place(a) - root.place(b))
         readonly property color ink: enabled ? root.look.textPrimary : root.look.textDisabled
 
         function choose(to: int): void {
             if (to === value)
                 return;
-            Draft.put({ [setting]: to });
+            // the lock takes standby along, and gives it back until it is let go
+            Draft.put(hand.pressed && setting === "lockAfter" ? { lockAfter: to, standbyAfter: beside } : { [setting]: to });
             Draft.show(setting, "");
         }
 
@@ -161,6 +169,7 @@ Item {
             cursorShape: Qt.SizeHorCursor
             onPressed: {
                 Modality.keys = false;
+                mark.beside = Draft.base.standbyAfter;
                 mark.forceActiveFocus(Qt.MouseFocusReason);
             }
             onPositionChanged: event => {

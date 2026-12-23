@@ -16,7 +16,8 @@ SettingRow {
     readonly property var over: profile === "" ? Draft.profileSet(Config.profile)[name] : undefined // the profile in force has its own
     // what may be picked, and what was, when a file still says it
     readonly property var choices: {
-        const of = Pages.settings[name].of ?? kind.of ?? [];
+        const all = Pages.settings[name].of ?? kind.of ?? [], able = Pages.settings[name].able;
+        const of = able ? all.filter(v => able(v)) : all;
         return of.includes(value) ? of : of.concat([value]);
     }
     readonly property bool typed: typeof kind.is === "string" && !kind.of || Array.isArray(kind.is)
