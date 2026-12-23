@@ -65,18 +65,18 @@ Column {
                             id: status
                             flag: row.taken !== "" ? look.signalCaution : row.picked !== "" ? look.signalSelect
                                 : row.bind ? look.signalOk : look.textTertiary
-                            text: row.taken !== "" ? "conflict" : row.picked !== "" ? "to copy" : row.bind ? "set" : "suggested"
+                            text: row.taken !== "" ? "Conflict" : row.picked !== "" ? "To copy" : row.bind ? "Set" : "Suggested"
                         }
                     }
                     Button {
                         size: Livery.sizeHeightDense
-                        text: "use"
+                        text: "Use"
                         visible: !row.bind && row.picked === "" && row.taken === ""
                         onClicked: NiriFile.setBind(row.modelData.id, row.key)
                     }
                     Button {
                         size: Livery.sizeHeightDense
-                        text: row.picked !== "" ? "undo" : "change"
+                        text: row.picked !== "" ? "Undo" : "Change"
                         onClicked: row.picked !== "" ? NiriFile.setBind(row.modelData.id, "") : recorder.record(row.modelData)
                     }
                 }
@@ -89,7 +89,7 @@ Column {
         lines: NiriFile.bindLines
         home: "wayland.windowManager.niri.settings"
         file: "the binds block"
-        note: Object.keys(NiriFile.binds).some(id => Binds.of(id)) ? "take out the keys they had before" : ""
+        note: Object.keys(NiriFile.binds).some(id => Binds.of(id)) ? "Take out the keys they had before" : ""
         onStartOver: NiriFile.binds = {}
     }
 }

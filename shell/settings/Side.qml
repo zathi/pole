@@ -18,16 +18,16 @@ FocusScope {
     readonly property string query: search.text.trim()
     readonly property var hits: query === "" ? [] : [].concat(...Pages.all.map(page => {
         const names = Pages.names(page).filter(n => Pages.shows(n) && Pages.matches(n, query));
-        const rows = [...(Pages.has(page.name, query) ? [{ text: page.name, page: page.name, setting: "" }] : []),
+        const rows = [...(Pages.has(page.name, query) ? [{ text: Pages.capital(page.name), page: page.name, setting: "" }] : []),
             ...names.map(n => ({ text: Pages.settings[n].title, page: page.name, setting: n })),
             ...(page.finds ?? []).filter(t => Pages.has(t, query)).map(t => ({ text: t, page: page.name, setting: "" }))];
         if (rows.length === 0 && Pages.has(page.text, query))
-            return [{ group: page.section }, { text: page.name, page: page.name, setting: "" }];
-        return rows.length === 0 ? [] : [{ group: page.name }, ...rows];
+            return [{ group: Pages.capital(page.section) }, { text: Pages.capital(page.name), page: page.name, setting: "" }];
+        return rows.length === 0 ? [] : [{ group: Pages.capital(page.name) }, ...rows];
     }))
     readonly property var places: [].concat(...Pages.all.map((page, i) => [
-        ...(page.section === Pages.all[i - 1]?.section ? [] : [{ group: page.section }]),
-        { text: page.name, icon: page.icon, page: page.name, setting: "", profile: page.section === "profiles" }
+        ...(page.section === Pages.all[i - 1]?.section ? [] : [{ group: Pages.capital(page.section) }]),
+        { text: Pages.capital(page.name), icon: page.icon, page: page.name, setting: "", profile: page.section === "profiles" }
     ]))
     readonly property var rows: query === "" ? places : hits
 
@@ -43,8 +43,8 @@ FocusScope {
         const n = Object.keys(Config.profileSet(name)).length, w = Profiles.when(name);
         if (Profiles.active === name)
             return n === 1 ? "1 change" : `${n} changes`;
-        return Profiles.minutes(w.from) >= 0 && Profiles.minutes(w.to) >= 0 ? `after ${w.from}` : w.screen ? w.screen : w.network ? "network"
-            : w.power === "saver" ? "power saver" : w.power === "battery" ? "on battery" : w.full ? "full screen" : "";
+        return Profiles.minutes(w.from) >= 0 && Profiles.minutes(w.to) >= 0 ? `After ${w.from}` : w.screen ? w.screen : w.network ? "Network"
+            : w.power === "saver" ? "Power saver" : w.power === "battery" ? "On battery" : w.full ? "Full screen" : "";
     }
 
     implicitWidth: compact ? Livery.sizeHeightDefault + 2 * Spec.sidebarIconsPadding : Spec.sidebar
@@ -107,7 +107,7 @@ FocusScope {
             x: Spec.sidebarIconsPadding
             y: Spec.sidebarPadding
             icon: "search"
-            tip: "search"
+            tip: "Search"
             visible: root.icons
             onClicked: root.find()
         }
@@ -187,7 +187,7 @@ FocusScope {
         EmptyState {
             anchors.horizontalCenter: parent.horizontalCenter
             y: scroll.y + Livery.spaceControls
-            text: "nothing matches"
+            text: "Nothing matches"
             visible: root.query !== "" && root.hits.length === 0
         }
     }
@@ -204,7 +204,7 @@ FocusScope {
         implicitHeight: root.icons && !profile ? Livery.sizeHeightDefault : Livery.sizeHeightDense
         radius: Livery.radiusControlS
         Accessible.role: Accessible.ListItem
-        Accessible.name: (profile ? "profile, " : "") + (row.text ?? "") + (on ? ", in force" : "")
+        Accessible.name: (profile ? "Profile, " : "") + (row.text ?? "") + (on ? ", in force" : "")
         Accessible.selected: selected
 
         Rectangle {

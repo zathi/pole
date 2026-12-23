@@ -11,29 +11,29 @@ Column {
 
     // usual: what niri does when the config says nothing. of: values, or a slider's from, to, step.
     readonly property var groups: [
-        { title: "keyboard", rows: [
-            { name: "keyboard/xkb/layout", title: "layouts", text: "short names separated by commas, such as us,br", usual: "", kind: "words" },
-            { name: "switch", title: "switch layout with", text: NiriFile.inputValue("keyboard/xkb/layout", "").includes(",") ? "" : "there is only one layout",
+        { title: "Keyboard", rows: [
+            { name: "keyboard/xkb/layout", title: "Layouts", text: "Short names separated by commas, such as us,br", usual: "", kind: "words" },
+            { name: "switch", title: "Switch layout with", text: NiriFile.inputValue("keyboard/xkb/layout", "").includes(",") ? "" : "There is only one layout",
                 none: !NiriFile.inputValue("keyboard/xkb/layout", "").includes(","), usual: "", kind: "option", starts: "grp:",
-                of: ["", "grp:alt_shift_toggle", "grp:ctrl_shift_toggle"], names: ["nothing", "alt shift", "ctrl shift"] },
-            { name: "caps", title: "caps lock as", text: "", usual: "", kind: "option", starts: "caps:|ctrl:nocaps",
-                of: ["", "caps:escape", "ctrl:nocaps", "caps:backspace"], names: ["caps lock", "esc", "ctrl", "backspace"] },
-            { name: "keyboard/numlock", title: "num lock at start", text: "", usual: false, kind: "flip" },
-            { name: "keyboard/repeat-delay", title: "repeat after", text: "how long a key is held first, in ms", usual: Spec.repeatDelay, kind: "amount", of: [150, 1000, 50] },
-            { name: "keyboard/repeat-rate", title: "repeat rate", text: "times a second", usual: Spec.repeatRate, kind: "amount", of: [5, 80, 5] }
+                of: ["", "grp:alt_shift_toggle", "grp:ctrl_shift_toggle"], names: ["Nothing", "Alt Shift", "Ctrl Shift"] },
+            { name: "caps", title: "Caps Lock as", text: "", usual: "", kind: "option", starts: "caps:|ctrl:nocaps",
+                of: ["", "caps:escape", "ctrl:nocaps", "caps:backspace"], names: ["Caps Lock", "Esc", "Ctrl", "Backspace"] },
+            { name: "keyboard/numlock", title: "Num Lock at start", text: "", usual: false, kind: "flip" },
+            { name: "keyboard/repeat-delay", title: "Repeat after", text: "How long a key is held first, in ms", usual: Spec.repeatDelay, kind: "amount", of: [150, 1000, 50] },
+            { name: "keyboard/repeat-rate", title: "Repeat rate", text: "Times a second", usual: Spec.repeatRate, kind: "amount", of: [5, 80, 5] }
         ] },
-        { title: "mouse", rows: [
-            { name: "mouse/accel-speed", title: "speed", text: "0 is the mouse's own", usual: 0, kind: "amount", of: [-1, 1, 0.1] },
-            { name: "mouse/accel-profile", title: "acceleration", text: "adaptive goes further when you move fast", usual: "adaptive", kind: "pick", of: ["adaptive", "flat"] },
-            { name: "mouse/natural-scroll", title: "natural scroll", text: "the page follows the wheel, as on a phone", usual: false, kind: "flip" },
-            { name: "mouse/left-handed", title: "left-handed", text: "swaps the two buttons", usual: false, kind: "flip" }
+        { title: "Mouse", rows: [
+            { name: "mouse/accel-speed", title: "Speed", text: "0 is the mouse's own", usual: 0, kind: "amount", of: [-1, 1, 0.1] },
+            { name: "mouse/accel-profile", title: "Acceleration", text: "Adaptive goes further when you move fast", usual: "adaptive", kind: "pick", of: ["adaptive", "flat"] },
+            { name: "mouse/natural-scroll", title: "Natural scroll", text: "The page follows the wheel, as on a phone", usual: false, kind: "flip" },
+            { name: "mouse/left-handed", title: "Left-handed", text: "Swaps the two buttons", usual: false, kind: "flip" }
         ] },
-        { title: "touchpad", rows: [
-            { name: "touchpad/tap", title: "tap to click", text: "", usual: false, kind: "flip" },
-            { name: "touchpad/natural-scroll", title: "natural scroll", text: "the page follows your fingers", usual: false, kind: "flip" },
-            { name: "touchpad/dwt", title: "off while typing", text: "", usual: false, kind: "flip" },
-            { name: "touchpad/accel-speed", title: "speed", text: "0 is the touchpad's own", usual: 0, kind: "amount", of: [-1, 1, 0.1] }
-        ].map(r => NiriFile.touchpad ? r : Object.assign(r, { none: true, text: "this computer has no touchpad" })) }
+        { title: "Touchpad", rows: [
+            { name: "touchpad/tap", title: "Tap to click", text: "", usual: false, kind: "flip" },
+            { name: "touchpad/natural-scroll", title: "Natural scroll", text: "The page follows your fingers", usual: false, kind: "flip" },
+            { name: "touchpad/dwt", title: "Off while typing", text: "", usual: false, kind: "flip" },
+            { name: "touchpad/accel-speed", title: "Speed", text: "0 is the touchpad's own", usual: 0, kind: "amount", of: [-1, 1, 0.1] }
+        ].map(r => NiriFile.touchpad ? r : Object.assign(r, { none: true, text: "This computer has no touchpad" })) }
     ]
 
     // one of the xkb options, which live together in one text
@@ -58,7 +58,7 @@ Column {
     function say(row: var, value: var): string {
         if (row.kind === "option")
             return row.names[row.of.indexOf(value)] ?? value;
-        return row.kind === "flip" ? (value ? "on" : "off") : value === "" ? "none" : String(value);
+        return row.kind === "flip" ? (value ? "On" : "Off") : value === "" ? "None" : row.kind === "words" ? value : Pages.capital(String(value));
     }
 
     spacing: Spec.gap
@@ -166,7 +166,7 @@ Column {
 
         SettingRow {
             title: "niri's config cannot be read"
-            text: NiriFile.why
+            text: Pages.capital(NiriFile.why)
             error: true
         }
     }
@@ -175,7 +175,7 @@ Column {
         lines: NiriFile.inputLines
         home: "wayland.windowManager.niri.settings"
         file: "the input block"
-        note: "each one takes the place of the one with its name"
+        note: "Each one takes the place of the one with its name"
         onStartOver: NiriFile.input = {}
     }
 }

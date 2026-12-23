@@ -15,7 +15,7 @@ Surface {
     radius: Livery.radiusControlL
     color: ink["bg.ground"]
     Accessible.role: Accessible.StaticText
-    Accessible.name: `a window in ${text}`
+    Accessible.name: `A window in ${text}`
 
     Column {
         x: Livery.spaceControls

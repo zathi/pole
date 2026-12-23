@@ -12,14 +12,14 @@ Singleton {
 
     // the first type speaks for the rest
     readonly property var kinds: [
-        { name: "web pages", types: ["x-scheme-handler/https", "x-scheme-handler/http", "text/html"] },
-        { name: "mail", types: ["x-scheme-handler/mailto"] },
-        { name: "folders", types: ["inode/directory"] },
-        { name: "text", types: ["text/plain"] },
-        { name: "pdf", types: ["application/pdf"] },
-        { name: "images", types: ["image/png", "image/jpeg", "image/webp", "image/gif"] },
-        { name: "video", types: ["video/mp4", "video/x-matroska", "video/webm"] },
-        { name: "music", types: ["audio/mpeg", "audio/flac", "audio/ogg"] }
+        { name: "Web pages", types: ["x-scheme-handler/https", "x-scheme-handler/http", "text/html"] },
+        { name: "Mail", types: ["x-scheme-handler/mailto"] },
+        { name: "Folders", types: ["inode/directory"] },
+        { name: "Text", types: ["text/plain"] },
+        { name: "PDF", types: ["application/pdf"] },
+        { name: "Images", types: ["image/png", "image/jpeg", "image/webp", "image/gif"] },
+        { name: "Video", types: ["video/mp4", "video/x-matroska", "video/webm"] },
+        { name: "Music", types: ["audio/mpeg", "audio/flac", "audio/ogg"] }
     ]
     property var now: ({}) // { type: desktop id }
     property var able: ({}) // { type: [desktop ids] }

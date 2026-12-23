@@ -28,15 +28,15 @@ Item {
 
         Label {
             type: Livery.typeTitlePointer
-            text: "when idle"
+            text: "When idle"
         }
         Label {
             width: parent.width
             type: Livery.typeCaptionPointer
             color: root.look.textTertiary
             wrapMode: Text.WordWrap
-            text: root.over.length > 0 ? `${Config.profile} has its own: ${root.over.map(n => `${Pages.settings[n].title} ${Pages.say(n, Draft.profileSet(Config.profile)[n])}`).join(", ")}. this is for the rest of the time`
-                : "drag a mark; standby is a black screen with a dim clock"
+            text: root.over.length > 0 ? `${Pages.capital(Config.profile)} has its own: ${root.over.map(n => `${Pages.settings[n].title} ${Pages.say(n, Draft.profileSet(Config.profile)[n])}`).join(", ")}. This is for the rest of the time`
+                : "Drag a mark; standby is a black screen with a dim clock"
         }
     }
     Item {
@@ -71,21 +71,21 @@ Item {
             type: Livery.typeLabelPointer
             font.letterSpacing: 0
             color: root.look.textTertiary
-            text: "never"
+            text: "Never"
         }
 
         // one name under the line and the other over it, so that two close marks never touch
         Mark {
             id: standby
             setting: "standbyAfter"
-            called: "standby"
+            called: "Standby"
             enabled: Draft.base.standby
             under: true
         }
         Mark {
             id: lock
             setting: "lockAfter"
-            called: "lock"
+            called: "Lock"
             enabled: Draft.base.lockByItself
         }
     }

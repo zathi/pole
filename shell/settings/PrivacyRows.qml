@@ -11,12 +11,12 @@ Column {
     id: root
 
     readonly property var kinds: [
-        { kind: "notifications", title: "notification text", text: "the app still shows, what it says does not" },
-        { kind: "clipboard", title: "clipboard previews", text: "in the clipboard history" },
-        { kind: "calendar", title: "event titles", text: "on the island and in the calendar" },
-        { kind: "networks", title: "network names", text: "in quick settings and in settings" },
-        { kind: "music", title: "what plays", text: "the song and who plays it" },
-        { kind: "recents", title: "recent apps", text: "in the launcher, before you type" }
+        { kind: "notifications", title: "Notification text", text: "The app still shows, what it says does not" },
+        { kind: "clipboard", title: "Clipboard previews", text: "In the clipboard history" },
+        { kind: "calendar", title: "Event titles", text: "On the island and in the calendar" },
+        { kind: "networks", title: "Network names", text: "In quick settings and in settings" },
+        { kind: "music", title: "What plays", text: "The song and who plays it" },
+        { kind: "recents", title: "Recent apps", text: "In the launcher, before you type" }
     ]
 
     // Pole's own window aside, each app once
@@ -41,7 +41,7 @@ Column {
         width: parent.width
         spacing: Spec.labelGap
 
-        SmallLabel { text: "what it hides in pole" }
+        SmallLabel { text: "What it hides in Pole" }
         Group {
             width: parent.width
 
@@ -75,13 +75,13 @@ Column {
         width: parent.width
         spacing: Spec.labelGap
 
-        SmallLabel { text: "windows others do not see" }
+        SmallLabel { text: "Windows others do not see" }
         Group {
             width: parent.width
 
             SettingRow {
-                title: "no windows open"
-                text: "an app shows up here while it has a window"
+                title: "No windows open"
+                text: "An app shows up here while it has a window"
                 visible: root.apps.length === 0
             }
             Repeater {
@@ -96,7 +96,7 @@ Column {
                     readonly property bool picked: NiriFile.hidden.includes(modelData)
 
                     title: root.nameOf(modelData)
-                    text: already ? "niri's config hides it already" : picked ? "black in what others see, once you use the lines below" : modelData
+                    text: already ? "niri's config hides it already" : picked ? "Black in what others see, once you use the lines below" : modelData
                     changed: picked
                     enabled: !already
 

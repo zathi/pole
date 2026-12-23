@@ -11,10 +11,10 @@ Hero {
     readonly property var opens: Draft.view.openAtLogin.map(id => Apps.find(id)).filter(a => a)
     readonly property bool web: Draft.touched === "webSearch"
 
-    label: web ? "the web is searched with" : ""
-    title: web ? Draft.view.webSearch.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] : opens.length === 0 ? "apps" : ""
-    caption: web ? "only when you ask" : opens.length === 1 ? "1 app opens when you sign in" : opens.length > 1 ? `${opens.length} apps open when you sign in, in this order`
-        : "nothing opens by itself"
+    label: web ? "The web is searched with" : ""
+    title: web ? Draft.view.webSearch.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] : opens.length === 0 ? "Apps" : ""
+    caption: web ? "Only when you ask" : opens.length === 1 ? "1 app opens when you sign in" : opens.length > 1 ? `${opens.length} apps open when you sign in, in this order`
+        : "Nothing opens by itself"
 
     Row {
         anchors.horizontalCenter: parent.horizontalCenter

@@ -56,7 +56,7 @@ Column {
         width: parent.width
         spacing: Spec.labelGap
 
-        SmallLabel { text: "what it changes" }
+        SmallLabel { text: "What it changes" }
         Group {
             width: parent.width
 
@@ -76,21 +76,21 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         size: Livery.sizeHeightDense
                         kind: "ghost"
-                        text: "remove"
+                        text: "Remove"
                         onClicked: Draft.setProfile(root.name, { set: { [change.modelData]: null } })
                     }
                 }
             }
             SettingRow {
-                title: "change something"
-                text: "it starts as it is on its own page"
+                title: "Change something"
+                text: "It starts as it is on its own page"
                 visible: root.others.length > 0
 
                 Select {
                     width: Spec.pickWidth
                     model: root.others.map(n => Pages.settings[n].title)
                     current: -1
-                    Accessible.name: "change something"
+                    Accessible.name: "Change something"
                     onChosen: i => {
                         const name = root.others[i];
                         Draft.setProfile(root.name, { set: { [name]: Draft.base[name] } });
@@ -105,13 +105,13 @@ Column {
         width: parent.width
         spacing: Spec.labelGap
 
-        SmallLabel { text: "when it comes on by itself: any of these" }
+        SmallLabel { text: "When it comes on by itself: any of these" }
         Group {
             width: parent.width
 
             SettingRow {
-                title: "between"
-                text: "such as 22:00 and 6:30; empty is never"
+                title: "Between"
+                text: "Such as 22:00 and 6:30; empty is never"
                 changed: Profiles.minutes(root.when.from) >= 0 && Profiles.minutes(root.when.to) >= 0
 
                 Row {
@@ -124,70 +124,70 @@ Column {
                             required property string modelData
                             width: Spec.hourWidth
                             mono: true
-                            called: modelData
+                            called: Pages.capital(modelData)
                             kept: root.when[modelData] ?? ""
-                            rule: text => text.trim() === "" || Profiles.minutes(text.trim()) >= 0 ? "" : "like 22:00"
+                            rule: text => text.trim() === "" || Profiles.minutes(text.trim()) >= 0 ? "" : "Like 22:00"
                             onSaid: to => root.say({ [modelData]: to })
                         }
                     }
                 }
             }
             SettingRow {
-                title: "a screen is connected"
+                title: "A screen is connected"
                 changed: (root.when.screen ?? "") !== ""
 
                 Select {
                     width: Spec.pickWidth
-                    model: root.outputs.map(s => s || "none")
+                    model: root.outputs.map(s => s || "None")
                     current: root.outputs.indexOf(root.when.screen ?? "")
-                    Accessible.name: "a screen is connected"
+                    Accessible.name: "A screen is connected"
                     onChosen: i => root.say({ screen: root.outputs[i] })
                 }
             }
             SettingRow {
-                title: "you are on this network"
-                text: Network.connected && Network.name !== root.when.network && !Privacy.hides("networks") ? `now on ${Network.name}` : ""
+                title: "You are on this network"
+                text: Network.connected && Network.name !== root.when.network && !Privacy.hides("networks") ? `Now on ${Network.name}` : ""
                 changed: (root.when.network ?? "") !== ""
 
                 Words {
                     width: Spec.nameWidth
-                    called: "network"
+                    called: "Network"
                     kept: root.when.network ?? ""
                     echoMode: Privacy.hides("networks") ? TextInput.Password : TextInput.Normal
                     onSaid: to => root.say({ network: to })
                 }
             }
             SettingRow {
-                title: "power"
+                title: "Power"
                 changed: (root.when.power ?? "") !== ""
 
                 Segmented {
-                    model: ["never", "power saver", "on battery"]
+                    model: ["Never", "Power saver", "On battery"]
                     current: Math.max(0, root.powers.indexOf(root.when.power ?? ""))
-                    Accessible.name: "power"
+                    Accessible.name: "Power"
                     onChosen: i => root.say({ power: root.powers[i] })
                 }
             }
             SettingRow {
-                title: "full screen"
-                text: "steam and gamescope are games, and so are the ones on the island page"
+                title: "Full screen"
+                text: "Steam and gamescope are games, and so are the ones on the island page"
                 changed: (root.when.full ?? "") !== ""
 
                 Segmented {
-                    model: ["never", "a game", "any window"]
+                    model: ["Never", "A game", "Any window"]
                     current: Math.max(0, root.fulls.indexOf(root.when.full ?? ""))
-                    Accessible.name: "full screen"
+                    Accessible.name: "Full screen"
                     onChosen: i => root.say({ full: root.fulls[i] })
                 }
             }
             SettingRow {
-                title: "priority"
-                text: "when the time of more than one has come, p1 wins"
+                title: "Priority"
+                text: "When the time of more than one has come, P1 wins"
 
                 Segmented {
-                    model: ["p1", "p2", "p3"]
+                    model: ["P1", "P2", "P3"]
                     current: root.rank - 1
-                    Accessible.name: "priority"
+                    Accessible.name: "Priority"
                     onChosen: i => Draft.setProfile(root.name, { rank: i + 1 })
                 }
             }

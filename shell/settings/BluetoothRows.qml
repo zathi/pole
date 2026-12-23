@@ -15,13 +15,13 @@ Column {
         width: parent.width
 
         SettingRow {
-            title: "bluetooth"
-            text: !Bluetooth.available ? Bluetooth.why : Bluetooth.blocked ? "a switch on this computer turned it off" : ""
+            title: "Bluetooth"
+            text: !Bluetooth.available ? Bluetooth.why : Bluetooth.blocked ? "A switch on this computer turned it off" : ""
             enabled: Bluetooth.available && !Bluetooth.blocked
 
             Toggle {
                 on: Bluetooth.on
-                Accessible.name: "bluetooth"
+                Accessible.name: "Bluetooth"
                 onToggled: on => Bluetooth.set(on)
             }
         }

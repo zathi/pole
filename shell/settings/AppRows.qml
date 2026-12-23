@@ -25,13 +25,13 @@ Column {
 
     spacing: Spec.labelGap
 
-    SmallLabel { text: "apps" }
+    SmallLabel { text: "Apps" }
     Group {
         width: parent.width
 
         SettingRow {
-            title: "no apps yet"
-            text: "an app shows up here while one of its notifications waits"
+            title: "No apps yet"
+            text: "An app shows up here while one of its notifications waits"
             visible: root.apps.length === 0
         }
         Repeater {
@@ -45,11 +45,11 @@ Column {
                 readonly property int at: Draft.base.mutedApps.includes(modelData) ? 2 : Draft.base.quietApps.includes(modelData) ? 1 : 0
 
                 title: Pages.nameOf(modelData)
-                text: ["shows on the island, then waits in the list", "goes straight to the list", "not shown, and not kept"][at]
+                text: ["Shows on the island, then waits in the list", "Goes straight to the list", "Not shown, and not kept"][at]
                 changed: at !== 0
 
                 Segmented {
-                    model: ["island", "quiet", "off"]
+                    model: ["Island", "Quiet", "Off"]
                     current: row.at
                     Accessible.name: row.title
                     onChosen: i => root.choose(row.modelData, i)

@@ -11,19 +11,19 @@ Hero {
     id: root
 
     readonly property var view: Draft.view
-    readonly property var pills: view.lockFollowsTheme ? Livery : Dark
+    readonly property var pills: view.lockFollowsTheme ? Ink.shell : Dark
 
     title: Lock.Now.time
     size: Spec.heroValue
     rise: Spec.heroValueRise
     pictured: true
-    caption: [!view.lockByItself || view.lockAfter === 0 ? "locks only when you ask" : `locks after ${view.lockAfter} min`,
+    caption: [!view.lockByItself || view.lockAfter === 0 ? "Locks only when you ask" : `Locks after ${view.lockAfter} min`,
         view.lockByItself && view.lockOnSuspend ? "and before sleep" : ""].filter(t => t !== "").join(", ")
     buttons: [
-        Button { text: "lock now"; onClicked: Shared.lockNow() }
+        Button { text: "Lock now"; onClicked: Shared.lockNow() }
     ]
 
-    Lock.Backdrop {
+    back: Lock.Backdrop {
         width: parent.width
         height: Spec.hero
         k: Spec.hero / Lock.Spec.height
@@ -47,7 +47,7 @@ Hero {
         Part {
             on: root.view.lockMedia
             Icon { anchors.verticalCenter: parent.verticalCenter; name: "pause"; color: root.pills.textPrimary }
-            Label { anchors.verticalCenter: parent.verticalCenter; color: root.pills.textBody; text: "what plays" }
+            Label { anchors.verticalCenter: parent.verticalCenter; color: root.pills.textBody; text: "What plays" }
         }
         Part {
             on: root.view.lockCount

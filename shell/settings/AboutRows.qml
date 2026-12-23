@@ -9,11 +9,11 @@ import qs.settings
 Column {
     id: root
 
-    readonly property var facts: [["host", Quickshell.env("HOSTNAME") || host.text().trim()], ["up for", Computer.uptime], ["system", Computer.facts.os],
-        ["kernel", Computer.facts.kernel], ["compositor", Computer.facts.niri], ["processor", Computer.facts.cpu],
-        ["screens", Computer.screens]].filter(f => f[1])
-    readonly property var meters: [["processor", Computer.busy, `${Math.round(100 * Computer.busy)}%`],
-        ["memory", Computer.memory, Computer.memoryText], ["disk", Computer.disk, Computer.diskText]]
+    readonly property var facts: [["Host", Quickshell.env("HOSTNAME") || host.text().trim()], ["Up for", Computer.uptime], ["System", Computer.facts.os],
+        ["Kernel", Computer.facts.kernel], ["Compositor", Computer.facts.niri], ["Processor", Computer.facts.cpu],
+        ["Screens", Computer.screens]].filter(f => f[1])
+    readonly property var meters: [["Processor", Computer.busy, `${Math.round(100 * Computer.busy)}%`],
+        ["Memory", Computer.memory, Computer.memoryText], ["Disk", Computer.disk, Computer.diskText]]
         .filter(m => m[2])
     readonly property var made: Computer.generations
 
@@ -43,7 +43,7 @@ Column {
         spacing: Spec.labelGap
         visible: root.facts.length > 0
 
-        SmallLabel { text: "this computer" }
+        SmallLabel { text: "This computer" }
         Group {
             width: parent.width
 
@@ -67,7 +67,7 @@ Column {
         spacing: Spec.labelGap
         visible: root.meters.length > 0
 
-        SmallLabel { text: "in use" }
+        SmallLabel { text: "In use" }
         Group {
             width: parent.width
 
@@ -105,7 +105,7 @@ Column {
         spacing: Spec.labelGap
         visible: root.made.length > 0
 
-        SmallLabel { text: "nixos generations" }
+        SmallLabel { text: "NixOS generations" }
         Group {
             width: parent.width
 
@@ -123,13 +123,13 @@ Column {
                     Status {
                         visible: generation.modelData.now || generation.modelData.booted
                         flag: generation.modelData.now ? look.signalOk : look.textTertiary
-                        text: generation.modelData.now ? "in use" : "started with"
+                        text: generation.modelData.now ? "In use" : "Started with"
                     }
                 }
             }
             SettingRow {
-                title: "start an older one"
-                text: "restart, and pick it in the menu before the system starts"
+                title: "Start an older one"
+                text: "Restart, and pick it in the menu before the system starts"
                 visible: root.made.length > 1
             }
         }

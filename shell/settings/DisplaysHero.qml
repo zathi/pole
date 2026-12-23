@@ -39,8 +39,8 @@ Hero {
     }
 
     onScreensChanged: fit()
-    title: screens.length === 0 ? "displays" : ""
-    aside: "pole does not change niri's config"
+    title: screens.length === 0 ? "Displays" : ""
+    aside: "Pole does not change niri's config"
     caption: screens.length === 0 ? NiriFile.outputsWhy
         : screens.length === 1 ? "1 screen" : `${screens.length} screens · drag one to where it stands`
 

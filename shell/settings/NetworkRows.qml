@@ -15,13 +15,13 @@ Column {
         width: parent.width
 
         SettingRow {
-            title: "wi-fi"
-            text: Network.hasWifi ? "passwords stay with NetworkManager" : Network.wifiWhy
+            title: "Wi-Fi"
+            text: Network.hasWifi ? "Passwords stay with NetworkManager" : Network.wifiWhy
             enabled: Network.hasWifi
 
             Toggle {
                 on: Network.wifiOn
-                Accessible.name: "wi-fi"
+                Accessible.name: "Wi-Fi"
                 onToggled: on => Network.setWifi(on)
             }
         }

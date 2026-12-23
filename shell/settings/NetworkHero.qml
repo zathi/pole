@@ -7,9 +7,9 @@ import qs.settings
 
 // The connection in use, by the name a person knows it by.
 Hero {
-    label: "network"
-    title: !Network.connected ? "no network" : Privacy.hides("networks") ? "your network" : Network.name
+    label: "Network"
+    title: !Network.connected ? "No network" : Privacy.hides("networks") ? "Your network" : Network.name
     titleColor: Network.connected ? Livery.textPrimary : Livery.textTertiary
-    caption: !Network.available ? Network.why : !Network.connected ? "not connected"
-        : Network.portal ? "this network wants you to sign in" : Network.online ? "connected" : "connected, with no internet"
+    caption: !Network.available ? Network.why : !Network.connected ? "Not connected"
+        : Network.portal ? "This network wants you to sign in" : Network.online ? "Connected" : "Connected, with no internet"
 }

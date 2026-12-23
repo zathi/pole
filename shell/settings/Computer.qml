@@ -29,8 +29,8 @@ Singleton {
     }
 
     // nothing that names you or this computer: it is made to be pasted where others read it
-    readonly property string summary: [["os", facts.os], ["kernel", facts.kernel], ["compositor", facts.niri], ["pole", root.version],
-        ["processor", facts.cpu], ["memory", memoryText], ["screens", screens]].filter(l => l[1]).map(l => l.join(": ")).join("\n")
+    readonly property string summary: [["System", facts.os], ["Kernel", facts.kernel], ["Compositor", facts.niri], ["Pole", root.version],
+        ["Processor", facts.cpu], ["Memory", memoryText], ["Screens", screens]].filter(l => l[1]).map(l => l.join(": ")).join("\n")
     readonly property string screens: Quickshell.screens.map(s => `${s.width} × ${s.height}`).join(", ")
 
     function size(bytes: real): string {
@@ -110,7 +110,7 @@ Singleton {
                     if (what === "generation") {
                         const words = said.split(" ");
                         const [number, date, now, booted] = words;
-                        made.push({ number, date: `${Qt.formatDate(new Date(date * 1000), "d MMM").toLowerCase()}, ${Dates.time(new Date(date * 1000))}`, now: now === "1", booted: booted === "1", version: words[4] ?? "" });
+                        made.push({ number, date: `${Qt.formatDate(new Date(date * 1000), "d MMM")}, ${Dates.time(new Date(date * 1000))}`, now: now === "1", booted: booted === "1", version: words[4] ?? "" });
                     } else if (what === "disk") {
                         const [used, size] = said.split(/\s+/).map(Number);
                         root.disk = size > 0 ? used / size : 0;

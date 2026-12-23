@@ -15,8 +15,8 @@ Column {
         width: parent.width
 
         SettingRow {
-            title: "power profile"
-            text: Power.hasProfiles ? "how hard the computer works" : Power.profilesWhy
+            title: "Power profile"
+            text: Power.hasProfiles ? "How hard the computer works" : Power.profilesWhy
             enabled: Power.hasProfiles
 
             ProfilePicker {}
@@ -26,7 +26,7 @@ Column {
         width: parent.width
         spacing: Spec.labelGap
 
-        SmallLabel { text: "when you step away" }
+        SmallLabel { text: "When you step away" }
         Group {
             width: parent.width
 
@@ -38,7 +38,7 @@ Column {
         width: parent.width
         spacing: Spec.labelGap
 
-        SmallLabel { text: "power saver" }
+        SmallLabel { text: "Power saver" }
         Group {
             width: parent.width
 

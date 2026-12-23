@@ -57,14 +57,14 @@ Hero {
             hide.restart();
         }
         if (name === "levelFor" || ["momentsOff", "momentOrder"].includes(name) && about === "level")
-            tell(name, "level", "volume", "40%");
+            tell(name, "level", "Volume", "40%");
         else if (["momentsOff", "momentOrder"].includes(name) && about !== "")
-            tell(name, about, ...{ notification: ["messages", "dinner at eight?"], charging: ["charging", "80%"],
-                finished: ["ready", "saved to pictures"], break: ["break reminder", "time to stretch"] }[about]);
+            tell(name, about, ...{ notification: ["Messages", "Dinner at eight?"], charging: ["Charging", "80%"],
+                finished: ["Ready", "Saved to pictures"], break: ["Break reminder", "Time to stretch"] }[about]);
         else if (name === "islandClean")
-            notify("messages", "dinner at eight?");
+            notify("Messages", "Dinner at eight?");
         else if (name === "breakReminder" && view.breakReminder > 0)
-            notify("break reminder", `after ${view.breakReminder} h at the computer`);
+            notify("Break reminder", `After ${view.breakReminder} h at the computer`);
         else if (kind === "note")
             notify("", "");
         else if (name !== "")
@@ -79,8 +79,8 @@ Hero {
         quiet();
         if (goes > 0)
             return;
-        const app = ["quietApps", "mutedApps"].includes(Draft.touched) ? Pages.nameOf(Draft.last.about) : "messages";
-        said = from !== "" ? { from, text } : { from: app, text: "dinner at eight?" };
+        const app = ["quietApps", "mutedApps"].includes(Draft.touched) ? Pages.nameOf(Draft.last.about) : "Messages";
+        said = from !== "" ? { from, text } : { from: app, text: "Dinner at eight?" };
         stays = view.closeAfter * 1000;
         again.restart();
     }
@@ -131,36 +131,44 @@ Hero {
     }
 
     pictured: Draft.wallpaper !== ""
+    ink: windowed ? Ink.shell : pictured ? Dark : Livery // the words are on the window, or on the picture
     raised: low
-    caption: kind === "look" ? (pictures.length === 0 ? `no images in ${Pages.say("wallpaperFolder", view.wallpaperFolder)}`
+    caption: kind === "look" ? (pictures.length === 0 ? `No images in ${Pages.say("wallpaperFolder", view.wallpaperFolder)}`
             : at < 0 ? "" : `${Draft.wallpaper.split("/").pop()} · ${at + 1} of ${pictures.length}`)
         : low && ["windowPreviews", "previewAfter"].includes(Draft.touched) ? view.windowPreviews
-            ? `the windows of an app show after ${Pages.say("previewAfter", view.previewAfter)}` : "no window previews"
-        : low && Draft.touched === "dockShows" ? { all: "every open app", screen: "the pinned, and what is open on this screen", pinned: "only the pinned" }[view.dockShows]
-        : low && Draft.touched === "pillsLinger" ? `hides ${Pages.say("pillsLinger", view.pillsLinger)} after the pointer leaves`
-        : low && view.pillsOff.includes(output) ? `no ${Pages.bottom} on ${output}`
-        : low ? { reserve: "windows stop above it", auto: "away from a window, back when the pointer rests on the edge",
-            off: `the ${Pages.bottom} is off on every screen` }[view.bottomPills]
-        : kind === "note" ? ["stays " + Pages.say("closeAfter", view.closeAfter), "goes straight to the list", "not shown, and not kept"][goes]
-        : Draft.touched === "breakReminder" && view.breakReminder === 0 ? "no break reminder"
-        : gone ? `on ${output} it comes only for what you open`
-        : Draft.touched === "openAfter" ? view.openAfter === 0 ? "opens only with a click" : `opens after the pointer rests ${Pages.say("openAfter", view.openAfter)} on it`
-        : Draft.touched === "islandPage" ? `opens on ${Pages.say("islandPage", view.islandPage)}`
-        : Draft.touched === "momentsOff" && view.momentsOff.includes(Draft.last.about) ? "this one does not show"
-        : Draft.touched === "levelFor" ? `volume and brightness stay ${Pages.say("levelFor", view.levelFor)}`
-        : view.islandClean ? "stays clean · the rest comes beside it"
-        : [hangs ? "hangs from the edge" : "floats", view.topStrip === "reserve" ? "windows stop below it" : "hides from a window"].join(" · ")
+            ? `The windows of an app show after ${Pages.say("previewAfter", view.previewAfter)}` : "No window previews"
+        : low && Draft.touched === "dockShows" ? { all: "Every open app", screen: "The pinned, and what is open on this screen", pinned: "Only the pinned" }[view.dockShows]
+        : low && Draft.touched === "pillsLinger" ? `Hides ${Pages.say("pillsLinger", view.pillsLinger)} after the pointer leaves`
+        : low && view.pillsOff.includes(output) ? `No ${Pages.bottom} on ${output}`
+        : low ? { reserve: "Windows stop above it", auto: "Away from a window, back when the pointer rests on the edge",
+            off: `The ${Pages.bottom} is off on every screen` }[view.bottomPills]
+        : kind === "note" ? ["Stays " + Pages.say("closeAfter", view.closeAfter), "Goes straight to the list", "Not shown, and not kept"][goes]
+        : Draft.touched === "breakReminder" && view.breakReminder === 0 ? "No break reminder"
+        : gone ? `On ${output} it comes only for what you open`
+        : Draft.touched === "openAfter" ? view.openAfter === 0 ? "Opens only with a click" : `Opens after the pointer rests ${Pages.say("openAfter", view.openAfter)} on it`
+        : Draft.touched === "islandPage" ? `Opens on ${Pages.say("islandPage", view.islandPage)}`
+        : Draft.touched === "momentsOff" && view.momentsOff.includes(Draft.last.about) ? "This one does not show"
+        : Draft.touched === "levelFor" ? `Volume and brightness stay ${Pages.say("levelFor", view.levelFor)}`
+        : view.islandClean ? "Stays clean · the rest comes beside it"
+        : [hangs ? "Hangs from the edge" : "Floats", view.topStrip === "reserve" ? "windows stop below it" : "hides from a window"].join(" · ")
     buttons: [
-        Button { icon: "previous"; tip: "previous wallpaper"; visible: root.kind === "look" && root.pictures.length > 1; onClicked: root.turn(-1) },
-        Button { icon: "next"; tip: "next wallpaper"; visible: root.kind === "look" && root.pictures.length > 1; onClicked: root.turn(1) },
+        Button { icon: "previous"; tip: "Previous wallpaper"; visible: root.kind === "look" && root.pictures.length > 1; onClicked: root.turn(-1) },
+        Button { icon: "next"; tip: "Next wallpaper"; visible: root.kind === "look" && root.pictures.length > 1; onClicked: root.turn(1) },
         Button {
-            text: "play a notification"
+            text: "Play a notification"
             visible: root.kind === "island" || root.kind === "note"
             enabled: !root.open && !again.running && root.goes === 0
             onClicked: root.notify("", "")
         }
     ]
 
+    back: Item {
+        y: desk.y
+        width: desk.width
+        height: desk.height
+
+        Backdrop {}
+    }
     Item {
         id: desk
 
@@ -172,8 +180,6 @@ Hero {
         height: Math.max(Spec.hero, width * (Screen.height / Math.max(1, Screen.width)))
         y: down * (root.height - height)
         Behavior on down { Morph {} }
-
-        Backdrop {}
 
         // a window, in the theme you picked
         Rectangle {
@@ -299,7 +305,7 @@ Hero {
 
     front: Sample {
         ink: desk.ink
-        text: Pages.say("theme", root.view.theme)
+        text: Pages.shown("theme", root.view.theme)
         anchors.right: parent?.right
         anchors.rightMargin: Spec.sampleRight
         y: Spec.sampleTop

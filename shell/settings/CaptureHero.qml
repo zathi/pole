@@ -15,15 +15,15 @@ Hero {
     readonly property string folder: Pages.say(films ? "recordFolder" : "shotFolder", films ? view.recordFolder : view.shotFolder)
 
     pictured: true
-    caption: films ? [`${folder}/recording.mp4`, `${view.recordFps} fps`, Pages.say("recordQuality", view.recordQuality),
+    caption: films ? [`${folder}/recording.mp4`, `${view.recordFps} FPS`, Pages.say("recordQuality", view.recordQuality),
             view.recordSound ? "sound" : "", view.recordMic ? "microphone" : ""].filter(t => t !== "").join(" · ")
         : [`${folder}/screenshot.${view.shotFormat}`, view.shotCopies ? "and on the clipboard" : ""].filter(t => t !== "").join(" · ")
     buttons: [
-        Button { text: "screenshots"; visible: root.films; onClicked: Draft.show("shotFolder", "") },
-        Button { text: "recordings"; visible: !root.films; onClicked: Draft.show("recordFolder", "") }
+        Button { text: "Screenshots"; visible: root.films; onClicked: Draft.show("shotFolder", "") },
+        Button { text: "Recordings"; visible: !root.films; onClicked: Draft.show("recordFolder", "") }
     ]
 
-    Backdrop {}
+    back: Backdrop {}
 
     front: Item {
         id: frame

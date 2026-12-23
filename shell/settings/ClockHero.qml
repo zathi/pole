@@ -24,7 +24,7 @@ Hero {
     title: Dates.hour(now, view.clock === "12")
     size: width < Spec.sampleLeast ? Spec.heroName : view.clock === "12" ? Spec.heroName : Spec.heroValue
     rise: Spec.heroValueRise
-    label: `${["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][now.getDay()]} ${Dates.write(now, false)}`
+    label: `${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][now.getDay()]} ${Dates.write(now, false)}`
     caption: view.calendars.length === 1 ? "1 calendar folder" : `${view.calendars.length} calendar folders`
 
     SystemClock {
@@ -53,7 +53,7 @@ Hero {
             color: Livery.textTertiary
         }
         Repeater {
-            model: [...(root.view.weekNumbers ? [""] : []), ...[0, 1, 2, 3, 4, 5, 6].map(i => ["s", "m", "t", "w", "t", "f", "s"][(root.first + i) % 7])]
+            model: [...(root.view.weekNumbers ? [""] : []), ...[0, 1, 2, 3, 4, 5, 6].map(i => ["S", "M", "T", "W", "T", "F", "S"][(root.first + i) % 7])]
             Day { required property string modelData; text: modelData }
         }
         Repeater {

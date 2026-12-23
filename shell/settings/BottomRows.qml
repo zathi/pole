@@ -9,14 +9,14 @@ Column {
     Parts {
         width: parent.width
         name: "cornerOff"
-        label: "right corner"
-        parts: [["apps", "background apps", "their number, and the ones you pinned"], ["bell", "notifications", ""],
-            ["network", "network", ""], ["volume", "volume", "the wheel over it changes it"], ["clock", "time", ""], ["date", "date", ""]]
+        label: "Right corner"
+        parts: [["apps", "Background apps", "Their number, and the ones you pinned"], ["bell", "Notifications", ""],
+            ["network", "Network", ""], ["volume", "Volume", "The wheel over it changes it"], ["clock", "Time", ""], ["date", "Date", ""]]
     }
     Parts {
         width: parent.width
         name: "pillsOff"
-        label: "screens"
-        parts: Quickshell.screens.map(s => [s.name, s.name, "off, the launcher opens from the island there"])
+        label: "Screens"
+        parts: Quickshell.screens.map(s => [s.name, s.name, "Off, the launcher opens from the island there"])
     }
 }

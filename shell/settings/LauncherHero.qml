@@ -14,19 +14,19 @@ Hero {
     readonly property bool copies: ["clipboardEnter", "copiesKept", "copiesFor"].includes(Draft.touched)
     readonly property var apps: DesktopEntries.applications.values.filter(a => !a.noDisplay && !view.hiddenApps.includes(a.id))
         .sort((a, b) => (view.appsOrder === "name" ? 0 : Launcher.Memory.count("app:" + b.id) - Launcher.Memory.count("app:" + a.id)) || a.name.localeCompare(b.name))
-    readonly property var rows: copies ? [["", "clipboard", "the last words you copied"], ["", "clipboard", "a link you copied before"], ["", "clipboard", "a color, #a86bff"]]
-        : ["appsOrder", "hiddenApps"].includes(Draft.touched) ? apps.slice(0, 4).map(a => [a.icon, "window", a.name, "app"])
-        : [...apps.slice(0, 1).map(a => [a.icon, "window", a.name, "app"]),
-            ...[["windows", "window", "report, page 2", "window"], ["files", "file", "report.pdf", "file"], ["settings", "volume", "volume", "switch"]]
+    readonly property var rows: copies ? [["", "clipboard", "The last words you copied"], ["", "clipboard", "A link you copied before"], ["", "clipboard", "A color, #a86bff"]]
+        : ["appsOrder", "hiddenApps"].includes(Draft.touched) ? apps.slice(0, 4).map(a => [a.icon, "window", a.name, "App"])
+        : [...apps.slice(0, 1).map(a => [a.icon, "window", a.name, "App"]),
+            ...[["windows", "window", "Report, page 2", "Window"], ["files", "file", "report.pdf", "File"], ["settings", "volume", "Volume", "Switch"]]
                 .filter(r => !view.searchOff.includes(r[0])).map(r => ["", r[1], r[2], r[3]])]
 
     pictured: true
-    caption: copies ? [view.clipboardEnter === "paste" ? "enter pastes" : "enter only copies", `keeps ${view.copiesKept}`,
+    caption: copies ? [view.clipboardEnter === "paste" ? "Enter pastes" : "Enter only copies", `keeps ${view.copiesKept}`,
             { 0: "until you log out", 1: "for an hour", 24: "for a day" }[view.copiesFor]].join(" · ")
-        : [view.appsOrder === "name" ? "by name" : "most used first", view.searchOff.includes("calculator") ? "" : "= calculates",
+        : [view.appsOrder === "name" ? "By name" : "Most used first", view.searchOff.includes("calculator") ? "" : "= calculates",
             view.hiddenApps.length > 0 ? `${view.hiddenApps.length} hidden` : ""].filter(t => t !== "").join(" · ")
 
-    Backdrop {}
+    back: Backdrop {}
 
     front: Rectangle {
         anchors.horizontalCenter: parent?.horizontalCenter
@@ -87,7 +87,7 @@ Hero {
             Line {
                 height: Kit.Spec.paletteField
                 glyph: root.copies ? "clipboard" : "search"
-                words: root.copies ? "search clipboard" : "apps, files, settings, actions"
+                words: root.copies ? "Search clipboard" : "Apps, files, settings, actions"
             }
             Repeater {
                 model: root.rows

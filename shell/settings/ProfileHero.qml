@@ -13,17 +13,17 @@ Hero {
     readonly property bool on: Profiles.active === name
     readonly property string reason: Profiles.reason(name)
 
-    label: changes.map(n => `${Pages.settings[n].title}: ${Pages.say(n, set[n])}`).join(" · ") || "it changes nothing yet"
-    title: name
+    label: changes.map(n => `${Pages.settings[n].title}: ${Pages.shown(n, set[n])}`).join(" · ") || "It changes nothing yet"
+    title: Pages.capital(name)
     size: Spec.heroValue
     rise: Spec.heroValueRise
-    aside: "the rest stays as on the other pages"
-    caption: on ? "in force · " + (Profiles.hand === name ? "you picked it" : reason)
-        : Profiles.active !== "" ? `${Profiles.active} is in force`
-        : reason !== "" ? "waits for its next time · " + reason : "not in force"
+    aside: "The rest stays as on the other pages"
+    caption: on ? "In force · " + (Profiles.hand === name ? "you picked it" : reason)
+        : Profiles.active !== "" ? `${Pages.capital(Profiles.active)} is in force`
+        : reason !== "" ? "Waits for its next time · " + reason : "Not in force"
     buttons: [
         Button {
-            text: root.on ? "stop using" : "use now"
+            text: root.on ? "Stop using" : "Use now"
             onClicked: root.on ? Profiles.stop() : Profiles.use(root.name)
         }
     ]

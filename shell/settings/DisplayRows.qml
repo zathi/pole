@@ -12,20 +12,20 @@ Column {
     readonly property var rotations: ["normal", "90", "180", "270"]
 
     function say(fact: string, value: var): string {
-        return fact === "mode" ? value.replace("x", " × ") : fact === "rate" ? `${(value / 1000).toFixed(value % 1000 ? 2 : 0)} hz`
-            : fact === "transform" ? ({ normal: "none", 90: "90°", 180: "180°", 270: "270°" })[value] ?? value : String(value);
+        return fact === "mode" ? value.replace("x", " × ") : fact === "rate" ? `${(value / 1000).toFixed(value % 1000 ? 2 : 0)} Hz`
+            : fact === "transform" ? ({ normal: "None", 90: "90°", 180: "180°", 270: "270°" })[value] ?? Pages.capital(value) : Pages.capital(String(value));
     }
     function rowsOf(s: var): var {
         const modes = s.modes.map(m => `${m.width}x${m.height}`);
         const rates = s.modes.filter(m => `${m.width}x${m.height}` === s.mode).map(m => m.refresh_rate);
         const scales = [...new Set([1, 1.25, 1.5, 1.75, 2, s.scale, NiriFile.kept.find(k => k.name === s.name).scale])];
         return [
-            { fact: "mode", title: "resolution", of: [...new Set(modes)], text: "" },
-            { fact: "rate", title: "refresh rate", of: [...new Set(rates)].sort((a, b) => b - a), text: "" },
-            { fact: "vrr", title: "variable refresh rate", of: ["off", "on demand", "on"],
-                text: s.vrrReady ? "on demand is only for the windows with a rule that asks for it" : "this screen does not have it", none: !s.vrrReady },
-            { fact: "scale", title: "scale", of: scales.sort((a, b) => a - b), text: "how big everything on it is" },
-            { fact: "transform", title: "rotation", text: "counter-clockwise",
+            { fact: "mode", title: "Resolution", of: [...new Set(modes)], text: "" },
+            { fact: "rate", title: "Refresh rate", of: [...new Set(rates)].sort((a, b) => b - a), text: "" },
+            { fact: "vrr", title: "Variable refresh rate", of: ["off", "on demand", "on"],
+                text: s.vrrReady ? "On demand is only for the windows with a rule that asks for it" : "This screen does not have it", none: !s.vrrReady },
+            { fact: "scale", title: "Scale", of: scales.sort((a, b) => a - b), text: "How big everything on it is" },
+            { fact: "transform", title: "Rotation", text: "Counter-clockwise",
                 of: rotations.includes(s.transform) ? rotations : [...rotations, s.transform] }
         ];
     }
@@ -110,7 +110,7 @@ Column {
 
         SettingRow {
             title: "niri's config cannot be read"
-            text: NiriFile.why
+            text: Pages.capital(NiriFile.why)
             error: true
             visible: NiriFile.why !== ""
         }
@@ -121,7 +121,7 @@ Column {
             SettingRow {
                 required property var modelData
                 title: modelData.name
-                text: "this screen is off"
+                text: "This screen is off"
                 enabled: false
             }
         }
@@ -132,7 +132,7 @@ Column {
         lines: NiriFile.displayLines
         home: "_children of wayland.windowManager.niri.settings"
         file: "the top level"
-        note: "each one takes the place of the block that screen has now"
+        note: "Each one takes the place of the block that screen has now"
         onStartOver: NiriFile.displays = {}
     }
 }

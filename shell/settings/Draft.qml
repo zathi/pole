@@ -113,7 +113,7 @@ Singleton {
             from = JSON.parse(text);
         } catch (error) {}
         if (!Config.isSet(from) || !Object.keys(from).some(name => name in Config.all || name === "profiles"))
-            return "there are no settings of pole on the clipboard";
+            return "There are no settings of Pole on the clipboard";
         const values = {}, wrong = Object.keys(from).filter(name => !(name in Config.all) && name !== "profiles");
         for (const name in Config.all) {
             const good = Config.fits(name, from[name]);
@@ -129,8 +129,8 @@ Singleton {
             if (plain(theirs) !== plain(Config.profiles[name] ?? {}))
                 written = Object.assign({}, written, { [name]: theirs });
         }
-        return (names.length + Object.keys(written).length === 0 ? "they are the ones you have" : "look through them, then save")
-            + (wrong.length > 0 ? `. left out, this pole does not know them: ${wrong.join(", ")}` : "");
+        return (names.length + Object.keys(written).length === 0 ? "They are the ones you have" : "Look through them, then save")
+            + (wrong.length > 0 ? `. Left out, this Pole does not know them: ${wrong.join(", ")}` : "");
     }
 
     function discard(): void {

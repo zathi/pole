@@ -71,7 +71,7 @@ Scope {
                 page.grabToImage(image => image.saveToFile(path));
             }
 
-            title: "pole gallery"
+            title: "Pole gallery"
             implicitWidth: 1240
             implicitHeight: 860
             color: Livery.bgGround

@@ -8,15 +8,15 @@ Column {
     id: root
 
     readonly property var rows: [
-        { name: "gaps", title: "space between windows", text: "and around them, in px", of: [0, 48, 2] },
-        { name: "corner", title: "rounded corners", text: "in px; what is outside them is cut", of: [0, 32, 1] },
-        { name: "ring", title: "focus ring", text: "a line around the window in use" },
-        { name: "width", title: "ring width", text: NiriFile.windowValue("ring") ? "in px" : "the focus ring is off", of: [1, 10, 1], needs: "ring" },
-        { name: "follows", title: "focus follows the mouse", text: "the window under the pointer is the one in use" }
+        { name: "gaps", title: "Space between windows", text: "And around them, in px", of: [0, 48, 2] },
+        { name: "corner", title: "Rounded corners", text: "In px; what is outside them is cut", of: [0, 32, 1] },
+        { name: "ring", title: "Focus ring", text: "A line around the window in use" },
+        { name: "width", title: "Ring width", text: NiriFile.windowValue("ring") ? "In px" : "The focus ring is off", of: [1, 10, 1], needs: "ring" },
+        { name: "follows", title: "Focus follows the mouse", text: "The window under the pointer is the one in use" }
     ]
 
     function say(value: var): string {
-        return typeof value === "boolean" ? value ? "on" : "off" : String(value);
+        return typeof value === "boolean" ? value ? "On" : "Off" : String(value);
     }
 
     spacing: Spec.gap
@@ -28,7 +28,7 @@ Column {
 
         SettingRow {
             title: "niri's config cannot be read"
-            text: NiriFile.why
+            text: Pages.capital(NiriFile.why)
             error: true
         }
     }
@@ -48,7 +48,7 @@ Column {
                 readonly property var was: NiriFile.windowWas[setting.name]
 
                 title: setting.title
-                text: setting.name === "follows" && was && !value ? "to turn it off, take focus-follows-mouse out of niri's config" : setting.text
+                text: setting.name === "follows" && was && !value ? "To turn it off, take focus-follows-mouse out of niri's config" : setting.text
                 enabled: !setting.needs || NiriFile.windowValue(setting.needs)
                 changed: value !== was
                 delta: `${root.say(was)} → ${root.say(value)}`
@@ -84,13 +84,13 @@ Column {
         lines: NiriFile.windowLines
         home: "wayland.windowManager.niri.settings"
         file: "the layout and input blocks"
-        note: "each one takes the place of the one with its name"
+        note: "Each one takes the place of the one with its name"
         onStartOver: NiriFile.windows = {}
     }
     Lines {
         width: parent.width
-        label: "for the corners"
-        idle: "the corners you pick above turn into a window rule here"
+        label: "For the corners"
+        idle: "The corners you pick above turn into a window rule here"
         lines: NiriFile.cornerLines
         home: "_children of wayland.windowManager.niri.settings, after the window rules there"
         file: "the end"

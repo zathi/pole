@@ -50,7 +50,7 @@ FocusScope {
         Row {
             spacing: Livery.spaceChip
             Accessible.role: Accessible.StaticText
-            Accessible.name: `step ${root.step + 1} of ${root.steps.length}`
+            Accessible.name: `Step ${root.step + 1} of ${root.steps.length}`
 
             Repeater {
                 model: root.steps.length
@@ -73,10 +73,10 @@ FocusScope {
                 font.pixelSize: Spec.welcomeTitle
                 lineHeight: Math.round(Livery.typeTitlePointer.lineHeight * Spec.welcomeTitle)
                 text: ({
-                    welcome: "pole is running",
-                    island: "where the island sits",
-                    keys: "keys to open pole",
-                    theme: "dark or light"
+                    welcome: "Pole is running",
+                    island: "Where the island sits",
+                    keys: "Keys to open Pole",
+                    theme: "Dark or light"
                 })[root.name] ?? ""
             }
             Label {
@@ -84,10 +84,10 @@ FocusScope {
                 color: Livery.textTertiary
                 wrapMode: Text.Wrap
                 text: ({
-                    welcome: `${root.steps.length === 4 ? "three" : "two"} choices and you're done. all of it is in settings later`,
-                    island: "the island at the top of the screen changes as you pick",
-                    keys: "pole sets no key by itself, and does not change niri's config. copy these lines into it",
-                    theme: `the island, the ${Pages.bottom} and the windows of pole all change together`
+                    welcome: `${root.steps.length === 4 ? "Three" : "Two"} choices and you're done. All of it is in settings later`,
+                    island: "The island at the top of the screen changes as you pick",
+                    keys: "Pole sets no key by itself, and does not change niri's config. Copy these lines into it",
+                    theme: `The island, the ${Pages.bottom} and the windows of Pole all change together`
                 })[root.name] ?? ""
             }
         }
@@ -112,7 +112,7 @@ FocusScope {
                     }
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: ({ island: "island", keys: "keys", theme: "theme" })[parent.modelData]
+                        text: ({ island: "Island", keys: "Keys", theme: "Theme" })[parent.modelData]
                     }
                 }
             }
@@ -166,7 +166,7 @@ FocusScope {
             Label {
                 type: Livery.typeCaptionPointer
                 color: Livery.textTertiary
-                text: `and ${root.free.length - Spec.welcomeKeys} more; change any of them in settings › keybinds`
+                text: `And ${root.free.length - Spec.welcomeKeys} more; change any of them in Settings › Keybinds`
                 visible: root.free.length > Spec.welcomeKeys
             }
             Row {
@@ -175,9 +175,9 @@ FocusScope {
 
                 Segmented {
                     id: format
-                    model: ["nix", "kdl"]
+                    model: ["Nix", "KDL"]
                     current: NiriFile.nix ? 0 : 1
-                    Accessible.name: "format"
+                    Accessible.name: "Format"
                     onChosen: i => { NiriFile.nix = i === 0; root.copied = false; }
                     onPicked: go.clicked()
                 }
@@ -187,8 +187,8 @@ FocusScope {
                     type: Livery.typeCaptionPointer
                     color: Livery.textTertiary
                     wrapMode: Text.Wrap
-                    text: NiriFile.nix ? "for home-manager, in wayland.windowManager.niri.settings; then rebuild"
-                        : `for the binds block of ${NiriFile.shortPath}`
+                    text: NiriFile.nix ? "For home-manager, in wayland.windowManager.niri.settings; then rebuild"
+                        : `For the binds block of ${NiriFile.shortPath}`
                 }
             }
         }
@@ -201,15 +201,15 @@ FocusScope {
             Sample {
                 anchors.horizontalCenter: parent.horizontalCenter
                 ink: Livery.palettes[Config.now.theme]
-                text: Pages.say("theme", Config.now.theme)
+                text: Pages.shown("theme", Config.now.theme)
             }
             Segmented {
                 id: themes
                 readonly property var values: Config.all.theme.of
                 anchors.horizontalCenter: parent.horizontalCenter
-                model: values.map(v => Pages.say("theme", v))
+                model: values.map(v => Pages.shown("theme", v))
                 current: values.indexOf(Config.now.theme)
-                Accessible.name: "theme"
+                Accessible.name: "Theme"
                 onChosen: i => Config.set("theme", values[i])
                 onPicked: root.next()
             }
@@ -221,7 +221,7 @@ FocusScope {
 
             Button {
                 kind: "ghost"
-                text: ({ welcome: "use defaults", island: "skip", keys: "not now", theme: "back" })[root.name] ?? ""
+                text: ({ welcome: "Use defaults", island: "Skip", keys: "Not now", theme: "Back" })[root.name] ?? ""
                 onClicked: {
                     if (root.name === "welcome")
                         return root.finished();
@@ -237,8 +237,8 @@ FocusScope {
                 anchors.right: parent.right
                 kind: "primary"
                 key: activeFocus ? "↵" : ""
-                text: root.name === "welcome" ? "start" : root.name === "keys" && !root.copied ? "copy the lines"
-                    : root.step + 1 === root.steps.length ? "done" : "next"
+                text: root.name === "welcome" ? "Start" : root.name === "keys" && !root.copied ? "Copy the lines"
+                    : root.step + 1 === root.steps.length ? "Done" : "Next"
                 onClicked: {
                     if (root.name !== "keys" || root.copied)
                         return root.next();

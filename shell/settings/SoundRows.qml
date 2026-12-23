@@ -59,11 +59,11 @@ Column {
                         }
                         Status {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "in use"
+                            text: "In use"
                             visible: row.used
                         }
                         Button {
-                            text: "use"
+                            text: "Use"
                             visible: !row.used
                             onClicked: side.chosen(row.modelData)
                         }
@@ -74,7 +74,7 @@ Column {
     }
 
     Side {
-        label: "output"
+        label: "Output"
         none: Audio.why
         ready: Audio.available
         nodes: Audio.sinks
@@ -85,7 +85,7 @@ Column {
         width: parent.width
         spacing: Spec.labelGap
 
-        SmallLabel { text: "volume" }
+        SmallLabel { text: "Volume" }
         Group {
             width: parent.width
 
@@ -95,8 +95,8 @@ Column {
         }
     }
     Side {
-        label: "input"
-        none: "no microphone"
+        label: "Input"
+        none: "No microphone"
         ready: Audio.hasSource
         nodes: Audio.sources
         current: Audio.source
@@ -113,7 +113,7 @@ Column {
             Toggle {
                 anchors.verticalCenter: parent.verticalCenter
                 on: !Audio.sourceMuted
-                Accessible.name: "microphone on"
+                Accessible.name: "Microphone on"
                 onToggled: on => Audio.muteSource(!on)
             }
         }
@@ -122,9 +122,9 @@ Column {
     Parts {
         width: parent.width
         name: "ignoredPlayers"
-        label: "players"
-        none: "an app shows up here once it plays"
+        label: "Players"
+        none: "An app shows up here once it plays"
         parts: [...new Set([...Mpris.players.values.filter(p => !p.dbusName.endsWith(".playerctld")).map(p => p.identity), ...Draft.base.ignoredPlayers])]
-            .filter(p => p !== "").sort().map(p => [p, p, "off, pole does not show what it plays"])
+            .filter(p => p !== "").sort().map(p => [p, p, "Off, Pole does not show what it plays"])
     }
 }
