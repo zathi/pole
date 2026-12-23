@@ -11,6 +11,11 @@ Item {
     property alias name: field.name // of the panel, in Shared
     property alias field: field
     property bool served: false // the keys come from another window: see mod/TypeAhead.qml
+    onServedChanged: caret()
+    Component.onCompleted: caret()
+    function caret(): void {
+        field.cursorVisible = served || field.activeFocus; // Qt makes the caret with the focus
+    }
 
     Icon {
         id: glyph
