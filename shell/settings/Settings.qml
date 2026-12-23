@@ -83,6 +83,11 @@ Scope {
         property: "open"
         value: kept.page
     }
+    // the notice the island has already
+    Connections {
+        target: Reminders
+        function onDue(text: string): void { Shared.finished(text); }
+    }
     Logins {}
     Welcome {}
 

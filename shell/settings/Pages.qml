@@ -104,6 +104,9 @@ Singleton {
         saverBelow: { title: "With little battery", text: "Power saver under this, and back once it charges",
             names: { 0: "never", 10: "10%", 20: "20%", 30: "30%" }, when: () => Power.available },
 
+        remindBefore: { title: "Remind me before", text: "On the island, once for each event",
+            names: { 0: "never", 5: "5 min", 10: "10 min", 30: "30 min" },
+            why: () => Draft.base.island ? "" : "The island is off" },
         standby: { title: "Standby", text: "A black screen with a dim clock; any key or movement wakes it" },
         dimAfter: { title: "Dim the screen", text: "Darker, until you touch something",
             names: { 0: "never", 1: "1 min", 2: "2 min", 5: "5 min" } },
@@ -181,7 +184,7 @@ Singleton {
             finds: ["Apps"], own: ["quietApps", "mutedApps"] },
         { name: "clock & calendar", icon: "calendar", hero: "ClockHero.qml",
             text: "How the time and the weeks are written, and your calendars",
-            groups: [["Clock", ["clock", "weekStart", "weekNumbers"], "left"], ["Calendars", ["calendars", "addresses"], "right"]] },
+            groups: [["Clock", ["clock", "weekStart", "weekNumbers"], "left"], ["Calendars", ["calendars", "addresses", "remindBefore"], "right"]] },
         { name: "network", icon: "wifi", hero: "NetworkHero.qml", part: Spec.widePart,
             text: "The connection in use, and the networks around", groups: [], rows: "NetworkRows.qml",
             finds: ["Wi-Fi", "Networks around"] },
