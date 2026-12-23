@@ -12,9 +12,9 @@ Column {
     property string home // where they go in home-manager's module
     property string file // where they go in config.kdl
     property string note
-    property string label: "for niri's config"
-    property string idle: "what you pick above turns into lines here; pole does not change niri's config"
-    property string other: "kdl" // the format that is not Nix
+    property string label: "For niri's config"
+    property string idle: "What you pick above turns into lines here; Pole does not change niri's config"
+    property string other: "KDL" // the format that is not Nix
     property string path: NiriFile.shortPath
     property string text: lines.length > 0 ? NiriFile.write(lines) : ""
 
@@ -27,24 +27,24 @@ Column {
         width: parent.width
 
         SettingRow {
-            title: root.text === "" ? "nothing to copy" : "copy these lines"
+            title: root.text === "" ? "Nothing to copy" : "Copy these lines"
             text: root.text === "" ? root.idle
-                : [NiriFile.nix ? `they go in ${root.home}; then rebuild` : `they go in ${root.file} of ${root.path}`,
+                : [NiriFile.nix ? `They go in ${root.home}; then rebuild` : `They go in ${root.file} of ${root.path}`,
                     root.note].filter(t => t !== "").join(". ")
 
             Row {
                 spacing: Livery.spaceControls
 
                 Segmented {
-                    model: ["nix", root.other]
+                    model: ["Nix", root.other]
                     current: NiriFile.nix ? 0 : 1
-                    Accessible.name: "format"
+                    Accessible.name: "Format"
                     onChosen: i => NiriFile.nix = i === 0
                 }
                 Button {
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "ghost"
-                    text: "start again"
+                    text: "Start again"
                     visible: root.text !== ""
                     onClicked: root.startOver()
                 }
@@ -52,7 +52,7 @@ Column {
                     id: copy
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "primary"
-                    text: "copy"
+                    text: "Copy"
                     visible: root.text !== ""
                     onClicked: {
                         Quickshell.execDetached(["wl-copy", "--", root.text]);

@@ -134,7 +134,7 @@ Scope {
                     Niri.focusWindow(number);
             }
 
-            title: "pole settings"
+            title: "Pole settings"
             implicitWidth: startWidth
             implicitHeight: startHeight
             // niri floats a window that has one size only. Once it is there, it

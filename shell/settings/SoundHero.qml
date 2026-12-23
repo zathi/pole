@@ -15,16 +15,16 @@ Hero {
             Audio.setVolume(Math.max(0, Math.min(100, Audio.volume + by)));
     }
 
-    label: "output"
+    label: "Output"
     title: !Audio.available ? "–" : Audio.volume === 100 ? "MAX" : Audio.volume
     titleColor: ready ? Livery.textPrimary : Livery.textDisabled
     size: Spec.heroValue
     rise: Spec.volumeRise
     caption: !Audio.available ? Audio.why : Audio.nameOf(Audio.sink) + (Audio.muted ? " · muted" : "")
-    aside: Audio.available ? "scroll anywhere here to change it" : ""
+    aside: Audio.available ? "Scroll anywhere here to change it" : ""
     buttons: [
         Button {
-            text: Audio.muted ? "unmute" : "mute"
+            text: Audio.muted ? "Unmute" : "Mute"
             visible: Audio.available
             onClicked: Audio.mute(!Audio.muted)
         }
@@ -54,7 +54,7 @@ Hero {
         visible: Audio.available
         activeFocusOnTab: true
         Accessible.role: Accessible.Slider
-        Accessible.name: "volume"
+        Accessible.name: "Volume"
 
         Keys.onPressed: event => {
             Modality.keys = true;

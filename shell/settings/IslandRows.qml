@@ -10,11 +10,11 @@ Column {
     id: root
 
     readonly property var kinds: ({
-        level: ["volume and brightness", "when a key or another app changes them"],
-        notification: ["notifications", "off, they go straight to the list"],
-        charging: ["charging", "when the charger is plugged in"],
-        finished: ["something finished", "a download, a screenshot, a recording"],
-        break: ["break reminder", "how often is set above"]
+        level: ["Volume and brightness", "When a key or another app changes them"],
+        notification: ["Notifications", "Off, they go straight to the list"],
+        charging: ["Charging", "When the charger is plugged in"],
+        finished: ["Something finished", "A download, a screenshot, a recording"],
+        break: ["Break reminder", "How often is set above"]
     })
     readonly property var known: Config.all.momentOrder.is
     readonly property var order: {
@@ -39,13 +39,13 @@ Column {
         width: parent.width
         spacing: Spec.labelGap
 
-        SmallLabel { text: "what comes first" }
+        SmallLabel { text: "What comes first" }
         Group {
             width: parent.width
 
             SettingRow {
-                title: "critical, then recording"
-                text: "always first: a flat battery, a full disk, and who watches the screen"
+                title: "Critical, then recording"
+                text: "Always first: a flat battery, a full disk, and who watches the screen"
             }
             Repeater {
                 model: ScriptModel { values: root.order }
@@ -68,7 +68,7 @@ Column {
                             anchors.verticalCenter: parent.verticalCenter
                             size: Livery.sizeHeightDense
                             kind: "ghost"
-                            text: "earlier"
+                            text: "Earlier"
                             visible: root.order[0] !== row.modelData
                             onClicked: root.earlier(row.modelData)
                         }
@@ -86,7 +86,7 @@ Column {
     Parts {
         width: parent.width
         name: "islandOff"
-        label: "screens"
-        parts: Quickshell.screens.map(s => [s.name, s.name, "off, it comes only for what you open there and what is critical"])
+        label: "Screens"
+        parts: Quickshell.screens.map(s => [s.name, s.name, "Off, it comes only for what you open there and what is critical"])
     }
 }

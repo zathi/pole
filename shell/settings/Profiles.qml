@@ -14,9 +14,9 @@ Singleton {
     id: root
 
     readonly property var all: [
-        { name: "work", icon: "file", text: "for the hours or the desk where you work" },
-        { name: "night", icon: "clock", text: "for late hours" },
-        { name: "game", icon: "play", text: "for when a game fills the screen" }
+        { name: "work", icon: "file", text: "For the hours or the desk where you work" },
+        { name: "night", icon: "clock", text: "For late hours" },
+        { name: "game", icon: "play", text: "For when a game fills the screen" }
     ]
     readonly property list<string> names: all.map(p => p.name)
 

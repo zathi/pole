@@ -19,11 +19,11 @@ SettingRow {
     title: Pages.settings[name].title
     readonly property string why: profile === "" ? Pages.settings[name].why?.() ?? "" : "" // it cannot be used now
     text: why || (over === undefined ? Pages.settings[name].text
-        : `${Config.profile} has its own: ${Pages.say(name, over)}. this is for the rest of the time`)
+        : `${Pages.capital(Config.profile)} has its own: ${Pages.say(name, over)}. This is for the rest of the time`)
     enabled: why === ""
     changed: !Config.same(value, usual)
     // the choices already take the room of a narrow row; the point stays
-    delta: typed || kind.of && width < Spec.deltaWidth ? "" : `${Pages.say(name, usual)} → ${Pages.say(name, value)}`
+    delta: typed || kind.of && width < Spec.deltaWidth ? "" : `${Pages.shown(name, usual)} → ${Pages.shown(name, value)}`
 
     function choose(to: var): void {
         if (profile === "")
@@ -48,7 +48,7 @@ SettingRow {
     Component {
         id: choice
         Segmented {
-            model: root.kind.of.map(v => Pages.say(root.name, v))
+            model: root.kind.of.map(v => Pages.shown(root.name, v))
             current: root.kind.of.indexOf(root.value)
             Accessible.name: root.title
             onChosen: i => root.choose(root.kind.of[i])

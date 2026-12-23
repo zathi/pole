@@ -11,8 +11,8 @@ SettingRow {
 
     property bool found: false
 
-    title: "try the speakers"
-    text: !Audio.available ? Audio.why : !found ? "it needs pw-play, which comes with pipewire" : "a short tone on one side"
+    title: "Try the speakers"
+    text: !Audio.available ? Audio.why : !found ? "It needs pw-play, which comes with PipeWire" : "A short tone on one side"
     enabled: Audio.available && found
 
     Process {
@@ -33,7 +33,7 @@ SettingRow {
             Button {
                 required property string modelData
                 size: Livery.sizeHeightDense
-                text: modelData
+                text: Pages.capital(modelData)
                 enabled: root.enabled && !tone.running
                 onClicked: {
                     // a soft tone, with no click at its ends

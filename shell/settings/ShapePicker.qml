@@ -10,9 +10,9 @@ Roving {
     id: root
 
     readonly property var model: [
-        { value: "auto", text: "picks for you", floats: true, hangs: true },
-        { value: "island", text: "below the edge", floats: true, hangs: false },
-        { value: "notch", text: "from the edge", floats: false, hangs: true }
+        { value: "auto", text: "Picks for you", floats: true, hangs: true },
+        { value: "island", text: "Below the edge", floats: true, hangs: false },
+        { value: "notch", text: "From the edge", floats: false, hangs: true }
     ]
     readonly property int current: model.findIndex(m => m.value === Config.now.islandShape)
 
@@ -48,7 +48,7 @@ Roving {
                 focusItem: root
                 focused: root.ringed && index === root.index
                 Accessible.role: Accessible.RadioButton
-                Accessible.name: `${modelData.value}, ${modelData.text}`
+                Accessible.name: `${Pages.capital(modelData.value)}, ${modelData.text}`
                 Accessible.checked: index === root.current
                 onClicked: root.choose(index)
 
@@ -96,7 +96,7 @@ Roving {
                     anchors.top: screen.bottom
                     anchors.topMargin: Kit.Spec.fieldGap
 
-                    Label { text: item.modelData.value }
+                    Label { text: Pages.capital(item.modelData.value) }
                     Label {
                         type: Livery.typeCaptionPointer
                         color: Livery.textTertiary

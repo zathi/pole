@@ -9,23 +9,23 @@ import qs.settings
 Hero {
     id: root
 
-    readonly property var watchers: [...Casts.list.filter(c => c.live).map(c => c.app || "an app"),
-        ...(Shared.recording > 0 ? ["pole's recording"] : [])]
+    readonly property var watchers: [...Casts.list.filter(c => c.live).map(c => c.app || "An app"),
+        ...(Shared.recording > 0 ? ["Pole's recording"] : [])]
     readonly property string mode: Draft.view.privacyMode
     readonly property var kinds: [
-        { kind: "notifications", from: "messages", shown: "dinner at eight?", hidden: "new notification" },
-        { kind: "clipboard", from: "clipboard", shown: "the last words you copied", hidden: "copied text" },
-        { kind: "calendar", from: "calendar", shown: "dentist, 14:00", hidden: "an event, 14:00" },
-        { kind: "networks", from: "network", shown: "home-5g", hidden: "connected" },
-        { kind: "music", from: "music", shown: "the song and who plays it", hidden: "music" },
-        { kind: "recents", from: "launcher", shown: "mail, notes, photos", hidden: "no recent apps" }
+        { kind: "notifications", from: "Messages", shown: "Dinner at eight?", hidden: "New notification" },
+        { kind: "clipboard", from: "Clipboard", shown: "The last words you copied", hidden: "Copied text" },
+        { kind: "calendar", from: "Calendar", shown: "Dentist, 14:00", hidden: "An event, 14:00" },
+        { kind: "networks", from: "Network", shown: "home-5g", hidden: "Connected" },
+        { kind: "music", from: "Music", shown: "The song and who plays it", hidden: "Music" },
+        { kind: "recents", from: "Launcher", shown: "Mail, notes, photos", hidden: "No recent apps" }
     ]
 
-    caption: [{ off: "others see all of it", sharing: "what others see while you share", on: "what pole shows, also to you" }[mode],
+    caption: [{ off: "Others see all of it", sharing: "What others see while you share", on: "What Pole shows, also to you" }[mode],
         watchers.length > 0 ? `${[...new Set(watchers)].join(", ")} can see the screen` : Casts.available ? "nobody is watching now" : Casts.why].join(" · ")
     buttons: [
         Button {
-            text: Config.now.privacyMode === "on" ? "stop hiding" : "hide now"
+            text: Config.now.privacyMode === "on" ? "Stop hiding" : "Hide now"
             onClicked: Config.set("privacyMode", Config.now.privacyMode === "on" ? "sharing" : "on")
         }
     ]

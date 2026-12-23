@@ -8,14 +8,14 @@ import qs.settings
 Hero {
     id: root
 
-    title: "pole"
+    title: "Pole"
     label: Computer.version
     size: Spec.heroValue
     rise: Spec.heroValueRise
-    caption: "built on livery"
+    caption: "Built on livery"
     buttons: [
         Button {
-            text: "copy summary"
+            text: "Copy summary"
             onClicked: {
                 Quickshell.execDetached(["wl-copy", "--", Computer.summary]);
                 finish();

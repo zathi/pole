@@ -23,8 +23,8 @@ Column {
         visible: root.pictures.length === 0
 
         SettingRow {
-            title: "no images yet"
-            text: "put a png or a jpg in the folder below, or pick another folder"
+            title: "No images yet"
+            text: "Put a PNG or a JPG in the folder below, or pick another folder"
         }
     }
     Grid {

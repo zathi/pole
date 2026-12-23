@@ -48,7 +48,7 @@ Modal {
         Label {
             width: parent.width
             type: Livery.typeSectionPointer
-            text: `a key for ${root.action?.title ?? ""}`
+            text: `A key for ${root.action?.title ?? ""}`
         }
         Item {
             id: keys
@@ -81,7 +81,7 @@ Modal {
             Label {
                 anchors.centerIn: parent
                 color: look.textTertiary
-                text: "press the keys"
+                text: "Press the keys"
                 visible: root.bind === "" && root.holding === ""
             }
         }
@@ -91,8 +91,8 @@ Modal {
             type: Livery.typeCaptionPointer
             color: look.textSecondary
             wrapMode: Text.WordWrap
-            text: root.bind === "" ? "with mod, ctrl or alt, or a key such as f5 or print"
-                : root.taken !== "" ? `used by ${root.taken} now; take that one out of niri's config` : "nothing else uses it"
+            text: root.bind === "" ? "With Mod, Ctrl or Alt, or a key such as F5 or Print"
+                : root.taken !== "" ? `Used by ${root.taken} now; take that one out of niri's config` : "Nothing else uses it"
         }
         Row {
             anchors.right: parent.right
@@ -100,21 +100,21 @@ Modal {
 
             Keycap {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "esc"
+                text: "Esc"
             }
             Button {
-                text: "cancel"
+                text: "Cancel"
                 onClicked: root.close()
             }
             Button {
-                text: "again"
+                text: "Again"
                 visible: root.bind !== ""
                 onClicked: root.again()
             }
             Button {
                 id: use
                 kind: "primary"
-                text: "use it"
+                text: "Use it"
                 key: activeFocus ? "↵" : ""
                 visible: root.bind !== ""
                 onClicked: {

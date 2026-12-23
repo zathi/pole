@@ -17,10 +17,10 @@ Hero {
     size: Spec.heroValue
     rise: Spec.heroValueRise
     pictured: true
-    caption: [!view.lockByItself || view.lockAfter === 0 ? "locks only when you ask" : `locks after ${view.lockAfter} min`,
+    caption: [!view.lockByItself || view.lockAfter === 0 ? "Locks only when you ask" : `Locks after ${view.lockAfter} min`,
         view.lockByItself && view.lockOnSuspend ? "and before sleep" : ""].filter(t => t !== "").join(", ")
     buttons: [
-        Button { text: "lock now"; onClicked: Shared.lockNow() }
+        Button { text: "Lock now"; onClicked: Shared.lockNow() }
     ]
 
     back: Lock.Backdrop {
@@ -47,7 +47,7 @@ Hero {
         Part {
             on: root.view.lockMedia
             Icon { anchors.verticalCenter: parent.verticalCenter; name: "pause"; color: root.pills.textPrimary }
-            Label { anchors.verticalCenter: parent.verticalCenter; color: root.pills.textBody; text: "what plays" }
+            Label { anchors.verticalCenter: parent.verticalCenter; color: root.pills.textBody; text: "What plays" }
         }
         Part {
             on: root.view.lockCount

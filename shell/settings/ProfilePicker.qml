@@ -36,7 +36,7 @@ Roving {
                 focusItem: root
                 focused: root.ringed && index === root.index
                 Accessible.role: Accessible.RadioButton
-                Accessible.name: modelData
+                Accessible.name: Pages.capital(modelData)
                 Accessible.checked: chosen
                 onClicked: Power.setProfile(modelData)
 
@@ -58,7 +58,7 @@ Roving {
                     anchors.rightMargin: Livery.spaceControls
                     anchors.verticalCenter: parent.verticalCenter
                     color: item.chosen ? item.look.textPrimary : item.look.textSecondary
-                    text: item.modelData
+                    text: Pages.capital(item.modelData)
                 }
             }
         }

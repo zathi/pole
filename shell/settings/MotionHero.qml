@@ -23,14 +23,14 @@ Hero {
         run.start();
     }
 
-    label: "motion"
-    title: reduced ? "instant" : `${time} ms`
+    label: "Motion"
+    title: reduced ? "Instant" : `${time} ms`
     size: Spec.heroValue
     rise: Spec.heroValueRise
-    caption: Draft.touched === "followPowerSaver" ? (view.followPowerSaver ? "instant while power saver is on" : "the same with power saver on")
-        : reduced ? "reduced: every change is instant" : `every change of size takes ${time} ms`
+    caption: Draft.touched === "followPowerSaver" ? (view.followPowerSaver ? "Instant while power saver is on" : "The same with power saver on")
+        : reduced ? "Reduced: every change is instant" : `Every change of size takes ${time} ms`
     buttons: [
-        Button { text: "play"; onClicked: root.play() }
+        Button { text: "Play"; onClicked: root.play() }
     ]
 
     Connections {

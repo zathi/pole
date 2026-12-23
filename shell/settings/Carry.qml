@@ -16,16 +16,16 @@ Column {
 
     spacing: Spec.labelGap
 
-    SmallLabel { text: "your settings" }
+    SmallLabel { text: "Your settings" }
     Group {
         width: parent.width
 
         SettingRow {
-            title: "take them with you"
-            text: "all you saved, as text on the clipboard. it is also in ~/.config/pole/settings.json"
+            title: "Take them with you"
+            text: "All you saved, as text on the clipboard. It is also in ~/.config/pole/settings.json"
 
             Button {
-                text: "copy settings"
+                text: "Copy settings"
                 onClicked: {
                     Quickshell.execDetached(["wl-copy", "--", JSON.stringify(Config.saved, null, 2)]);
                     finish();
@@ -33,12 +33,12 @@ Column {
             }
         }
         SettingRow {
-            title: "bring them in"
-            text: root.answer || "copy the text there first. nothing changes until you save"
+            title: "Bring them in"
+            text: root.answer || "Copy the text there first. Nothing changes until you save"
             error: root.wrong
 
             Button {
-                text: "paste settings"
+                text: "Paste settings"
                 loading: paste.running
                 onClicked: paste.running = true
             }
@@ -50,7 +50,7 @@ Column {
         stdout: StdioCollector {
             onStreamFinished: {
                 root.answer = Draft.take(text);
-                root.wrong = root.answer !== "" && Draft.count === 0 && !root.answer.startsWith("they are");
+                root.wrong = root.answer !== "" && Draft.count === 0 && !root.answer.startsWith("They are");
             }
         }
     }

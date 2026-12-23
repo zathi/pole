@@ -10,22 +10,22 @@ Singleton {
     id: root
 
     readonly property var all: [
-        ["launcher", ["launcher", "toggle"], "Mod+Space"],
-        ["clipboard", ["clipboard", "toggle"], "Mod+Shift+V"],
-        ["quick settings", ["panels", "toggle", "quick settings"], "Mod+A"],
-        ["notifications", ["panels", "toggle", "notifications"], "Mod+N"],
-        ["calendar", ["panels", "toggle", "calendar"], "Mod+Shift+N"],
-        ["island", ["island", "open", "space"], "Mod+I"],
-        ["music", ["music", "open"], "Mod+Shift+M"],
-        ["settings", ["settings", "open"], "Mod+Comma"],
-        ["lock", ["lock"], "Mod+Alt+L"],
-        ["screenshot", ["screenshot"], "Print"],
-        ["record the screen", ["screenshot", "record"], "Shift+Print"],
-        ["volume up", ["volume", "up"], "XF86AudioRaiseVolume", true],
-        ["volume down", ["volume", "down"], "XF86AudioLowerVolume", true],
-        ["mute", ["volume", "mute"], "XF86AudioMute", true],
-        ["brightness up", ["brightness", "up"], "XF86MonBrightnessUp", true],
-        ["brightness down", ["brightness", "down"], "XF86MonBrightnessDown", true]
+        ["Launcher", ["launcher", "toggle"], "Mod+Space"],
+        ["Clipboard", ["clipboard", "toggle"], "Mod+Shift+V"],
+        ["Quick settings", ["panels", "toggle", "quick settings"], "Mod+A"],
+        ["Notifications", ["panels", "toggle", "notifications"], "Mod+N"],
+        ["Calendar", ["panels", "toggle", "calendar"], "Mod+Shift+N"],
+        ["Island", ["island", "open", "space"], "Mod+I"],
+        ["Music", ["music", "open"], "Mod+Shift+M"],
+        ["Settings", ["settings", "open"], "Mod+Comma"],
+        ["Lock", ["lock"], "Mod+Alt+L"],
+        ["Screenshot", ["screenshot"], "Print"],
+        ["Record the screen", ["screenshot", "record"], "Shift+Print"],
+        ["Volume up", ["volume", "up"], "XF86AudioRaiseVolume", true],
+        ["Volume down", ["volume", "down"], "XF86AudioLowerVolume", true],
+        ["Mute", ["volume", "mute"], "XF86AudioMute", true],
+        ["Brightness up", ["brightness", "up"], "XF86MonBrightnessUp", true],
+        ["Brightness down", ["brightness", "down"], "XF86MonBrightnessDown", true]
     ].map(([title, args, key, locked]) => ({ title, args, id: args.join(" "), key, locked: locked ?? false })) // locked: works on the lock too
 
     // one form for a key, however it is written: Shift+super+a is mod+shift+a
@@ -74,15 +74,15 @@ Singleton {
 
     // a key as its keycaps say it
     readonly property var caps: ({
-        "super": "mod", "return": "↵", "escape": "esc", "comma": ",", "period": ".", "slash": "/", "minus": "-", "equal": "=",
+        "super": "Mod", "return": "↵", "escape": "Esc", "comma": ",", "period": ".", "slash": "/", "minus": "-", "equal": "=",
         "semicolon": ";", "apostrophe": "'", "grave": "`", "backslash": "\\", "bracketleft": "[", "bracketright": "]",
-        "left": "←", "right": "→", "up": "↑", "down": "↓", "page_up": "page up", "page_down": "page down",
-        "xf86audioraisevolume": "volume up", "xf86audiolowervolume": "volume down", "xf86audiomute": "mute",
-        "xf86audiomicmute": "mute mic", "xf86audioplay": "play", "xf86audionext": "next", "xf86audioprev": "previous",
-        "xf86audiostop": "stop", "xf86monbrightnessup": "brightness up", "xf86monbrightnessdown": "brightness down"
+        "left": "←", "right": "→", "up": "↑", "down": "↓", "page_up": "Page up", "page_down": "Page down",
+        "xf86audioraisevolume": "Volume up", "xf86audiolowervolume": "Volume down", "xf86audiomute": "Mute",
+        "xf86audiomicmute": "Mute mic", "xf86audioplay": "Play", "xf86audionext": "Next", "xf86audioprev": "Previous",
+        "xf86audiostop": "Stop", "xf86monbrightnessup": "Brightness up", "xf86monbrightnessdown": "Brightness down"
     })
     function show(key: string): var {
-        return key.split("+").map(k => caps[k.toLowerCase()] ?? k.toLowerCase());
+        return key.split("+").map(k => caps[k.toLowerCase()] ?? Pages.capital(k.toLowerCase()));
     }
 
     // --- a key press, as niri writes it

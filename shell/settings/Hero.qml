@@ -45,7 +45,7 @@ ClippingRectangle {
 
     Behavior on up { Morph {} }
     Accessible.role: Accessible.Heading
-    Accessible.name: title || Pages.open
+    Accessible.name: title || Pages.capital(Pages.open)
 
     implicitHeight: Math.round(mix(Spec.hero, Spec.heroSmall))
     radius: Livery.radiusCard

@@ -12,11 +12,11 @@ Column {
     id: root
 
     readonly property var engines: [
-        ["duckduckgo", "https://duckduckgo.com/?q="],
-        ["google", "https://www.google.com/search?q="],
-        ["startpage", "https://www.startpage.com/sp/search?query="],
-        ["brave", "https://search.brave.com/search?q="],
-        ["kagi", "https://kagi.com/search?q="]
+        ["DuckDuckGo", "https://duckduckgo.com/?q="],
+        ["Google", "https://www.google.com/search?q="],
+        ["Startpage", "https://www.startpage.com/sp/search?query="],
+        ["Brave", "https://search.brave.com/search?q="],
+        ["Kagi", "https://kagi.com/search?q="]
     ]
     property bool typing: false // "another" is picked and has no address yet
     readonly property int engine: typing ? engines.length : (engines.findIndex(e => e[1] === Draft.base.webSearch) + 1 || engines.length + 1) - 1
@@ -66,20 +66,20 @@ Column {
         width: parent.width
         spacing: Spec.labelGap
 
-        SmallLabel { text: "launcher" }
+        SmallLabel { text: "Launcher" }
         Group {
             width: parent.width
 
             SettingRow {
-                title: "search the web with"
-                text: "when nothing on this computer matches, and only when you ask"
+                title: "Search the web with"
+                text: "When nothing on this computer matches, and only when you ask"
                 changed: Draft.changed("webSearch")
 
                 Select {
                     width: Spec.pickWidth
-                    model: [...root.engines.map(e => e[0]), "another"]
+                    model: [...root.engines.map(e => e[0]), "Another"]
                     current: root.engine
-                    Accessible.name: "search the web with"
+                    Accessible.name: "Search the web with"
                     onChosen: i => {
                         root.typing = i === root.engines.length;
                         if (root.typing) {
@@ -92,21 +92,21 @@ Column {
                 }
             }
             SettingRow {
-                title: "its address"
-                text: "what you typed goes at the end"
+                title: "Its address"
+                text: "What you typed goes at the end"
                 visible: root.engine === root.engines.length
 
                 Field {
                     id: address
                     readonly property string kept: Draft.base.webSearch
                     mono: true
-                    input.Accessible.name: "search address"
+                    input.Accessible.name: "Search address"
                     rule: text => {
                         const typed = text.trim();
                         // the words go right after it, so a bare name of a site is not enough
-                        return !/^https?:\/\//.test(typed) ? "start with https://"
-                            : typed.split("://").length > 2 ? "there are two addresses here"
-                            : /^https?:\/\/([\w-]+\.)*[\w-]+(:\d+)?\/\S*$/.test(typed) ? "" : "add what follows, like /find?q=";
+                        return !/^https?:\/\//.test(typed) ? "Start with https://"
+                            : typed.split("://").length > 2 ? "There are two addresses here"
+                            : /^https?:\/\/([\w-]+\.)*[\w-]+(:\d+)?\/\S*$/.test(typed) ? "" : "Add what follows, like /find?q=";
                     }
                     onKeptChanged: text = kept
                     Component.onCompleted: text = kept
@@ -135,7 +135,7 @@ Column {
         width: parent.width
         spacing: Spec.labelGap
 
-        SmallLabel { text: "open at login" }
+        SmallLabel { text: "Open at login" }
         Group {
             width: parent.width
 
@@ -151,7 +151,7 @@ Column {
                     readonly property bool there: DesktopEntries.byId(modelData) !== null
 
                     title: root.nameOf(modelData)
-                    text: there ? at === 0 ? "first, once the shell is up" : "" : "it is not installed"
+                    text: there ? at === 0 ? "First, once the shell is up" : "" : "It is not installed"
                     error: !there
 
                     Row {
@@ -160,27 +160,27 @@ Column {
                         Button {
                             size: Livery.sizeHeightDense
                             kind: "ghost"
-                            text: "earlier"
+                            text: "Earlier"
                             visible: app.at > 0
                             onClicked: root.move(app.modelData, -1)
                         }
                         Button {
                             size: Livery.sizeHeightDense
-                            text: "remove"
+                            text: "Remove"
                             onClicked: root.open(root.mine.filter(a => a !== app.modelData))
                         }
                     }
                 }
             }
             SettingRow {
-                title: "add an app"
-                text: "pole opens it once each time you sign in"
+                title: "Add an app"
+                text: "Pole opens it once each time you sign in"
 
                 Select {
                     width: Spec.pickWidth
                     model: root.others.map(a => a.name)
                     current: -1
-                    Accessible.name: "add an app"
+                    Accessible.name: "Add an app"
                     onChosen: i => root.open([...root.mine, root.others[i].id])
                 }
             }
@@ -192,7 +192,7 @@ Column {
         spacing: Spec.labelGap
         visible: theirs.count > 0
 
-        SmallLabel { text: "opened by others at login" }
+        SmallLabel { text: "Opened by others at login" }
         Group {
             width: parent.width
 
@@ -205,7 +205,7 @@ Column {
                 SettingRow {
                     required property var modelData
                     title: modelData.name
-                    text: "from " + modelData.from
+                    text: "From " + modelData.from
                 }
             }
         }
@@ -215,7 +215,7 @@ Column {
         width: parent.width
         spacing: Spec.labelGap
 
-        SmallLabel { text: "default apps" }
+        SmallLabel { text: "Default apps" }
         Group {
             width: parent.width
 
@@ -233,7 +233,7 @@ Column {
 
                     title: modelData.name
                     loading: !Defaults.ready
-                    text: loading ? "" : apps.length === 0 ? "no app here opens them" : was === "" ? "nothing is set" : ""
+                    text: loading ? "" : apps.length === 0 ? "No app here opens them" : was === "" ? "Nothing is set" : ""
                     changed: is !== was
                     enabled: loading || apps.length > 0
 
@@ -251,14 +251,14 @@ Column {
 
     Lines {
         width: parent.width
-        label: "for the default apps"
-        idle: "a default app you pick above turns into lines here; pole does not change the file they are in"
+        label: "For the default apps"
+        idle: "A default app you pick above turns into lines here; Pole does not change the file they are in"
         text: Defaults.lines
         home: "your home-manager config"
-        other: "file"
+        other: "File"
         file: "[Default Applications]"
         path: "~/.config/mimeapps.list"
-        note: "each one takes the place of the line that type has now"
+        note: "Each one takes the place of the line that type has now"
         onStartOver: Defaults.chosen = {}
     }
 }

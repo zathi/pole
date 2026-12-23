@@ -113,15 +113,15 @@ Item {
                     Label {
                         color: root.changed.length + root.ours.length > 0 ? look.textBody : look.textTertiary
                         text: [root.changed.length > 0 ? `${root.changed.length} changed` : "",
-                            root.ours.length > 0 ? `${root.ours.length} changed in ${Config.profile}` : ""].filter(t => t !== "").join(" · ") || "nothing changed here"
+                            root.ours.length > 0 ? `${root.ours.length} changed in ${Pages.capital(Config.profile)}` : ""].filter(t => t !== "").join(" · ") || "Nothing changed here"
                     }
                 }
                 Row {
                     anchors.right: parent.right
 
                     HoldButton {
-                        text: root.changed.length === 1 ? "reset 1 change" : `reset ${root.changed.length} changes`
-                        verb: "reset"
+                        text: root.changed.length === 1 ? "Reset 1 change" : `Reset ${root.changed.length} changes`
+                        verb: "Reset"
                         visible: root.changed.length > 0
                         onConfirmed: {
                             root.before = root.changed.reduce((all, n) => Object.assign(all, { [n]: Draft.base[n] }), {});
@@ -130,7 +130,7 @@ Item {
                         }
                     }
                     Button {
-                        text: "undo reset"
+                        text: "Undo reset"
                         visible: root.before !== null && root.changed.length === 0
                         onClicked: {
                             Draft.put(root.before);
@@ -146,18 +146,18 @@ Item {
 
                 SettingRow {
                     title: "settings.json cannot be read"
-                    text: "it has a mistake in it, so new choices last only until pole closes. fix the file, or start over with the defaults"
+                    text: "It has a mistake in it, so new choices last only until Pole closes. Fix the file, or start over with the defaults"
                     error: true
                     visible: Config.broken
 
                     HoldButton {
-                        text: "start over"
+                        text: "Start over"
                         onConfirmed: Config.startOver()
                     }
                 }
                 SettingRow {
                     title: "settings.json cannot be saved"
-                    text: "new choices last only until pole closes"
+                    text: "New choices last only until Pole closes"
                     error: true
                     visible: Config.unsaved
                 }
