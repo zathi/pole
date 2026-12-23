@@ -17,6 +17,10 @@ Singleton {
         // appearance
         theme: { is: "dark", of: ["dark", "light", "night", "high-contrast", "oled"] },
         wallpaperFolder: { is: Quickshell.env("HOME") + "/Pictures/wallpapers" },
+        wallpaperEvery: { is: 0, of: [0, 10, 30, 60, 1440] }, // minutes; 0 is only by hand
+        wallpaperOrder: { is: "name", of: ["name", "random"] },
+        wallpaperFit: { is: "fill", of: ["fill", "fit"] },
+        wallpaperChange: { is: "instant", of: ["instant", "wipe"] },
 
         // motion
         reduceMotion: { is: false },

@@ -122,7 +122,7 @@ Hero {
                     radius: box.radius
                     color: "transparent"
 
-                    Backdrop {}
+                    Backdrop { screen: box.modelData }
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: Spec.themeIslandTop

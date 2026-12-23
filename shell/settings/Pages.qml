@@ -17,6 +17,14 @@ Singleton {
         theme: { title: "Theme", text: `The windows of Pole, the island and the ${bottom} all wear it`,
             names: { "high-contrast": "high contrast", oled: "OLED" } },
         wallpaperFolder: { title: "Wallpaper folder", text: "PNG and JPG images; one you add shows up at once", files: true },
+        wallpaperEvery: { title: "Change by itself", text: "To another one in the folder",
+            names: { 0: "never", 10: "10 min", 30: "30 min", 60: "1 h", 1440: "1 day" } },
+        wallpaperOrder: { title: "Which comes next", text: "By name, or any other",
+            names: { name: "by name", random: "any" }, when: () => Draft.base.wallpaperEvery > 0 },
+        wallpaperFit: { title: "On the screen", text: "Filled, with its edges cut, or whole",
+            names: { fill: "filled", fit: "whole" } },
+        wallpaperChange: { title: "The change", text: "At once, or over the one before",
+            names: { instant: "at once", wipe: "wipe" } },
 
         reduceMotion: { title: "Reduce motion", text: "Lights, beats and morphs become instant" },
         followPowerSaver: { title: "Follow power saver", text: "Instant while the power saver profile is on" },
@@ -102,6 +110,7 @@ Singleton {
     property string open // the page on show, for the rows and the hero that several share
     property string found // what a search led to: a setting's name, or a title
     property string screen // picked on the banner of the displays
+    property string wall // the screen whose wallpaper is on show, or "" for all
     readonly property var picked: NiriFile.screens.find(s => s.name === screen) ?? NiriFile.screens[0] ?? null
 
     // One entry each, also for the tabs of a page: the menu below puts them together.
@@ -115,8 +124,8 @@ Singleton {
             text: "The colours of the whole shell",
             groups: [["", ["lockFollowsTheme"], "left"]], rows: "ThemeRows.qml", own: ["theme"] },
         { name: "wallpaper", tab: "Wallpaper", icon: "wallpaper", hero: "DeskHero.qml", scene: "wall",
-            text: "The image behind the windows, the same on every screen",
-            groups: [["", ["wallpaperFolder"], "left"]], rows: "WallpaperRows.qml", finds: ["Images"] },
+            text: "The image behind the windows",
+            groups: [["", ["wallpaperEvery", "wallpaperOrder"], "left"], ["", ["wallpaperFit", "wallpaperChange"], "right"], ["", ["wallpaperFolder"], "left"]], rows: "WallpaperRows.qml", finds: ["Images"] },
         { name: "motion", tab: "Motion", icon: "play", hero: "MotionHero.qml",
             text: "How things move; the timings are livery's",
             groups: [["", ["reduceMotion"], "left"], ["", ["followPowerSaver"], "right"]] },
@@ -237,7 +246,7 @@ Singleton {
 
     // the banner on show: the page's own, or the one that shows what you changed last on it
     readonly property string scene: ({
-        theme: "look", wallpaper: "wall", wallpaperFolder: "wall",
+        theme: "look", wallpaper: "wall", wallpaperFolder: "wall", wallpaperEvery: "wall", wallpaperOrder: "wall", wallpaperFit: "wall", wallpaperChange: "wall",
         island: "island", shelf: "pills", islandShape: "island", islandClean: "island", topStrip: "island", topReturns: "island", breakReminder: "island",
         closeAfter: "note", quietApps: "note", mutedApps: "note", bottomPills: "pills", showIdentity: "pills"
     })[Draft.touched] ?? find(open)?.scene ?? ""

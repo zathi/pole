@@ -5,8 +5,8 @@ import Quickshell.Wayland
 import qs
 import qs.wallpaper
 
-// One image behind the windows, the same on every screen. With no image there is
-// only the ground.
+// The image behind the windows, the same on every screen but for those with one of
+// their own. With no image there is only the ground.
 Scope {
     Variants {
         model: Quickshell.screens
@@ -29,15 +29,12 @@ Scope {
             WlrLayershell.namespace: "pole-wallpaper"
             WlrLayershell.layer: WlrLayer.Background
 
-            Image {
+            Picture {
                 anchors.fill: parent
-                source: Library.current === "" ? "" : "file://" + Library.current.split("/").map(encodeURIComponent).join("/")
-                // no bigger in memory than the screen needs
-                sourceSize: Qt.size(width * window.devicePixelRatio, height * window.devicePixelRatio)
-                fillMode: Image.PreserveAspectCrop
-                autoTransform: true
-                asynchronous: true
-                retainWhileLoading: true
+                path: Library.on(window.modelData.name)
+                fit: Options.fit
+                change: Options.change
+                density: window.devicePixelRatio
             }
         }
     }

@@ -4,6 +4,7 @@ import qs
 import qs.kit
 import qs.pills as Pills
 import qs.settings
+import qs.wallpaper as Walls
 
 // This screen, drawn, with your changes on it before they are saved. The banner sees
 // its top, where the island is, or goes down to the pills at its bottom.
@@ -15,7 +16,8 @@ Hero {
     readonly property var view: Draft.view
     readonly property bool low: kind === "pills"
     readonly property var pictures: Shared.wallpapers
-    readonly property int at: pictures.indexOf(Draft.wallpaper)
+    readonly property string picture: Draft.wallpaperOn(kind === "wall" ? Pages.wall : "")
+    readonly property int at: pictures.indexOf(picture)
 
     // a window reaches the edges, and what hides from it is away until peek
     property bool windowed: false
@@ -33,7 +35,7 @@ Hero {
         : view.mutedApps.includes(Draft.last.about) ? 2 : view.quietApps.includes(Draft.last.about) ? 1 : 0
 
     function turn(by: int): void {
-        Draft.pickWallpaper(pictures[(at + by + pictures.length) % pictures.length]);
+        Draft.pickWallpaper(Pages.wall, pictures[(at + by + pictures.length) % pictures.length]);
     }
     // what a change does, played once
     function play(name: string): void {
@@ -50,6 +52,8 @@ Hero {
             if (!peek)
                 later.restart();
         }
+        if (name === "wallpaperChange")
+            wall.play();
         points.running = name === "dockGrows" && view.dockGrows;
         const about = Draft.last.about;
         if (name === "pillsLinger") {
@@ -136,12 +140,13 @@ Hero {
         onTriggered: root.open = false
     }
 
-    pictured: Draft.wallpaper !== ""
+    pictured: picture !== ""
     caption: off ? low ? "Off · nothing at the bottom" : "Off · nothing at the top"
         : kind === "note" && !view.island ? "The island is off"
         : kind === "look" ? "The whole shell wears it"
         : kind === "wall" ? (pictures.length === 0 ? `No images in ${Pages.say("wallpaperFolder", view.wallpaperFolder)}`
-            : at < 0 ? "" : `${Draft.wallpaper.split("/").pop()} · ${at + 1} of ${pictures.length}`)
+            : Draft.touched === "wallpaperEvery" && view.wallpaperEvery > 0 ? `Another one every ${Pages.say("wallpaperEvery", view.wallpaperEvery)}`
+            : at < 0 ? "" : `${picture.split("/").pop()} · ${at + 1} of ${pictures.length}`)
         : low && ["windowPreviews", "previewAfter"].includes(Draft.touched) ? view.windowPreviews
             ? `The windows of an app show after ${Pages.say("previewAfter", view.previewAfter)}` : "No window previews"
         : low && Draft.touched === "dockShows" ? { all: "Every open app", screen: "The pinned, and what is open on this screen", pinned: "Only the pinned" }[view.dockShows]
@@ -170,11 +175,26 @@ Hero {
     ]
 
     back: Item {
-        y: desk.y
-        width: desk.width
-        height: desk.height
+        // the whole of a screen, where all of the image has to be seen
+        readonly property bool small: root.kind === "wall" && root.view.wallpaperFit === "fit"
 
-        Backdrop {}
+        x: (desk.width - width) / 2
+        y: small ? 0 : desk.y
+        width: small ? height * Screen.width / Math.max(1, Screen.height) : desk.width
+        height: small ? root.tall : desk.height
+
+        Rectangle {
+            anchors.fill: parent
+            color: Livery.bgGround
+        }
+        Walls.Picture {
+            id: wall
+            anchors.fill: parent
+            path: root.picture
+            fit: root.view.wallpaperFit
+            change: root.kind === "wall" ? root.view.wallpaperChange : "instant"
+            density: Screen.devicePixelRatio
+        }
     }
     Item {
         id: desk

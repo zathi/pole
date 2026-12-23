@@ -5,6 +5,7 @@ import Quickshell
 import qs
 import qs.config
 import qs.settings
+import qs.wallpaper as Wallpapers
 
 // What you changed here and have not saved. The pages and their banners read it;
 // the rest of Pole reads Config, which knows of it only after save().
@@ -14,33 +15,42 @@ Singleton {
     // a reload keeps them, and so does closing the window
     property var edits: ({})
     property var written: ({}) // profiles, each one whole
-    property alias picked: kept.picked // a wallpaper, or ""
+    property var picks: ({}) // wallpapers, by screen; "" is every one without its own. A path, or "" to go back to that
     onEditsChanged: kept.edits = JSON.stringify(edits)
     onWrittenChanged: kept.written = JSON.stringify(written)
+    onPicksChanged: kept.picks = JSON.stringify(picks)
     PersistentProperties {
         id: kept
         property string edits // as text: an object does not survive a reload
         property string written
-        property string picked
+        property string picks
         reloadableId: "draft"
         onReloaded: {
-            const [values, profiles] = [edits, written].map(text => JSON.parse(text || "{}"));
+            const [values, profiles, pictures] = [edits, written, picks].map(text => JSON.parse(text || "{}"));
             root.edits = values;
             root.written = profiles;
+            root.picks = pictures;
         }
     }
 
     // your own choices, and the profiles, as they would be
     readonly property var base: Object.assign({}, Config.base, edits)
     readonly property var profiles: Object.assign({}, Config.profiles, written)
-    readonly property string wallpaper: picked || Shared.wallpaper
+    readonly property string wallpaper: wallpaperOn("")
+
+    function own(screen: string): string {
+        return screen === "" ? picks[""] ?? Shared.wallpaper : picks[screen] ?? Wallpapers.Library.screens[screen] ?? "";
+    }
+    function wallpaperOn(screen: string): string {
+        return own(screen) || own("");
+    }
 
     // for a banner: the page's profile over them, or what is in force with your changes on top
     readonly property var view: Profiles.names.includes(Pages.open) ? Object.assign({}, base, profileSet(Pages.open))
         : Object.assign({}, Config.now, edits)
 
     readonly property var names: Object.keys(edits)
-    readonly property int count: names.length + Object.keys(written).length + (picked !== "" ? 1 : 0)
+    readonly property int count: names.length + Object.keys(written).length + Object.keys(picks).length
 
     // What was changed last on this page. A banner shows it; changed() says so each
     // time, also when it is the same one again. about: an app's name, where it is one app's.
@@ -71,8 +81,11 @@ Singleton {
     function reset(names: var): void {
         put(names.reduce((all, name) => Object.assign(all, { [name]: Config.all[name].is }), {}));
     }
-    function pickWallpaper(path: string): void {
-        picked = path === Shared.wallpaper ? "" : path;
+    function pickWallpaper(screen: string, path: string): void {
+        const next = Object.assign({}, picks, { [screen]: path });
+        if (path === (screen === "" ? Shared.wallpaper : Wallpapers.Library.screens[screen] ?? ""))
+            delete next[screen];
+        picks = next;
         show("wallpaper", "");
     }
 
@@ -136,17 +149,17 @@ Singleton {
     function discard(): void {
         edits = {};
         written = {};
-        picked = "";
+        picks = {};
         last = { page: "", name: "", about: "" };
     }
     function save(): void {
-        const [values, profiles, picture] = [edits, written, picked];
+        const [values, profiles, pictures] = [edits, written, picks];
         discard();
         for (const name in profiles)
             Profiles.edit(name, profiles[name]);
         Config.put(values);
-        if (picture !== "")
-            Shared.setWallpaper(picture);
+        for (const screen in pictures)
+            screen === "" ? Shared.setWallpaper(pictures[screen]) : Wallpapers.Library.chooseOn(screen, pictures[screen]);
     }
 
     // someone else chose the same meanwhile: the file, quick settings, a key

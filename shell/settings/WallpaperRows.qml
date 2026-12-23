@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Widgets
 import qs
 import qs.kit
@@ -10,6 +11,7 @@ Cards {
     id: root
 
     readonly property var pictures: Shared.wallpapers
+    readonly property var places: ["", ...Quickshell.screens.map(s => s.name)]
 
     Card {
         at: "top"
@@ -18,6 +20,27 @@ Cards {
         SettingRow {
             title: "No images yet"
             text: "Put a PNG or a JPG in the folder below, or pick another folder"
+        }
+    }
+    Card {
+        at: "top"
+        visible: root.places.length > 2
+
+        SettingRow {
+            title: "Which screen"
+            text: Pages.wall === "" ? "Every one without an image of its own" : Draft.own(Pages.wall) === "" ? "The same as the others until you pick one" : "It has an image of its own"
+
+            Button {
+                text: "Same as the others"
+                visible: Pages.wall !== "" && Draft.own(Pages.wall) !== ""
+                onClicked: Draft.pickWallpaper(Pages.wall, "")
+            }
+            Segmented {
+                model: ["Every screen", ...root.places.slice(1)]
+                current: Math.max(0, root.places.indexOf(Pages.wall))
+                Accessible.name: "Which screen"
+                onChosen: i => Pages.wall = root.places[i]
+            }
         }
     }
     Grid {
@@ -38,7 +61,7 @@ Cards {
                 id: tile
 
                 required property string modelData
-                readonly property bool picked: modelData === Draft.wallpaper
+                readonly property bool picked: modelData === Draft.wallpaperOn(Pages.wall)
                 readonly property string file: "file://" + modelData.split("/").map(encodeURIComponent).join("/")
 
                 width: Math.floor((grid.width - (grid.across - 1) * Spec.pictureGap) / grid.across)
@@ -47,7 +70,7 @@ Cards {
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: modelData.split("/").pop()
                 Accessible.checked: picked
-                onClicked: Draft.pickWallpaper(modelData)
+                onClicked: Draft.pickWallpaper(Pages.wall, modelData)
 
                 ClippingRectangle {
                     anchors.fill: parent
