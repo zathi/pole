@@ -133,6 +133,7 @@ Control {
                 activeFocusOnTab: false
                 step: 5
                 value: root.result.dial.value()
+                high: root.result.dial.high ?? to
                 onMoved: to => root.result.dial.set(to)
                 // the field keeps the keyboard
                 onActiveFocusChanged: if (activeFocus) root.focusItem.forceActiveFocus()

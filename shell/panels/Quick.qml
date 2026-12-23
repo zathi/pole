@@ -516,6 +516,7 @@ Panel {
                         width: parent.width
                         name: Audio.muted ? "Muted" : "Volume"
                         value: Audio.volume
+                        high: Audio.muted ? 100 : Audio.loud
                         step: Audio.step
                         enabled: Audio.available && !root.editing
                         onMoved: to => Audio.setVolume(to)

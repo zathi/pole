@@ -172,6 +172,7 @@ Base {
             }
             Blocks {
                 value: Audio.volume / 100
+                high: Audio.loud / 100
                 visible: status.sound && !Audio.muted
             }
             Mono {

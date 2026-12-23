@@ -17,6 +17,7 @@ Item {
     property string text: value >= to ? "MAX" : String(Math.round(value))
     property bool showValue: true
     property string demo: "" // gallery only
+    property real high: to // past this the bar is lit in another colour
     property color ground: root.look.bgPanel // cut around the handle
 
     readonly property real part: Math.max(0, Math.min(1, (value - from) / (to - from)))
@@ -94,6 +95,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             radius: Spec.sliderTrackRadius
             value: root.part
+            high: root.enabled ? (root.high - root.from) / (root.to - root.from) : 1
             lit: root.enabled ? root.look.textPrimary : root.look.textDisabled
             unlit: root.enabled ? root.look.lineDefault : root.look.bgHover
         }

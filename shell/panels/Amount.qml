@@ -11,6 +11,7 @@ Item {
 
     property string name
     property real value
+    property alias high: slider.high
     property var step: (up, small) => false // of the service: false at the end
 
     signal moved(real value)
