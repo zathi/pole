@@ -37,6 +37,7 @@ Singleton {
         // island and bar. Pole starts as a launcher and nothing else: these two bring the rest, each with everything it does
         island: { is: false }, // also what it says by itself: notifications, volume, recording
         shelf: { is: false }, // the minimap, the dock and the corner
+        modPanel: { is: false }, // a tap of Mod opens a panel. Not in Settings yet: it has no look
         islandShape: { is: "auto", of: ["auto", "island", "notch"] },
         topStrip: { is: "reserve", of: ["reserve", "auto"] },
         topReturns: { is: "over", of: ["over", "push"] },
