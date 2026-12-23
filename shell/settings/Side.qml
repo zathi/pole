@@ -289,12 +289,13 @@ FocusScope {
         Column {
             anchors.left: icon.right
             anchors.leftMargin: Spec.menuRow
-            anchors.right: state.left
-            anchors.rightMargin: state.text === "" ? 0 : Livery.spaceIconLabel
+            anchors.right: state.visible ? state.left : parent.right
+            anchors.rightMargin: !state.visible ? Spec.menuRow : state.text === "" ? 0 : Livery.spaceIconLabel
             anchors.verticalCenter: parent.verticalCenter
             visible: !root.icons
 
             Label {
+                id: name
                 width: parent.width
                 elide: Text.ElideRight
                 font.weight: place.here || place.hit ? Livery.typeTitlePointer.weight : Livery.typeBodyPointer.weight
@@ -321,7 +322,17 @@ FocusScope {
             font.letterSpacing: 0
             color: place.look.textTertiary
             text: place.row.now?.() ?? ""
-            visible: !root.icons
+            // the name comes first: with larger text there may be no room for both
+            visible: !root.icons && icon.x + icon.width + Spec.menuRow + whole.advanceWidth + Livery.spaceIconLabel + width + Spec.menuRow <= place.width
+        }
+        // the name as wide as it gets, so that picking a page does not move anything
+        TextMetrics {
+            id: whole
+            font.family: name.font.family
+            font.pixelSize: name.font.pixelSize
+            font.letterSpacing: name.font.letterSpacing
+            font.weight: Livery.typeTitlePointer.weight
+            text: name.text
         }
         Tooltip {
             text: root.icons ? place.row.title ?? "" : ""
