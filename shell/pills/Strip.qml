@@ -39,6 +39,21 @@ PanelWindow {
         Shared.docks = Object.assign({}, Shared.docks, { [output]: there });
     }
 
+    // turned on or off in the settings, and not only hidden
+    readonly property bool kept: Options.bottom !== "off" && !Options.off.includes(output)
+    property bool turning: false
+    onKeptChanged: {
+        if (!Shared.started || Motion.reduced)
+            return;
+        turning = true;
+        turned.restart();
+    }
+    Timer {
+        id: turned
+        interval: Motion.delay + Motion.morph
+        onTriggered: root.turning = false
+    }
+
     property bool called: false // by the pointer
     property bool moved: false // to another workspace, a moment ago
 
@@ -173,18 +188,21 @@ PanelWindow {
             hanging: root.hanging
             used: Options.minimap && Niri.available
             up: root.up && used
+            turning: root.turning
         }
         Dock {
             id: dock
             output: root.output
             hanging: root.hanging
             up: root.up
+            turning: root.turning
         }
         Paddock {
             id: paddock
             output: root.output
             hanging: root.hanging
             up: root.up && used
+            turning: root.turning
             readonly property size taken: up ? Qt.size(touch.width * root.k, touch.height * root.k) : Qt.size(0, 0)
             onTakenChanged: Corner.tell(root.output, taken)
             Component.onDestruction: Corner.tell(root.output, Qt.size(0, 0))
