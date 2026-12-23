@@ -97,6 +97,15 @@ Singleton {
     signal setWallpaper(string path)
     property string lockWallpaper // only for the lock, or "" when it is the same
 
+    // Typing on the Mod panel opens the launcher, and no key may be lost on the way: see
+    // mod/TypeAhead.qml. While handing is true, who was typed on keeps the keyboard.
+    property bool handing: false
+    property Item heir: null // the launcher's field, once it is there: it gets the keys
+    property bool drawn: false // what opened is on the screen. Written by it, on its second frame
+    signal struck() // a key was pressed: the keyboard changes hands only after a pause
+    // typed before there was an heir: letters erased off the end (-1 is all), then more
+    signal typed(int erased, string more)
+
     // something you waited for is ready: the island shows the chequer once
     signal finished(string text)
     // something is about to happen, an event or the rain: it stays longer. key: a new one

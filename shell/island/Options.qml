@@ -12,6 +12,9 @@ Singleton {
     readonly property int closeAfter: Config.now.closeAfter * 1000
     readonly property int breakEvery: Config.now.breakReminder * 3600000 // 0 is off
     readonly property list<string> games: Config.now.games // app ids that are games too
+    function game(app: string): bool {
+        return /^(steam_app_.+|gamescope)$/.test(app) || games.includes(app);
+    }
     // the kinds that show, the most important first
     readonly property var moments: {
         const known = Config.all.momentOrder.is;

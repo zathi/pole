@@ -12,6 +12,7 @@ FocusScope {
 
     property alias query: input.text
     property alias cursor: input.cursorPosition
+    readonly property alias field: input
     property string picked // the selected result's key; "" is the first
     property int pin: -1 // the selected pinned app, or -1
     property bool ctrl: false
@@ -198,6 +199,7 @@ FocusScope {
                 anchors.margins: Livery.spaceControls
                 anchors.verticalCenter: parent.verticalCenter
                 placeholder: "Apps, files, settings, actions"
+                served: Shared.handing
 
                 // × ÷ − √ as they are typed
                 onTextEdited: {
@@ -211,6 +213,7 @@ FocusScope {
                 }
                 Keys.onPressed: event => {
                     Modality.keys = true;
+                    Shared.struck();
                     const ctrl = event.modifiers & Qt.ControlModifier;
                     const shift = event.modifiers & Qt.ShiftModifier;
                     const enter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
