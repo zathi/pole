@@ -24,6 +24,7 @@ Base {
     }
     used: has("bell") || status.there || has("clock") || has("date") || named || sharing || has("apps") && Tray.items.length > 0
 
+    cut: true
     side: Qt.AlignRight
     implicitWidth: row.width + 2 * Spec.paddockPadding
     implicitHeight: Spec.paddockHeight

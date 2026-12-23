@@ -13,6 +13,7 @@ Item {
     property bool used: true // false: there is none, hidden or not
     property bool hanging: false
     property var ink: Livery // its colours; the settings' banner has those of a theme not saved yet
+    property alias cut: body.clip // nothing shows outside the shape while it grows
     default property alias content: body.data
 
     // the pill and the gap to the edge, so the pointer can rest against the screen
@@ -37,7 +38,7 @@ Item {
     onUpChanged: move()
     Component.onCompleted: move()
 
-    width: implicitWidth
+    width: Math.ceil(implicitWidth) // a whole pixel, or the ear beside it shows a line
     height: implicitHeight
     x: side === Qt.AlignLeft ? beside
         : side === Qt.AlignRight ? parent.width - width - beside : Math.round((parent.width - width) / 2)
