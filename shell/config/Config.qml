@@ -66,7 +66,7 @@ Singleton {
 
         // clock
         clock: { is: "24", of: ["24", "12"] },
-        weekStart: { is: "monday", of: ["monday", "sunday"] },
+        weekStart: { is: "sunday", of: ["sunday", "monday"] },
         weekNumbers: { is: false },
 
         // calendar
