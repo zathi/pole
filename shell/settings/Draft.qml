@@ -16,6 +16,8 @@ Singleton {
     property var edits: ({})
     property var written: ({}) // profiles, each one whole
     property var picks: ({}) // wallpapers, by screen; "" is every one without its own. A path, or "" to go back to that
+    property var from: ({}) // the page each was made on: a setting, "profile night" or "wallpaper"
+    onFromChanged: kept.from = JSON.stringify(from)
     onEditsChanged: kept.edits = JSON.stringify(edits)
     onWrittenChanged: kept.written = JSON.stringify(written)
     onPicksChanged: kept.picks = JSON.stringify(picks)
@@ -24,9 +26,11 @@ Singleton {
         property string edits // as text: an object does not survive a reload
         property string written
         property string picks
+        property string from
         reloadableId: "draft"
         onReloaded: {
             const [values, profiles, pictures] = [edits, written, picks].map(text => JSON.parse(text || "{}"));
+            root.from = JSON.parse(from || "{}");
             root.edits = values;
             root.written = profiles;
             root.picks = pictures;
@@ -51,6 +55,12 @@ Singleton {
 
     readonly property var names: Object.keys(edits)
     readonly property int count: names.reduce((sum, name) => sum + weight(name), 0) + Object.keys(written).length + Object.keys(picks).length
+    // the pages with something to save; away: one of them is not the page on show
+    readonly property var places: [...new Set([...names, ...Object.keys(written).map(p => "profile " + p), ...(Object.keys(picks).length > 0 ? ["wallpaper"] : [])].map(what => from[what] ?? ""))]
+    readonly property bool away: places.some(page => page !== Pages.open && !(Pages.under(Pages.open)?.tabs ?? []).includes(page))
+    function made(what: string): void {
+        from = Object.assign({}, from, { [what]: Pages.open });
+    }
     // a choice made of several counts each that is not as it was saved
     function weight(name: string): int {
         const [now, was] = [edits[name], Config.base[name]];
@@ -73,9 +83,15 @@ Singleton {
     }
     function put(values: var): void {
         const next = Object.assign({}, edits);
+        const whole = Object.assign({}, base, values);
+        values = Object.assign({}, values);
+        if (whole.standbyAfter > Config.latest(whole))
+            values.standbyAfter = Config.latest(whole);
         for (const name in values) {
             if (!Config.fits(name, values[name]))
                 continue;
+            if (!(name in edits))
+                made(name);
             if (Config.isSet(values[name]) ? plain(values[name]) === plain(Config.base[name]) : Config.same(values[name], Config.base[name]))
                 delete next[name];
             else
@@ -83,10 +99,6 @@ Singleton {
         }
         edits = next;
     }
-        const whole = Object.assign({}, base, values);
-        values = Object.assign({}, values);
-        if (whole.standbyAfter > Config.latest(whole))
-            values.standbyAfter = Config.latest(whole);
     // one part of a choice made of several; undefined takes it out
     function putIn(name: string, key: string, value: var): void {
         const next = Object.assign({}, base[name], { [key]: value });
@@ -101,6 +113,7 @@ Singleton {
         const next = Object.assign({}, picks, { [screen]: path });
         if (path === (screen === "" ? Shared.wallpaper : Wallpapers.Library.screens[screen] ?? ""))
             delete next[screen];
+        made("wallpaper");
         picks = next;
         show("wallpaper", "");
     }
@@ -132,6 +145,7 @@ Singleton {
         const all = Object.assign({}, written, { [name]: next });
         if (plain(next) === plain(Config.profiles[name] ?? {}))
             delete all[name];
+        made("profile " + name);
         written = all;
     }
 
@@ -166,6 +180,7 @@ Singleton {
         edits = {};
         written = {};
         picks = {};
+        from = {};
         last = { page: "", name: "", about: "" };
     }
     function save(): void {

@@ -173,7 +173,7 @@ Rectangle {
 
     Item {
         id: foot
-        readonly property bool waits: Draft.count > 0
+        readonly property bool waits: Draft.count > 0 && !Draft.away // away, the menu has them
         // upright there is no room for the words and the page's buttons beside the change
         readonly property bool short: waits && root.upright
         readonly property real free: width - said.x - Spec.gap - (short ? 0 : row.width) - save.width - (save.visible ? Spec.footRight : 0)

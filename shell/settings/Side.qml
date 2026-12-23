@@ -148,6 +148,8 @@ FocusScope {
                     width: parent.width
                     height: bottom.y
                     contentHeight: column.height
+                    // the card of what is not saved takes room: the page on show stays in sight
+                    onHeightChanged: if (root.query === "" && each.itemAt(root.current)) show(each.itemAt(root.current))
 
                     Column {
                         id: column
@@ -199,6 +201,10 @@ FocusScope {
                     anchors.bottom: parent.bottom
                     width: parent.width
 
+                    Unsaved {
+                        width: parent.width
+                        icons: root.icons
+                    }
                     Item {
                         width: parent.width
                         height: Spec.menuLine
