@@ -11,7 +11,7 @@ import qs.wallpaper as Walls
 Hero {
     id: root
 
-    readonly property string kind: Pages.scene // look, wall, island, note or pills
+    readonly property string kind: Pages.scene // look, wall, warm, island, note or pills
     readonly property bool off: !Pages.isOn(low ? Pages.bottom : "island", view) && ["island", "pills"].includes(kind)
     readonly property var view: Draft.view
     readonly property bool low: kind === "pills"
@@ -147,6 +147,8 @@ Hero {
     caption: off ? low ? "Off · nothing at the bottom" : "Off · nothing at the top"
         : kind === "note" && !view.island ? "The island is off"
         : light ? `Light from ${Pages.say("dayFrom", view.dayFrom)}, ${Pages.say("theme", Draft.base.theme)} from ${Pages.say("dayTo", view.dayTo)}`
+        : kind === "warm" ? !view.nightLight ? "Off · the colours stay as they are"
+            : `Warmer from ${Pages.say("nightFrom", view.nightFrom)} to ${Pages.say("nightTo", view.nightTo)} · ${Pages.say("nightWarmth", view.nightWarmth)}`
         : kind === "look" ? "The whole shell wears it"
         : kind === "wall" ? (pictures.length === 0 ? `No images in ${Pages.say("wallpaperFolder", view.wallpaperFolder)}`
             : Draft.touched === "wallpaperEvery" && view.wallpaperEvery > 0 ? `Another one every ${Pages.say("wallpaperEvery", view.wallpaperEvery)}`
@@ -198,6 +200,13 @@ Hero {
             fit: root.view.wallpaperFit
             change: root.kind === "wall" ? root.view.wallpaperChange : "instant"
             density: Screen.devicePixelRatio
+        }
+        // about what it does: the real one is not a colour over the screen
+        Rectangle {
+            anchors.fill: parent
+            color: Livery.signalNight
+            opacity: root.kind === "warm" && root.view.nightLight ? (Spec.dayWarmth - root.view.nightWarmth) * Spec.warmthPart : 0
+            Behavior on opacity { NumberAnimation { duration: Motion.morph } }
         }
     }
     Item {

@@ -72,6 +72,7 @@ Scope {
         value: Config.within(Profiles.minute, Config.minutes(Config.base.dayFrom), Config.minutes(Config.base.dayTo))
     }
     PowerGuard {}
+    readonly property bool warm: NightLight.due // a singleton is not there until something asks
     Binding {
         target: Pages
         property: "open"

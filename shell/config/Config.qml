@@ -19,6 +19,10 @@ Singleton {
         themeByDay: { is: false }, // light from dayFrom to dayTo, and theme for the rest
         dayFrom: { is: "07:00", hour: true },
         dayTo: { is: "19:00", hour: true },
+        nightLight: { is: false },
+        nightFrom: { is: "20:00", hour: true },
+        nightTo: { is: "07:00", hour: true },
+        nightWarmth: { is: 4000, of: [5000, 4500, 4000, 3500, 3000] }, // kelvin
         wallpaperFolder: { is: Quickshell.env("HOME") + "/Pictures/wallpapers" },
         wallpaperEvery: { is: 0, of: [0, 10, 30, 60, 1440] }, // minutes; 0 is only by hand
         wallpaperOrder: { is: "name", of: ["name", "random"] },
@@ -134,7 +138,7 @@ Singleton {
 
     // A profile keeps only what it changes: { night: { when: {…}, rank: 2, set: { theme: "light" } } }.
     // What locks the screen is not a profile's to change, nor what is yours in any of them.
-    readonly property list<string> inProfiles: ["theme", "reduceMotion", "followPowerSaver", "island", "shelf", "islandShape", "topStrip",
+    readonly property list<string> inProfiles: ["theme", "nightLight", "reduceMotion", "followPowerSaver", "island", "shelf", "islandShape", "topStrip",
         "topReturns", "bottomPills", "showIdentity", "closeAfter", "breakReminder", "standby", "standbyAfter",
         "lockMedia", "lockCount", "lockText", "lockFollowsTheme", "privacyMode"]
     readonly property var profiles: isSet(saved.profiles) ? saved.profiles : ({})

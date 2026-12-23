@@ -20,6 +20,11 @@ Singleton {
         themeByDay: { title: "Light by day", text: "The light theme between two hours, and the one you picked for the rest" },
         dayFrom: { title: "Day starts", text: "Light from here" },
         dayTo: { title: "Day ends", text: "Then the theme you picked" },
+        nightLight: { title: "Night light", text: "Warmer screens between two hours, easier on the eyes" },
+        nightFrom: { title: "Night light starts", text: "Warmer from here" },
+        nightTo: { title: "Night light ends", text: "Then as before" },
+        nightWarmth: { title: "How warm", text: "Fewer kelvins are warmer",
+            names: { 5000: "5000 K", 4500: "4500 K", 4000: "4000 K", 3500: "3500 K", 3000: "3000 K" }, when: () => Draft.base.nightLight },
         wallpaperFolder: { title: "Wallpaper folder", text: "PNG and JPG images; one you add shows up at once", files: true },
         wallpaperEvery: { title: "Change by itself", text: "To another one in the folder",
             names: { 0: "never", 10: "10 min", 30: "30 min", 60: "1 h", 1440: "1 day" } },
@@ -141,6 +146,9 @@ Singleton {
         { name: "wallpaper", tab: "Wallpaper", icon: "wallpaper", hero: "DeskHero.qml", scene: "wall",
             text: "The image behind the windows",
             groups: [["", ["wallpaperEvery", "wallpaperOrder"], "left"], ["", ["wallpaperFit", "wallpaperChange"], "right"], ["", ["wallpaperFolder"], "left"]], rows: "WallpaperRows.qml", finds: ["Images", "Where", "Lock screen"] },
+        { name: "night light", tab: "Night light", icon: "nightLight", hero: "DeskHero.qml", scene: "warm",
+            text: "Warmer screens at night",
+            groups: [["", ["nightLight", "nightWarmth"], "left"]], rows: "NightRows.qml", own: ["nightFrom", "nightTo"], finds: ["The hours of the night"] },
         { name: "motion", tab: "Motion", icon: "play", hero: "MotionHero.qml",
             text: "How things move; the timings are livery's",
             groups: [["", ["reduceMotion"], "left"], ["", ["followPowerSaver"], "right"]] },
@@ -219,7 +227,7 @@ Singleton {
     // The menu: a page is one entry above or a few of them, as tabs. now is a word on
     // what is in force there. About goes alone at the bottom.
     readonly property var menu: [
-        { name: "Appearance", section: "Pole", tabs: ["appearance", "wallpaper", "motion"], now: () => shown("theme", Config.now.theme) },
+        { name: "Appearance", section: "Pole", tabs: ["appearance", "wallpaper", "night light", "motion"], now: () => shown("theme", Config.now.theme) },
         { name: "Island", section: "Pole", now: () => !isOn("island", Config.now) ? "Off" : ({ auto: "Auto", island: "Floats", notch: "Hangs" })[Config.now.islandShape] },
         { name: capital(bottom), section: "Pole", now: () => !isOn(bottom, Config.now) ? "Off" : ({ reserve: "Stays", auto: "Hides", off: "Off" })[Config.now.bottomPills] },
         { name: "Launcher & clipboard", section: "Pole" },
@@ -261,6 +269,7 @@ Singleton {
 
     // the banner on show: the page's own, or the one that shows what you changed last on it
     readonly property string scene: ({
+        nightLight: "warm", nightFrom: "warm", nightTo: "warm", nightWarmth: "warm",
         theme: "look", themeByDay: "look", dayFrom: "look", dayTo: "look", wallpaper: "wall", wallpaperFolder: "wall", wallpaperEvery: "wall", wallpaperOrder: "wall", wallpaperFit: "wall", wallpaperChange: "wall",
         island: "island", shelf: "pills", islandShape: "island", islandClean: "island", topStrip: "island", topReturns: "island", breakReminder: "island",
         closeAfter: "note", quietApps: "note", mutedApps: "note", bottomPills: "pills", showIdentity: "pills"

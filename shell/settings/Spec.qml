@@ -111,6 +111,8 @@ Singleton {
     // The screen it draws, with your changes on it: ours
     readonly property int deskLeast: 760 // the pills side by side; narrower, they get smaller
     readonly property int deskGap: 6
+    readonly property int dayWarmth: 6500 // kelvin, what a screen is without the night light
+    readonly property real warmthPart: 0.0001 // of the night colour over the picture, for each kelvin less
     readonly property var offPills: [150, 184, 190]
     readonly property int deskWords: 72 // from the window's edge to its lines
     readonly property var deskLines: [0.5, 0.72, 0.34]

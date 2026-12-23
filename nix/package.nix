@@ -18,6 +18,7 @@
   systemd,
   util-linux,
   wl-clipboard,
+  wlsunset,
   wtype,
   xdg-utils,
 }:
@@ -68,6 +69,7 @@ stdenvNoCC.mkDerivation {
     # xdg-utils says which browser and file manager are yours. ffmpeg: the
     # wallpapers' small copies, and the tone that tries the speakers, which pw-play
     # of pipewire plays. frames: pole-frames, the FPS over a game.
+    # wlsunset: the night light.
     # dialogs: pole-pairing, which answers Bluetooth devices.
     for program in pole pole-greeter; do
       wrapProgram $out/bin/$program --prefix PATH : ${
@@ -86,6 +88,7 @@ stdenvNoCC.mkDerivation {
           systemd
           util-linux
           wl-clipboard
+          wlsunset
           wtype
           xdg-utils
         ]
