@@ -43,6 +43,7 @@ Singleton {
         // the switch on top of their pages, and what a profile may change
         island: { title: "Island", text: "The pill at the top, and what comes on it: notifications, volume, music and recordings" },
         shelf: { title: capital(bottom), text: "The minimap, the dock and the corner with the clock, at the bottom" },
+        modPanel: { title: "Panel", text: "A tap of Mod opens it, and apps no longer notice Mod pressed on its own" },
         islandShape: { title: "Island shape", text: "Auto hangs when a window reaches it and floats on an empty desktop" },
         topStrip: { title: "Top of the screen", text: "The island keeps it, or hides when a window reaches it",
             names: { reserve: "keep a strip", auto: "hide" } },
@@ -133,6 +134,8 @@ Singleton {
         notesFor: { title: "Keep them for", text: "In the list, which starts empty each time Pole does",
             names: { 0: "until cleared", 1: "1 day", 7: "7 days", 30: "30 days" } },
 
+        launcherLook: { title: "Look", text: "Of the launcher and the clipboard", names: { current: "one piece", tiles: "tiles" } },
+        panelLayout: { title: "Layout", text: "Of the panel that Mod opens", names: { mosaic: "mosaic", wide: "wide cover", today: "today" } },
         privacyMode: { title: "Hide what is yours", text: "Sharing also counts a recording of the screen",
             names: { off: "never", sharing: "while sharing", on: "always" } }
     })
@@ -160,6 +163,10 @@ Singleton {
         { name: "motion", tab: "Motion", icon: "play", hero: "MotionHero.qml",
             text: "How things move; the timings are livery's",
             groups: [["", ["reduceMotion"], "left"], ["", ["followPowerSaver"], "right"]] },
+        { name: "panel", icon: "panel", hero: "PanelHero.qml", tall: true,
+            power: "modPanel",
+            text: "How the panel that Mod opens is laid out",
+            groups: [], rows: "PanelRows.qml", own: ["panelLayout"], finds: ["Open and close", "Search"] },
         { name: "island", icon: "island", hero: "DeskHero.qml", scene: "island",
             power: "island",
             text: "How the island sits on each screen, and what comes on it",
@@ -176,10 +183,10 @@ Singleton {
             groups: [["Room", ["bottomPills", "pillsLinger", "showIdentity"], "left"], ["", ["minimap"], "right"],
                 ["Dock", ["dockShows", "dockIcons", "dockGrows", "windowPreviews", "previewAfter"], "left"]],
             rows: "BottomRows.qml", own: ["cornerOff", "pillsOff"], finds: ["Right corner", "Background apps", "Network", "Volume", "Time", "Date", "Screens"] },
-        { name: "launcher & clipboard", icon: "search", hero: "LauncherHero.qml",
+        { name: "launcher & clipboard", icon: "search", hero: "LauncherLookHero.qml", tall: true,
             text: "What the search finds, and what the clipboard keeps",
             groups: [["Launcher", ["appsOrder"], "left"], ["Clipboard", ["clipboardEnter", "copiesKept", "copiesFor"], "right"]],
-            rows: "LauncherRows.qml", own: ["searchOff", "hiddenApps"],
+            rows: "LauncherRows.qml", own: ["launcherLook", "searchOff", "hiddenApps"],
             finds: ["What the search looks in", "Hide an app", "What you opened", "What you copied"] },
         { name: "notifications", icon: "notifications", hero: "DeskHero.qml", scene: "note",
             text: "What may show on the island, and for how long. Quiet and muted apps",
@@ -239,6 +246,7 @@ Singleton {
     // what is in force there. About goes alone at the bottom.
     readonly property var menu: [
         { name: "Appearance", section: "Pole", tabs: ["appearance", "wallpaper", "motion"], now: () => shown("theme", Config.now.theme) },
+        { name: "Panel", section: "Pole", now: () => !isOn("panel", Config.now) ? "Off" : shown("panelLayout", Config.now.panelLayout) },
         { name: "Island", section: "Pole", now: () => !isOn("island", Config.now) ? "Off" : ({ auto: "Auto", island: "Floats", notch: "Hangs" })[Config.now.islandShape] },
         { name: capital(bottom), section: "Pole", now: () => !isOn(bottom, Config.now) ? "Off" : ({ reserve: "Stays", auto: "Hides", off: "Off" })[Config.now.bottomPills] },
         { name: "Launcher & clipboard", section: "Pole" },
@@ -286,6 +294,9 @@ Singleton {
         closeAfter: "note", quietApps: "note", mutedApps: "note", bottomPills: "pills", showIdentity: "pills"
     })[Draft.touched] ?? find(open)?.scene ?? ""
     readonly property string hero: ({
+        launcherLook: "LauncherLookHero.qml",
+        appsOrder: "LauncherHero.qml", hiddenApps: "LauncherHero.qml", searchOff: "LauncherHero.qml",
+        clipboardEnter: "LauncherHero.qml", copiesKept: "LauncherHero.qml", copiesFor: "LauncherHero.qml",
         reduceMotion: "MotionHero.qml", followPowerSaver: "MotionHero.qml",
         standby: "PowerHero.qml", standbyAfter: "PowerHero.qml", dimAfter: "PowerHero.qml", suspendAfter: "PowerHero.qml",
         lockMedia: "LockHero.qml", lockCount: "LockHero.qml", lockText: "LockHero.qml", privacyMode: "PrivacyHero.qml"
@@ -319,6 +330,11 @@ Singleton {
 
     // a name or a value where it stands on its own. The names below double as what `pole call` takes,
     // and values are written for the middle of a sentence
+    // what the launcher finds and how, in the foot of its previews
+    function finds(view: var): string {
+        return [view.appsOrder === "name" ? "By name" : "Most used first", view.searchOff.includes("calculator") ? "" : "= calculates",
+            view.hiddenApps.length > 0 ? `${view.hiddenApps.length} hidden` : ""].filter(t => t !== "").join(" · ");
+    }
     function capital(text: string): string {
         return /^(niri|livery)\b/.test(text) ? text : text.charAt(0).toUpperCase() + text.slice(1);
     }

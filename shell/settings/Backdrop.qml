@@ -8,7 +8,8 @@ Image {
 
     anchors.fill: parent
     source: path === "" ? "" : "file://" + path.split("/").map(encodeURIComponent).join("/")
-    sourceSize.width: width * Screen.devicePixelRatio
+    // upright, it is as tall as the banner and cut at the sides
+    sourceSize.width: Math.max(width, height * Screen.width / Math.max(1, Screen.height)) * Screen.devicePixelRatio
     fillMode: Image.PreserveAspectCrop
     autoTransform: true
     asynchronous: true

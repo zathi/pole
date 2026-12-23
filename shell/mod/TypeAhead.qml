@@ -21,6 +21,9 @@ TextInput {
         Shared.struck();
         event.accepted = false;
     }
+    property bool ahead: false // it is Catcher's, and Tab is for the panel
+    Keys.onTabPressed: event => { event.accepted = ahead; if (ahead && Shared.open === name) Shared.reached(1); }
+    Keys.onBacktabPressed: event => { event.accepted = ahead; if (ahead && Shared.open === name) Shared.reached(-1); }
     Keys.onEscapePressed: Shared.hide(Shared.open)
 
     function start(): void {

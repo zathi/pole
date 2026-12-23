@@ -13,9 +13,10 @@ Control {
     property bool chosen: false
     property bool inside: false // of a card
     property real tall: Spec.thumbShape
+    property real lying: 0 // how wide the picture is, with the words beside it
     default property alias picture: picture.data
 
-    implicitHeight: picture.y + picture.height + foot.height
+    implicitHeight: picture.y + picture.height + (lying > 0 ? picture.y : foot.height)
     radius: inside ? Livery.radiusControlL : Livery.radiusCard
     Accessible.role: Accessible.RadioButton
     Accessible.name: text === "" ? title : `${title}, ${text}`
@@ -30,7 +31,7 @@ Control {
         id: picture
         x: Spec.thumbPadding
         y: Spec.thumbPadding
-        width: parent.width - 2 * x
+        width: root.lying > 0 ? root.lying : parent.width - 2 * x
         height: root.tall
         radius: Livery.radiusControlL
         color: root.look.bgControl
@@ -45,10 +46,11 @@ Control {
     }
     Item {
         id: foot
-        x: Livery.spaceControls + Spec.line
-        anchors.top: picture.bottom
-        width: parent.width - 2 * x
-        height: Math.max(root.text === "" ? Spec.thumbFoot : Spec.thumbFootText, words.height + 2 * Spec.rowPadding)
+        readonly property real inset: Livery.spaceControls + Spec.line
+        x: root.lying > 0 ? picture.x + picture.width + inset : inset
+        y: root.lying > 0 ? 0 : picture.y + picture.height
+        width: parent.width - x - inset
+        height: root.lying > 0 ? parent.height : Math.max(root.text === "" ? Spec.thumbFoot : Spec.thumbFootText, words.height + 2 * Spec.rowPadding)
 
         Column {
             id: words

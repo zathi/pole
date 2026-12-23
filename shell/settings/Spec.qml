@@ -29,6 +29,7 @@ Singleton {
     readonly property int menuSearchTop: 6
     readonly property int menuSearchBottom: 2
     readonly property int menuGroup: 26
+    readonly property int menuPlace: 31 // a page, so that all of them are seen at once
     readonly property int menuHit: 48
     readonly property int menuLine: 13
     readonly property int menuState: 96 // ours: a longer one is cut
