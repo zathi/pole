@@ -70,7 +70,7 @@ The clock, the date, what is playing and the password. It locks when you ask; lo
 ## What is missing
 
 - **Signs without the island.** With it off, nothing shows the volume as it changes, or that the screen is being recorded or shared.
-- **Settings of Niri.** Displays, windows and keyboard give you the lines to copy; Pole does not write them.
+- **Settings of Niri.** What you pick for displays, windows, keyboard and keybinds is saved, but Niri does not use it yet.
 - **Sounds.** Pole is silent for now.
 - **Desktop widgets** and a page for Spotify.
 
@@ -85,7 +85,15 @@ inputs.pole = {
 };
 ```
 
-Then import `inputs.pole.nixosModules.default` and set `programs.pole.enable = true;`. The whole guide, with shortcuts, updates and removal, is in [INSTALLATION.md](INSTALLATION.md).
+Then import `inputs.pole.nixosModules.default` and set `programs.pole.enable = true;`.
+
+Pole takes no key by itself, and nothing opens without one. Give the launcher a key in the `binds` block of your Niri config:
+
+```kdl
+Mod+Space { spawn "pole" "call" "launcher" "toggle"; }
+```
+
+The whole guide, with the other shortcuts, updates and removal, is in [INSTALLATION.md](INSTALLATION.md).
 
 ## Commands
 

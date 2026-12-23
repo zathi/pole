@@ -2,6 +2,13 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## 0.8.0 (not published yet)
+
+- **Hardware:** About shows what the computer is made of and how busy it is: processor, graphics, memory, disks, motherboard and screens.
+- **Settings of Niri:** displays, windows, keyboard and keybinds no longer give you lines to copy. What you pick is saved with the rest, and each page says that Niri does not use it yet.
+- **First run:** the step with the keys is gone. The launcher still needs a key of its own, as in the [installation guide](INSTALLATION.md#shortcuts).
+- **Night light:** also on the page of the screens.
+
 ## 0.7.1 (not published yet)
 
 - **Fixed:** in the settings menu, the name of a page is whole at every text size.
