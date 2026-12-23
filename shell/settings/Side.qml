@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs
 import qs.kit
+import qs.kit as Kit
 import qs.config
 import qs.settings
 
@@ -276,7 +277,9 @@ FocusScope {
             radius: place.radius
             color: place.here && !place.held ? place.look.bgHover : place.surface("transparent")
         }
-        PageIcon {
+        Icon {
+            size: Spec.menuIcon
+            line: Kit.Spec.glyphLineSmall
             id: icon
             x: root.icons ? (parent.width - width) / 2 : Spec.menuRow
             anchors.verticalCenter: parent.verticalCenter

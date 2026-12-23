@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 import qs.kit
+import qs.kit as Kit
 import qs.settings
 
 // One of what this computer has, to use it: a speaker, a microphone.
@@ -24,7 +25,8 @@ Control {
         border.width: root.used ? Spec.pickLine : 0
         border.color: root.look.signalSelect
     }
-    PageIcon {
+    Icon {
+        line: Kit.Spec.glyphLineSmall
         x: Spec.tilePadding
         y: Spec.tilePadding
         size: Spec.tileIcon

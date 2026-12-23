@@ -6,7 +6,9 @@ import Quickshell
 // livery's glyphs on their 20 px grid: [stroke, fill]. Copied from board 07; the
 // eight after them are the ones boards 09 and 09b draw inside their parts. The
 // player's five and charging are not on any board yet: Lucide's, redrawn to the grid as board 07
-// says, until livery has its own.
+// says, until livery has its own. The last seven, six for
+// the pages of the settings and the grip of a row that is dragged, are ours, drawn to
+// the same grid; no board has them yet.
 Singleton {
     readonly property var paths: ({
         "search": ["M3.5 9a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0zM13 13l4 4", ""],
@@ -57,6 +59,13 @@ Singleton {
         "skipNext": ["M4.5 5.3v9.4a0.9 0.9 0 0 0 1.4 0.75l7.2-4.7a0.9 0.9 0 0 0 0-1.5L5.9 4.55A0.9 0.9 0 0 0 4.5 5.3zM16 4.5v11", ""],
         "skipPrevious": ["M15.5 5.3v9.4a0.9 0.9 0 0 1-1.4 0.75l-7.2-4.7a0.9 0.9 0 0 1 0-1.5l7.2-4.7A0.9 0.9 0 0 1 15.5 5.3zM4 4.5v11", ""],
         "shuffle": ["M3 5.5h3l7 9h4M3 14.5h3l7-9h4M14.5 3L17 5.5L14.5 8M14.5 12L17 14.5L14.5 17", ""],
-        "charging": ["M11 2.5L4.5 11.5h5l-0.5 6l6.5-9h-5z", ""]
+        "charging": ["M11 2.5L4.5 11.5h5l-0.5 6l6.5-9h-5z", ""],
+        "appearance": ["M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0z", "M10 5.6a4.4 4.4 0 0 1 0 8.8z"],
+        "island": ["M4.5 3.5h11a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z", "M8 6h4a1.1 1.1 0 0 1 0 2.2h-4a1.1 1.1 0 0 1 0-2.2z"],
+        "shelf": ["M4.5 3.5h11a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2z", "M5.6 12.1h.6a0.9 0.9 0 0 1 0 1.8h-.6a0.9 0.9 0 0 1 0-1.8zM9.1 12.1h1.8a0.9 0.9 0 0 1 0 1.8h-1.8a0.9 0.9 0 0 1 0-1.8zM13.8 12.1h.6a0.9 0.9 0 0 1 0 1.8h-.6a0.9 0.9 0 0 1 0-1.8z"],
+        "wallpaper": ["M4.5 3.5h11a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zM7 17h6M10 13.5V17M2.5 11l4-3.5 3.5 3 2.5-2 5 4", ""],
+        "windows": ["M4.5 4h5a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-5a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2zM17.5 4h-1.5a1.5 1.5 0 0 0 -1.5 1.5v9a1.5 1.5 0 0 0 1.5 1.5h1.5", ""],
+        "keyboard": ["M4.5 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zM5.8 8.3h.01M8.6 8.3h.01M11.4 8.3h.01M14.2 8.3h.01M7 11.8h6", ""],
+        "grip": ["M7.5 5h.01M12.5 5h.01M7.5 10h.01M12.5 10h.01M7.5 15h.01M12.5 15h.01", ""]
     })
 }

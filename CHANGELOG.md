@@ -2,6 +2,10 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## 0.6.0 (not published yet)
+
+- **Settings, redesigned:** a sidebar with your profile, icons and the current state of each page, tabs inside the larger pages, cards in two columns, and save under the preview.
+
 ## 0.5.0 (not published yet)
 
 - **Off by default:** Pole starts as a launcher and nothing else. The island and the shelf (minimap, dock and corner) each have a switch in settings, and bring everything they had. This is also so when you update: a `settings.json` you already have keeps your choices, but both start off.

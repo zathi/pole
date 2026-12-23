@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 import qs.kit
+import qs.kit as Kit
 import qs.settings
 
 // The parts of a page, side by side. The arrows go from one to the next.
@@ -51,7 +52,9 @@ Roving {
                     radius: tab.radius
                     color: tab.here && !tab.held ? tab.look.bgHover : tab.surface("transparent")
                 }
-                PageIcon {
+                Icon {
+                    size: Spec.menuIcon
+                    line: Kit.Spec.glyphLineSmall
                     id: icon
                     x: Spec.menuRow
                     anchors.verticalCenter: parent.verticalCenter

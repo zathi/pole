@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs
 import qs.kit
+import qs.kit as Kit
 import qs.settings
 
 // What comes first, as a list: drag a row by its grip, or stand on the grip and use
@@ -82,7 +83,8 @@ Item {
                 Keys.onUpPressed: { Modality.keys = true; root.put(row.modelData, row.index - 1); }
                 Keys.onDownPressed: { Modality.keys = true; root.put(row.modelData, row.index + 1); }
 
-                PageIcon {
+                Icon {
+                    line: Kit.Spec.glyphLine
                     anchors.centerIn: parent
                     size: Spec.gripIcon
                     name: "grip"
