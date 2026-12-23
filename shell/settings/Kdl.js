@@ -1,23 +1,10 @@
 .pragma library
 
-// The part of KDL niri's config uses, read into nodes and written back as KDL or
-// as home-manager's wayland.windowManager.niri.settings. A node is
+// The part of KDL niri's config uses, read into nodes. A node is
 // { name, args, props, children }.
 
 function node(name, args, children, props) {
     return { name, args: args ?? [], props: props ?? {}, children: children ?? [] };
-}
-
-// niri tells 1.0 from 1, and JavaScript does not: a whole float is kept as { float }
-function number(text) {
-    const n = Number(text);
-    return /[.eE]/.test(text) && Number.isInteger(n) ? { float: n } : n;
-}
-function plain(value) {
-    return value?.float ?? value;
-}
-function figure(value) {
-    return value !== null && typeof value === "object" ? value.float.toFixed(1) : String(value);
 }
 
 function parse(text) {
@@ -102,7 +89,7 @@ function parse(text) {
         if (w in known)
             return [known[w], true];
         if (/^[+-]?\d[\d_]*(\.\d[\d_]*)?([eE][+-]?\d+)?$/.test(w))
-            return [number(w.replace(/_/g, "")), true];
+            return [Number(w.replace(/_/g, "")), true];
         return [w, false];
     }
     function nodes(inside) {
@@ -165,77 +152,5 @@ function child(from, name) {
 // value at a path of names: undefined when it is not written. A bare name is on.
 function read(from, path) {
     const found = path.reduce((n, name) => child(n, name), from);
-    return !found ? undefined : found.args.length > 0 ? plain(found.args[0]) : true;
-}
-// a copy with this child in the place of the ones with its name, or without them
-function put(from, name, next) {
-    const kept = [];
-    let done = false;
-    for (const n of from.children) {
-        if (n.name !== name)
-            kept.push(n);
-        else if (next && !done) {
-            kept.push(next);
-            done = true;
-        }
-    }
-    if (next && !done)
-        kept.push(next);
-    return node(from.name, from.args, kept, from.props);
-}
-
-function quote(text) {
-    return '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n").replace(/\t/g, "\\t") + '"';
-}
-
-function kdl(nodes, indent) {
-    const pad = indent ?? "";
-    const bare = name => /^[A-Za-z_][\w+.-]*$/.test(name) && !/^(true|false|null)$/.test(name) ? name : quote(name);
-    const say = v => typeof v === "string" ? quote(v) : figure(v);
-    return nodes.map(n => pad + [bare(n.name), ...n.args.map(say),
-        ...Object.keys(n.props).map(k => `${bare(k)}=${say(n.props[k])}`),
-        ...(n.children.length > 0 ? [`{\n${kdl(n.children, pad + "    ")}\n${pad}}`] : [])].join(" ")).join("\n");
-}
-
-const reserved = ["if", "then", "else", "let", "in", "with", "rec", "inherit", "assert", "or"];
-
-function nix(nodes, indent) {
-    const pad = indent ?? "";
-    const say = v => typeof v === "string" ? quote(v).replace(/\$\{/g, "\\${") : figure(v);
-    const name = k => /^[A-Za-z_][\w'-]*$/.test(k) && !reserved.includes(k) ? k : say(k);
-    const list = values => `[ ${values.map(v => plain(v) < 0 ? `(${figure(v)})` : say(v)).join(" ")} ]`;
-
-    // what a node is, as [path, value]
-    function pair(n, pad) {
-        const more = pad + "  ";
-        const props = Object.keys(n.props);
-        if (props.length === 0 && n.children.length === 0)
-            return [[], n.args.length === 0 ? "{ }" : n.args.length === 1 ? say(n.args[0]) : list(n.args)];
-        const parts = [];
-        if (n.args.length > 0)
-            parts.push(pad => [["_args"], list(n.args)]);
-        if (props.length === 1)
-            parts.push(pad => [["_props", name(props[0])], say(n.props[props[0]])]);
-        else if (props.length > 1)
-            parts.push(pad => [["_props"], `{\n${props.map(p => `${pad}  ${name(p)} = ${say(n.props[p])};`).join("\n")}\n${pad}}`]);
-        const names = n.children.map(c => c.name);
-        if (new Set(names).size < names.length) // an attribute set has each name once
-            parts.push(pad => [["_children"], `[\n${n.children.map(c => `${pad}  { ${one(c, pad + "  ")} }`).join("\n")}\n${pad}]`]);
-        else
-            n.children.forEach(c => parts.push(pad => {
-                const [path, value] = pair(c, pad);
-                return [[name(c.name), ...path], value];
-            }));
-        if (parts.length === 1)
-            return parts[0](pad);
-        return [[], `{\n${parts.map(part => {
-            const [path, value] = part(more);
-            return `${more}${path.join(".")} = ${value};`;
-        }).join("\n")}\n${pad}}`];
-    }
-    function one(n, pad) {
-        const [path, value] = pair(n, pad);
-        return `${[name(n.name), ...path].join(".")} = ${value};`;
-    }
-    return nodes.map(n => pad + one(n, pad)).join("\n");
+    return !found ? undefined : found.args.length > 0 ? found.args[0] : true;
 }

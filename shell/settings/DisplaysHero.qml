@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell
 import Quickshell.Widgets
 import qs
 import qs.kit
@@ -42,17 +41,6 @@ Hero {
 
     onScreensChanged: fit()
     title: screens.length === 0 ? "Displays" : ""
-    buttons: [
-        Button {
-            text: "Copy the lines"
-            kind: Draft.count > 0 ? "secondary" : "primary" // save comes first
-            visible: NiriFile.displayLines.length > 0
-            onClicked: {
-                Quickshell.execDetached(["wl-copy", "--", NiriFile.write(NiriFile.displayLines)]);
-                finish();
-            }
-        }
-    ]
     caption: screens.length === 0 ? NiriFile.outputsWhy
         : screens.length === 1 ? "1 screen" : `${screens.length} screens · drag one to where it stands`
 

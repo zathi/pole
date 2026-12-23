@@ -173,6 +173,7 @@ Cards {
     Card {
         at: "right"
         label: "Default apps"
+        aside: Object.keys(Defaults.chosen).length > 0 ? "Not in effect yet" : ""
 
         Repeater {
             model: ScriptModel { values: Defaults.kinds }
@@ -201,18 +202,5 @@ Cards {
                 }
             }
         }
-    }
-
-    Lines {
-        at: "right"
-        label: "For the default apps"
-        idle: "A default app you pick above turns into lines here; Pole does not change the file they are in"
-        text: Defaults.lines
-        home: "your home-manager config"
-        other: "File"
-        file: "[Default Applications]"
-        path: "~/.config/mimeapps.list"
-        note: "Each one takes the place of the line that type has now"
-        onStartOver: Defaults.chosen = {}
     }
 }

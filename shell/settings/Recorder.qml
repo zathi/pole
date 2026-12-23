@@ -92,7 +92,7 @@ Modal {
             color: look.textSecondary
             wrapMode: Text.WordWrap
             text: root.bind === "" ? "With Mod, Ctrl or Alt, or a key such as F5 or Print"
-                : root.taken !== "" ? `Used by ${root.taken} now; take that one out of niri's config` : "Nothing else uses it"
+                : root.taken !== "" ? `Used by ${root.taken} now` : "Nothing else uses it"
         }
         Row {
             anchors.right: parent.right

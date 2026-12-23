@@ -178,9 +178,8 @@ Singleton {
     readonly property int profilePadding: 9
     readonly property int profileRing: 16
 
-    // What niri needs, as lines to copy: ours
+    // niri's config, and the lists on the right of a row: ours
     readonly property int includes: 8 // how deep niri's config may include others
-    readonly property int codePadding: 16
     readonly property int pickWidth: 150
 
     // Displays: ours, but for the dot grid and the lit edge
@@ -225,7 +224,6 @@ Singleton {
     readonly property int welcomePadding: 24
     readonly property int welcomeTitle: 22
     readonly property int welcomeStep: 28
-    readonly property int welcomeKeys: 4 // ours: how many show before "and more"
     readonly property int pickLine: 2
 
     // Motion: the easing, drawn

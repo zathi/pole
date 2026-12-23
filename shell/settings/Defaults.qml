@@ -6,7 +6,7 @@ import Quickshell.Io
 import qs.settings
 
 // Which app opens what: read from the desktop's own files, never written. What is
-// chosen here becomes lines to copy.
+// chosen here is kept, and the desktop does not have it yet.
 Singleton {
     id: root
 
@@ -24,7 +24,7 @@ Singleton {
     property var now: ({}) // { type: desktop id }
     property var able: ({}) // { type: [desktop ids] }
     property bool ready: false
-    property var chosen: ({}) // { kind: desktop id }
+    readonly property var chosen: Draft.base.defaultApps // { kind: desktop id }
 
     function nameOf(id: string): string {
         return DesktopEntries.byId(id)?.name ?? id;
@@ -38,18 +38,8 @@ Singleton {
             .filter(id => id !== "" && DesktopEntries.byId(id)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
     }
     function choose(kind: var, id: string): void {
-        const next = Object.assign({}, chosen);
-        delete next[kind.name];
-        if (id !== current(kind))
-            next[kind.name] = id;
-        chosen = next;
+        Draft.putIn("defaultApps", kind.name, id !== current(kind) ? id : undefined);
     }
-    // each type its app can open, and always the first
-    readonly property var pairs: [].concat(...kinds.filter(k => chosen[k.name]).map(k =>
-        k.types.filter((t, i) => i === 0 || (able[t] ?? []).includes(chosen[k.name])).map(t => [t, chosen[k.name] + ".desktop"])))
-    readonly property string lines: pairs.length === 0 ? ""
-        : NiriFile.nix ? pairs.map(([type, app]) => `xdg.mimeApps.defaultApplications.${JSON.stringify(type)} = [ ${JSON.stringify(app)} ];`).join("\n")
-        : pairs.map(([type, app]) => `${type}=${app}`).join("\n")
 
     function refresh(): void {
         ask.running = true;

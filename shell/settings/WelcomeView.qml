@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs
 import qs.kit
 import qs.kit as Kit
@@ -10,14 +9,11 @@ import qs.settings
 FocusScope {
     id: root
 
-    required property var steps // "welcome", "island", "keys", "theme": those there are
+    required property var steps // "welcome", "island", "theme"
     required property int step
     readonly property string name: steps[step] ?? ""
 
     property var before // what it was when this step came, for skip
-    property bool copied: false
-    // the keys nothing else uses yet
-    property var free: []
 
     signal went(int step)
     signal finished
@@ -27,15 +23,10 @@ FocusScope {
     }
     function arrive(): void {
         before = Config.base.islandShape;
-        copied = false;
-        if (name === "keys")
-            free = Binds.all.filter(a => !Binds.of(a.id) && Binds.taken(a.key, a.id) === "");
         (name === "island" ? shapes : name === "theme" ? themes : go).forceActiveFocus(Qt.TabFocusReason);
     }
     onNameChanged: Qt.callLater(arrive)
     Component.onCompleted: Qt.callLater(arrive)
-
-    readonly property string lines: free.length > 0 ? NiriFile.write(NiriFile.bindsOf(free)) : ""
 
     focus: true
     implicitHeight: column.implicitHeight + 2 * Spec.welcomePadding
@@ -75,7 +66,6 @@ FocusScope {
                 text: ({
                     welcome: "Pole is running",
                     island: "Where the island sits",
-                    keys: "Keys to open Pole",
                     theme: "Dark or light"
                 })[root.name] ?? ""
             }
@@ -84,9 +74,8 @@ FocusScope {
                 color: Livery.textTertiary
                 wrapMode: Text.Wrap
                 text: ({
-                    welcome: `${root.steps.length === 4 ? "Three" : "Two"} choices and you're done. All of it is in settings later`,
+                    welcome: `Two choices and you're done. All of it is in settings later`,
                     island: "The island at the top of the screen changes as you pick",
-                    keys: "Pole sets no key by itself, and does not change niri's config. Copy these lines into it",
                     theme: `The island, the ${Pages.bottom} and the windows of Pole all change together`
                 })[root.name] ?? ""
             }
@@ -112,7 +101,7 @@ FocusScope {
                     }
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: ({ island: "Island", keys: "Keys", theme: "Theme" })[parent.modelData]
+                        text: ({ island: "Island", theme: "Theme" })[parent.modelData]
                     }
                 }
             }
@@ -124,74 +113,6 @@ FocusScope {
             width: parent.width
             visible: root.name === "island"
             onPicked: root.next()
-        }
-
-        Column {
-            width: parent.width
-            spacing: Livery.spaceControls
-            visible: root.name === "keys"
-
-            Well {
-                width: parent.width
-
-                Repeater {
-                    model: root.free.slice(0, Spec.welcomeKeys)
-                    visible: false // the well counts its visible rows
-
-                    Item {
-                        required property var modelData
-                        width: parent.width
-                        height: Livery.sizeHeightDefault
-
-                        Label {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: parent.modelData.title
-                        }
-                        Row {
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: Livery.spaceChip
-
-                            Repeater {
-                                model: Binds.show(modelData.key)
-
-                                Keycap {
-                                    required property string modelData
-                                    text: modelData
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            Label {
-                type: Livery.typeCaptionPointer
-                color: Livery.textTertiary
-                text: `And ${root.free.length - Spec.welcomeKeys} more; change any of them in Settings › Keybinds`
-                visible: root.free.length > Spec.welcomeKeys
-            }
-            Row {
-                width: parent.width
-                spacing: Livery.spaceControls
-
-                Segmented {
-                    id: format
-                    model: ["Nix", "KDL"]
-                    current: NiriFile.nix ? 0 : 1
-                    Accessible.name: "Format"
-                    onChosen: i => { NiriFile.nix = i === 0; root.copied = false; }
-                    onPicked: go.clicked()
-                }
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - format.width - parent.spacing
-                    type: Livery.typeCaptionPointer
-                    color: Livery.textTertiary
-                    wrapMode: Text.Wrap
-                    text: NiriFile.nix ? "For home-manager, in wayland.windowManager.niri.settings; then rebuild"
-                        : `For the binds block of ${NiriFile.shortPath}`
-                }
-            }
         }
 
         Column {
@@ -222,7 +143,7 @@ FocusScope {
 
             Button {
                 kind: "ghost"
-                text: ({ welcome: "Use defaults", island: "Skip", keys: "Not now", theme: "Back" })[root.name] ?? ""
+                text: ({ welcome: "Use defaults", island: "Skip", theme: "Back" })[root.name] ?? ""
                 onClicked: {
                     if (root.name === "welcome")
                         return root.finished();
@@ -238,15 +159,8 @@ FocusScope {
                 anchors.right: parent.right
                 kind: "primary"
                 key: activeFocus ? "↵" : ""
-                text: root.name === "welcome" ? "Start" : root.name === "keys" && !root.copied ? "Copy the lines"
-                    : root.step + 1 === root.steps.length ? "Done" : "Next"
-                onClicked: {
-                    if (root.name !== "keys" || root.copied)
-                        return root.next();
-                    Quickshell.execDetached(["wl-copy", "--", root.lines]);
-                    root.copied = true;
-                    finish();
-                }
+                text: root.name === "welcome" ? "Start" : root.step + 1 === root.steps.length ? "Done" : "Next"
+                onClicked: root.next()
             }
         }
     }

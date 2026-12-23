@@ -3,8 +3,7 @@ import qs
 import qs.kit
 import qs.settings
 
-// Keyboard, mouse and touchpad, as niri's config has them. It changes nothing: it
-// writes the lines.
+// Keyboard, mouse and touchpad, as niri's config has them.
 Cards {
     id: root
 
@@ -61,6 +60,8 @@ Cards {
     }
 
     Component.onCompleted: NiriFile.refresh()
+
+    NotYet {}
 
     component Device: Card {
         id: group
@@ -158,13 +159,5 @@ Cards {
             text: Pages.capital(NiriFile.why)
             error: true
         }
-    }
-    Lines {
-        at: "left"
-        lines: NiriFile.inputLines
-        home: "wayland.windowManager.niri.settings"
-        file: "the input block"
-        note: "Each one takes the place of the one with its name"
-        onStartOver: NiriFile.input = {}
     }
 }

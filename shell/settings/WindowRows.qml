@@ -3,7 +3,7 @@ import qs
 import qs.kit
 import qs.settings
 
-// How niri lays windows out. It changes nothing: it writes the lines.
+// How niri lays windows out.
 Cards {
     id: root
 
@@ -21,6 +21,7 @@ Cards {
 
     Component.onCompleted: NiriFile.refresh()
 
+    NotYet {}
     Card {
         at: "left"
         visible: NiriFile.why !== ""
@@ -31,23 +32,26 @@ Cards {
             error: true
         }
     }
-    Card {
-        at: "left"
+    component Half: Card {
+        id: half
+
+        required property int first
+        required property int count
 
         Repeater {
-            model: root.rows.length
+            model: half.count
             visible: false // the group counts its visible rows
 
             SettingRow {
                 id: row
 
                 required property int index
-                readonly property var setting: root.rows[index]
+                readonly property var setting: root.rows[half.first + index]
                 readonly property var value: NiriFile.windowValue(setting.name)
                 readonly property var was: NiriFile.windowWas[setting.name]
 
                 title: setting.title
-                text: setting.name === "follows" && was && !value ? "To turn it off, take focus-follows-mouse out of niri's config" : setting.text
+                text: setting.text
                 enabled: !setting.needs || NiriFile.windowValue(setting.needs)
                 changed: value !== was
                 delta: `${root.say(was)} → ${root.say(value)}`
@@ -78,21 +82,6 @@ Cards {
             }
         }
     }
-    Lines {
-        at: "right"
-        lines: NiriFile.windowLines
-        home: "wayland.windowManager.niri.settings"
-        file: "the layout and input blocks"
-        note: "Each one takes the place of the one with its name"
-        onStartOver: NiriFile.windows = {}
-    }
-    Lines {
-        at: "right"
-        label: "For the corners"
-        idle: "The corners you pick above turn into a window rule here"
-        lines: NiriFile.cornerLines
-        home: "_children of wayland.windowManager.niri.settings, after the window rules there"
-        file: "the end"
-        onStartOver: NiriFile.dropWindow("corner")
-    }
+    Half { at: "left"; first: 0; count: 2 }
+    Half { at: "right"; first: 2; count: 3 }
 }

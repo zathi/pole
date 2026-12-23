@@ -50,7 +50,12 @@ Singleton {
         : Object.assign({}, Config.now, edits)
 
     readonly property var names: Object.keys(edits)
-    readonly property int count: names.length + Object.keys(written).length + Object.keys(picks).length
+    readonly property int count: names.reduce((sum, name) => sum + weight(name), 0) + Object.keys(written).length + Object.keys(picks).length
+    // a choice made of several counts each that is not as it was saved
+    function weight(name: string): int {
+        const [now, was] = [edits[name], Config.base[name]];
+        return !Config.isSet(now) ? 1 : [...new Set([...Object.keys(now), ...Object.keys(was)])].filter(key => plain(now[key]) !== plain(was[key])).length;
+    }
 
     // What was changed last on this page. A banner shows it; changed() says so each
     // time, also when it is the same one again. about: an app's name, where it is one app's.
@@ -71,12 +76,19 @@ Singleton {
         for (const name in values) {
             if (!Config.fits(name, values[name]))
                 continue;
-            if (Config.same(values[name], Config.base[name]))
+            if (Config.isSet(values[name]) ? plain(values[name]) === plain(Config.base[name]) : Config.same(values[name], Config.base[name]))
                 delete next[name];
             else
                 next[name] = values[name];
         }
         edits = next;
+    }
+    // one part of a choice made of several; undefined takes it out
+    function putIn(name: string, key: string, value: var): void {
+        const next = Object.assign({}, base[name], { [key]: value });
+        if (value === undefined)
+            delete next[key];
+        put({ [name]: next });
     }
     function reset(names: var): void {
         put(names.reduce((all, name) => Object.assign(all, { [name]: Config.all[name].is }), {}));

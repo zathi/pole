@@ -6,8 +6,8 @@ import qs.settings
 
 // The keyboard layout in use.
 Hero {
-    readonly property int delay: NiriFile.written("keyboard/repeat-delay") ?? Spec.repeatDelay
-    readonly property int rate: NiriFile.written("keyboard/repeat-rate") ?? Spec.repeatRate
+    readonly property int delay: NiriFile.inputValue("keyboard/repeat-delay", Spec.repeatDelay)
+    readonly property int rate: NiriFile.inputValue("keyboard/repeat-rate", Spec.repeatRate)
 
     label: "Keyboard & mouse"
     title: Niri.layouts[Niri.layout] ?? "No layout"

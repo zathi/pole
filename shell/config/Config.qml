@@ -133,7 +133,17 @@ Singleton {
         lockCount: { is: true },
         lockText: { is: false }, // what the last one says, beside how many wait
         notesFor: { is: 0, of: [0, 1, 7, 30] }, // days; 0 is until you clear them
-        lockFollowsTheme: { is: false } // the lock is dark until you say so
+        lockFollowsTheme: { is: false }, // the lock is dark until you say so
+
+        // For niri, and which app opens what: kept, and nothing uses them yet. Pole will
+        // write them to a file of its own that niri includes. Each has only what differs
+        // from what is in force; see NiriFile.qml and Defaults.qml
+        niriScreens: { is: {} }, // { connector: { mode, rate, scale, transform, vrr, x, y } }
+        niriWindows: { is: {} }, // gaps, corner, ring, width, follows
+        niriInput: { is: {} }, // { "mouse/accel-speed": value }
+        niriKeys: { is: {} }, // { "launcher toggle": "Mod+Space" }
+        niriHidden: { is: [] }, // app ids others do not see in a shared screen
+        defaultApps: { is: {} } // { kind: desktop id }
     })
 
     property var saved: ({}) // what the file says, names this version does not know included
@@ -211,6 +221,8 @@ Singleton {
             return false;
         if (Array.isArray(is))
             return Array.isArray(value) && value.every(v => typeof v === "string");
+        if (isSet(is))
+            return isSet(value);
         if (hour)
             return minutes(value) >= 0;
         return typeof value === typeof is && (!of || of.includes(value));

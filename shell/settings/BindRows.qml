@@ -4,7 +4,7 @@ import qs.kit
 import qs.settings
 
 // Each thing Pole does when asked, its call and its key. A key is set in niri's
-// config; what is picked here becomes lines to copy.
+// config; one picked here is kept for when Pole gives it to niri.
 Cards {
     id: root
 
@@ -14,10 +14,11 @@ Cards {
 
     Component.onCompleted: NiriFile.refresh()
 
+    NotYet {}
     Recorder { id: recorder }
 
     Card {
-        at: "left"
+        at: "top"
 
         Repeater {
             model: Binds.all
@@ -63,7 +64,7 @@ Cards {
                             id: status
                             flag: row.taken !== "" ? look.signalCaution : row.picked !== "" ? look.signalSelect
                                 : row.bind ? look.signalOk : look.textTertiary
-                            text: row.taken !== "" ? "Conflict" : row.picked !== "" ? "To copy" : row.bind ? "Set" : "Suggested"
+                            text: row.taken !== "" ? "Conflict" : row.picked !== "" ? "Picked" : row.bind ? "Set" : "Suggested"
                         }
                     }
                     Button {
@@ -80,14 +81,5 @@ Cards {
                 }
             }
         }
-    }
-
-    Lines {
-        at: "right"
-        lines: NiriFile.bindLines
-        home: "wayland.windowManager.niri.settings"
-        file: "the binds block"
-        note: Object.keys(NiriFile.binds).some(id => Binds.of(id)) ? "Take out the keys they had before" : ""
-        onStartOver: NiriFile.binds = {}
     }
 }

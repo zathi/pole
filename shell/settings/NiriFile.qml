@@ -3,32 +3,33 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 import qs.services
 import qs.settings
 import "Kdl.js" as Kdl
 import "Screens.js" as Screens
 
-// niri's config, read and never written, and what was chosen here in its place.
-// The choices do nothing until the person copies the lines they make.
+// niri's config, read and never written, and what was chosen here in its place. The
+// choices wait in the draft and are kept with the rest, but niri does not have them
+// yet: Pole will write them to a file of its own for it to include.
 Singleton {
     id: root
 
     readonly property string path: Quickshell.env("NIRI_CONFIG") || Quickshell.env("HOME") + "/.config/niri/config.kdl"
-    readonly property string shortPath: path.replace(Quickshell.env("HOME") + "/", "~/")
     property var nodes: []
     property string why: "" // why it could not be read
-    property bool nix: true // the lines are for home-manager, or for config.kdl
 
     property var outputs: [] // as niri sends them
     property string outputsWhy: ""
     property bool touchpad: false
 
-    // the choices: { name: { mode, rate, scale, transform, vrr, x, y } },
-    // { "mouse/accel-speed": value } and { "launcher toggle": "Mod+Space" }
-    property var displays: ({})
-    property var input: ({})
-    property var binds: ({})
-    property list<string> hidden // app ids to keep out of what others see
+    // the choices, as in Config
+    readonly property var displays: Draft.base.niriScreens
+    readonly property var windows: Draft.base.niriWindows
+    readonly property var input: Draft.base.niriInput
+    readonly property var binds: Object.keys(Draft.base.niriKeys).filter(id => typeof Draft.base.niriKeys[id] === "string")
+        .reduce((all, id) => Object.assign(all, { [id]: Draft.base.niriKeys[id] }), {})
+    readonly property var hidden: Draft.base.niriHidden
 
     function refresh(): void {
         why = "";
@@ -48,7 +49,7 @@ Singleton {
         const found = view.loaded;
         view.destroy();
         if (!found && depth === 0)
-            throw new Error("there is no file at " + shortPath);
+            throw new Error("there is no file at " + path.replace(Quickshell.env("HOME") + "/", "~/"));
         const folder = file.slice(0, file.lastIndexOf("/") + 1);
         return Kdl.parse(text).reduce((all, n) => {
             if (n.name !== "include" || depth > Spec.includes)
@@ -118,29 +119,39 @@ Singleton {
             y: o.logical.y
         };
     })
-    readonly property var screens: kept.map(s => sized(Object.assign({}, s, displays[s.name] ?? {})))
+    readonly property var screens: kept.map(s => sized(Object.assign({}, s, possible(s, displays[s.name]))))
     readonly property var off: outputs.filter(o => !o.logical)
 
+    // what was chosen for a screen, without what it cannot do: it may be another one now
+    function possible(screen: var, chosen: var): var {
+        const all = Config.isSet(chosen) ? chosen : {};
+        const able = {
+            mode: v => screen.modes.some(m => `${m.width}x${m.height}` === v),
+            rate: v => screen.modes.some(m => m.refresh_rate === v && `${m.width}x${m.height}` === (all.mode ?? screen.mode)),
+            scale: v => v > 0,
+            transform: v => /^(normal|90|180|270|flipped(-90|-180|-270)?)$/.test(v),
+            vrr: v => ["off", "on demand", "on"].includes(v)
+        };
+        return facts.filter(f => typeof all[f] === typeof screen[f] && (!able[f] || able[f](all[f])))
+            .reduce((one, f) => Object.assign(one, { [f]: all[f] }), {});
+    }
     function sized(screen: var): var {
         const [w, h] = screen.mode.split("x").map(n => Math.round(Number(n) / screen.scale));
         const side = /90|270/.test(screen.transform);
         return Object.assign(screen, { w: side ? h : w, h: side ? w : h });
     }
     readonly property var facts: ["mode", "rate", "scale", "transform", "vrr", "x", "y"]
-    function differs(name: string, fact: string): bool {
-        const [now, was] = [screens, kept].map(all => all.find(s => s.name === name));
-        return now[fact] !== was[fact];
-    }
-
     // only what differs from now is kept as a choice
     function choose(next: var): void {
-        displays = next.reduce((all, s) => {
+        // one that is not plugged in keeps its own
+        const away = Object.keys(displays).filter(name => !kept.some(k => k.name === name)).reduce((all, name) => Object.assign(all, { [name]: displays[name] }), {});
+        Draft.put({ niriScreens: next.reduce((all, s) => {
             const was = kept.find(k => k.name === s.name);
             const changed = facts.filter(f => s[f] !== was[f]);
             if (changed.length > 0)
                 all[s.name] = changed.reduce((one, f) => Object.assign(one, { [f]: s[f] }), {});
             return all;
-        }, {});
+        }, away) });
     }
     // a screen that changes size keeps its corner, and the others move to touch it
     function setScreen(name: string, change: var): void {
@@ -154,23 +165,6 @@ Singleton {
         choose(Screens.settle(moved, screens.filter(s => s.name !== name), Spec.shareLeast));
     }
 
-    readonly property var displayLines: screens.filter(s => displays[s.name]).map(s => {
-        const output = outputs.find(o => o.name === s.name);
-        const put = (n, name, args, props) => Kdl.put(n, name, Kdl.node(name, args, [], props));
-        let n = block(output) ?? Kdl.node("output", [s.name]);
-        // what did not change stays as it was written
-        if (differs(s.name, "mode") || differs(s.name, "rate") || !Kdl.child(n, "mode"))
-            n = put(n, "mode", [`${s.mode}@${(s.rate / 1000).toFixed(3)}`]);
-        if (differs(s.name, "scale") || !Kdl.child(n, "scale"))
-            n = put(n, "scale", [s.scale]);
-        n = put(n, "transform", [s.transform]);
-        n = put(n, "position", [], { x: s.x, y: s.y });
-        if (differs(s.name, "vrr"))
-            n = s.vrr === "off" ? Kdl.put(n, "variable-refresh-rate", null)
-                : put(n, "variable-refresh-rate", [], s.vrr === "on" ? {} : { "on-demand": true });
-        return n;
-    })
-
     // --- keyboard, mouse and touchpad
 
     // what the config says at "mouse/accel-speed", or undefined
@@ -178,39 +172,13 @@ Singleton {
         return nodes.filter(n => n.name === "input").map(n => Kdl.read(n, name.split("/"))).filter(v => v !== undefined).pop();
     }
     function inputValue(name: string, usual: var): var {
-        return input[name] ?? written(name) ?? usual;
+        return typeof input[name] === typeof usual ? input[name] : written(name) ?? usual;
     }
     function setInput(name: string, value: var, usual: var): void {
-        const next = Object.assign({}, input);
-        delete next[name];
-        if (value !== (written(name) ?? usual))
-            next[name] = value;
-        input = next;
+        Draft.putIn("niriInput", name, value !== (written(name) ?? usual) ? value : undefined);
     }
-    readonly property var inputLines: {
-        const names = Object.keys(input);
-        if (names.length === 0)
-            return [];
-        // niri takes the keyboard's layout and options together
-        const xkb = nodes.filter(n => n.name === "input").map(n => Kdl.child(Kdl.child(n, "keyboard"), "xkb")).filter(n => n).pop();
-        let all = Kdl.node("input");
-        for (const name of names) {
-            const [device, ...path] = name.split("/");
-            let place = Kdl.child(all, device) ?? Kdl.node(device);
-            if (path[0] === "xkb") {
-                const set = Kdl.child(place, "xkb") ?? xkb ?? Kdl.node("xkb");
-                place = Kdl.put(place, "xkb", Kdl.put(set, path[1], input[name] === "" ? null : Kdl.node(path[1], [input[name]])));
-            } else
-                // a bare name is on
-                place = Kdl.put(place, path[0], Kdl.node(path[0], input[name] === true ? [] : [input[name]]));
-            all = Kdl.put(all, device, place);
-        }
-        return [all];
-    }
-
     // --- windows
 
-    property var windows: ({}) // the choices: gaps, corner, ring, width, follows
     readonly property var layoutNode: nodes.filter(n => n.name === "layout").pop() ?? null
     readonly property var ringNode: Kdl.child(layoutNode, "focus-ring")
     // the last rule for every window that says something of its corners
@@ -228,57 +196,18 @@ Singleton {
         follows: written("focus-follows-mouse") !== undefined
     })
     function windowValue(name: string): var {
-        return windows[name] ?? windowWas[name];
-    }
-    function dropWindow(name: string): void {
-        const next = Object.assign({}, windows);
-        delete next[name];
-        windows = next;
+        return typeof windows[name] === typeof windowWas[name] ? windows[name] : windowWas[name];
     }
     function setWindow(name: string, value: var): void {
-        if (value === windowWas[name])
-            return dropWindow(name);
-        windows = Object.assign({}, windows, { [name]: value });
+        Draft.putIn("niriWindows", name, value !== windowWas[name] ? value : undefined);
+        Draft.show("niriWindows", "");
     }
-    readonly property var windowLines: {
-        const all = [];
-        let layout = Kdl.node("layout");
-        if ("gaps" in windows)
-            layout = Kdl.put(layout, "gaps", Kdl.node("gaps", [windows.gaps]));
-        if ("ring" in windows || "width" in windows) {
-            let ring = Kdl.put(ringNode ?? Kdl.node("focus-ring"), "width", Kdl.node("width", [windowValue("width")]));
-            ring = Kdl.put(ring, "on", null);
-            layout = Kdl.put(layout, "focus-ring", Kdl.put(ring, "off", windowValue("ring") ? null : Kdl.node("off")));
-        }
-        if (layout.children.length > 0)
-            all.push(layout);
-        // off is without the line; the row says so
-        if (windows.follows)
-            all.push(Kdl.node("input", [], [Kdl.node("focus-follows-mouse")]));
-        return all;
-    }
-    readonly property var cornerLines: !("corner" in windows) ? [] : [Kdl.node("window-rule", [], [
-        Kdl.node("geometry-corner-radius", [windows.corner]), Kdl.node("clip-to-geometry", [true])])]
 
     // --- binds
 
     readonly property var bound: nodes.filter(n => n.name === "binds").reduce((all, n) => all.concat(n.children), [])
-    // actions, each with the key it gets, as a binds block
-    function bindsOf(actions: var): var {
-        const made = actions.map(a => {
-            const old = Binds.of(a.id);
-            const props = old ? old.props : a.locked ? { "allow-when-locked": true } : {};
-            return Kdl.node(a.key, [], [Kdl.node("spawn", ["pole", "call", ...a.args])], props);
-        });
-        return made.length > 0 ? [Kdl.node("binds", [], made)] : [];
-    }
-    readonly property var bindLines: bindsOf(Binds.all.filter(a => binds[a.id]).map(a => Object.assign({}, a, { key: binds[a.id] })))
     function setBind(id: string, key: string): void {
-        const next = Object.assign({}, binds);
-        delete next[id];
-        if (key !== "" && Binds.same(key) !== Binds.same(Binds.of(id)?.name ?? ""))
-            next[id] = key;
-        binds = next;
+        Draft.putIn("niriKeys", id, key !== "" && Binds.same(key) !== Binds.same(Binds.of(id)?.name ?? "") ? key : undefined);
     }
 
     // --- windows kept out of a shared screen
@@ -301,19 +230,6 @@ Singleton {
         });
     }
     function hide(app: string, on: bool): void {
-        hidden = [...hidden.filter(a => a !== app), ...(on ? [app] : [])];
-    }
-    readonly property var blockLines: hidden.map(app => Kdl.node("window-rule", [], [
-        Kdl.node("match", [], [], { "app-id": `^${app.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$` }),
-        Kdl.node("block-out-from", ["screencast"])
-    ]))
-
-    // --- the lines
-
-    function write(lines: var): string {
-        if (!nix)
-            return Kdl.kdl(lines);
-        // a set has each name once, and there may be many of these
-        return ["output", "window-rule"].includes(lines[0]?.name) ? lines.map(n => `{\n${Kdl.nix([n], "  ")}\n}`).join("\n") : Kdl.nix(lines);
+        Draft.put({ niriHidden: [...hidden.filter(a => a !== app), ...(on ? [app] : [])].sort() });
     }
 }

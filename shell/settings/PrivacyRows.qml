@@ -63,7 +63,14 @@ Cards {
     Card {
         at: "right"
         label: "Windows others do not see"
+        aside: NiriFile.hidden.length > 0 ? "Not in effect in niri yet" : ""
 
+        SettingRow {
+            title: "niri's config cannot be read"
+            text: `It may hide some already: ${NiriFile.why}`
+            error: true
+            visible: NiriFile.why !== ""
+        }
         SettingRow {
             title: "No windows open"
             text: "An app shows up here while it has a window"
@@ -81,7 +88,7 @@ Cards {
                 readonly property bool picked: NiriFile.hidden.includes(modelData)
 
                 title: root.nameOf(modelData)
-                text: already ? "niri's config hides it already" : picked ? "Black in what others see, once you use the lines below" : modelData
+                text: already ? "niri's config hides it already" : modelData
                 changed: picked
                 enabled: !already
 
@@ -92,14 +99,5 @@ Cards {
                 }
             }
         }
-    }
-
-    Lines {
-        at: "right"
-        lines: NiriFile.blockLines
-        home: "_children of wayland.windowManager.niri.settings, after the window rules there"
-        file: "the end"
-        note: NiriFile.why !== "" ? `niri's config cannot be read, so it may hide some already: ${NiriFile.why}` : ""
-        onStartOver: NiriFile.hidden = []
     }
 }

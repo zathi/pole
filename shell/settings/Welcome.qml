@@ -25,10 +25,7 @@ Scope {
     property bool there: kept.open // also while it sinks
 
     function start(): void {
-        NiriFile.refresh();
-        // with a key for the launcher, the rest has been seen to
-        const keys = NiriFile.why === "" && !Binds.of("launcher toggle");
-        kept.steps = `welcome,island,${keys ? "keys," : ""}theme`;
+        kept.steps = "welcome,island,theme";
         kept.step = 0;
         kept.output = Niri.focusedWorkspace?.output ?? "";
         there = true;
@@ -69,7 +66,7 @@ Scope {
             mask: Region { item: window.usable ? card : null }
             WlrLayershell.namespace: "pole-welcome"
             WlrLayershell.layer: WlrLayer.Top
-            // the windows stay usable: the lines go in one of them
+            // the windows stay usable
             WlrLayershell.keyboardFocus: usable ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             Item {

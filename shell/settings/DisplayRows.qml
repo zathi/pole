@@ -4,7 +4,7 @@ import qs
 import qs.kit
 import qs.settings
 
-// How each screen shows its picture. It changes nothing: it writes the lines.
+// How each screen shows its picture.
 Cards {
     id: root
 
@@ -41,6 +41,7 @@ Cards {
 
     Component.onCompleted: NiriFile.refresh()
 
+    NotYet {}
     Card {
         at: "left"
         label: root.screen ? [root.screen.name, root.screen.label.replace(root.screen.name, "").replace(/^\W+/, "")].filter(t => t !== "").join(" · ") : ""
@@ -111,11 +112,19 @@ Cards {
             }
         }
     }
-    Lines {
-        lines: NiriFile.displayLines
-        home: "_children of wayland.windowManager.niri.settings"
-        file: "the top level"
-        note: "Each one takes the place of the block that screen has now"
-        onStartOver: NiriFile.displays = {}
+    Card {
+        at: "right"
+
+        Setting { name: "nightLight" }
+        Hours {
+            title: "The hours of the night"
+            text: "It starts and ends at once"
+            from: "nightFrom"
+            to: "nightTo"
+            lit: Livery.signalNight
+            starts: "Warm"
+            ends: "As before"
+            visible: Draft.base.nightLight
+        }
     }
 }
