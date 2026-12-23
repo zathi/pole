@@ -88,6 +88,10 @@ Scope {
         target: Reminders
         function onDue(text: string): void { Shared.finished(text); }
     }
+    Connections {
+        target: Weather
+        function onRainComing(text: string): void { Shared.finished(text); }
+    }
     Logins {}
     Welcome {}
 

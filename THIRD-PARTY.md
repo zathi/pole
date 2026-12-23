@@ -22,3 +22,11 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
+## GeoNames
+
+`shell/services/cities.tsv`, the cities the weather can be of, is made by `tools/gen-cities/cities.mjs` from [GeoNames](https://www.geonames.org)' `cities15000`, `admin1CodesASCII` and `countryInfo` (2026-12-23), under the [Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/). Changed: parts of cities are left out, the other names are only those in Latin letters of cities of 300,000 people or more, the regions and countries are written out, and the coordinates are rounded to two decimals. GeoNames gives the data as it is, without warranty.
+
+## Open-Meteo
+
+The weather, only when it is turned on, comes from [Open-Meteo](https://open-meteo.com), whose data is under the [Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/). Its free service is for non-commercial use.
+

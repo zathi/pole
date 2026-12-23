@@ -204,7 +204,7 @@ Rectangle {
                 color: foot.waits ? look.textTertiary : look.textSecondary
                 elide: Text.ElideRight
                 text: foot.waits && (Draft.touched === "" || root.caption === "") ? "Only up here until you save" : root.caption
-                visible: width > Spec.rowWords
+                visible: width >= Math.min(implicitWidth, Spec.rowWords)
             }
         }
         Row {

@@ -75,6 +75,12 @@ Singleton {
 
         remindBefore: { is: 0, of: [0, 5, 10, 30] }, // minutes before an event; 0 is never
 
+        // weather: nothing leaves the computer until it is on and has a city
+        weather: { is: false },
+        weatherCity: { is: [] }, // its name, latitude and longitude
+        weatherUnit: { is: "celsius", of: ["celsius", "fahrenheit"] },
+        rainWarning: { is: false },
+
         // notifications, by desktop entry or else by the name the app gives
         quietApps: { is: [] }, // kept in the list, never on the island
         mutedApps: { is: [] }, // not shown and not kept

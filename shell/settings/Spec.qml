@@ -215,6 +215,7 @@ Singleton {
     readonly property int meterEvery: 3000 // ms
     readonly property int valueWidth: 148
     readonly property int generations: 6
+    readonly property int cities: 5 // found at once: ours
 
     // First run: board 21 of the old Pole, unless it says ours
     readonly property int welcomeFor: 1080 // the height of screen these are for
