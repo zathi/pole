@@ -18,12 +18,11 @@ Singleton {
     property string model // of a laptop, or a computer that came whole
     property var memory: ({ size: 0, kind: "", speed: 0, slots: 0, modules: [] }) // modules: { size, name }
     property var disks: [] // { id, name, size, kind, usb }; kind: NVMe, SSD, HDD, USB
+    property string home // the id of the disk the system is on
     property var cards: [] // { id, name, driver }
 
-    // by the id of a card: { busy, used, size, heat, watts, asleep }, each -1 when it is not known
+    // by the id of a card: { busy, used, size, asleep }, each -1 when it is not known
     property var live: ({})
-    property real heat: 0 // of the processor, in °C
-    property var diskHeat: ({}) // by the id of a disk, in °C
 
     readonly property bool ready: cpu.name !== ""
 
@@ -76,6 +75,8 @@ Singleton {
                 found.slots = Number(a) || 0;
             else if (kind === "module")
                 (modules[a] = modules[a] ?? {})[b] = c;
+            else if (kind === "home")
+                found.home = a;
             else if (kind === "disk")
                 found.disks.push({ id: a, name: said(b) || a, size: Number(c) * 512, usb: e === "1",
                     kind: e === "1" ? "USB" : a.startsWith("nvme") ? "NVMe" : d === "1" ? "HDD" : "SSD" });
@@ -89,32 +90,22 @@ Singleton {
         board = found.board ?? board;
         model = found.model ?? "";
         disks = found.disks;
+        home = found.home ?? "";
         cards = found.cards;
         cpu = found.cpu ?? cpu;
     }
     function takeLive(text: string): void {
-        const now = {}, warm = {};
-        let hot = 0;
+        const now = {};
         for (const line of text.split("\n")) {
-            const [kind, a, b, c, d, e, f] = line.split("\t");
+            const [kind, a, b, c, d] = line.split("\t");
             if (kind === "asleep")
-                now[a] = { busy: -1, used: -1, size: -1, heat: -1, watts: -1, asleep: true };
+                now[a] = { busy: -1, used: -1, size: -1, asleep: true };
             else if (kind === "nvidia") // its address has a longer first part
-                now[a.toLowerCase().slice(-12)] = { busy: number(b), used: mib(c), size: mib(d), heat: number(e), watts: number(f), asleep: false };
+                now[a.toLowerCase().slice(-12)] = { busy: number(b), used: mib(c), size: mib(d), asleep: false };
             else if (kind === "card")
-                now[a] = { busy: number(b), used: number(c), size: number(d), heat: scaled(e, 1000), watts: scaled(f, 1e6), asleep: false };
-            else if (kind === "heat")
-                hot = Math.max(0, scaled(a, 1000));
-            else if (kind === "diskheat")
-                warm[a] = scaled(b, 1000);
+                now[a] = { busy: number(b), used: number(c), size: number(d), asleep: false };
         }
         live = now;
-        heat = hot;
-        diskHeat = warm;
-    }
-    function scaled(text: string, by: real): real {
-        const n = number(text);
-        return n < 0 ? -1 : n / by;
     }
     function mib(text: string): real {
         const n = number(text);

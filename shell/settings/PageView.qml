@@ -204,6 +204,12 @@ Item {
                     Side { id: left; at: "left" }
                     Side { id: right; at: "right" }
                 }
+                Column {
+                    id: last
+                    width: parent.width
+                    spacing: Spec.margin
+                    visible: rows.item?.cards.some(c => c.at === "bottom") ?? false
+                }
             }
 
             Item {
@@ -248,7 +254,7 @@ Item {
         source: root.page.rows ?? ""
         onLoaded: {
             for (const card of item.cards)
-                card.parent = ({ top: wide, left, right })[card.at];
+                card.parent = ({ top: wide, left, right, bottom: last })[card.at];
         }
     }
 }

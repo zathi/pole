@@ -210,9 +210,9 @@ Singleton {
     readonly property int mark: 180 // livery's, in the banner
     readonly property int markRight: 40
     readonly property int aboutRise: 44
-    readonly property int meterWidth: 160
+    readonly property int meterWidth: 110
     readonly property int meterEvery: 3000 // ms
-    readonly property int valueWidth: 148
+    readonly property int valueWidth: 92
     readonly property int generations: 6
     readonly property int cities: 5 // found at once: ours
 

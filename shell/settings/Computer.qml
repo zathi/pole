@@ -30,12 +30,17 @@ Singleton {
 
     // nothing that names you or this computer: it is made to be pasted where others read it
     readonly property string summary: [["System", facts.os], ["Kernel", facts.kernel], ["Compositor", facts.niri], ["Pole", root.version],
-        ["Processor", facts.cpu], ["Memory", memoryText], ["Screens", screens]].filter(l => l[1]).map(l => l.join(": ")).join("\n")
+        ["Processor", facts.cpu], ["Graphics", Hardware.cards.map(c => `${c.name}, driver ${c.driver}`).join("; ")], ["Memory", memoryText], ["Screens", screens]].filter(l => l[1]).map(l => l.join(": ")).join("\n")
     readonly property string screens: Quickshell.screens.map(s => `${s.width} × ${s.height}`).join(", ")
 
-    function size(bytes: real): string {
-        const gib = bytes / 1024 ** 3;
-        return gib >= 1000 ? `${(gib / 1024).toFixed(1)} TiB` : `${gib.toFixed(gib < 10 ? 1 : 0)} GiB`;
+    // some of it, in the unit of the whole: "3.1 / 16 GiB"
+    function part(some: real, all: real): string {
+        const gib = [some, all].map(bytes => bytes / 1024 ** 3);
+        return `${gib[0].toFixed(gib[0] < 100 ? 1 : 0)} / ${gib[1].toFixed(gib[1] < 10 ? 1 : 0)} GiB`;
+    }
+    // of a disk, in thousands, as its box says it
+    function sold(bytes: real): string {
+        return bytes >= 995e9 ? `${Number((bytes / 1e12).toFixed(1))} TB` : `${Math.round(bytes / 1e9)} GB`;
     }
     function refresh(): void {
         ask.running = true;
@@ -61,7 +66,7 @@ Singleton {
             const of = name => Number(text().match(new RegExp(`^${name}:\\s+(\\d+)`, "m"))?.[1] ?? 0) * 1024;
             const total = of("MemTotal"), used = total - of("MemAvailable");
             root.memory = total > 0 ? used / total : 0;
-            root.memoryText = `${root.size(used)} of ${root.size(total)}`;
+            root.memoryText = root.part(used, total);
         }
     }
     FileView {
@@ -114,7 +119,7 @@ Singleton {
                     } else if (what === "disk") {
                         const [used, size] = said.split(/\s+/).map(Number);
                         root.disk = size > 0 ? used / size : 0;
-                        root.diskText = size > 0 ? `${root.size(used)} of ${root.size(size)}` : "";
+                        root.diskText = size > 0 ? `${root.sold(used)} / ${root.sold(size)}`.replace(/ (.B)( .* \1)$/, "$2") : "";
                     } else if (what !== "")
                         facts[what] = said;
                 }

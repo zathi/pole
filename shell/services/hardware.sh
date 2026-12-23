@@ -58,6 +58,13 @@ still() {
         case $(readlink -f "$disk") in */usb[0-9]*) usb=1 ;; *) usb=0 ;; esac
         say disk "${disk##*/}" "$(first "$disk/device/model" "$disk/device/name")" "$size" "$(first "$disk/queue/rotational")" "$usb"
     done
+
+    # the disk the system is on, under what encrypts or joins it
+    at=$(df --output=source /nix/store 2>/dev/null | tail -1)
+    at=$(basename "$(readlink -f "$at")")
+    while under=$(ls "$sys/class/block/$at/slaves" 2>/dev/null | head -n 1) && [ -n "$under" ]; do at=$under; done
+    [ ! -r "$sys/class/block/$at/partition" ] || at=$(basename "$(dirname "$(readlink -f "$sys/class/block/$at")")")
+    [ ! -d "$sys/block/$at" ] || say home "$at"
 }
 
 live() {
@@ -69,23 +76,12 @@ live() {
         if [ "$(first "$card/vendor")" = 0x10de ]; then
             [ -z "$asked" ] || continue
             asked=1
-            timeout 4 nvidia-smi --query-gpu=pci.bus_id,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw \
+            timeout 4 nvidia-smi --query-gpu=pci.bus_id,utilization.gpu,memory.used,memory.total \
                 --format=csv,noheader,nounits 2>/dev/null | sed "s/^/nvidia$tab/; s/, */$tab/g"
         else
-            watts=$(first "$card"/hwmon/hwmon*/power1_average "$card"/hwmon/hwmon*/power1_input)
             say card "$id" "$(first "$card/gpu_busy_percent")" "$(first "$card/mem_info_vram_used")" \
-                "$(first "$card/mem_info_vram_total")" "$(first "$card"/hwmon/hwmon*/temp1_input)" "$watts"
+                "$(first "$card/mem_info_vram_total")"
         fi
-    done
-    for sensor in "$sys"/class/hwmon/hwmon*; do
-        case $(first "$sensor/name") in k10temp | zenpower | coretemp | cpu_thermal)
-            # the first is the whole processor's in all of them
-            say heat "$(first "$sensor/temp1_input")"; break ;;
-        esac
-    done
-    for disk in "$sys"/block/*; do
-        heat=$(first "$disk"/device/hwmon*/temp1_input "$disk"/device/hwmon/hwmon*/temp1_input)
-        [ -z "$heat" ] || say diskheat "${disk##*/}" "$heat"
     done
 }
 
