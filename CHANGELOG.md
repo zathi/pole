@@ -2,6 +2,10 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## 0.7.1 (not published yet)
+
+- **Fixed:** in the settings menu, the name of a page is whole at every text size.
+
 ## 0.7.0 (not published yet)
 
 Everything here is off, or as it was, until you turn it on.
