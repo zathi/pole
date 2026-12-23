@@ -270,7 +270,7 @@ FocusScope {
         readonly property color ink: here || hovered || ringed ? look.textPrimary : look.textSecondary
 
         width: parent?.width ?? 0
-        implicitHeight: hit ? Spec.menuHit : Livery.sizeHeightDefault
+        implicitHeight: hit ? Spec.menuHit : Spec.menuPlace
         focusItem: list
         focused: list.ringed && index === list.index
         Accessible.role: Accessible.ListItem
