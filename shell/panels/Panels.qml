@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs
+import qs.config
 import qs.kit
 import qs.pills as Pills
 import qs.panels
@@ -47,10 +48,12 @@ Scope {
 
             readonly property real k: Math.min(screen.width, screen.height) / Pills.Spec.design
             readonly property bool hanging: Shared.hanging[Shared.output] ?? false
-            readonly property real side: (hanging ? 0 : Pills.Spec.edge) * k
-            // above the paddock, and under the island
-            readonly property real low: side + (Pills.Spec.paddockHeight + Pills.Spec.panelGap) * k
-            readonly property real high: ((hanging ? 0 : Spec.islandTop) + Spec.islandHeight + Pills.Spec.panelGap) * k
+            readonly property bool shelf: Pills.Options.bottom !== "off"
+            readonly property real side: (!shelf ? Pills.Spec.panelGap : hanging ? 0 : Pills.Spec.edge) * k
+            // above the paddock, and under the island; without them, near the edge
+            readonly property real low: !shelf ? side : side + (Pills.Spec.paddockHeight + Pills.Spec.panelGap) * k
+            readonly property real high: (!Config.now.island ? Pills.Spec.panelGap
+                : (hanging ? 0 : Spec.islandTop) + Spec.islandHeight + Pills.Spec.panelGap) * k
             readonly property real room: (page.height - low - high) / k
             readonly property bool wide: screen.width > Spec.ultrawide
             property bool ready: false // so the first one slides in too
@@ -107,8 +110,8 @@ Scope {
                 }
                 Month {
                     id: month
-                    // above the clock in the corner; without the pills, under the island
-                    readonly property bool corner: Pills.Options.bottom !== "off"
+                    // above the clock in the corner; without the shelf, under the island
+                    readonly property bool corner: window.shelf || !Config.now.island
                     edge: corner ? Qt.RightEdge : Qt.TopEdge
                     x: corner || window.wide ? parent.width - width - window.side : Math.round((parent.width - width) / 2)
                     y: corner ? parent.height - height - window.low : window.high

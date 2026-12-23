@@ -190,7 +190,10 @@ Singleton {
         const few = group => group(looking).slice(0, Spec.perGroup);
         // a prefix still finds what is left out here
         const some = (name, group) => Options.out.includes(name) ? [] : few(group);
-        const found = [].concat(some("settings", settings), some("windows", windows), few(apps), asked ? few(actions) : [], pictures, some("files", files), asked ? [] : few(actions));
+        // Pole's settings come first by their own name: no app of the kind may hide them
+        const own = looking.length > 2 && ["pole settings", "settings"].some(t => t.startsWith(looking))
+            ? actions(looking).filter(a => a.key === "action:settings") : [];
+        const found = own.concat(some("settings", settings), some("windows", windows), few(apps), asked ? few(actions) : [], pictures, some("files", files), asked ? [] : few(actions).filter(a => !own.some(o => o.key === a.key)));
         if (found.length > 0 || Files.looking && !Options.out.includes("files"))
             return found;
         return [{

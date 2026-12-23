@@ -90,6 +90,13 @@ Singleton {
         const rank = m => order.indexOf(m.kind);
         list = list.filter(m => rank(m) >= 0).sort((a, b) => rank(a) - rank(b));
     }
+    readonly property bool on: Options.on
+    onOnChanged: {
+        if (on)
+            return;
+        stop();
+        list = [];
+    }
     onListChanged: go()
     onPinnedChanged: pinned ? stop() : go()
     onHeldChanged: {

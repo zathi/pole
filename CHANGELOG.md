@@ -2,6 +2,13 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## 0.5.0 (not published yet)
+
+- **Off by default:** Pole starts as a launcher and nothing else. The island and the shelf (minimap, dock and corner) each have a switch in settings, and bring everything they had. This is also so when you update: a `settings.json` you already have keeps your choices, but both start off.
+- **Launcher:** without the island and the shelf it opens in the middle of the screen, from a line, and so does the clipboard. It now finds settings, screenshot, recording, clipboard, quick settings and lock.
+- **Notifications:** while the island is off Pole does not take them, so another program can.
+- **First run:** it no longer opens by itself. `pole call welcome open` still does it.
+
 ## 0.4.1 (not published yet)
 
 - **Text:** everything is written in sentence case, with acronyms and keys as usual (CPU, Wi-Fi, Esc). Names of apps, networks, files and tracks stay as they come.

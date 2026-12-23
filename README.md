@@ -1,8 +1,8 @@
 # Pole
 
-A desktop shell for [Niri](https://github.com/niri-wm/niri) on NixOS: an island, a dock, a launcher, a lock screen and the small things around them. Written in [Quickshell](https://quickshell.org) and built on [livery](https://github.com/zathi/livery).
+A desktop shell for [Niri](https://github.com/niri-wm/niri) on NixOS. It starts as a launcher and nothing else. An island, a dock and the small things around them are there when you turn them on. Written in [Quickshell](https://quickshell.org) and built on [livery](https://github.com/zathi/livery).
 
-![The desktop with Pole: the island at the top, the workspace map, the dock and the background apps along the bottom](docs/img/desktop.png)
+![The desktop with everything turned on: the island at the top, the workspace map, the dock and the background apps along the bottom](docs/img/desktop.png)
 
 **Pole has not had its launch yet.** It works day to day, but parts are missing and things still change. See [what is missing](#what-is-missing) and [what changed](CHANGELOG.md).
 
@@ -17,7 +17,17 @@ A desktop shell for [Niri](https://github.com/niri-wm/niri) on NixOS: an island,
 
 ## What it does
 
+### The launcher
+
+![The launcher with a search for clock: one open window and one file](docs/img/launcher.png)
+
+One field for apps, open windows, files, settings and actions, in the middle of the screen. `=` calculates, `>` lists actions, `/` searches files and `@` searches windows. The clipboard history has the same shape.
+
+It is all you see at first. Everything else is a switch in settings, which the launcher finds.
+
 ### The island
+
+Off until you turn it on.
 
 ![The open island: date, clock, the day as a ruler, the next event and four actions](docs/img/island.png)
 
@@ -25,17 +35,13 @@ An empty pill at the top of the screen. Bring the pointer near and it shows the 
 
 ![The now playing page: cover, title, progress and controls](docs/img/music.png)
 
-### The dock
+### The shelf
+
+Off until you turn it on.
 
 ![The dock with live previews of three terminal windows above it](docs/img/dock.png)
 
 Your pinned and open apps. Rest on one with two or more windows to see them live. To its left is a map of the workspaces with their windows; to its right, the apps running in the background.
-
-### The launcher
-
-![The launcher with a search for clock: one open window and one file](docs/img/launcher.png)
-
-One field for apps, open windows, files and actions. `=` calculates, `>` lists actions, `/` searches files and `@` searches windows. The clipboard history has the same shape.
 
 ### Screenshots and recording
 
@@ -47,7 +53,7 @@ A region, a window or the whole screen, as a picture or a video, copied or saved
 
 ![The lock screen: a large clock, the date and the password field](docs/img/lock.png)
 
-The clock, the date, what is playing and the password. In this version it locks only when you ask, never by itself.
+The clock, the date, what is playing and the password. It locks when you ask; locking by itself is a switch, off at first.
 
 ### And also
 
@@ -56,14 +62,17 @@ The clock, the date, what is playing and the password. In this version it locks 
 | Wallpaper | One image from a folder, changed from the launcher or with a command |
 | Calendar | Reads `.ics` files on this computer, nothing online |
 | Lyrics | Shown when an `.lrc` file sits beside the track |
-| Look | livery's dark theme, with the Geist fonts included |
+| Settings | The look, the island, the shelf, sound, network and more; a change shows before it saves |
+| System dialogs | The administrator password, Bluetooth pairing and what to share, each [turned on](INSTALLATION.md#password-prompts) by you |
+| Login | A login screen of its own, [off at first](INSTALLATION.md#login-screen) |
+| Look | livery's themes, dark at first, with the Geist fonts included |
 
 ## What is missing
 
-- **Settings.** There is no settings page. The button is there, disabled.
-- **System dialogs.** Pole does not ask for the administrator password, pair Bluetooth devices or pick what to share. [Use another program for the password](INSTALLATION.md#password-prompts).
-- **Login screen.** Keep the one you have.
-- **Automatic locking.** Off in this version.
+- **Signs without the island.** With it off, nothing shows the volume as it changes, or that the screen is being recorded or shared.
+- **Settings of Niri.** Displays, windows and keyboard give you the lines to copy; Pole does not write them.
+- **Sounds.** Pole is silent for now.
+- **Desktop widgets** and a page for Spotify.
 
 ## Install
 
@@ -89,6 +98,7 @@ Everything can be opened from a key or a script with `pole call`.
 | `pole call clipboard toggle` | Clipboard history |
 | `pole call screenshot` | Screenshot tool |
 | `pole call screenshot record` | The same tool, on video |
+| `pole call settings open` | Settings |
 | `pole call island open space` | Island: your space; also `music` and `calendar` |
 | `pole call volume up` | Volume; also `down` and `mute` |
 | `pole call brightness up` | Brightness; also `down` |

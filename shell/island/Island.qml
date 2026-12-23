@@ -11,7 +11,12 @@ import qs.island
 Scope {
     id: root
 
-    Component.onCompleted: Notes.on = Levels.on = Listening.on = Beside.on = News.on = true
+    // off, Pole says nothing by itself, and leaves the notifications to another program
+    Binding { target: Notes; property: "on"; value: Options.on }
+    Binding { target: Levels; property: "on"; value: Options.on }
+    Binding { target: Listening; property: "on"; value: Options.on }
+    Binding { target: Beside; property: "on"; value: Options.on }
+    Binding { target: News; property: "on"; value: Options.on }
 
     Binding {
         target: Shared
@@ -50,7 +55,7 @@ Scope {
     // Windows start below the top strip. The island itself is not in it: it
     // reaches a little further down.
     Variants {
-        model: Options.reserves || !Options.returnsOver ? Quickshell.screens : []
+        model: Options.on && (Options.reserves || !Options.returnsOver) ? Quickshell.screens : []
 
         PanelWindow {
             required property ShellScreen modelData

@@ -81,6 +81,13 @@ Try it once by hand, from a terminal inside Niri:
 pole
 ```
 
+**Nothing shows, and that is right.** Pole starts as a launcher and stays out of sight until you call it. Give it a key first, as in [Shortcuts](#shortcuts), or try `pole call launcher toggle`. The rest is off until you turn it on: open the launcher, look for **settings**, and switch on
+
+- **Island**, for the pill at the top with the time, notifications, volume, music and recordings;
+- **Shelf**, for the minimap, the dock and the corner with the clock.
+
+While the island is off Pole does not show notifications, and leaves them to another program such as mako. Before you turn it on, stop that program: a session has only one. If you turn the island off again, restart Pole to give them back.
+
 Happy with it? Let it start with your session:
 
 ```nix
@@ -99,7 +106,7 @@ Use one or the other, not both.
 
 ## Shortcuts
 
-Pole takes no keys by itself. Add the ones you want to `~/.config/niri/config.kdl`, inside the `binds` block you already have:
+Pole takes no keys by itself, and the first one here is how you reach everything else. Add the ones you want to `~/.config/niri/config.kdl`, inside the `binds` block you already have:
 
 ```kdl
 binds {
@@ -121,7 +128,7 @@ Niri refuses a key that is bound twice, so remove the old bind of a key you reus
 
 ## Password prompts
 
-Some programs ask for the administrator password through polkit, and something has to show that window. Pole can, in the island:
+Some programs ask for the administrator password through polkit, and something has to show that window. Pole can, in a panel at the top of the screen:
 
 ```nix
 programs.pole.polkitAgent = true;
@@ -190,6 +197,7 @@ Then restart Pole: `systemctl --user restart pole`, or close it and open it agai
 
 ## Known problems
 
+- **The island and the dock are gone after an update to 0.5.0.** They are off by default now. Turn them on in settings; your other choices are kept.
 - **`pole call` does nothing after an update.** The Pole on the screen is still the old one. Restart it.
 - **It does not lock by itself.** Automatic locking is off in this version. Lock with `pole call lock`.
 - **Pole stopped while the screen was locked.** The screen stays locked, by design. The service starts Pole again by itself; if you start it another way, switch to a text console, log in, and run `loginctl terminate-user $USER`. This closes everything you had open.

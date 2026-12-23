@@ -8,7 +8,7 @@ import qs.config
 import qs.services
 import qs.settings
 
-// The first run: a card under the island, once, when there is no settings file. It
+// The first run: a card under the island, when `pole call welcome open` asks. It
 // comes out of the island and sinks back into it. Closing it at any step keeps
 // what was picked, and the rest stays as it comes.
 Scope {
@@ -23,11 +23,6 @@ Scope {
         reloadableId: "welcome"
     }
     property bool there: kept.open // also while it sinks
-
-    // the island has arrived, and nobody is at the lock
-    readonly property bool due: Config.fresh && Shared.started && !Shared.locked
-    onDueChanged: if (due && !kept.open) start()
-    Component.onCompleted: if (due && !kept.open) start()
 
     function start(): void {
         NiriFile.refresh();

@@ -14,9 +14,9 @@ Scope {
 
     // Where the launcher opens, decided only here: "dock", over the dock, on a screen
     // that has one, whoever opened it; "island", the island turning into it, on one
-    // that has none. The other modes of the shell add their place in this function.
+    // that has none; "centre", the middle of the screen, without the island. The other modes of the shell add their place in this function.
     function place(page: string, output: string): string {
-        return page === "dock" || Shared.docks?.[output] ? "dock" : "island";
+        return page === "dock" || Shared.docks?.[output] ? "dock" : Options.island ? "island" : "centre";
     }
     readonly property string at: Shared.open === "launcher" ? place(Shared.page, Shared.output) : ""
 
@@ -62,8 +62,9 @@ Scope {
         open: root.at === "island"
         content: view
     }
-    OverDock {
-        open: root.at === "dock"
+    Floating {
+        name: "launcher"
+        at: root.at === "island" ? "" : root.at
         content: view
     }
     Component {
@@ -91,7 +92,18 @@ Scope {
     Grown {
         id: clipboard
         name: "clipboard"
-        content: ClipboardView {
+        open: Options.island && Shared.open === name
+        content: copies
+    }
+    Floating {
+        name: "clipboard"
+        at: !Options.island && Shared.open === name ? "centre" : ""
+        content: copies
+    }
+    Component {
+        id: copies
+
+        ClipboardView {
             onImplicitHeightChanged: clipboard.height = implicitHeight
             Component.onCompleted: clipboard.height = implicitHeight
             onDone: Shared.hide("clipboard")

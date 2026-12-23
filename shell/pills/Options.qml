@@ -5,7 +5,7 @@ import qs.config
 
 // What Settings changes. The defaults are in Config.
 Singleton {
-    readonly property string bottom: Config.now.bottomPills // reserve, auto, off
+    readonly property string bottom: Config.now.shelf ? Config.now.bottomPills : "off" // reserve, auto, off
     readonly property list<string> off: Config.now.pillsOff // screens without them
     readonly property int linger: Config.now.pillsLinger * 1000 // after the pointer leaves
     readonly property string icons: Config.now.dockIcons // small, medium, large

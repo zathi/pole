@@ -20,6 +20,8 @@ Singleton {
         reduceMotion: { title: "Reduce motion", text: "Lights, beats and morphs become instant" },
         followPowerSaver: { title: "Follow power saver", text: "Instant while the power saver profile is on" },
 
+        island: { title: "Island", text: "The pill at the top, and what comes on it: notifications, volume, music and recordings" },
+        shelf: { title: "Shelf", text: "The minimap, the dock and the corner with the clock, at the bottom" },
         islandShape: { title: "Island shape", text: "Auto hangs when a window reaches it and floats on an empty desktop" },
         topStrip: { title: "Top of the screen", text: "Keep a strip for the island, or hide it when a window reaches the top",
             names: { reserve: "reserve space", auto: "auto-hide" } },
@@ -111,6 +113,7 @@ Singleton {
         { name: "island", section: "look & feel", icon: "window", hero: "DeskHero.qml", scene: "island",
             text: "How the island sits on each screen, and what comes on it",
             groups: [
+                ["", ["island"]],
                 ["Layout", ["islandShape", "topStrip", "topReturns", "islandClean"]],
                 ["Opening it", ["openAfter", "islandPage"]],
                 ["Moments", ["closeAfter", "levelFor", "breakReminder", "games"]]
@@ -118,7 +121,7 @@ Singleton {
             finds: ["What comes first", "Screens with the island"] },
         { name: bottom, section: "look & feel", icon: "apps", hero: "DeskHero.qml", scene: "pills",
             text: "The minimap, the dock and the background apps, at the bottom of each screen",
-            groups: [["", ["bottomPills", "pillsLinger", "minimap", "showIdentity"]],
+            groups: [["", ["shelf", "bottomPills", "pillsLinger", "minimap", "showIdentity"]],
                 ["Dock", ["dockShows", "dockIcons", "dockGrows", "windowPreviews", "previewAfter"]]],
             more: "BottomRows.qml", own: ["cornerOff", "pillsOff"], finds: ["Right corner", `Screens with the ${bottom}`] },
         { name: "launcher & clipboard", section: "look & feel", icon: "search", hero: "LauncherHero.qml",
@@ -182,7 +185,7 @@ Singleton {
     // the banner on show: the page's own, or the one that shows what you changed last on it
     readonly property string scene: ({
         theme: "look", wallpaper: "look", wallpaperFolder: "look",
-        islandShape: "island", islandClean: "island", topStrip: "island", topReturns: "island", breakReminder: "island",
+        island: "island", shelf: "pills", islandShape: "island", islandClean: "island", topStrip: "island", topReturns: "island", breakReminder: "island",
         closeAfter: "note", quietApps: "note", mutedApps: "note", bottomPills: "pills", showIdentity: "pills"
     })[Draft.touched] ?? find(open)?.scene ?? ""
     readonly property string hero: ({

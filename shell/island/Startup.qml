@@ -33,7 +33,7 @@ Singleton {
     }
 
     Component.onCompleted: {
-        if (Kept.session !== "" && Kept.data.session !== Kept.session) {
+        if (Options.on && Kept.session !== "" && Kept.data.session !== Kept.session) {
             Kept.set("session", Kept.session);
             if (!Motion.reduced)
                 play();

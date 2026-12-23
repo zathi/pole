@@ -45,7 +45,7 @@ PanelWindow {
         : owner?.kind === "recording" ? recordView
         : owner ? newsView
         : Startup.playing ? startView
-        : under.game ? gameView
+        : under.game && Options.on ? gameView
         : restView
     readonly property string wantedKey: wanted.key
 
@@ -66,6 +66,8 @@ PanelWindow {
     }
 
     onWantedKeyChanged: {
+        if (wanted !== restView)
+            unseen = false;
         // whatever just closed, a pointer left there is not waiting for the island
         if (wanted === restView)
             hover.moved = false;
@@ -274,6 +276,8 @@ PanelWindow {
     property bool called: false // for a while, by the pointer, a new workspace or a command
     readonly property bool away: off ? resting : !Options.reserves && under.window && !under.fullscreen
         && resting && !hover.near && !called && !beside && !hover.beside
+    // where it does not rest it also does not leave when Pole starts: it was never there
+    property bool unseen: off
     readonly property var workspace: under.workspace?.id
     function call(time: int): void {
         called = true;
@@ -468,7 +472,7 @@ PanelWindow {
                 hang: root.hangs ? 1 : 0
                 x: (stage.width - width) / 2 + leanX
                 y: Spec.top * (1 - hang) + leanY - gone * (Spec.top + height)
-                property real gone: root.away ? 1 : 0
+                property real gone: root.away || root.unseen ? 1 : 0
                 Behavior on gone { NumberAnimation { duration: Motion.ms(Spec.hideFor) } }
                 saver: Power.profile === "power saver" && root.shown === restView
                 flag: root.shown.flag

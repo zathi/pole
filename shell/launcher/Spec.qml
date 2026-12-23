@@ -17,6 +17,10 @@ Singleton {
     readonly property int dockHeight: 44
     readonly property int dockGap: 14 // as the background apps over the paddock
 
+    // in the middle of the screen. Ours: no board draws it yet
+    readonly property int centreFrom: 130 // the width it opens from: the island at rest
+    readonly property int centreEdge: 16 // from the screen, when it is very tall
+
     // old board 16, app and glyph in a row
     readonly property int icon: 24
 

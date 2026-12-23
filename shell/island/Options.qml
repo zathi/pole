@@ -22,6 +22,7 @@ Singleton {
     readonly property string page: Config.now.islandPage // space, music, calendar or last
     readonly property int levelFor: Config.now.levelFor * 1000
     readonly property bool clean: Config.now.islandClean // it only shows what you open; the rest goes beside it
-    readonly property list<string> off: Config.now.islandOff // screens where it does not rest
+    readonly property bool on: Config.now.island // off, it only brings what you open
+    readonly property list<string> off: on ? Config.now.islandOff : Quickshell.screens.map(s => s.name) // screens where it does not rest
     readonly property bool followSaver: Config.now.followPowerSaver // power saver also stops the animations
 }

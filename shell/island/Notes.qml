@@ -40,6 +40,8 @@ Singleton {
         return minutes < 1 ? "Now" : minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h`;
     }
 
+    // Quickshell keeps the name on the bus until Pole ends: turned off while running, the
+    // notifications go on to the list, quietly, and none is lost
     function claim(): void {
         if (on && !Notifications.claimed)
             Notifications.claim();

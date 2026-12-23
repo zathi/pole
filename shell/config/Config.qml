@@ -22,7 +22,9 @@ Singleton {
         reduceMotion: { is: false },
         followPowerSaver: { is: true },
 
-        // island and bar
+        // island and bar. Pole starts as a launcher and nothing else: these two bring the rest, each with everything it does
+        island: { is: false }, // also what it says by itself: notifications, volume, recording
+        shelf: { is: false }, // the minimap, the dock and the corner
         islandShape: { is: "auto", of: ["auto", "island", "notch"] },
         topStrip: { is: "reserve", of: ["reserve", "auto"] },
         topReturns: { is: "over", of: ["over", "push"] },
@@ -118,7 +120,7 @@ Singleton {
 
     // A profile keeps only what it changes: { night: { when: {…}, rank: 2, set: { theme: "light" } } }.
     // What locks the screen is not a profile's to change, nor what is yours in any of them.
-    readonly property list<string> inProfiles: ["theme", "reduceMotion", "followPowerSaver", "islandShape", "topStrip",
+    readonly property list<string> inProfiles: ["theme", "reduceMotion", "followPowerSaver", "island", "shelf", "islandShape", "topStrip",
         "topReturns", "bottomPills", "showIdentity", "closeAfter", "breakReminder", "standby", "standbyAfter",
         "lockMedia", "lockCount", "lockFollowsTheme", "privacyMode"]
     readonly property var profiles: isSet(saved.profiles) ? saved.profiles : ({})

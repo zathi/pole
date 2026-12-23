@@ -15,6 +15,21 @@ Singleton {
     }
 
     readonly property var all: [
+        // without the island and the shelf, this is where they are found
+        { key: "settings", text: "Pole settings", words: "preferences options configure island notch shelf dock minimap theme wallpaper", icon: "settings",
+            there: Shared.offered.settings ?? false, run: () => Shared.show("settings", "") },
+        { key: "screenshot", text: "Screenshot", words: "capture picture print", icon: "screenshot", there: Shared.offered.screenshot ?? false,
+            run: () => Shared.show("screenshot", "") },
+        { key: "record", text: "Record the screen", words: "capture video", icon: "camera", there: (Shared.offered.record ?? false) && Shared.recording === 0,
+            run: () => Shared.show("record", "") },
+        { key: "stop recording", text: "Stop recording", words: "record capture video", icon: "camera", there: Shared.recording > 0,
+            run: () => Shared.stopRecording() },
+        { key: "clipboard", text: "Clipboard", words: "copies paste history", icon: "clipboard", there: Shared.offered.clipboard ?? false,
+            run: () => Shared.show("clipboard", "") },
+        { key: "quick settings", text: "Quick settings", words: "panel wifi bluetooth network", icon: "settings", there: Shared.offered["quick settings"] ?? false,
+            run: () => Shared.show("quick settings", "") },
+        { key: "lock", text: "Lock", words: "screen away", icon: "lock", there: true,
+            run: () => Shared.lockNow() },
         { key: "overview", text: "Overview", words: "windows workspaces", icon: "window", there: Niri.available,
             run: () => Niri.toggleOverview() },
         ...Power.profiles.map(name => ({

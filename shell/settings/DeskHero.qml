@@ -20,12 +20,12 @@ Hero {
     property bool windowed: false
     property bool peek: true
     readonly property bool hangs: view.islandShape === "notch" || view.islandShape === "auto" && windowed
-    readonly property bool there: view.bottomPills !== "off" && (view.bottomPills === "reserve" || !windowed || peek)
+    readonly property bool there: view.shelf && view.bottomPills !== "off" && (view.bottomPills === "reserve" || !windowed || peek)
 
     property bool open: false // the island, with a notification
     property int stays: 0 // ms
     readonly property string output: QsWindow.window?.screen?.name ?? ""
-    readonly property bool gone: view.islandOff.includes(output) // no island on this screen
+    readonly property bool gone: !view.island || view.islandOff.includes(output) // no island on this screen
     property var said: ({ from: "", text: "" })
     // where a notification of the app changed last goes: 0 the island, 1 the list, 2 nowhere
     readonly property int goes: !["quietApps", "mutedApps"].includes(Draft.touched) ? 0
@@ -135,6 +135,7 @@ Hero {
     raised: low
     caption: kind === "look" ? (pictures.length === 0 ? `No images in ${Pages.say("wallpaperFolder", view.wallpaperFolder)}`
             : at < 0 ? "" : `${Draft.wallpaper.split("/").pop()} · ${at + 1} of ${pictures.length}`)
+        : low && !view.shelf ? `The ${Pages.bottom} is off`
         : low && ["windowPreviews", "previewAfter"].includes(Draft.touched) ? view.windowPreviews
             ? `The windows of an app show after ${Pages.say("previewAfter", view.previewAfter)}` : "No window previews"
         : low && Draft.touched === "dockShows" ? { all: "Every open app", screen: "The pinned, and what is open on this screen", pinned: "Only the pinned" }[view.dockShows]
@@ -144,6 +145,7 @@ Hero {
             off: `The ${Pages.bottom} is off on every screen` }[view.bottomPills]
         : kind === "note" ? ["Stays " + Pages.say("closeAfter", view.closeAfter), "Goes straight to the list", "Not shown, and not kept"][goes]
         : Draft.touched === "breakReminder" && view.breakReminder === 0 ? "No break reminder"
+        : !view.island ? "The island is off"
         : gone ? `On ${output} it comes only for what you open`
         : Draft.touched === "openAfter" ? view.openAfter === 0 ? "Opens only with a click" : `Opens after the pointer rests ${Pages.say("openAfter", view.openAfter)} on it`
         : Draft.touched === "islandPage" ? `Opens on ${Pages.say("islandPage", view.islandPage)}`
@@ -157,7 +159,7 @@ Hero {
         Button {
             text: "Play a notification"
             visible: root.kind === "island" || root.kind === "note"
-            enabled: !root.open && !again.running && root.goes === 0
+            enabled: root.view.island && !root.open && !again.running && root.goes === 0
             onClicked: root.notify("", "")
         }
     ]
@@ -185,9 +187,9 @@ Hero {
         Rectangle {
             id: window
 
-            readonly property bool covers: root.view.topStrip === "auto" && !(root.peek && root.view.topReturns === "push")
+            readonly property bool covers: !root.view.island || root.view.topStrip === "auto" && !(root.peek && root.view.topReturns === "push")
             readonly property real head: covers ? 0 : sketch.shape + Spec.deskGap
-            readonly property real foot: root.view.bottomPills === "reserve"
+            readonly property real foot: root.view.shelf && root.view.bottomPills === "reserve"
                 ? (Pills.Spec.dockHeight + (root.hangs ? 0 : Pills.Spec.edge)) * desk.k + Spec.deskGap : 0
 
             x: Spec.deskGap

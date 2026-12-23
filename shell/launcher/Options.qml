@@ -7,6 +7,7 @@ import qs.config
 // What the person can choose about the launcher. The defaults of what Settings
 // changes are in Config.
 Singleton {
+    readonly property bool island: Config.now.island
     // desktop ids, the first five are shown; empty means browser, terminal and files
     property list<string> pinned: []
     // where "search the web" goes; the words are added at the end
