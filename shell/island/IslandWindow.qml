@@ -21,13 +21,21 @@ PanelWindow {
 
     // ── what it shows ────────────────────────────────────────────────────
     readonly property Guest guest: Shared.output === output ? Shared.guest : null
-    readonly property var owner: {
+    readonly property bool off: Options.off.includes(output) // here it only shows what you open, and what is critical
+    readonly property var notice: {
         const now = Moments.current;
         if (now?.output !== output || Startup.playing)
+            return null;
+        if (off && now.kind !== "critical")
             return null;
         // over a game only what cannot wait, and what you just did
         return under.game && !["critical", "level"].includes(now.kind) ? null : now;
     }
+    // kept clean, the island itself has only the one you answer
+    property string answering // its key
+    readonly property bool beside: Options.clean && !off && notice !== null && notice.key !== answering
+    readonly property var owner: beside ? null : notice
+    onNoticeChanged: if (notice?.key !== answering) answering = ""
     // what you opened: by a click, a key or a command, or only by resting the pointer
     readonly property bool full: Shared.open === "island" && Shared.output === output
     property bool soft: false // the pointer opened it, so it leaves with the pointer
@@ -53,7 +61,7 @@ PanelWindow {
     onFullChanged: if (!full) soft = false
     function openFull(page: string, byPointer: bool): void {
         soft = byPointer;
-        Shared.page = page;
+        Shared.page = page || Moments.page();
         Shared.output = output;
         Shared.open = "island";
     }
@@ -82,7 +90,8 @@ PanelWindow {
         height: root.shown === fullView && inside.item?.page === "music" ? Spec.fullHeightNow : Spec.fullHeight
         radius: Spec.fullRadius
         content: FullView {
-            wanted: root.full ? Shared.page || "space" : page
+            wanted: root.full ? Shared.page || Moments.page() : page
+            onWantedChanged: if (root.full) Kept.set("page", wanted.split("/")[0])
             onGo: page => Shared.page = page
             onLeave: root.leave()
         }
@@ -164,7 +173,7 @@ PanelWindow {
     // what a click on it, or Esc, does
     function press(): void {
         if (resting)
-            openFull("space", false);
+            openFull("", false);
         if (shown === newsView)
             leave();
         if (shown !== noteView || !moment)
@@ -179,6 +188,26 @@ PanelWindow {
             leave();
         }
     }
+    // the same, on what is beside it
+    function pressNotice(): void {
+        const now = notice;
+        const answers = now?.kind === "notification" ? Notes.answers(now.what) : "";
+        if (answers === "reply") {
+            answering = now.key;
+            replies.restart();
+            return;
+        }
+        if (answers === "open")
+            Notes.open(now.what).invoke();
+        if (now)
+            Moments.end(now.key);
+    }
+    // once the notification is in the island, there is a field to write in
+    Timer {
+        id: replies
+        interval: 2 * Motion.delay + Motion.morph + 1
+        onTriggered: if (root.shown === noteView && root.answering !== "") root.replying = true
+    }
     function leave(): void {
         if (guest)
             guest.dismissed();
@@ -189,11 +218,11 @@ PanelWindow {
     }
 
     // the clock stops while you read it or answer it
-    readonly property bool pinning: owner !== null && (replying || (hover.over && ["notification", "recording", "break"].includes(owner.kind)))
+    readonly property bool pinning: beside ? news.hovered : owner !== null && (replying || answering !== "" || (hover.over && ["notification", "recording", "break"].includes(owner.kind)))
     onPinningChanged: Moments.pinned = pinning
 
     // ── a resting pointer opens it ───────────────────────────────────────
-    readonly property bool waits: resting && hover.near && owner === null
+    readonly property bool waits: resting && hover.near && owner === null && Options.openAfter > 0
     property point still // where the pointer stopped
     property real trace: 0
     onWaitsChanged: rest()
@@ -209,10 +238,10 @@ PanelWindow {
     }
     SequentialAnimation {
         id: wait
-        PauseAnimation { duration: Spec.stillFor }
+        PauseAnimation { duration: Options.openAfter }
         // with reduced motion the wait is the same, and nothing runs
         NumberAnimation { target: root; property: "trace"; from: 0; to: 1; duration: Spec.dwell }
-        ScriptAction { script: root.openFull("space", true) }
+        ScriptAction { script: root.openFull("", true) }
     }
     Timer {
         interval: Spec.leaveFor
@@ -244,8 +273,8 @@ PanelWindow {
     // ── hidden, to leave the top to a window ─────────────────────────────
     property int peeks: 0
     property bool called: false // for a while, by the pointer, a new workspace or a command
-    readonly property bool away: !Options.reserves && under.window && !under.fullscreen
-        && resting && !hover.near && !called && !music.hovered && !record.hovered && !privacy.hovered
+    readonly property bool away: off ? resting : !Options.reserves && under.window && !under.fullscreen
+        && resting && !hover.near && !called && !beside && !hover.beside
     readonly property var workspace: under.workspace?.id
     function call(time: int): void {
         called = true;
@@ -261,7 +290,7 @@ PanelWindow {
     }
     Timer {
         interval: Spec.callFor
-        running: root.away && hover.edge
+        running: root.away && !root.off && hover.edge
         // showing up is not a rest on it: it opens after the pointer moves
         onTriggered: { hover.moved = false; root.call(Spec.callOut); }
     }
@@ -280,11 +309,12 @@ PanelWindow {
         Region { item: music }
         Region { item: record }
         Region { item: privacy }
+        Region { item: news }
     }
     WlrLayershell.namespace: "pole-island"
     // over a fullscreen window only what must be seen there
     WlrLayershell.layer: Shared.output === output && Shared.panels.includes(Shared.open)
-        || under.fullscreen && (guest !== null || owner?.kind === "level" || owner?.kind === "critical" || under.game)
+        || under.fullscreen && (guest !== null || notice?.kind === "level" || notice?.kind === "critical" || under.game)
         ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.keyboardFocus: guest?.keyboard || replying || full ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
@@ -323,7 +353,7 @@ PanelWindow {
                 return hovered && px >= -margin - ear && px <= body.width + margin + ear
                     && py <= body.height + margin;
             }
-            readonly property bool beside: music.hovered || record.hovered || privacy.hovered
+            readonly property bool beside: music.hovered || record.hovered || privacy.hovered || news.hovered
             readonly property bool over: within(0) && py >= 0
             readonly property bool edge: hovered && point.position.y <= Spec.markHeight * root.k
             readonly property bool near: beside || body.gone > 0.5 ? false : root.hangs
@@ -360,7 +390,7 @@ PanelWindow {
                 readonly property real margin: root.full ? Spec.leaveSlack : root.hangs ? 0 : Spec.near
                 x: body.x - margin - hover.ear
                 y: 0
-                width: root.shown === gameView ? 0 : body.width + 2 * (margin + hover.ear)
+                width: root.shown === gameView || root.off && root.away ? 0 : body.width + 2 * (margin + hover.ear)
                 height: root.shown === gameView ? 0 : edge ? Spec.markHeight : body.y + body.height + (root.full ? Spec.leaveSlack : root.hangs ? Spec.nearHanging : Spec.near)
             }
 
@@ -369,7 +399,7 @@ PanelWindow {
                 id: music
                 side: -1
                 body: body
-                on: Beside.music && !under.fullscreen && root.shown !== startView
+                on: Beside.music && !root.off && !under.fullscreen && root.shown !== startView
                 content: MusicBeside { open: music.hovered }
                 onPressed: root.openFull("music", false)
             }
@@ -378,7 +408,7 @@ PanelWindow {
                 side: 1
                 body: body
                 // it starts in the island, and moves here
-                on: Beside.recording && !under.fullscreen && root.shown !== startView && root.owner?.kind !== "recording" && root.moment?.kind !== "recording"
+                on: Beside.recording && !root.off && !under.fullscreen && root.shown !== startView && root.owner?.kind !== "recording" && root.moment?.kind !== "recording"
                 flag: "critical"
                 content: RecordView { open: record.hovered; beside: true }
                 onPressed: Beside.show()
@@ -388,9 +418,21 @@ PanelWindow {
                 side: 1
                 body: body
                 // while someone watches, the ring is in that pill
-                on: Privacy.on && !Beside.recording && !under.fullscreen && root.shown !== startView
+                on: Privacy.on && !root.off && !Beside.recording && !under.fullscreen && root.shown !== startView
                 content: PrivacyView { open: privacy.hovered }
                 onPressed: Shared.show("settings", "privacy")
+            }
+            // what the island would say, while it is kept clean. A recording has its pill
+            Satellite {
+                id: news
+                side: 1
+                body: body
+                past: record.visible ? record : privacy.visible ? privacy : null
+                on: root.beside && root.notice.kind !== "recording" && root.shown !== startView
+                    && (!under.fullscreen || ["level", "critical"].includes(root.notice.kind))
+                flag: !root.beside ? "" : Notes.critical(root.notice) ? "critical" : root.notice.kind === "notification" ? "ask" : ""
+                content: NoticeBeside { moment: root.notice }
+                onPressed: root.pressNotice()
             }
 
             Rectangle {
@@ -400,7 +442,7 @@ PanelWindow {
                 bottomLeftRadius: height
                 bottomRightRadius: height
                 color: Dark.textTertiary
-                opacity: body.gone
+                opacity: root.off ? 0 : body.gone
                 visible: opacity > 0
             }
 

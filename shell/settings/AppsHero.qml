@@ -1,6 +1,4 @@
 import QtQuick
-import Quickshell
-import Quickshell.Widgets
 import qs
 import qs.kit
 import qs.launcher
@@ -27,10 +25,11 @@ Hero {
         Repeater {
             model: root.opens.slice(0, Spec.generations)
 
-            IconImage {
+            AppIcon {
                 required property var modelData
-                implicitSize: Math.round(root.mix(Spec.appIcon, Spec.appIconSmall))
-                source: Quickshell.iconPath(modelData.icon, true)
+                width: Math.round(root.mix(Spec.appIcon, Spec.appIconSmall))
+                height: width
+                name: modelData.icon
             }
         }
     }

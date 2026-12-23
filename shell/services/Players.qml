@@ -15,7 +15,8 @@ Singleton {
 
     // playerctld only repeats another player
     readonly property list<MprisPlayer> players:
-        Mpris.players.values.filter(p => !p.dbusName.endsWith(".playerctld") && (p.isPlaying || p.trackTitle !== ""))
+        Mpris.players.values.filter(p => !p.dbusName.endsWith(".playerctld") && (p.isPlaying || p.trackTitle !== "")
+            && !Config.now.ignoredPlayers.includes(p.identity))
     property MprisPlayer last: null
     readonly property MprisPlayer current: players.includes(last) ? last
         : players.find(p => p.isPlaying) ?? players[0] ?? null

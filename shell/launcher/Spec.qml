@@ -59,7 +59,7 @@ Singleton {
     readonly property int numbered: 9
     readonly property int sums: 50 // past sums it remembers
     readonly property int copyLetters: 200 // of a long text, in its row
-    readonly property int copies: 100 // what the clipboard keeps, besides the pinned
+    readonly property int copiesEvery: 60000 // looks for what is too old to keep
     readonly property int pasteWait: 150 // for the window to have the keyboard again
     readonly property int pasteTries: 7 // then it is only on the clipboard
     readonly property int fileLetters: 2

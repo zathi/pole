@@ -37,6 +37,7 @@ Column {
         color: look.textBody
     }
 
+    Carry { width: parent.width }
     Column {
         width: parent.width
         spacing: Spec.labelGap

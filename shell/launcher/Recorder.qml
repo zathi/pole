@@ -1,5 +1,4 @@
 import QtQuick
-import QtCore
 import Quickshell
 import Quickshell.Io
 import qs
@@ -23,14 +22,17 @@ Scope {
     signal failed(string why)
 
     // where: "window", or a rect in the whole desktop's coordinates
-    function start(where: var, sound: bool): void {
+    function start(where: var, sound: bool, microphone: bool): void {
         if (on || !found)
             return;
-        path = `${videos}/recording_${Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss")}.mp4`;
+        path = `${Options.videos}/recording_${Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss")}.mp4`;
+        const heard = [...(sound ? ["default_output"] : []), ...(microphone ? ["default_input"] : [])];
         const what = where === "window" ? ["-w", "portal"]
             : ["-w", "region", "-region", `${Math.round(where.width)}x${Math.round(where.height)}+${Math.round(where.x)}+${Math.round(where.y)}`];
-        recorder.program = ["sh", Quickshell.shellPath("launcher/record.sh"), videos,
-            ...what, ...(sound ? ["-a", "default_output"] : []), "-o", path];
+        recorder.program = ["sh", Quickshell.shellPath("launcher/record.sh"), Options.videos,
+            ...what, "-f", String(Options.fps), "-q", Options.quality, "-cursor", Options.filmsPointer ? "yes" : "no",
+            // both in one track, so that any player has them together
+            ...(heard.length > 0 ? ["-a", heard.join("|")] : []), "-o", path];
         wanted = true;
         stage = "starting";
         clear.start();
@@ -50,8 +52,6 @@ Scope {
             stage = "stopping";
         recorder.running = false;
     }
-
-    readonly property string videos: StandardPaths.writableLocation(StandardPaths.MoviesLocation).toString().replace("file://", "") + "/Recordings"
 
     onStageChanged: Shared.recording = stage === "recording" ? Date.now() : 0
     Connections {
@@ -105,7 +105,7 @@ Scope {
                 if (root.wanted && code !== 60 && code !== 126)
                     root.failed("the recording did not start");
             } else if (code === 0) {
-                Shared.finished("saved to videos");
+                Shared.finished(`saved to ${Options.videos === Options.usualVideos ? "videos" : root.path.split("/").slice(-2)[0]}`);
             } else {
                 root.failed("the recording stopped by itself");
             }

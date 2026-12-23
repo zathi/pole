@@ -19,8 +19,10 @@ Singleton {
 
     // one step from a percentage, snapped to the grid, inside 0 to 100
     function from(value: int, up: bool, small: bool): int {
-        const by = small ? fine : coarse;
-        const next = up ? Math.floor(value / by) * by + by : Math.ceil(value / by) * by - by;
+        return by(value, up, small ? fine : coarse);
+    }
+    function by(value: int, up: bool, step: int): int {
+        const next = up ? Math.floor(value / step) * step + step : Math.ceil(value / step) * step - step;
         return Math.max(0, Math.min(100, next));
     }
 }

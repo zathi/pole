@@ -15,6 +15,12 @@ Item {
     property bool hangs: false
     property bool up: true
     property bool named: false // user and host
+    property var view: ({}) // the choices it follows
+    property bool points: false // as if the pointer were on an app
+    readonly property bool there: up && !(view.pillsOff ?? []).includes(output)
+    function has(part: string): bool {
+        return !(view.cornerOff ?? []).includes(part);
+    }
 
     readonly property string output: QsWindow.window?.screen?.name ?? ""
 
@@ -25,19 +31,23 @@ Item {
         screenWidth: Screen.width
         screenHeight: Screen.height
         hanging: root.hangs
-        up: root.up && Niri.available
+        up: root.there && root.view.minimap && Niri.available
     }
     Pills.Dock {
         output: root.output
         hanging: root.hangs
-        up: root.up
+        up: root.there
+        icon: Pills.Spec.icons[root.view.dockIcons]
+        grows: root.view.dockGrows
+        shows: root.view.dockShows
+        pointed: root.points ? keys[Math.floor(keys.length / 2)] ?? "" : ""
     }
     Pills.Base {
         id: corner
 
         side: Qt.AlignRight
         hanging: root.hangs
-        up: root.up
+        up: root.there && row.width > 0
         implicitWidth: row.width + 2 * Pills.Spec.paddockPadding
         implicitHeight: Pills.Spec.paddockHeight
         Behavior on implicitWidth { enabled: corner.rise > 0; Morph {} }
@@ -63,25 +73,44 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 type: Livery.typeLabelPointer
                 font.letterSpacing: 0
-                color: Dark.textTertiary
+                color: Ink.shell.textTertiary
                 text: `${Quickshell.env("USER")}@${host.text().trim()}`
                 visible: root.named
             }
-            Repeater {
-                model: ["notifications", "web", "volume"]
-
-                Icon {
-                    required property string modelData
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: Pills.Spec.paddockIcon
-                    name: modelData
-                    color: Dark.textSecondary
-                }
-            }
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                color: Dark.textPrimary
-                text: Qt.formatTime(clock.date, "HH:mm")
+                type: Livery.typeLabelPointer
+                font.letterSpacing: 0
+                color: Ink.shell.textTertiary
+                text: Tray.items.length || 3
+                visible: root.has("apps")
+            }
+            Repeater {
+                model: [["bell", "notifications"], ["network", "web"], ["volume", "volume"]].filter(p => root.has(p[0]))
+
+                Icon {
+                    required property var modelData
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: Pills.Spec.paddockIcon
+                    name: modelData[1]
+                    color: Ink.shell.textSecondary
+                }
+            }
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.has("clock") || root.has("date")
+
+                Label {
+                    color: Ink.shell.textPrimary
+                    text: Dates.hour(clock.date, root.view.clock === "12")
+                    visible: root.has("clock")
+                }
+                Label {
+                    type: Livery.typeCaptionPointer
+                    color: Ink.shell.textSecondary
+                    text: `${clock.date.getDate()} ${Dates.months[clock.date.getMonth()].slice(0, 3)}`
+                    visible: root.has("date")
+                }
             }
         }
     }

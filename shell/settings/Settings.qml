@@ -47,6 +47,21 @@ Scope {
     }
 
     Binding {
+        target: Dates
+        property: "twelve"
+        value: Config.now.clock === "12"
+    }
+    Binding {
+        target: Dates
+        property: "first"
+        value: Config.now.weekStart === "sunday" ? 0 : 1
+    }
+    Binding {
+        target: Dates
+        property: "numbered"
+        value: Config.now.weekNumbers
+    }
+    Binding {
         target: Config
         property: "profile"
         value: Profiles.active

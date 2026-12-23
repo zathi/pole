@@ -1,5 +1,6 @@
 pragma Singleton
 
+import QtQuick
 import Quickshell
 
 // The settings window's geometry, in px. From , unless a
@@ -69,6 +70,17 @@ Singleton {
     readonly property int deskShow: 1600 // ms, a window over what hides from it
     readonly property int deskPause: 500 // ms, before a notification comes
 
+    // Wallpaper, clock, capture and windows: ours
+    readonly property int pictureLeast: 200
+    readonly property real pictureTall: 0.5625
+    readonly property int pictureGap: 12
+    readonly property int monthDay: 34
+    readonly property real framePart: 0.7 // of the banner
+    readonly property int arrow: 22
+    readonly property int niriGaps: 16 // what niri does when its config says nothing
+    readonly property int niriRing: 4
+    readonly property color niriRingColor: "#7fc8ff"
+
     // Appearance: a window in the theme
     readonly property int sampleRight: 32
     readonly property int sampleTop: 62
@@ -98,6 +110,7 @@ Singleton {
     readonly property int openRadius: 22
     readonly property int line: 1
     readonly property int openPadding: 18
+    readonly property int besideGap: 10
 
     // Power: the minutes without touching anything, on a line
     readonly property int awayMinutes: 30

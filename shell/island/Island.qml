@@ -54,7 +54,7 @@ Scope {
 
         PanelWindow {
             required property ShellScreen modelData
-            readonly property bool holds: Options.reserves || !(root.away[modelData.name] ?? false)
+            readonly property bool holds: !Options.off.includes(modelData.name) && (Options.reserves || !(root.away[modelData.name] ?? false))
 
             Under {
                 id: under
@@ -81,12 +81,12 @@ Scope {
         // shows a hidden island for a moment
         function peek(): void { root.peeks++; }
 
-        // space, music or calendar; nothing is space. The page that is open closes.
+        // space, music or calendar; nothing is the one you chose. The page that is open closes.
         function open(page: string): string {
             const pages = ["space", "music", "calendar"];
             if (page !== "" && !pages.includes(page))
                 return "the pages are " + pages.join(", ");
-            const to = page || "space";
+            const to = page || Moments.page();
             if (Shared.open === "island" && Shared.page.split("/")[0] === to)
                 Shared.hide("island");
             else

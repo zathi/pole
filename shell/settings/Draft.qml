@@ -12,15 +12,22 @@ Singleton {
     id: root
 
     // a reload keeps them, and so does closing the window
-    property alias edits: kept.edits
-    property alias written: kept.written // profiles, each one whole
+    property var edits: ({})
+    property var written: ({}) // profiles, each one whole
     property alias picked: kept.picked // a wallpaper, or ""
+    onEditsChanged: kept.edits = JSON.stringify(edits)
+    onWrittenChanged: kept.written = JSON.stringify(written)
     PersistentProperties {
         id: kept
-        property var edits: ({})
-        property var written: ({})
+        property string edits // as text: an object does not survive a reload
+        property string written
         property string picked
         reloadableId: "draft"
+        onReloaded: {
+            const [values, profiles] = [edits, written].map(text => JSON.parse(text || "{}"));
+            root.edits = values;
+            root.written = profiles;
+        }
     }
 
     // your own choices, and the profiles, as they would be
@@ -97,6 +104,33 @@ Singleton {
         if (plain(next) === plain(Config.profiles[name] ?? {}))
             delete all[name];
         written = all;
+    }
+
+    // settings from somewhere else, in the place of all you have here. Says how it went
+    function take(text: string): string {
+        let from = null;
+        try {
+            from = JSON.parse(text);
+        } catch (error) {}
+        if (!Config.isSet(from) || !Object.keys(from).some(name => name in Config.all || name === "profiles"))
+            return "there are no settings of pole on the clipboard";
+        const values = {}, wrong = Object.keys(from).filter(name => !(name in Config.all) && name !== "profiles");
+        for (const name in Config.all) {
+            const good = Config.fits(name, from[name]);
+            values[name] = good ? from[name] : Config.all[name].is;
+            if (!good && from[name] !== undefined)
+                wrong.push(name);
+        }
+        edits = {};
+        written = {};
+        put(values);
+        for (const name of Profiles.names) {
+            const theirs = Config.isSet(from.profiles) && Config.isSet(from.profiles[name]) ? from.profiles[name] : {};
+            if (plain(theirs) !== plain(Config.profiles[name] ?? {}))
+                written = Object.assign({}, written, { [name]: theirs });
+        }
+        return (names.length + Object.keys(written).length === 0 ? "they are the ones you have" : "look through them, then save")
+            + (wrong.length > 0 ? `. left out, this pole does not know them: ${wrong.join(", ")}` : "");
     }
 
     function discard(): void {

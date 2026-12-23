@@ -2,6 +2,12 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## 0.3.0 (not published yet)
+
+- **Settings:** new pages for wallpaper, launcher & clipboard, clock & calendar, capture and windows, and more options for the island, the shelf and sound.
+- **Between computers:** settings can be copied and pasted.
+- **Fixed:** unsaved changes survive a live reload.
+
 ## 0.2.0 (not published yet)
 
 - **Settings show before they save:** a change is seen first in the page's banner, and applies when you save it, with the button or ctrl+s. Discard takes it back.

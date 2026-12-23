@@ -12,11 +12,12 @@ Item {
 
     property var app
     property string output
+    property int icon: Spec.icon
     property int near: -1 // how far the pointed app is; -1 when there is none
 
     signal pointed(bool on)
 
-    width: Spec.cell
+    width: icon + Spec.iconRoom
     height: Spec.cell
 
     // the dock grows first, then shows what is new
@@ -29,8 +30,8 @@ Item {
     AppIcon {
         anchors.centerIn: parent
         source: Quickshell.iconPath(root.app?.entry?.icon ?? root.app?.key ?? "", true)
-        size: Motion.reduced || root.near < 0 || root.near > 1 ? Spec.icon
-            : root.near === 0 ? Spec.iconPointed : Spec.iconBeside
+        size: Motion.reduced || root.near < 0 || root.near > 1 ? root.icon
+            : root.icon + (root.near === 0 ? Spec.iconPointed : Spec.iconBeside)
 
         Behavior on size { Morph {} }
     }

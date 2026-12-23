@@ -44,7 +44,7 @@ Item {
 
         ShapePath {
             strokeWidth: -1
-            fillColor: Dark.bgFloat
+            fillColor: Ink.shell.bgFloat
             PathLine { x: root.ear; y: 0 }
             PathLine { x: root.ear; y: root.ear }
             PathArc { x: 0; y: 0; radiusX: root.ear; radiusY: root.ear; direction: PathArc.Counterclockwise }
@@ -55,13 +55,13 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Dark.bgFloat
+        color: Ink.shell.bgFloat
         topLeftRadius: root.corner
         topRightRadius: root.corner
         bottomLeftRadius: root.radius
         bottomRightRadius: root.radius
         border.width: Spec.line
-        border.color: Qt.alpha(Dark.lineHairline, Dark.lineHairline.a * (1 - root.hang))
+        border.color: Qt.alpha(Ink.shell.lineHairline, Ink.shell.lineHairline.a * (1 - root.hang))
     }
     Item {
         id: body

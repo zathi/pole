@@ -16,11 +16,8 @@ Panel {
     property date at: new Date()
     readonly property bool isToday: Dates.same(at, today)
     readonly property var weekdays: ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
-    // Monday of the week the month starts in
-    readonly property date start: {
-        const first = new Date(at.getFullYear(), at.getMonth(), 1);
-        return new Date(at.getFullYear(), at.getMonth(), 1 - (first.getDay() + 6) % 7);
-    }
+    // the first day of the week the month starts in
+    readonly property date start: Dates.week(new Date(at.getFullYear(), at.getMonth(), 1))
     readonly property int weeks: {
         const last = new Date(at.getFullYear(), at.getMonth() + 1, 0);
         return Math.ceil((Math.round((last - start) / 864e5) + 1) / 7);
@@ -94,10 +91,10 @@ Panel {
 
         Grid {
             id: grid
-            readonly property real cell: width / 7
+            readonly property real cell: width / columns
             readonly property bool ringed: activeFocus && Modality.keys
             width: parent.width
-            columns: 7
+            columns: Dates.numbered ? 8 : 7
             rowSpacing: Spec.dayGap
             activeFocusOnTab: true
 
@@ -119,7 +116,7 @@ Panel {
             }
 
             Repeater {
-                model: Dates.days
+                model: [...(Dates.numbered ? [""] : []), ...Dates.days]
 
                 SmallLabel {
                     required property string modelData
@@ -130,25 +127,31 @@ Panel {
                 }
             }
             Repeater {
-                model: root.weeks * 7
+                model: root.weeks * grid.columns
 
                 Control {
                     id: cell
 
                     required property int index
-                    readonly property date day: new Date(root.start.getFullYear(), root.start.getMonth(), root.start.getDate() + index)
-                    readonly property bool now: Dates.same(day, root.today)
-                    readonly property bool picked: Dates.same(day, root.at)
+                    readonly property int column: index % grid.columns - (Dates.numbered ? 1 : 0) // -1 has the number of the week
+                    readonly property bool number: column < 0
+                    readonly property date day: new Date(root.start.getFullYear(), root.start.getMonth(),
+                        root.start.getDate() + Math.floor(index / grid.columns) * 7 + Math.max(0, column))
+                    readonly property bool now: !number && Dates.same(day, root.today)
+                    readonly property bool picked: !number && Dates.same(day, root.at)
                     readonly property bool outside: day.getMonth() !== root.at.getMonth()
-                    readonly property var events: root.on(day)
+                    readonly property var events: number ? [] : root.on(day)
 
                     implicitWidth: grid.cell
                     implicitHeight: Spec.dayHeight
                     radius: height / 2
                     focusItem: grid
                     focused: false
-                    Accessible.role: Accessible.Button
-                    Accessible.name: Dates.write(day, false)
+                    interactive: !number
+                    Accessible.role: number ? Accessible.StaticText : Accessible.Button
+                    Accessible.name: number ? `week ${Dates.number(week)}` : Dates.write(day, false)
+                    // the week is counted by its Thursday, whatever day it starts on
+                    readonly property date week: new Date(day.getFullYear(), day.getMonth(), day.getDate() + (4 - Dates.first))
                     onClicked: root.at = day
 
                     Rectangle {
@@ -169,6 +172,12 @@ Panel {
                         font.weight: cell.now ? Kit.Spec.partWeight : type.weight
                         color: cell.now ? root.look.textInverse : cell.outside ? root.look.textDisabled : root.look.textPrimary
                         text: cell.day.getDate()
+                        visible: !cell.number
+                    }
+                    SmallLabel {
+                        anchors.centerIn: circle
+                        text: Dates.number(cell.week)
+                        visible: cell.number
                     }
                     Point {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -213,7 +222,7 @@ Panel {
                     font.letterSpacing: 0
                     color: event.invite ? root.look.signalAsk : root.look.textTertiary
                     text: event.modelData.allDay ? "all day" : event.modelData.unsure ? "?"
-                        : `${Dates.two(event.modelData.start.getHours())}:${Dates.two(event.modelData.start.getMinutes())}`
+                        : Dates.time(event.modelData.start)
                 }
                 Label {
                     id: name

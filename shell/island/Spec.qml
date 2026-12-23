@@ -40,13 +40,11 @@ Singleton {
     readonly property real edgeLight: 0.22
     readonly property int edgeReach: 60 // ours: how far along the outline the light goes
     readonly property int still: 4 // moving less than this
-    readonly property int stillFor: 1000 // before the wait starts
     readonly property int dwell: 300
     readonly property int traceLine: 1
 
     // Moments
     readonly property int openHold: 5000
-    readonly property int levelHold: 1500
     readonly property int heldMin: 2000 // a moment that was pushed aside comes back for at least this
 
     // Notification, board 02, tile 04
@@ -120,6 +118,8 @@ Singleton {
     readonly property int levelEvery: 100 // ours: the bars follow the sound ten times a second
     readonly property int recordingWidth: 200
     readonly property int timer: 12
+    readonly property int besideNote: 280 // ours: a notification beside it, at most
+    readonly property int besideLevel: 200 // ours
     readonly property int privacyRing: 10 // ours: hollow, while Pole hides what is yours
     readonly property int recordingHold: 3000
     readonly property int castSettle: 1000 // ours: how long a stream may outlive our recording

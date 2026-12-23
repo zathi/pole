@@ -6,5 +6,14 @@ import qs.config
 // What Settings changes. The defaults are in Config.
 Singleton {
     readonly property string bottom: Config.now.bottomPills // reserve, auto, off
+    readonly property list<string> off: Config.now.pillsOff // screens without them
+    readonly property int linger: Config.now.pillsLinger * 1000 // after the pointer leaves
+    readonly property string icons: Config.now.dockIcons // small, medium, large
+    readonly property bool grows: Config.now.dockGrows
+    readonly property string shows: Config.now.dockShows // all, screen, pinned
+    readonly property bool previews: Config.now.windowPreviews
+    readonly property int previewAfter: Config.now.previewAfter * 1000
+    readonly property bool minimap: Config.now.minimap
+    readonly property list<string> cornerOff: Config.now.cornerOff // parts of the corner that are not there
     readonly property bool identity: Config.now.showIdentity // "show user and host"
 }

@@ -13,6 +13,7 @@
   gpu-screen-recorder,
   grim,
   kdePackages,
+  pipewire,
   quickshell,
   systemd,
   util-linux,
@@ -65,7 +66,8 @@ stdenvNoCC.mkDerivation {
     # bash: sh, for the short scripts. The launcher: fd finds files, wl-clipboard
     # and gnused keep what is copied, wtype pastes, grim takes screenshots, and
     # xdg-utils says which browser and file manager are yours. ffmpeg: the
-    # wallpapers' small copies. frames: pole-frames, the FPS over a game.
+    # wallpapers' small copies, and the tone that tries the speakers, which pw-play
+    # of pipewire plays. frames: pole-frames, the FPS over a game.
     # dialogs: pole-pairing, which answers Bluetooth devices.
     for program in pole pole-greeter; do
       wrapProgram $out/bin/$program --prefix PATH : ${
@@ -79,6 +81,7 @@ stdenvNoCC.mkDerivation {
           frames
           gnused
           grim
+          pipewire
           quickshell
           systemd
           util-linux

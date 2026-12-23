@@ -210,6 +210,13 @@ Item {
                     }
                 }
             }
+
+            // and what is drawn its own way after them
+            Loader {
+                width: parent.width
+                source: root.page.more ?? ""
+                visible: status === Loader.Ready
+            }
         }
     }
 }

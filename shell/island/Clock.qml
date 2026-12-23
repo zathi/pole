@@ -15,7 +15,7 @@ Item {
     property real tracking: type.tracking
     readonly property bool seconds: pointer.hovered
 
-    implicitWidth: time.implicitWidth + tail.width
+    implicitWidth: time.implicitWidth + tail.width + half.implicitWidth
     implicitHeight: time.implicitHeight
 
     component Part: Words {
@@ -28,7 +28,12 @@ Item {
     }
     Part {
         id: time
-        text: Dates.two(clock.hours) + ":" + Dates.two(clock.minutes)
+        text: Dates.digits(clock.date, Dates.twelve)
+    }
+    Part {
+        id: half
+        x: tail.x + tail.width
+        text: Dates.half(clock.date, Dates.twelve)
     }
     Item {
         id: tail

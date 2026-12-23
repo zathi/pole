@@ -15,7 +15,7 @@ Singleton {
     function show(what: string): void {
         // it would come too late if it waited for what you opened
         if (on && !Moments.held)
-            Moments.show({ key: "level", kind: "level", what, hold: Spec.levelHold });
+            Moments.show({ key: "level", kind: "level", what, hold: Options.levelFor });
     }
     // false at an end: the kerb takes it
     function volume(up: bool, fine: bool): void {

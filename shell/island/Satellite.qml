@@ -10,6 +10,7 @@ Item {
     required property Body body
     property int side: 1 // -1 left, 1 right
     property bool on: false
+    property Satellite past: null // one on the same side, which stays next to the island
     property string flag: ""
     property alias content: inside.sourceComponent
 
@@ -27,7 +28,8 @@ Item {
 
     width: wide * out
     height: Spec.restHeight
-    x: side < 0 ? body.x - away - width : body.x + body.width + away
+    readonly property real over: past ? past.width + past.out * Spec.gap : 0
+    x: side < 0 ? body.x - away - over - width : body.x + body.width + away + over
     y: body.y
     visible: out > 0
 

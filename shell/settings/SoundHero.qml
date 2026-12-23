@@ -81,6 +81,17 @@ Hero {
             lit: root.ready ? Dark.textPrimary : Dark.textDisabled
             unlit: Dark.lineDefault
 
+            // the highest pole sets
+            Rectangle {
+                x: parent.width * Draft.view.volumeLimit / 100 - width / 2
+                y: (parent.height - height) / 2
+                width: Spec.awayMark
+                height: Spec.awayTall
+                radius: width / 2
+                color: Dark.signalCaution
+                visible: Draft.view.volumeLimit < 100
+            }
+
             FocusRing {
                 on: bar.activeFocus && Modality.keys
                 around: parent.radius

@@ -12,5 +12,16 @@ Singleton {
     readonly property int closeAfter: Config.now.closeAfter * 1000
     readonly property int breakEvery: Config.now.breakReminder * 3600000 // 0 is off
     readonly property list<string> games: Config.now.games // app ids that are games too
+    // the kinds that show, the most important first
+    readonly property var moments: {
+        const known = Config.all.momentOrder.is;
+        const order = Config.now.momentOrder.filter((k, i, all) => known.includes(k) && all.indexOf(k) === i);
+        return [...order, ...known.filter(k => !order.includes(k))].filter(k => !Config.now.momentsOff.includes(k));
+    }
+    readonly property int openAfter: Config.now.openAfter * 1000 // the pointer still; 0 is only by a click
+    readonly property string page: Config.now.islandPage // space, music, calendar or last
+    readonly property int levelFor: Config.now.levelFor * 1000
+    readonly property bool clean: Config.now.islandClean // it only shows what you open; the rest goes beside it
+    readonly property list<string> off: Config.now.islandOff // screens where it does not rest
     readonly property bool followSaver: Config.now.followPowerSaver // power saver also stops the animations
 }
