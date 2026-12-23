@@ -139,6 +139,22 @@ Singleton {
     readonly property int valueWidth: 148
     readonly property int generations: 6
 
+    // First run: board 21 of the old Pole, unless it says ours
+    readonly property int welcomeFor: 1080 // the height of screen these are for
+    readonly property int welcomeTop: 62
+    readonly property int welcomeWidth: 440
+    readonly property int welcomeRadius: 24
+    readonly property int welcomePadding: 24
+    readonly property int welcomeTitle: 22
+    readonly property int welcomeStep: 28
+    readonly property int welcomeKeys: 4 // ours: how many show before "and more"
+    readonly property int pickLine: 2
+    readonly property int shapeScreen: 64
+    readonly property int shapeTop: 8
+    readonly property int shapeTall: 12
+    readonly property int shapeIsland: 70
+    readonly property int shapeNotch: 76
+
     // Motion: the easing, drawn
     readonly property int curveTop: 40
     readonly property int curveRight: 40

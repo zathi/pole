@@ -110,6 +110,8 @@ Singleton {
     readonly property string path:
         (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/pole/settings.json"
     property bool broken: false // the file is there and makes no sense: it is not written over
+    property bool fresh: false // there was no file when Pole started, and nothing has been chosen since
+    property bool looked: false
     property bool unsaved: false // the last change did not reach the disk
     property string written: "" // the file as it was last read or written
 
@@ -154,6 +156,11 @@ Singleton {
             values[name] = all[name].is;
         put(values);
     }
+    // the file from now on, also with nothing in it: the first run is over
+    function keep(): void {
+        if (fresh)
+            write();
+    }
     // the way out of a broken file
     function startOver(): void {
         broken = false;
@@ -164,10 +171,13 @@ Singleton {
     function write(): void {
         if (broken)
             return;
+        fresh = false;
         written = JSON.stringify(saved, null, 2) + "\n";
         file.setText(written);
     }
     function read(text: string): void {
+        looked = true;
+        fresh = false;
         if (text === written && !broken)
             return;
         try {
@@ -196,6 +206,8 @@ Singleton {
             // no file: the defaults
             if (error !== FileViewError.FileNotFound)
                 return;
+            root.fresh = !root.looked; // later it is an editor saving, or someone clearing it
+            root.looked = true;
             root.written = "";
             root.broken = false;
             root.saved = {};

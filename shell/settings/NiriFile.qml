@@ -211,14 +211,16 @@ Singleton {
     // --- binds
 
     readonly property var bound: nodes.filter(n => n.name === "binds").reduce((all, n) => all.concat(n.children), [])
-    readonly property var bindLines: {
-        const made = Binds.all.filter(a => binds[a.id]).map(a => {
+    // actions, each with the key it gets, as a binds block
+    function bindsOf(actions: var): var {
+        const made = actions.map(a => {
             const old = Binds.of(a.id);
             const props = old ? old.props : a.locked ? { "allow-when-locked": true } : {};
-            return Kdl.node(binds[a.id], [], [Kdl.node("spawn", ["pole", "call", ...a.args])], props);
+            return Kdl.node(a.key, [], [Kdl.node("spawn", ["pole", "call", ...a.args])], props);
         });
         return made.length > 0 ? [Kdl.node("binds", [], made)] : [];
     }
+    readonly property var bindLines: bindsOf(Binds.all.filter(a => binds[a.id]).map(a => Object.assign({}, a, { key: binds[a.id] })))
     function setBind(id: string, key: string): void {
         const next = Object.assign({}, binds);
         delete next[id];

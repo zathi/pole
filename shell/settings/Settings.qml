@@ -57,6 +57,7 @@ Scope {
         value: kept.page
     }
     Logins {}
+    Welcome {}
 
     IpcHandler {
         target: "privacy"
