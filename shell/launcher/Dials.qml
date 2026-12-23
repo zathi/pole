@@ -10,7 +10,7 @@ Singleton {
     readonly property var all: [
         {
             key: "volume", text: "Volume", words: "sound audio", icon: "volume", there: Audio.available,
-            where: () => Audio.nameOf(Audio.sink),
+            where: () => Audio.nameOf(Audio.sink), high: Audio.loud,
             value: () => Audio.volume, set: to => Audio.setVolume(to), step: (up, small) => Audio.step(up, small)
         },
         {

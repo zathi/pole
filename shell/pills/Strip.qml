@@ -66,7 +66,7 @@ PanelWindow {
     // the dock hangs whenever windows are beside it, so that is the one they keep clear
     // of, also before it does: none moves when it changes shape. With the island set to
     // always float (Shared.floats, for Phase 8) it is the floating one
-    readonly property real tallest: Shared.floats ? Spec.edge + Spec.dockHeight + Spec.hairline : Spec.dockHeight
+    readonly property real tallest: Shared.floats ? Spec.edge + Spec.dockHeight : Spec.dockHeight
 
     screen: modelData
     color: "transparent"

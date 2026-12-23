@@ -49,6 +49,7 @@ Item {
             width: track.width - kerb.width
             height: parent.height
             value: root.value / 100
+            high: root.what === "volume" && !root.off ? Audio.loud / 100 : 1
             lit: root.off ? Livery.textDisabled : Livery.textPrimary
             unlit: Livery.lineDefault
         }

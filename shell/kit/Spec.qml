@@ -14,6 +14,14 @@ Singleton {
     // 08, Sectors
     readonly property int sectorsWidth: 120
     readonly property int sectorHeight: 4
+    // board 11, "Tear-off": a film over what is cleared, and the corner that shows it
+    readonly property real filmEdge: 0.16
+    readonly property real filmMiddle: 0.04
+    readonly property real filmTurn: 14
+    readonly property real filmX: 0.7 // of its width
+    readonly property real filmY: 0.9 // of its height
+    readonly property int filmCorner: 22
+    readonly property real filmCornerOpacity: 0.26
     readonly property int sectorGap: 3
     readonly property int sectorRadius: 2
 

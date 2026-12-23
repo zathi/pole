@@ -14,7 +14,7 @@ Item {
     property bool hanging: false
     property bool outlined: true
     property var ink: Livery // its colours; the settings' banner has those of a theme not saved yet
-    property real below: Spec.edge
+    property alias cut: body.clip // nothing shows outside the shape while it grows
     default property alias content: body.data
 
     // the pill and the gap to the edge, so the pointer can rest against the screen
@@ -23,7 +23,7 @@ Item {
     property real hang: hanging ? 1 : 0
     property real rise: 0 // 0 is out of the screen
     readonly property real beside: Spec.edge * (1 - hang)
-    readonly property real under: below * (1 - hang)
+    readonly property real under: beside
     readonly property real ear: Spec.ear * hang
 
     function between(floats: real, hangs: real): real {
@@ -39,7 +39,7 @@ Item {
     onUpChanged: move()
     Component.onCompleted: move()
 
-    width: implicitWidth
+    width: Math.ceil(implicitWidth) // a whole pixel, or the ear beside it shows a line
     height: implicitHeight
     x: side === Qt.AlignLeft ? beside
         : side === Qt.AlignRight ? parent.width - width - beside : Math.round((parent.width - width) / 2)
@@ -57,21 +57,22 @@ Item {
     }
     Rectangle {
         anchors.fill: parent
-        anchors.margins: -Spec.hairline
+        color: root.ink.bgFloat
+        topLeftRadius: root.between(height / 2, root.side === Qt.AlignLeft ? 0 : height / 2)
+        topRightRadius: root.between(height / 2, root.side === Qt.AlignRight ? 0 : height / 2)
+        bottomLeftRadius: root.between(height / 2, 0)
+        bottomRightRadius: root.between(height / 2, 0)
+    }
+
+    // inside the shape, so a pill with it is as tall as one without
+    Rectangle {
+        anchors.fill: parent
         radius: height / 2
         color: "transparent"
         border.width: Spec.hairline
         border.color: root.ink.lineHairline
         opacity: 1 - root.hang
         visible: root.outlined
-    }
-    Rectangle {
-        anchors.fill: parent
-        color: root.ink.bgFloat
-        topLeftRadius: root.between(height / 2, root.side === Qt.AlignLeft ? 0 : height / 2)
-        topRightRadius: root.between(height / 2, root.side === Qt.AlignRight ? 0 : height / 2)
-        bottomLeftRadius: root.between(height / 2, 0)
-        bottomRightRadius: root.between(height / 2, 0)
     }
 
     // one on each side that is free; in a corner, one on the edge above instead

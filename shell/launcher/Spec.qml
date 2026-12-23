@@ -14,7 +14,7 @@ Singleton {
     // over the dock. Its measures are from board 02
     readonly property int design: 1080 // the height every measure is for
     readonly property int dockEdge: 4
-    readonly property int dockHeight: 44
+    readonly property int dockHeight: 45
     readonly property int dockGap: 14 // as the background apps over the paddock
 
     // in the middle of the screen. Ours: no board draws it yet

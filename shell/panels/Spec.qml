@@ -36,6 +36,7 @@ Singleton {
     readonly property int stackEdge: 8 // what shows of the ones under it
     readonly property int stackInset: 10
     readonly property int bodyLines: 2
+    readonly property int groupHead: 28 // ours: the row that folds an open group
 
     // board 05, calendar
     readonly property int dayHeight: 40
