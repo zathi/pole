@@ -9,6 +9,7 @@ Singleton {
     readonly property int tap: 400
     readonly property int tries: 5 // times the helper may end without ever starting
     readonly property int handing: 1000 // the most the panel waits for the launcher
+    readonly property int late: 100 // the longest the panel waits for the keyboard to be heard
     readonly property int quiet: 400 // without a key, before the keyboard changes hands
     readonly property int last: 300 // the keys still on their way when the launcher has the keyboard
 }

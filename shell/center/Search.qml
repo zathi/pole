@@ -10,6 +10,7 @@ Item {
 
     property alias name: field.name // of the panel, in Shared
     property alias field: field
+    property bool served: false // the keys come from another window: see mod/TypeAhead.qml
 
     Icon {
         id: glyph
@@ -32,7 +33,7 @@ Item {
         font.family: Livery.typeBodyPointer.family
         font.pixelSize: Spec.searchText
         // as tall as the line, or it would hang from its top
-        cursorDelegate: Caret { height: field.height }
+        cursorDelegate: Caret { height: field.height; visible: field.activeFocus || root.served }
         Accessible.name: hint.text
         // the ring shows from the first Tab
         Keys.onTabPressed: event => { Modality.keys = true; event.accepted = false; }

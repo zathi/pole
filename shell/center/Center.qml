@@ -14,24 +14,34 @@ Scope {
     required property string name // in Shared
     readonly property bool open: Shared.open === name
     readonly property bool held: open || Shared.handing
+    property bool built: false // from when the keys are heard: see Shared.heard
+    readonly property bool heard: open && Shared.heard
+
+    onHeardChanged: if (heard) built = true
+    onHeldChanged: if (!held && !folding.running) built = false
 
     onOpenChanged: open ? folding.stop() : folding.start()
 
     Timer { // closed, and still on its way out
         id: folding
         interval: Motion.delay
+        onTriggered: if (!root.held) root.built = false
     }
 
     LazyLoader {
-        active: root.held || folding.running
+        active: root.built
 
         PanelWindow {
             id: window
 
-            property int frames: 0 // since it opened
-            // Its turn with the keyboard: what was typed on the way here goes to Catcher,
-            // and niri would give it to the newer of the two.
+            // Its turn with the keyboard, from the first Tab or list. Until then Catcher has
+            // it: a letter typed while the keyboard moves would be lost. Not on a press: a
+            // click is lost now and then when the keyboard moves in the middle of it.
             property bool mine: false
+            // what is typed in a list is for the panel: a network's password must never
+            // reach the launcher
+            readonly property bool listed: root.open && board.listed
+            onListedChanged: if (listed && !mine) Shared.reached(0)
             readonly property real side: screen ? Math.min(screen.width, screen.height) / Spec.design : 1
             readonly property real k: Math.min(side, (page.width - 2 * Spec.edge * side) / board.width,
                 (page.height - 2 * Spec.edge * side) / board.height)
@@ -47,24 +57,20 @@ Scope {
 
             Connections {
                 target: Shared
-                function onDrawnChanged(): void { // written back by Catcher as it lets go
-                    if (!Shared.drawn && root.open)
-                        window.mine = true;
+                function onReached(way: int): void {
+                    if (!root.open || window.mine)
+                        return;
+                    window.mine = true;
+                    if (way !== 0) {
+                        Modality.keys = true; // the ring shows from the first Tab
+                        search.field.nextItemInFocusChain(way > 0).forceActiveFocus();
+                    }
                 }
             }
             Shortcut { // before the field has it, which closes the panel
                 sequence: "Escape"
                 enabled: root.open && board.listed
                 onActivated: board.back()
-            }
-            Connections { // the keyboard may come here once the panel is on the screen
-                target: root.open && !Shared.drawn ? page.Window.window : null
-                function onFrameSwapped(): void {
-                    if (++window.frames > 1)
-                        Shared.drawn = true;
-                    else
-                        target.update(); // without motion there may be no second one
-                }
             }
 
             Item {
@@ -114,13 +120,13 @@ Scope {
                     Search {
                         id: search
                         name: root.name
+                        served: root.open && !window.mine
                         anchors.fill: parent
 
                         Connections {
                             target: root
                             function onOpenChanged(): void {
                                 if (root.open) {
-                                    window.frames = 0;
                                     window.mine = false;
                                     search.field.start();
                                     search.field.forceActiveFocus();
