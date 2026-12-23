@@ -346,8 +346,9 @@ Hero {
                 required property int modelData
                 x: [Livery.spacePanel, (desk.width - width) / 2, desk.width - width - Livery.spacePanel][index]
                 y: desk.height - height - Livery.spaceIconLabel
-                width: modelData
-                height: Livery.sizeHeightTouch
+                width: modelData * desk.k
+                height: Livery.sizeHeightTouch * desk.k
+                color: Ink.shell.textPrimary // over the window, which follows the theme
             }
         }
         Sketch {
