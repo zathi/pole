@@ -43,6 +43,7 @@ Singleton {
         // the switch on top of their pages, and what a profile may change
         island: { title: "Island", text: "The pill at the top, and what comes on it: notifications, volume, music and recordings" },
         shelf: { title: capital(bottom), text: "The minimap, the dock and the corner with the clock, at the bottom" },
+        modPanel: { title: "Panel", text: "A tap of Mod opens it, and apps no longer notice Mod pressed on its own" },
         islandShape: { title: "Island shape", text: "Auto hangs when a window reaches it and floats on an empty desktop" },
         topStrip: { title: "Top of the screen", text: "The island keeps it, or hides when a window reaches it",
             names: { reserve: "keep a strip", auto: "hide" } },
@@ -163,6 +164,7 @@ Singleton {
             text: "How things move; the timings are livery's",
             groups: [["", ["reduceMotion"], "left"], ["", ["followPowerSaver"], "right"]] },
         { name: "panel", icon: "panel", hero: "PanelHero.qml", tall: true,
+            power: "modPanel",
             text: "How the panel that Mod opens is laid out",
             groups: [], rows: "PanelRows.qml", own: ["panelLayout"], finds: ["Open and close", "Search"] },
         { name: "island", icon: "island", hero: "DeskHero.qml", scene: "island",
@@ -244,7 +246,7 @@ Singleton {
     // what is in force there. About goes alone at the bottom.
     readonly property var menu: [
         { name: "Appearance", section: "Pole", tabs: ["appearance", "wallpaper", "motion"], now: () => shown("theme", Config.now.theme) },
-        { name: "Panel", section: "Pole", now: () => shown("panelLayout", Config.now.panelLayout) },
+        { name: "Panel", section: "Pole", now: () => !isOn("panel", Config.now) ? "Off" : shown("panelLayout", Config.now.panelLayout) },
         { name: "Island", section: "Pole", now: () => !isOn("island", Config.now) ? "Off" : ({ auto: "Auto", island: "Floats", notch: "Hangs" })[Config.now.islandShape] },
         { name: capital(bottom), section: "Pole", now: () => !isOn(bottom, Config.now) ? "Off" : ({ reserve: "Stays", auto: "Hides", off: "Off" })[Config.now.bottomPills] },
         { name: "Launcher & clipboard", section: "Pole" },

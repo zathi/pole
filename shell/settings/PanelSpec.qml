@@ -17,6 +17,9 @@ Singleton {
     readonly property int thumbWide: 240
     readonly property int lying: 600 // a page narrower than this has them one under the other
     readonly property real shade: 0.6 // of the wallpaper behind it
+    // where it comes from, as the parts of board T1
+    readonly property real smaller: 0.97
+    readonly property int lower: 6
     readonly property int coverWidth: 450 // the picture as it is loaded
 
     // [x, y, width, height]
