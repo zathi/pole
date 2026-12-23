@@ -96,6 +96,7 @@ Singleton {
         webSearch: { is: "https://duckduckgo.com/?q=" }, // the words go at the end
         openAtLogin: { is: [] }, // desktop ids, in the order they open
         searchOff: { is: [] }, // files, windows, settings, calculator
+        launcherLook: { is: "current", of: ["current", "tiles"] },
         appsOrder: { is: "used", of: ["used", "name"] }, // between two that fit the same
         hiddenApps: { is: [] }, // desktop ids
 
