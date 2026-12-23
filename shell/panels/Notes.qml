@@ -7,14 +7,16 @@ import qs.services
 import qs.panels
 
 // Every notification still waiting: today, then earlier, folded by app once
-// there are more than two.
+// there are more than two. A folded app opens, and folds again.
 Panel {
     id: root
 
     property real most: 0 // the height there is
     property var unfolded: ({}) // by day and app
+    property var torn: [] // the notes on their way out
 
-    // what the list shows, top to bottom: a day, a note, or a folded app
+    // what the list shows, top to bottom: a day, a note, a folded app, or the row
+    // that folds an open one
     readonly property var rows: {
         const out = [];
         const notes = [...Notifications.list].sort((a, b) => root.at(b) - root.at(a) || b.id - a.id);
@@ -31,15 +33,27 @@ Panel {
                 seen[app] = true;
                 const all = here.filter(n => (n.desktopEntry || n.appName) === app);
                 const key = `${day} ${app}`;
-                if (all.length > Spec.stack && !root.unfolded[key])
+                if (all.length > Spec.stack && !root.unfolded[key]) {
                     out.push({ note, key, more: all.length });
-                else
-                    out.push(...all.map(note => ({ note, key: "", more: 0 })));
+                    continue;
+                }
+                if (all.length > Spec.stack)
+                    out.push({ open: note.appName, key, more: all.length });
+                out.push(...all.map(note => ({ note, key: "", more: 0 })));
             }
         }
-        return out;
+        return out.map(same);
     }
-    readonly property var cards: rows.filter(r => r.note)
+    readonly property var cards: rows.filter(r => !r.day)
+
+    // a row that did not change stays the same object, so what is drawn for it stays too
+    readonly property var known: new Map()
+    function same(row: var): var {
+        const id = [row.day, row.open, row.note?.id, row.key, row.more].join("\n");
+        if (known.get(id)?.note !== row.note || !known.has(id))
+            known.set(id, row);
+        return known.get(id);
+    }
 
     function at(note: var): date {
         return Notifications.times[note.id] ?? new Date();
@@ -51,7 +65,7 @@ Panel {
     }
     function use(row: var): void {
         if (row.more > 0) {
-            unfolded = Object.assign({}, unfolded, { [row.key]: true });
+            unfolded = Object.assign({}, unfolded, { [row.key]: !row.open });
             return;
         }
         const own = row.note.actions.find(a => a.identifier === "default");
@@ -60,13 +74,35 @@ Panel {
         own.invoke();
         Shared.hide("notifications");
     }
+    // it comes off first, and is dismissed when it is gone
     function dismiss(row: var): void {
         if (row.more === 0)
-            return row.note.dismiss();
+            return tear([row.note]);
         const app = n => n.desktopEntry || n.appName;
         const today = Dates.same(at(row.note), clock.date);
-        for (const n of Notifications.list.filter(n => app(n) === app(row.note) && Dates.same(root.at(n), clock.date) === today))
+        tear(Notifications.list.filter(n => app(n) === app(row.note) && Dates.same(root.at(n), clock.date) === today));
+    }
+    function tear(notes: var): void {
+        torn = torn.concat(notes);
+        gone.createObject(root, { notes });
+    }
+    function finish(notes: var): void {
+        const now = notes.filter(n => torn.includes(n));
+        torn = torn.filter(n => !notes.includes(n));
+        for (const n of now.filter(n => Notifications.list.includes(n)))
             n.dismiss();
+        if (torn.length === 0)
+            film.reset();
+    }
+    Component {
+        id: gone
+
+        Timer {
+            property var notes
+            interval: Motion.morph
+            running: true
+            onTriggered: { root.finish(notes); destroy(); }
+        }
     }
 
     edge: Qt.RightEdge
@@ -74,8 +110,9 @@ Panel {
     height: Math.min(most, head.height + Livery.spaceControls + content.height + 2 * Livery.spacePanel)
     onOpenChanged: {
         if (!open)
-            return;
+            return finish(torn);
         unfolded = {};
+        known.clear();
         list.forceActiveFocus();
     }
     Keys.onEscapePressed: Shared.hide("notifications")
@@ -107,8 +144,9 @@ Panel {
             anchors.right: parent.right
             size: Livery.sizeHeightDense
             text: "Clear all"
-            enabled: root.cards.length > 0
-            onClicked: Notifications.clear()
+            id: clear
+            enabled: root.cards.length > 0 && torn.length === 0
+            onClicked: { film.pull(); root.tear([...Notifications.list]); }
         }
     }
 
@@ -126,14 +164,18 @@ Panel {
         onCountChanged: index = Math.max(0, Math.min(index, count - 1))
         onPicked: i => root.use(root.cards[i])
         claim: key => {
-            if (key !== Qt.Key_Delete || !root.cards[index])
+            if (key !== Qt.Key_Delete)
                 return false;
-            root.dismiss(root.cards[index]);
+            // while one comes off, the next press is for the one after it
+            const row = root.cards.slice(index).find(r => !root.torn.includes(r.note));
+            if (row?.note)
+                root.dismiss(row);
             return true;
         }
 
         ScrollArea {
             id: scroll
+            opacity: film.remains
             anchors.fill: parent
             // room for the focus ring, which is outside the card
             anchors.margins: -Livery.spaceIconLabel
@@ -165,11 +207,22 @@ Panel {
                         id: row
                         required property var modelData
                         width: content.width
-                        sourceComponent: modelData.day ? day : card
+                        sourceComponent: modelData.day ? day : modelData.open !== undefined ? group : card
 
                         Component {
                             id: day
                             SmallLabel { text: row.modelData.day }
+                        }
+                        Component {
+                            id: group
+                            GroupHead {
+                                name: row.modelData.open
+                                count: row.modelData.more
+                                focusItem: list
+                                focused: list.ringed && root.cards[list.index] === row.modelData
+                                onFocusedChanged: if (focused) scroll.show(this)
+                                onClicked: root.use(row.modelData)
+                            }
                         }
                         Component {
                             id: card
@@ -178,6 +231,7 @@ Panel {
                                 note: row.modelData.note
                                 when: root.when(row.modelData.note)
                                 more: row.modelData.more
+                                torn: !film.pulled && root.torn.includes(row.modelData.note)
                                 focusItem: list
                                 focused: list.ringed && root.cards[list.index] === row.modelData
                                 onFocusedChanged: if (focused) scroll.show(around)
@@ -194,6 +248,17 @@ Panel {
                     }
                 }
             }
+        }
+        // over the whole list: clear all takes it off in one pull
+        TearOff {
+            id: film
+            // from the first card, under the day
+            y: Math.max(0, Livery.spaceControls + (content.children[1]?.height ?? 0) - scroll.contentY)
+            width: parent.width
+            height: Math.min(parent.height, content.height) - y
+            radius: Livery.radiusControlL
+            lifted: clear.hovered || clear.ringed
+            visible: root.cards.length > 0
         }
     }
 }

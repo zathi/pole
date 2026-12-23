@@ -14,6 +14,7 @@ Control {
     property Notification note
     property string when
     property int more: 0 // how many are folded here
+    property bool torn: false // on its way out
 
     readonly property var actions: more > 0 ? [] : note?.actions.filter(a => a.identifier !== "default" && a.identifier !== "inline-reply" && a.text) ?? []
     readonly property bool ready: note?.hints["category"] === "transfer.complete"
@@ -32,10 +33,15 @@ Control {
     width: parent?.width ?? 0
     implicitHeight: card.height + (more > 0 ? Spec.stackEdge : 0)
     radius: Livery.radiusControlL
+    interactive: !torn
+    // the same card may show the next one after it
+    onTornChanged: torn ? film.pull() : film.reset()
+    Component.onCompleted: if (torn) film.pull()
     Accessible.role: Accessible.ListItem
     Accessible.name: `${note?.appName}: ${title}`
 
     Rectangle {
+        opacity: film.remains
         x: Spec.stackInset
         y: parent.height - height
         width: parent.width - 2 * x
@@ -46,6 +52,7 @@ Control {
     }
     Rectangle {
         id: card
+        opacity: film.remains
         width: parent.width
         height: column.height + 2 * Livery.spaceControls
         radius: root.radius
@@ -146,5 +153,11 @@ Control {
                 }
             }
         }
+    }
+
+    TearOff {
+        id: film
+        anchors.fill: card
+        radius: root.radius
     }
 }
