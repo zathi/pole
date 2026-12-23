@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import qs
 import qs.kit
-import qs.config
 import qs.services
 import qs.settings
 
@@ -12,18 +11,16 @@ Column {
 
     readonly property var apps: [...new Set([
         ...Notifications.list.filter(n => !n.transient).map(n => n.desktopEntry || n.appName),
-        ...Config.now.quietApps, ...Config.now.mutedApps
-    ])].filter(app => app !== "").sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
+        ...Draft.base.quietApps, ...Draft.base.mutedApps
+    ])].filter(app => app !== "").sort((a, b) => Pages.nameOf(a).localeCompare(Pages.nameOf(b)))
 
-    function nameOf(app: string): string {
-        return DesktopEntries.byId(app)?.name ?? app;
-    }
     function choose(app: string, to: int): void {
         const without = list => list.filter(a => a !== app);
-        Config.put({
-            quietApps: [...without(Config.now.quietApps), ...(to === 1 ? [app] : [])],
-            mutedApps: [...without(Config.now.mutedApps), ...(to === 2 ? [app] : [])]
+        Draft.put({
+            quietApps: [...without(Draft.base.quietApps), ...(to === 1 ? [app] : [])],
+            mutedApps: [...without(Draft.base.mutedApps), ...(to === 2 ? [app] : [])]
         });
+        Draft.show("quietApps", app);
     }
 
     spacing: Spec.labelGap
@@ -45,9 +42,9 @@ Column {
                 id: row
 
                 required property string modelData
-                readonly property int at: Config.now.mutedApps.includes(modelData) ? 2 : Config.now.quietApps.includes(modelData) ? 1 : 0
+                readonly property int at: Draft.base.mutedApps.includes(modelData) ? 2 : Draft.base.quietApps.includes(modelData) ? 1 : 0
 
-                title: root.nameOf(modelData)
+                title: Pages.nameOf(modelData)
                 text: ["shows on the island, then waits in the list", "goes straight to the list", "not shown, and not kept"][at]
                 changed: at !== 0
 

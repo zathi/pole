@@ -1,7 +1,6 @@
 import QtQuick
 import qs
 import qs.kit
-import qs.config
 import qs.settings
 
 // What the profile changes, and whether it is in force.
@@ -9,7 +8,7 @@ Hero {
     id: root
 
     readonly property string name: Pages.open
-    readonly property var set: Config.profileSet(name)
+    readonly property var set: Draft.profileSet(name)
     readonly property var changes: Object.keys(set)
     readonly property bool on: Profiles.active === name
     readonly property string reason: Profiles.reason(name)

@@ -6,8 +6,9 @@ import qs
 import qs.kit
 import qs.settings
 
-// The top of a page: its name, or what it is about right now, very large. It is
-// black in every theme. shrink says how far the page has scrolled under it: at 1
+// The top of a page: what its settings do, drawn, or what it is about right now,
+// very large. Its name only where there is nothing better to show. It is black in
+// every theme. shrink says how far the page has scrolled under it: at 1
 // only the title and the buttons are left, small.
 ClippingRectangle {
     id: root
@@ -21,6 +22,8 @@ ClippingRectangle {
     property string caption
     property string aside // between the caption and the buttons, when there is room
     property bool pictured: false // a picture behind it, so the ground gets darker under the words
+    property bool raised: false // the caption and the buttons at the top: what matters is at the bottom
+    property real up: raised ? 1 : 0
     property real shrink: 0
     readonly property real rest: 1 - shrink // for what leaves as it shrinks
     default property alias content: body.data
@@ -35,7 +38,11 @@ ClippingRectangle {
     readonly property real room: width - 2 * Spec.heroPadding - (row.width > 0 ? shrink * (row.width + Livery.spaceControls) : 0)
         - (ring ? Spec.gap : 0)
     readonly property int fitted: Math.max(Spec.heroNameLeast, Math.min(mix(size, Spec.heroNameSmall),
-        room / (metrics.advanceWidth / Spec.heroName + (ring ? Spec.heroRing : 0))))
+        title === "" ? size : room / (metrics.advanceWidth / Spec.heroName + (ring ? Spec.heroRing : 0))))
+
+    Behavior on up { Morph {} }
+    Accessible.role: Accessible.Heading
+    Accessible.name: title || Pages.open
 
     implicitHeight: Math.round(mix(Spec.hero, Spec.heroSmall))
     radius: Livery.radiusCard
@@ -78,6 +85,7 @@ ClippingRectangle {
     Rectangle {
         anchors.fill: parent
         visible: root.pictured
+        rotation: root.raised ? 180 : 0
         gradient: Gradient {
             GradientStop { position: 0; color: Qt.alpha(Dark.bgGround, Spec.heroShadeTop) }
             GradientStop { position: Spec.heroMiddle; color: Qt.alpha(Dark.bgGround, Spec.heroShadeMiddle) }
@@ -133,8 +141,7 @@ ClippingRectangle {
         color: root.titleColor
         elide: Text.ElideRight
         text: root.title
-        Accessible.role: Accessible.Heading
-        Accessible.name: text
+        visible: text !== ""
     }
 
     Small {
@@ -156,9 +163,8 @@ ClippingRectangle {
     Row {
         id: row
         anchors.right: parent.right
-        anchors.bottom: parent.bottom
         anchors.rightMargin: Spec.heroPadding
-        anchors.bottomMargin: Spec.heroBottom
+        y: Spec.heroBottom + (1 - root.up) * (root.height - height - 2 * Spec.heroBottom)
         height: Livery.sizeHeightDefault
         spacing: Livery.spaceIconLabel
     }

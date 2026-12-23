@@ -1,20 +1,21 @@
 import QtQuick
 import QtQuick.Shapes
-import Quickshell
 import qs
 import qs.kit
-import qs.config
 import qs.settings
 
-// The island as it sits on this screen, drawn: the real one belongs to another
-// folder. It takes the shape you pick, in the same morph.
+// The island, drawn: the real one belongs to another folder and follows what is
+// saved. It takes its shape in the same morph.
 Item {
     id: root
 
-    property bool hangs: Config.now.islandShape === "notch"
-        || Config.now.islandShape === "auto" && (Shared.hanging[QsWindow.window?.screen?.name ?? ""] ?? false)
+    property bool hangs: false
+    property bool away: false // out of the screen
     property bool open: false
     property real hang: hangs ? 1 : 0
+    property real gone: away ? 1 : 0
+    // what it keeps free of windows at rest
+    readonly property real shape: Spec.restHeight + (hangs ? 0 : Spec.islandTop)
     default property alias content: body.data
 
     readonly property real radius: open ? Spec.openRadius : Spec.restRadius
@@ -24,9 +25,10 @@ Item {
     // hanging, the ears count in the width at rest
     width: open ? Spec.openWidth : Spec.restWidth - 2 * Spec.ear * hang
     height: open ? Spec.openHeight : Spec.restHeight
-    y: Spec.islandTop * (1 - hang)
+    y: Spec.islandTop * (1 - hang) - gone * (height + Spec.islandTop)
 
     Behavior on hang { Morph {} }
+    Behavior on gone { Morph {} }
     Behavior on width { Morph {} }
     Behavior on height { Morph {} }
 

@@ -11,7 +11,7 @@ Item {
     id: root
 
     readonly property var look: Look.of(QsWindow.window)
-    readonly property var over: ["standbyAfter", "lockAfter"].filter(n => Config.profileSet(Config.profile)[n] !== undefined)
+    readonly property var over: ["standbyAfter", "lockAfter"].filter(n => Draft.profileSet(Config.profile)[n] !== undefined)
 
     // 0 is never
     function place(minutes: int): real {
@@ -35,7 +35,7 @@ Item {
             type: Livery.typeCaptionPointer
             color: root.look.textTertiary
             wrapMode: Text.WordWrap
-            text: root.over.length > 0 ? `${Config.profile} has its own: ${root.over.map(n => `${Pages.settings[n].title} ${Pages.say(n, Config.now[n])}`).join(", ")}. this is for the rest of the time`
+            text: root.over.length > 0 ? `${Config.profile} has its own: ${root.over.map(n => `${Pages.settings[n].title} ${Pages.say(n, Draft.profileSet(Config.profile)[n])}`).join(", ")}. this is for the rest of the time`
                 : "drag a mark; standby is a black screen with a dim clock"
         }
     }
@@ -79,14 +79,14 @@ Item {
             id: standby
             setting: "standbyAfter"
             called: "standby"
-            enabled: Config.base.standby
+            enabled: Draft.base.standby
             under: true
         }
         Mark {
             id: lock
             setting: "lockAfter"
             called: "lock"
-            enabled: Config.base.lockByItself
+            enabled: Draft.base.lockByItself
         }
     }
 
@@ -96,13 +96,15 @@ Item {
         property string setting
         property string called
         property bool under: false
-        readonly property int value: Config.base[setting]
+        readonly property int value: Draft.base[setting]
         readonly property var stops: [...Config.all[setting].of].sort((a, b) => root.place(a) - root.place(b))
         readonly property color ink: enabled ? root.look.textPrimary : root.look.textDisabled
 
         function choose(to: int): void {
-            if (to !== value)
-                Config.put({ [setting]: to });
+            if (to === value)
+                return;
+            Draft.put({ [setting]: to });
+            Draft.show(setting, "");
         }
 
         x: root.place(value) * line.width - width / 2

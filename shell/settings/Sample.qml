@@ -1,19 +1,21 @@
 import QtQuick
 import qs
 import qs.kit
-import qs.config
 import qs.settings
 
-// A small window in the theme in force, whatever the surface around it wears.
+// A small window in a theme, whatever the surface around it wears.
 Surface {
     id: root
+
+    required property var ink // livery's tokens in that theme
+    property string text
 
     width: Spec.sampleWidth
     height: Spec.sampleHeight
     radius: Livery.radiusControlL
-    color: Livery.bgGround
+    color: ink["bg.ground"]
     Accessible.role: Accessible.StaticText
-    Accessible.name: `a window in ${words.text}`
+    Accessible.name: `a window in ${text}`
 
     Column {
         x: Livery.spaceControls
@@ -22,10 +24,9 @@ Surface {
         spacing: Livery.spaceIconLabel
 
         Label {
-            id: words
             type: Livery.typeCaptionPointer
-            color: Livery.textPrimary
-            text: Pages.say("theme", Config.now.theme)
+            color: root.ink["text.primary"]
+            text: root.text
         }
         Repeater {
             model: Spec.sampleLines
@@ -35,14 +36,14 @@ Surface {
                 width: parent.width * modelData
                 height: Spec.sampleLine
                 radius: height / 2
-                color: Livery.textDisabled
+                color: root.ink["text.disabled"]
             }
         }
         Rectangle {
             width: parent.width * Spec.sampleButton
             height: Spec.sampleButtonHeight
             radius: Livery.radiusKey
-            color: Livery.buttonPrimaryBg
+            color: root.ink["button.primary.bg"]
         }
     }
 }

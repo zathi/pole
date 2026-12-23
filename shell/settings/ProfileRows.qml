@@ -11,8 +11,9 @@ Column {
     id: root
 
     readonly property string name: Pages.open
-    readonly property var set: Config.profileSet(name)
-    readonly property var when: Profiles.when(name)
+    readonly property var set: Draft.profileSet(name)
+    readonly property var when: Config.isSet(Draft.profiles[name]?.when) ? Draft.profiles[name].when : ({})
+    readonly property int rank: [1, 2, 3].includes(Draft.profiles[name]?.rank) ? Draft.profiles[name].rank : 2
     readonly property var changes: Config.inProfiles.filter(n => n in set)
     readonly property var others: Config.inProfiles.filter(n => !(n in set))
 
@@ -25,7 +26,7 @@ Column {
         const next = {};
         for (const key in change)
             next[key] = change[key] === "" ? null : change[key];
-        Profiles.edit(name, { when: next });
+        Draft.setProfile(name, { when: next });
     }
 
     spacing: Spec.gap
@@ -76,7 +77,7 @@ Column {
                         size: Livery.sizeHeightDense
                         kind: "ghost"
                         text: "remove"
-                        onClicked: Config.setProfile(root.name, { set: { [change.modelData]: null } })
+                        onClicked: Draft.setProfile(root.name, { set: { [change.modelData]: null } })
                     }
                 }
             }
@@ -90,7 +91,11 @@ Column {
                     model: root.others.map(n => Pages.settings[n].title)
                     current: -1
                     Accessible.name: "change something"
-                    onChosen: i => Config.setProfile(root.name, { set: { [root.others[i]]: Config.base[root.others[i]] } })
+                    onChosen: i => {
+                        const name = root.others[i];
+                        Draft.setProfile(root.name, { set: { [name]: Draft.base[name] } });
+                        Draft.show(name, "");
+                    }
                 }
             }
         }
@@ -165,7 +170,7 @@ Column {
             }
             SettingRow {
                 title: "full screen"
-                text: "steam and gamescope are games, and so are the ones on island & bar"
+                text: "steam and gamescope are games, and so are the ones on the island page"
                 changed: (root.when.full ?? "") !== ""
 
                 Segmented {
@@ -181,9 +186,9 @@ Column {
 
                 Segmented {
                     model: ["p1", "p2", "p3"]
-                    current: Profiles.rank(root.name) - 1
+                    current: root.rank - 1
                     Accessible.name: "priority"
-                    onChosen: i => Profiles.edit(root.name, { rank: i + 1 })
+                    onChosen: i => Draft.setProfile(root.name, { rank: i + 1 })
                 }
             }
         }

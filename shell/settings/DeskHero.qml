@@ -1,0 +1,224 @@
+import QtQuick
+import Quickshell
+import qs
+import qs.kit
+import qs.pills as Pills
+import qs.settings
+
+// This screen, drawn, with your changes on it before they are saved. The banner sees
+// its top, where the island is, or goes down to the pills at its bottom.
+Hero {
+    id: root
+
+    readonly property string kind: Pages.scene // look, island, note or pills
+    readonly property var view: Draft.view
+    readonly property bool low: kind === "pills"
+    readonly property var pictures: Shared.wallpapers
+    readonly property int at: pictures.indexOf(Draft.wallpaper)
+
+    // a window reaches the edges, and what hides from it is away until peek
+    property bool windowed: false
+    property bool peek: true
+    readonly property bool hangs: view.islandShape === "notch" || view.islandShape === "auto" && windowed
+    readonly property bool there: view.bottomPills !== "off" && (view.bottomPills === "reserve" || !windowed || peek)
+
+    property bool open: false // the island, with a notification
+    property var said: ({ from: "", text: "" })
+    // where a notification of the app changed last goes: 0 the island, 1 the list, 2 nowhere
+    readonly property int goes: !["quietApps", "mutedApps"].includes(Draft.touched) ? 0
+        : view.mutedApps.includes(Draft.last.about) ? 2 : view.quietApps.includes(Draft.last.about) ? 1 : 0
+
+    function turn(by: int): void {
+        Draft.pickWallpaper(pictures[(at + by + pictures.length) % pictures.length]);
+    }
+    // what a change does, played once
+    function play(name: string): void {
+        later.stop();
+        peek = true;
+        windowed = kind === "pills";
+        if (name === "islandShape" && view.islandShape === "auto") {
+            windowed = true;
+            later.restart();
+        } else if (["topStrip", "topReturns", "bottomPills"].includes(name)) {
+            windowed = true;
+            peek = view[kind === "pills" ? "bottomPills" : "topStrip"] !== "auto";
+            if (!peek)
+                later.restart();
+        }
+        if (name === "breakReminder" && view.breakReminder > 0)
+            notify("break reminder", `after ${view.breakReminder} h at the computer`);
+        else if (kind === "note")
+            notify("", "");
+        else if (name !== "")
+            quiet();
+    }
+    function quiet(): void {
+        stay.stop();
+        again.stop();
+        open = false;
+    }
+    function notify(from: string, text: string): void {
+        quiet();
+        if (goes > 0)
+            return;
+        const app = ["quietApps", "mutedApps"].includes(Draft.touched) ? Pages.nameOf(Draft.last.about) : "messages";
+        said = from !== "" ? { from, text } : { from: app, text: "dinner at eight?" };
+        again.restart();
+    }
+
+    onKindChanged: play("")
+    Component.onCompleted: play("")
+    Connections {
+        target: Draft
+        function onTouch(name: string): void { root.play(name); }
+    }
+    Timer {
+        id: later
+        interval: Spec.deskShow
+        onTriggered: {
+            root.peek = true;
+            if (Draft.touched === "islandShape")
+                root.windowed = false;
+        }
+    }
+    // closed for a moment, then open for as long as it stays
+    Timer {
+        id: again
+        interval: Spec.deskPause
+        onTriggered: { root.open = true; stay.restart(); }
+    }
+    Timer {
+        id: stay
+        interval: root.view.closeAfter * 1000
+        onTriggered: root.open = false
+    }
+
+    pictured: Draft.wallpaper !== ""
+    raised: low
+    caption: kind === "look" ? (pictures.length === 0 ? `no images in ${Pages.say("wallpaperFolder", view.wallpaperFolder)}`
+            : at < 0 ? "" : `${Draft.wallpaper.split("/").pop()} · ${at + 1} of ${pictures.length}`)
+        : low ? { reserve: "windows stop above it", auto: "away from a window, back when the pointer rests on the edge",
+            off: `the ${Pages.bottom} is off on every screen` }[view.bottomPills]
+        : kind === "note" ? ["stays " + Pages.say("closeAfter", view.closeAfter), "goes straight to the list", "not shown, and not kept"][goes]
+        : Draft.touched === "breakReminder" && view.breakReminder === 0 ? "no break reminder"
+        : [hangs ? "hangs from the edge" : "floats", view.topStrip === "reserve" ? "windows stop below it" : "hides from a window"].join(" · ")
+    buttons: [
+        Button { icon: "previous"; tip: "previous wallpaper"; visible: root.kind === "look" && root.pictures.length > 1; onClicked: root.turn(-1) },
+        Button { icon: "next"; tip: "next wallpaper"; visible: root.kind === "look" && root.pictures.length > 1; onClicked: root.turn(1) },
+        Button {
+            text: "play a notification"
+            visible: root.kind === "island" || root.kind === "note"
+            enabled: !root.open && !again.running && root.goes === 0
+            onClicked: root.notify("", "")
+        }
+    ]
+
+    Item {
+        id: desk
+
+        property real down: root.low ? 1 : 0
+        readonly property real k: Math.min(1, width / Spec.deskLeast) // the pills, side by side
+        readonly property var ink: Livery.palettes[root.view.theme] ?? Livery.palettes.dark
+
+        width: root.width
+        height: Math.max(Spec.hero, width * (Screen.height / Math.max(1, Screen.width)))
+        y: down * (root.height - height)
+        Behavior on down { Morph {} }
+
+        Backdrop {}
+
+        // a window, in the theme you picked
+        Rectangle {
+            id: window
+
+            readonly property bool covers: root.view.topStrip === "auto" && !(root.peek && root.view.topReturns === "push")
+            readonly property real head: covers ? 0 : sketch.shape + Spec.deskGap
+            readonly property real foot: root.view.bottomPills === "reserve"
+                ? (Pills.Spec.dockHeight + (root.hangs ? 0 : Pills.Spec.edge)) * desk.k + Spec.deskGap : 0
+
+            x: Spec.deskGap
+            y: head
+            width: parent.width - 2 * x
+            height: parent.height - head - foot
+            radius: Livery.radiusControl
+            color: desk.ink["bg.ground"]
+            border.width: Spec.line
+            border.color: desk.ink["line.default"]
+            opacity: root.windowed ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: Motion.fade } }
+            Behavior on y { Morph {} }
+            Behavior on height { Morph {} }
+
+            component Lines: Column {
+                x: Spec.gap
+                width: parent.width - 2 * x
+                spacing: Livery.spaceControls
+
+                Repeater {
+                    model: Spec.deskLines
+
+                    Rectangle {
+                        required property real modelData
+                        width: parent.width * modelData
+                        height: Spec.sampleLine
+                        radius: height / 2
+                        color: desk.ink["line.default"]
+                    }
+                }
+            }
+            Lines { y: Spec.deskWords }
+            Lines { anchors.bottom: parent.bottom; anchors.bottomMargin: Spec.deskWords }
+        }
+
+        Sketch {
+            id: sketch
+            anchors.horizontalCenter: parent.horizontalCenter
+            hangs: root.hangs
+            away: root.view.topStrip === "auto" && root.windowed && !root.peek
+            open: root.open
+
+            Column {
+                anchors.centerIn: parent
+                width: Spec.openWidth - 2 * Spec.openPadding
+                spacing: Livery.spaceChip
+                opacity: root.open ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: root.open ? Motion.fade : Motion.delay } }
+
+                Label {
+                    type: Livery.typeLabelPointer
+                    font.letterSpacing: 0
+                    color: Dark.textTertiary
+                    text: root.said.from
+                }
+                Label {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    type: Livery.typeTitlePointer
+                    color: Dark.textPrimary
+                    text: root.said.text
+                }
+            }
+        }
+
+        BottomSketch {
+            width: parent.width / desk.k
+            height: parent.height / desk.k
+            scale: desk.k
+            transformOrigin: Item.TopLeft
+            hangs: root.hangs
+            up: root.there
+            named: root.view.showIdentity
+        }
+    }
+
+    front: Sample {
+        ink: desk.ink
+        text: Pages.say("theme", root.view.theme)
+        anchors.right: parent?.right
+        anchors.rightMargin: Spec.sampleRight
+        y: Spec.sampleTop
+        opacity: root.kind === "look" ? root.rest : 0
+        visible: opacity > 0 && root.width >= Spec.sampleLeast
+    }
+}

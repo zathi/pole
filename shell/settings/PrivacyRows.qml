@@ -53,7 +53,7 @@ Column {
                     id: kind
 
                     required property var modelData
-                    readonly property bool on: Config.now.hides.includes(modelData.kind)
+                    readonly property bool on: Draft.base.hides.includes(modelData.kind)
 
                     title: modelData.title
                     text: modelData.text
@@ -63,8 +63,8 @@ Column {
                         on: kind.on
                         Accessible.name: kind.title
                         // in the order of the defaults, so that all of them is the default
-                        onToggled: on => Config.put({ hides: Config.all.hides.is.filter(k =>
-                            k === kind.modelData.kind ? on : Config.base.hides.includes(k)) })
+                        onToggled: on => Draft.put({ hides: Config.all.hides.is.filter(k =>
+                            k === kind.modelData.kind ? on : Draft.base.hides.includes(k)) })
                     }
                 }
             }

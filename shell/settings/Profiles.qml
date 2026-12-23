@@ -71,14 +71,14 @@ Singleton {
     function first(but: var): string {
         return names.filter(n => reason(n) !== "" && !but.includes(n)).sort(before)[0] ?? "";
     }
-    // A change to when or rank. If it would bring the profile on right now, the
+    // The profile, all of it, as it is from now on. If it would bring the profile on right now, the
     // profile rests until its conditions end, and comes on the next time they start.
-    function edit(name: string, change: var): void {
+    function edit(name: string, whole: var): void {
         const others = resting.filter(n => n !== name);
         const rested = resting.includes(name), was = reason(name) !== "", led = first(others) === name;
         if (active !== name)
             resting = [...others, name]; // before the change, so that it never flashes on
-        Config.setProfile(name, change);
+        Config.keepProfile(name, whole);
         const due = reason(name) !== "";
         if (active !== name && !(due && (rested || !was || !led && first(others) === name)))
             resting = others;

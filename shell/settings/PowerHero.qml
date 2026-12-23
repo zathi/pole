@@ -1,7 +1,6 @@
 import QtQuick
 import qs
 import qs.kit
-import qs.config
 import qs.services
 import qs.settings
 
@@ -10,15 +9,19 @@ import qs.settings
 Hero {
     id: root
 
-    readonly property bool locks: Config.now.lockByItself && Config.now.lockAfter > 0
+    readonly property var view: Draft.view
+    readonly property bool locks: view.lockByItself && view.lockAfter > 0
+    // the time you are changing, in the place of the battery or the profile
+    readonly property string changing: ["standby", "standbyAfter"].includes(Draft.touched) ? "standby" : Draft.touched === "lockAfter" ? "lock" : ""
 
-    label: Power.available ? "battery" : Power.hasProfiles ? "profile in force" : "power"
-    title: Power.available ? `${Power.percent}%` : Power.hasProfiles ? Power.profile : "no profiles"
-    titleColor: Power.available || Power.hasProfiles ? Dark.textPrimary : Dark.textTertiary
-    ring: !Power.available && Power.hasProfiles ? Profile.flag(Power.profile, Dark) : null
-    size: Power.available ? Spec.heroValue : Spec.heroProfile
+    label: changing !== "" ? `${changing} after` : Power.available ? "battery" : Power.hasProfiles ? "profile in force" : "power"
+    title: changing === "standby" ? (view.standby ? `${view.standbyAfter} min` : "off") : changing === "lock" ? Pages.say("lockAfter", view.lockAfter)
+        : Power.available ? `${Power.percent}%` : Power.hasProfiles ? Power.profile : "no profiles"
+    titleColor: changing !== "" || Power.available || Power.hasProfiles ? Dark.textPrimary : Dark.textTertiary
+    ring: changing === "" && !Power.available && Power.hasProfiles ? Profile.flag(Power.profile, Dark) : null
+    size: changing !== "" || Power.available ? Spec.heroValue : Spec.heroProfile
     rise: Spec.heroValueRise
-    caption: Config.now.standby ? `standby after ${Config.now.standbyAfter} min` : "standby is off"
+    caption: view.standby ? `standby after ${view.standbyAfter} min` : "standby is off"
     aside: `up ${Computer.uptime}`
     buttons: [
         Label {
@@ -27,7 +30,7 @@ Hero {
             font.letterSpacing: 0
             color: Dark.textBody
             opacity: root.rest
-            text: root.locks ? `lock after ${Config.now.lockAfter} min` : "lock by itself is off"
+            text: root.locks ? `lock after ${root.view.lockAfter} min` : "lock by itself is off"
         }
     ]
 

@@ -6,7 +6,8 @@ import Quickshell.Io
 
 // Everything you can choose about Pole, in ~/.config/pole/settings.json. The file
 // holds only what differs from the defaults here, and an edit by hand applies at
-// once. A surface reads Config.now.<name>; only Settings calls set().
+// once. A surface reads Config.now.<name>; only Settings writes them, when
+// you save.
 Singleton {
     id: root
 
@@ -82,28 +83,19 @@ Singleton {
         return value !== null && typeof value === "object" && !Array.isArray(value);
     }
     function profileSet(name: string): var {
-        const set = profiles[name]?.set;
+        return fitting(profiles[name]?.set);
+    }
+    // what a profile may change, out of what it says
+    function fitting(set: var): var {
         const values = {};
         for (const key of inProfiles)
             if (isSet(set) && fits(key, set[key]))
                 values[key] = set[key];
         return values;
     }
-    // change: { when, rank, set }, any of them. A null inside when or set takes that one out
-    function setProfile(name: string, change: var): void {
-        const next = Object.assign({}, isSet(profiles[name]) ? profiles[name] : {});
-        for (const part in change) {
-            if (!isSet(change[part])) {
-                next[part] = change[part];
-                continue;
-            }
-            const values = Object.assign({}, isSet(next[part]) ? next[part] : {}, change[part]);
-            for (const key in values)
-                if (values[key] === null)
-                    delete values[key];
-            next[part] = values;
-        }
-        saved = Object.assign({}, saved, { profiles: Object.assign({}, profiles, { [name]: next }) });
+    // all of one profile, in the place of what it was
+    function keepProfile(name: string, whole: var): void {
+        saved = Object.assign({}, saved, { profiles: Object.assign({}, profiles, { [name]: whole }) });
         write();
     }
 
@@ -168,10 +160,16 @@ Singleton {
         write();
     }
 
+    // several changes at once are one write
     function write(): void {
         if (broken)
             return;
         fresh = false;
+        Qt.callLater(flush);
+    }
+    function flush(): void {
+        if (broken)
+            return;
         written = JSON.stringify(saved, null, 2) + "\n";
         file.setText(written);
     }

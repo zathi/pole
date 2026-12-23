@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import qs
 import qs.kit
+import qs.services
 import qs.settings
 
 // livery's one movement, and its easing drawn as it is: time goes right, the way
@@ -11,6 +12,10 @@ Hero {
 
     readonly property var ease: Livery.easingDefault
     property bool there: true
+    readonly property var view: Draft.view
+    readonly property bool saver: view.followPowerSaver && Power.profile === "power saver"
+    readonly property bool reduced: Motion.systemReduced || view.reduceMotion || saver
+    readonly property int time: reduced ? 0 : Livery.durationMorph
 
     function play(): void {
         run.stop();
@@ -19,17 +24,22 @@ Hero {
     }
 
     label: "motion"
-    title: Motion.reduced ? "instant" : `${Motion.morph} ms`
+    title: reduced ? "instant" : `${time} ms`
     size: Spec.heroValue
     rise: Spec.heroValueRise
-    caption: Motion.reduced ? "reduced: every change is instant" : `every change of size takes ${Livery.durationMorph} ms`
+    caption: Draft.touched === "followPowerSaver" ? (view.followPowerSaver ? "instant while power saver is on" : "the same with power saver on")
+        : reduced ? "reduced: every change is instant" : `every change of size takes ${time} ms`
     buttons: [
         Button { text: "play"; onClicked: root.play() }
     ]
 
+    Connections {
+        target: Draft
+        function onTouch(): void { root.play(); }
+    }
     SequentialAnimation {
         id: run
-        PauseAnimation { duration: Motion.ms(Livery.durationMorph) }
+        PauseAnimation { duration: root.time }
         ScriptAction { script: root.there = true }
     }
 
@@ -39,7 +49,7 @@ Hero {
         anchors.rightMargin: Spec.curveRight
         y: Spec.curveTop
         opacity: root.rest
-        visible: opacity > 0 && root.width >= Spec.sampleRoom
+        visible: opacity > 0 && root.width >= Spec.sampleLeast
         width: Spec.curveWidth
         height: Spec.curveHeight
 
@@ -72,8 +82,8 @@ Hero {
             x: (root.there ? curve.width : 0) - width / 2
             y: (root.there ? 0 : curve.height) - height / 2
             // it jumps back to the start, then goes
-            Behavior on x { enabled: root.there; NumberAnimation { duration: Motion.morph } }
-            Behavior on y { enabled: root.there; Morph {} }
+            Behavior on x { enabled: root.there; NumberAnimation { duration: root.time } }
+            Behavior on y { enabled: root.there; Morph { duration: root.time } }
         }
     }
 }

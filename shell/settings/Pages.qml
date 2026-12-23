@@ -5,10 +5,14 @@ import qs.config
 
 // What is on each page. A setting is here only when something in Pole reads it.
 Singleton {
+    // what the minimap, the dock and the background apps are called together. It
+    // has not picked the name yet: it is only here.
+    readonly property string bottom: "shelf"
+
     // by its name in Config: what it is called, one line about it, and its values
     // in words where they are not plain already. when hides it.
     readonly property var settings: ({
-        theme: { title: "theme", text: "the island, the pills and the lock stay black in every one",
+        theme: { title: "theme", text: `the island, the ${bottom} and the lock stay black in every one`,
             names: { "high-contrast": "high contrast" } },
         wallpaperFolder: { title: "wallpaper folder", text: "png and jpg images; one you add shows up at once", files: true },
 
@@ -19,8 +23,8 @@ Singleton {
         topStrip: { title: "top of the screen", text: "keep a strip for the island, or hide it when a window reaches the top",
             names: { reserve: "reserve space", auto: "auto-hide" } },
         topReturns: { title: "when it comes back", text: "over the windows, or pushing them down",
-            names: { over: "over windows", push: "push windows down" }, when: () => Config.base.topStrip === "auto" },
-        bottomPills: { title: "bottom pills", text: "keep a strip for them, hide them when a window reaches them, or turn them off",
+            names: { over: "over windows", push: "push windows down" }, when: () => Draft.base.topStrip === "auto" },
+        bottomPills: { title: `room for the ${bottom}`, text: "keep a strip for it, hide it when a window reaches it, or turn it off",
             names: { reserve: "reserve space", auto: "auto-hide" } },
         showIdentity: { title: "show user and host", text: "beside the background apps, when nothing else needs saying" },
         closeAfter: { title: "close after", text: "how long a notification stays", names: { 3: "3 s", 5: "5 s", 8: "8 s" } },
@@ -33,7 +37,7 @@ Singleton {
 
         standby: { title: "standby", text: "a black screen with a dim clock; any key or movement wakes it" },
         standbyAfter: { title: "standby after", text: "without touching anything", names: { 2: "2 min", 5: "5 min", 10: "10 min" },
-            why: () => Config.base.standby ? "" : "standby is off" },
+            why: () => Draft.base.standby ? "" : "standby is off" },
         lockByItself: { title: "lock by itself",
             text: "first lock the screen yourself and open it with your password; with this on, only the password opens it" },
         lockAfter: { title: "lock after", text: "without touching anything",
@@ -45,7 +49,7 @@ Singleton {
         privacyMode: { title: "hide what is yours", text: "sharing also counts a recording of the screen",
             names: { off: "never", sharing: "while sharing", on: "always" } }
     })
-    readonly property string alone: Config.base.lockByItself ? "" : "lock by itself is off"
+    readonly property string alone: Draft.base.lockByItself ? "" : "lock by itself is off"
 
     property string open // the page on show, for the rows and the hero that several share
 
@@ -55,16 +59,19 @@ Singleton {
     readonly property var all: [
         ...Profiles.all.map(p => ({ name: p.name, section: "profiles", icon: p.icon, hero: "ProfileHero.qml",
             text: `${p.text}. it keeps only what it changes; the rest is as on the other pages`, groups: [], rows: "ProfileRows.qml", finds: [`when ${p.name} comes on by itself`] })),
-        { name: "appearance", section: "look & feel", icon: "image", hero: "AppearanceHero.qml",
+        { name: "appearance", section: "look & feel", icon: "image", hero: "DeskHero.qml", scene: "look",
             text: "the wallpaper and the colours on every screen",
             groups: [["", ["theme", "wallpaperFolder"]], ["motion", ["reduceMotion"]]] },
-        { name: "island & bar", section: "look & feel", icon: "window", hero: "IslandHero.qml",
-            text: "how the island and the pills sit on each screen",
+        { name: "island", section: "look & feel", icon: "window", hero: "DeskHero.qml", scene: "island",
+            text: "how the island sits on each screen, and what comes on it",
             groups: [
-                ["layout", ["islandShape", "topStrip", "topReturns", "bottomPills", "showIdentity"]],
+                ["layout", ["islandShape", "topStrip", "topReturns"]],
                 ["moments", ["closeAfter", "breakReminder", "games"]],
                 ["calendar", ["calendars", "addresses"]]
             ] },
+        { name: bottom, section: "look & feel", icon: "apps", hero: "DeskHero.qml", scene: "pills",
+            text: "the minimap, the dock and the background apps, at the bottom of each screen",
+            groups: [["", ["bottomPills", "showIdentity"]]] },
         { name: "motion", section: "look & feel", icon: "play", hero: "MotionHero.qml",
             text: "how things move; the timings are livery's",
             groups: [["", ["reduceMotion", "followPowerSaver"]]] },
@@ -80,7 +87,7 @@ Singleton {
         { name: "keyboard & mouse", section: "system", icon: "settings", hero: "InputHero.qml",
             text: "pick here and copy the lines at the end of the page; pole does not change niri's config", groups: [], rows: "InputRows.qml",
             finds: ["layouts", "switch layout with", "caps lock as", "num lock at start", "repeat after", "repeat rate", "mouse speed", "mouse acceleration", "natural scroll", "left-handed", "tap to click", "off while typing"] },
-        { name: "notifications", section: "system", icon: "notifications", hero: "NotificationsHero.qml",
+        { name: "notifications", section: "system", icon: "notifications", hero: "DeskHero.qml", scene: "note",
             text: "what may show on the island, and for how long",
             groups: [["", ["closeAfter", "lockCount"]]], rows: "AppRows.qml",
             finds: ["quiet and muted apps"], own: ["quietApps", "mutedApps"] },
@@ -108,8 +115,23 @@ Singleton {
             finds: ["up for", "system and kernel", "memory", "disk", "nixos generations"] }
     ]
 
+    // the banner on show: the page's own, or the one that shows what you changed last on it
+    readonly property string scene: ({
+        theme: "look", wallpaper: "look", wallpaperFolder: "look",
+        islandShape: "island", topStrip: "island", topReturns: "island", breakReminder: "island",
+        closeAfter: "note", quietApps: "note", mutedApps: "note", bottomPills: "pills", showIdentity: "pills"
+    })[Draft.touched] ?? find(open)?.scene ?? ""
+    readonly property string hero: ({
+        reduceMotion: "MotionHero.qml", followPowerSaver: "MotionHero.qml",
+        standby: "PowerHero.qml", standbyAfter: "PowerHero.qml",
+        lockMedia: "LockHero.qml", lockCount: "LockHero.qml", privacyMode: "PrivacyHero.qml"
+    })[Draft.touched] ?? (Draft.touched !== "" && scene !== "" ? "DeskHero.qml" : (find(open) ?? all[0]).hero)
+
     function find(name: string): var {
         return all.find(p => p.name === name) ?? null;
+    }
+    function nameOf(app: string): string {
+        return DesktopEntries.byId(app)?.name ?? app;
     }
     function names(page: var): var {
         return [].concat(...page.groups.map(group => group[1]), (page.own ?? []).filter(n => settings[n]));
