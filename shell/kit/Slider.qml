@@ -19,6 +19,7 @@ Item {
     property string demo: "" // gallery only
     property real high: to // past this the bar is lit in another colour
     property color ground: root.look.bgPanel // cut around the handle
+    property bool round: false // a thinner bar with a round handle: the Mod panel
 
     readonly property real part: Math.max(0, Math.min(1, (value - from) / (to - from)))
     readonly property bool ringed: demo === "focus" || (activeFocus && Modality.keys)
@@ -91,9 +92,9 @@ Item {
         Sectors {
             id: bar
             width: parent.width
-            height: Spec.sliderTrack
+            height: root.round ? Spec.sectorHeight : Spec.sliderTrack
             anchors.verticalCenter: parent.verticalCenter
-            radius: Spec.sliderTrackRadius
+            radius: root.round ? Spec.sectorRadius : Spec.sliderTrackRadius
             value: root.part
             high: root.enabled ? (root.high - root.from) / (root.to - root.from) : 1
             lit: root.enabled ? root.look.textPrimary : root.look.textDisabled
@@ -111,8 +112,8 @@ Item {
             id: handle
             x: root.part * track.width - width / 2
             anchors.verticalCenter: parent.verticalCenter
-            width: Spec.sliderHandleWidth
-            height: root.held ? Spec.sliderHandlePressed : Spec.sliderHandleHeight
+            width: root.round ? Spec.sliderKnob : Spec.sliderHandleWidth
+            height: root.round ? Spec.sliderKnob : root.held ? Spec.sliderHandlePressed : Spec.sliderHandleHeight
             radius: width / 2
             color: root.look.textPrimary
             visible: root.handled

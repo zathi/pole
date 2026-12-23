@@ -77,6 +77,8 @@ Singleton {
                 gone.restart();
             if (Config.now.quietApps.includes(Notifications.app(note)))
                 return;
+            if (Config.now.quiet && note.urgency !== NotificationUrgency.Critical)
+                return;
             const app = "note " + Notifications.app(note);
             // not under the pointer, or while you answer it
             const busy = Moments.pinned && Moments.current?.key === app && Moments.current.id !== note.id;
