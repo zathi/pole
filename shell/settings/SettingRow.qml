@@ -21,7 +21,8 @@ Control {
     readonly property color ink: enabled ? look.textPrimary : look.textDisabled
     readonly property real inside: width - 2 * Livery.spacePanel
     readonly property real wanted: slot.implicitWidth > 0 && slot.visible ? slot.implicitWidth + Livery.spaceControls : 0
-    readonly property bool under: wanted > 0 && inside - wanted < Math.min(Spec.rowWords, title.implicitWidth)
+    // larger words need their room sooner
+    readonly property bool under: wanted > 0 && inside - wanted < (title.grow > 1 && text !== "" ? Spec.rowWords * title.grow : Math.min(Spec.rowWords, title.implicitWidth))
 
     width: parent?.width ?? implicitWidth
     implicitHeight: under ? words.implicitHeight + Livery.spaceIconLabel + slot.implicitHeight + 2 * Spec.rowPadding
