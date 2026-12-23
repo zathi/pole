@@ -2,7 +2,9 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
-## 0.10.0 (not published yet)
+## 0.10.0 (2026-12-23)
+
+The first one published since the beta: everything below, from 0.1.0 on, comes with it.
 
 - **Island:** the clock is always there, floating or hanging, and not only with the pointer near.
 - **Shelf:** the minimap, the dock and the corner have the same height, 45 px.
@@ -14,25 +16,25 @@ What is new in each version, newest first. Small changes raise the third number 
 - **Power:** standby can wait up to 30 minutes, and never comes later than the lock.
 - **Fixed:** the volume bar was missing when Sound was the first page opened, and Esc did not close the notifications after Clear all from the keyboard.
 
-## 0.9.0 (not published yet)
+## 0.9.0
 
 - **Settings, the preview:** it may stand beside the settings instead of on top. Pick it in About, under "Where the preview goes"; it changes at once.
 - **Network:** each network around has its signal, and a button that connects. One you know can be forgotten from there.
 - **Night light:** it is on the page of the screens, with its warmth and its hours, and no longer a tab of Appearance. `pole call settings open "night light"` still opens it.
 - **Screens:** a refresh rate reads as people know it, such as 144 Hz.
 
-## 0.8.0 (not published yet)
+## 0.8.0
 
 - **Hardware:** About shows what the computer is made of and how busy it is: processor, graphics, memory, disks, motherboard and screens.
 - **Settings of Niri:** displays, windows, keyboard and keybinds no longer give you lines to copy. What you pick is saved with the rest, and each page says that Niri does not use it yet.
 - **First run:** the step with the keys is gone. The launcher still needs a key of its own, as in the [installation guide](INSTALLATION.md#shortcuts).
 - **Night light:** also on the page of the screens.
 
-## 0.7.1 (not published yet)
+## 0.7.1
 
 - **Fixed:** in the settings menu, the name of a page is whole at every text size.
 
-## 0.7.0 (not published yet)
+## 0.7.0
 
 Everything here is off, or as it was, until you turn it on.
 
@@ -44,43 +46,43 @@ Everything here is off, or as it was, until you turn it on.
 - **Notifications:** they can go after 1, 7 or 30 days, and the lock can say what the last one says.
 - **Sound:** how loud each app is, while it plays.
 
-## 0.6.0 (not published yet)
+## 0.6.0
 
 - **Settings, redesigned:** a sidebar with your profile, icons and the current state of each page, tabs inside the larger pages, cards in two columns, and save under the preview.
 
-## 0.5.0 (not published yet)
+## 0.5.0
 
 - **Off by default:** Pole starts as a launcher and nothing else. The island and the shelf (minimap, dock and corner) each have a switch in settings, and bring everything they had. This is also so when you update: a `settings.json` you already have keeps your choices, but both start off.
 - **Launcher:** without the island and the shelf it opens in the middle of the screen, from a line, and so does the clipboard. It now finds settings, screenshot, recording, clipboard, quick settings and lock.
 - **Notifications:** while the island is off Pole does not take them, so another program can.
 - **First run:** it no longer opens by itself. `pole call welcome open` still does it.
 
-## 0.4.1 (not published yet)
+## 0.4.1
 
 - **Text:** everything is written in sentence case, with acronyms and keys as usual (CPU, Wi-Fi, Esc). Names of apps, networks, files and tracks stay as they come.
 - **Settings:** the lock has a switch to follow the theme, and night is in the list of themes.
 - **Fixed:** the banners keep their colours in the light theme.
 
-## 0.4.0 (not published yet)
+## 0.4.0
 
 - **Theme:** the whole shell follows it. The island, the shelf, the launcher, the panels, the first run and game mode change with the windows of pole.
 - **Settings:** the banners show the shell in a theme before you save it.
 - **Lock:** it stays dark, unless `lockFollowsTheme` is on in `settings.json`. The login is always dark.
 
-## 0.3.0 (not published yet)
+## 0.3.0
 
 - **Settings:** new pages for wallpaper, launcher & clipboard, clock & calendar, capture and windows, and more options for the island, the shelf and sound.
 - **Between computers:** settings can be copied and pasted.
 - **Fixed:** unsaved changes survive a live reload.
 
-## 0.2.0 (not published yet)
+## 0.2.0
 
 - **Settings show before they save:** a change is seen first in the page's banner, and applies when you save it, with the button or ctrl+s. Discard takes it back.
 - **Pages:** the island and what is at the bottom of the screen have a page each.
 - **Banners:** the page's name is gone where there is something better to show.
 - **Fixed:** the first run's card lost its steps when Pole reloaded under it.
 
-## 0.1.0 (not published yet)
+## 0.1.0
 
 - **First run:** a card that comes out of the island, to pick its shape, copy the keys for Niri and pick the theme. `pole call welcome open` brings it back.
 - **Settings:** a window with every choice, eighteen pages and a search, each page with its own banner.

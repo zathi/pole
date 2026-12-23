@@ -37,6 +37,7 @@
             pkgs.nodejs # tools/gen-livery-qml
             pkgs.shellcheck
             (pkgs.callPackage ./nix/frames.nix { }) # the FPS over a game
+            (pkgs.callPackage ./nix/mod.nix { }) # a tap of Mod
             pkgs.nixfmt
           ];
           # org.kde.pipewire and WebP, as in the package

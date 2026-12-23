@@ -26,6 +26,7 @@
 let
   frames = callPackage ./frames.nix { };
   dialogs = callPackage ./dialogs.nix { };
+  mod = callPackage ./mod.nix { };
 in
 stdenvNoCC.mkDerivation {
   pname = "pole";
@@ -69,7 +70,7 @@ stdenvNoCC.mkDerivation {
     # xdg-utils says which browser and file manager are yours. ffmpeg: the
     # wallpapers' small copies, and the tone that tries the speakers, which pw-play
     # of pipewire plays. frames: pole-frames, the FPS over a game.
-    # wlsunset: the night light.
+    # mod: pole-mod, a tap of Mod. wlsunset: the night light.
     # dialogs: pole-pairing, which answers Bluetooth devices.
     for program in pole pole-greeter; do
       wrapProgram $out/bin/$program --prefix PATH : ${
@@ -83,6 +84,7 @@ stdenvNoCC.mkDerivation {
           frames
           gnused
           grim
+          mod
           pipewire
           quickshell
           systemd

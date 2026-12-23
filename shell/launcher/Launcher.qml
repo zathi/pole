@@ -20,6 +20,21 @@ Scope {
     }
     readonly property string at: Shared.open === "launcher" ? place(Shared.page, Shared.output) : ""
 
+    // What is typed on the Mod panel before the launcher is there. With nothing left of
+    // it, the panel comes back.
+    property bool typedOn: false
+    function edited(text: string, erased: int, more: string): string {
+        return (erased < 0 ? "" : text.slice(0, text.length - erased)) + more;
+    }
+    onAtChanged: typedOn = at !== "" && Shared.handing
+    Connections {
+        target: Shared
+        function onTyped(erased: int, more: string): void {
+            root.query = root.edited(root.query, erased, more);
+            root.cursor = root.query.length;
+        }
+    }
+
     // keeps what is copied from the start, not from the first look
     readonly property int copied: Copies.all.length
     // and has the small wallpapers before they are looked for
@@ -71,15 +86,48 @@ Scope {
         id: view
 
         View {
+            id: shown
             property bool finished: false
+            property int frames: 0
+            readonly property bool live: root.at !== ""
+            onLiveChanged: {
+                frames = 0;
+                inherit();
+            }
+            // in the middle of what was typed, or there is nothing to say
+            function inherit(): void {
+                if (live && Shared.handing)
+                    Shared.heir = field;
+                else if (Shared.heir === field)
+                    Shared.heir = null;
+            }
+            onQueryChanged: if (query === "" && live && root.typedOn) Shared.show("mod", "")
+
+            Connections {
+                target: Shared
+                function onTyped(erased: int, more: string): void {
+                    shown.query = root.edited(shown.query, erased, more);
+                    shown.cursor = shown.query.length;
+                }
+            }
+            Connections {
+                target: Shared.handing && shown.live ? shown.Window.window : null
+                function onFrameSwapped(): void {
+                    if (++shown.frames === 2)
+                        Shared.drawn = true;
+                }
+            }
             onImplicitHeightChanged: launcher.height = implicitHeight
             Component.onCompleted: {
                 low = root.at === "dock"; // and it stays so while it folds
                 query = root.query;
                 cursor = root.cursor;
+                inherit();
                 launcher.height = implicitHeight;
             }
             Component.onDestruction: {
+                if (Shared.heir === field)
+                    Shared.heir = null;
                 root.query = finished ? "" : query;
                 root.cursor = finished ? 0 : cursor;
             }
