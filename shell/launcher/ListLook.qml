@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs
 import qs.kit
 import qs.kit as Kit
@@ -189,7 +190,11 @@ Item {
                 }
                 Repeater {
                     id: rows
-                    model: root.view.results
+                    // a row stays while its result does: made again, it would forget that it is held
+                    model: ScriptModel {
+                        values: root.view.results
+                        objectProp: "key"
+                    }
 
                     Column {
                         id: slot

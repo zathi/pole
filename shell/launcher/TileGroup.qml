@@ -51,7 +51,11 @@ Tile {
         visible: text !== ""
     }
     Repeater {
-        model: root.results
+        // a row stays while its result does: made again, it would forget that it is held
+        model: ScriptModel {
+            values: root.results
+            objectProp: "key"
+        }
 
         Loader {
             id: row

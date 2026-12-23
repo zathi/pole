@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs
 import qs.kit
 import qs.services
@@ -10,17 +11,17 @@ Tiles {
 
     required property var view // View.qml
 
-    // of what is listed: { title, from, results }
+    // of what is listed: { key, title, from, results }
     readonly property var groups: {
         if (view.query.trim() !== "" && view.nothing)
-            return view.summing ? [] : [{ title: view.message, from: 0, results: view.results }];
+            return view.summing ? [] : [{ key: "message", title: view.message, from: 0, results: view.results }];
         const all = [];
         view.results.forEach((result, i) => {
             const last = all[all.length - 1];
             if (last?.title === result.group)
                 last.results.push(result);
             else
-                all.push({ title: result.group, from: i, results: [result] });
+                all.push({ key: `${result.group} ${all.filter(g => g.title === result.group).length}`, title: result.group, from: i, results: [result] });
         });
         return all;
     }
@@ -92,7 +93,10 @@ Tiles {
     }
     Repeater {
         id: groups
-        model: root.groups
+        model: ScriptModel {
+            values: root.groups
+            objectProp: "key"
+        }
 
         TileGroup {
             required property var modelData
