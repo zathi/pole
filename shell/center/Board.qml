@@ -34,9 +34,13 @@ FocusScope {
     }
     onListedChanged: if (listed && Modality.keys) Qt.callLater(part.take)
 
-    // the ring shows from the first Tab
-    Keys.onTabPressed: event => { Modality.keys = true; event.accepted = false; }
-    Keys.onBacktabPressed: event => { Modality.keys = true; event.accepted = false; }
+    signal typed(string letter) // on a button, where it means the search
+    Keys.onPressed: event => {
+        const plain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
+        event.accepted = plain && event.text.trim() !== "" && event.text >= " " && event.text !== "\x7f";
+        if (event.accepted)
+            typed(event.text);
+    }
 
     width: plan.width
     height: plan.height

@@ -13,6 +13,7 @@ Singleton {
     readonly property int search: 56
     readonly property int searchPadding: 20
     readonly property int searchGap: 14
+    readonly property int searchCaret: 4 // the caret, and air before the hint
     readonly property int searchText: 17
 
     readonly property int opening: 260

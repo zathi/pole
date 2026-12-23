@@ -1,11 +1,15 @@
 import QtQuick
 import qs
 import qs.kit
+import qs.mod
 import qs.center
 
 // The top of the panel. The first letter opens the launcher with it.
 Item {
     id: root
+
+    property alias name: field.name // of the panel, in Shared
+    property alias field: field
 
     Icon {
         id: glyph
@@ -15,24 +19,28 @@ Item {
         size: Spec.levelIconWide
         color: Livery.textBody
     }
-    TextInput {
+    TypeAhead {
         id: field
         anchors.left: glyph.right
         anchors.leftMargin: Spec.searchGap
         anchors.right: parent.right
         anchors.rightMargin: Spec.searchPadding
         anchors.verticalCenter: parent.verticalCenter
-        focus: true
         activeFocusOnTab: true
         clip: true
         color: Livery.textPrimary
         font.family: Livery.typeBodyPointer.family
         font.pixelSize: Spec.searchText
-        cursorDelegate: Caret {}
+        // as tall as the line, or it would hang from its top
+        cursorDelegate: Caret { height: field.height }
         Accessible.name: hint.text
+        // the ring shows from the first Tab
+        Keys.onTabPressed: event => { Modality.keys = true; event.accepted = false; }
+        Keys.onBacktabPressed: event => { Modality.keys = true; event.accepted = false; }
 
         Label {
             id: hint
+            x: Spec.searchCaret
             anchors.verticalCenter: parent.verticalCenter
             font.pixelSize: Spec.searchText
             color: Livery.textSecondary
