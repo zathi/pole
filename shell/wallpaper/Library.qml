@@ -22,6 +22,10 @@ Singleton {
     // A chosen image that is gone stays chosen, and comes back with its file.
     readonly property string current: chosen !== "" && (!looked || images.includes(chosen)) ? chosen : images[0] ?? ""
 
+    // the lock's own, kept with the screens' under a name no screen has
+    readonly property string lock: ":lock"
+    readonly property string locked: looked && !images.includes(screens[lock]) ? "" : screens[lock] ?? ""
+
     // what a screen shows
     function on(screen: string): string {
         const own = screens[screen] ?? "";

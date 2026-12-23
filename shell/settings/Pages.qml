@@ -132,7 +132,7 @@ Singleton {
             groups: [["", ["lockFollowsTheme"], "left"]], rows: "ThemeRows.qml", own: ["theme", "themeByDay", "dayFrom", "dayTo"], finds: ["The hours of the day"] },
         { name: "wallpaper", tab: "Wallpaper", icon: "wallpaper", hero: "DeskHero.qml", scene: "wall",
             text: "The image behind the windows",
-            groups: [["", ["wallpaperEvery", "wallpaperOrder"], "left"], ["", ["wallpaperFit", "wallpaperChange"], "right"], ["", ["wallpaperFolder"], "left"]], rows: "WallpaperRows.qml", finds: ["Images"] },
+            groups: [["", ["wallpaperEvery", "wallpaperOrder"], "left"], ["", ["wallpaperFit", "wallpaperChange"], "right"], ["", ["wallpaperFolder"], "left"]], rows: "WallpaperRows.qml", finds: ["Images", "Where", "Lock screen"] },
         { name: "motion", tab: "Motion", icon: "play", hero: "MotionHero.qml",
             text: "How things move; the timings are livery's",
             groups: [["", ["reduceMotion"], "left"], ["", ["followPowerSaver"], "right"]] },

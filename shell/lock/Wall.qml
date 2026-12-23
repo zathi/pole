@@ -10,7 +10,7 @@ import qs.lock
 Singleton {
     id: root
 
-    property string path: Shared.wallpaper // the greeter has its own
+    property string path: Shared.lockWallpaper || Shared.wallpaper // the greeter has its own
     readonly property string source: path === "" ? "" : "file://" + path.split("/").map(encodeURIComponent).join("/")
 
     // The faintest text straight on it is the refusal's. As much veil as its contrast

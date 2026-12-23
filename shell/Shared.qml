@@ -95,6 +95,7 @@ Singleton {
     property list<string> wallpapers
     property string wallpaper
     signal setWallpaper(string path)
+    property string lockWallpaper // only for the lock, or "" when it is the same
 
     // something you waited for is ready: the island shows the chequer once
     signal finished(string text)

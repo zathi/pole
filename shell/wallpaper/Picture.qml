@@ -21,11 +21,12 @@ Item {
     }
     function take(): void {
         wipe.complete();
-        coming = front === one ? two : one;
-        coming.path = path;
+        const slot = front === one ? two : one;
+        coming = slot;
+        slot.path = path;
         // one that was there before is ready already, and so is none
-        if (coming.done)
-            come(coming);
+        if (coming === slot && slot.done)
+            come(slot);
     }
     function come(slot: Item): void {
         const last = slot === one ? two : one;

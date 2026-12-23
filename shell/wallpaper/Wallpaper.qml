@@ -49,6 +49,11 @@ Scope {
         property: "wallpaper"
         value: Library.current
     }
+    Binding {
+        target: Shared
+        property: "lockWallpaper"
+        value: Library.locked
+    }
     Connections {
         target: Shared
         function onSetWallpaper(path: string): void {

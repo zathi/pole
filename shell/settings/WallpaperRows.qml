@@ -5,13 +5,17 @@ import qs
 import qs.kit
 import qs.launcher as Launcher
 import qs.settings
+import qs.wallpaper
 
 // Every image in the folder. One click puts it in the banner, and saving on the screens.
 Cards {
     id: root
 
     readonly property var pictures: Shared.wallpapers
-    readonly property var places: ["", ...Quickshell.screens.map(s => s.name)]
+    // the lock is one more place; the screens only when there are several, or one kept its own
+    readonly property bool several: Quickshell.screens.length > 1 || Quickshell.screens.some(s => s.name in Library.screens)
+    readonly property var places: ["", ...(several ? Quickshell.screens.map(s => s.name) : []), Library.lock]
+    readonly property bool locks: Pages.wall === Library.lock
 
     Card {
         at: "top"
@@ -24,21 +28,20 @@ Cards {
     }
     Card {
         at: "top"
-        visible: root.places.length > 2
-
         SettingRow {
-            title: "Which screen"
-            text: Pages.wall === "" ? "Every one without an image of its own" : Draft.own(Pages.wall) === "" ? "The same as the others until you pick one" : "It has an image of its own"
+            title: "Where"
+            text: root.locks && Draft.own(Pages.wall) === "" ? "The one of the screens, out of focus, until you pick one"
+                : root.locks ? "It has an image of its own, out of focus" : Pages.wall === "" ? root.several ? "Every one without an image of its own" : "Behind the windows" : Draft.own(Pages.wall) === "" ? "The same as the others until you pick one" : "It has an image of its own"
 
             Button {
-                text: "Same as the others"
+                text: root.locks ? "Same as the screens" : "Same as the others"
                 visible: Pages.wall !== "" && Draft.own(Pages.wall) !== ""
                 onClicked: Draft.pickWallpaper(Pages.wall, "")
             }
             Segmented {
-                model: ["Every screen", ...root.places.slice(1)]
+                model: [root.several ? "Every screen" : "The screen", ...root.places.slice(1, -1), "Lock screen"]
                 current: Math.max(0, root.places.indexOf(Pages.wall))
-                Accessible.name: "Which screen"
+                Accessible.name: "Where"
                 onChosen: i => Pages.wall = root.places[i]
             }
         }
