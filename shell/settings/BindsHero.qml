@@ -11,17 +11,13 @@ Hero {
     readonly property var bind: Binds.of(first.id)
     readonly property int set: Binds.all.filter(a => Binds.of(a.id)).length
 
-    title: "keybinds"
     aside: "pole does not change niri's config"
     caption: NiriFile.why !== "" ? "niri's config cannot be read: " + NiriFile.why : `${set} of ${Binds.all.length} are in niri's config`
 
     Row {
-        anchors.right: parent.right
-        anchors.rightMargin: Spec.heroPadding
-        y: Spec.heroPadding
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: (root.height - Livery.sizeHeightDefault - Spec.heroBottom - height) / 2
         spacing: Spec.gap
-        opacity: root.rest
-        visible: opacity > 0
 
         Label {
             anchors.verticalCenter: parent.verticalCenter

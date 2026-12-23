@@ -20,9 +20,9 @@ Column {
         ["kagi", "https://kagi.com/search?q="]
     ]
     property bool typing: false // "another" is picked and has no address yet
-    readonly property int engine: typing ? engines.length : (engines.findIndex(e => e[1] === Config.base.webSearch) + 1 || engines.length + 1) - 1
+    readonly property int engine: typing ? engines.length : (engines.findIndex(e => e[1] === Draft.base.webSearch) + 1 || engines.length + 1) - 1
 
-    readonly property var mine: Config.base.openAtLogin
+    readonly property var mine: Draft.base.openAtLogin
     readonly property var others: Launcher.Apps.all.filter(a => !mine.includes(a.id)).sort((a, b) => a.name.localeCompare(b.name))
     property var elsewhere: [] // { name, from }: what niri or the desktop opens
 
@@ -32,7 +32,11 @@ Column {
     function move(id: string, by: int): void {
         const next = mine.filter(a => a !== id);
         next.splice(mine.indexOf(id) + by, 0, id);
-        Config.put({ openAtLogin: next });
+        open(next);
+    }
+    function open(ids: var): void {
+        Draft.put({ openAtLogin: ids });
+        Draft.show("openAtLogin", "");
     }
 
     spacing: Spec.gap
@@ -70,7 +74,7 @@ Column {
             SettingRow {
                 title: "search the web with"
                 text: "when nothing on this computer matches, and only when you ask"
-                changed: Config.changed("webSearch")
+                changed: Draft.changed("webSearch")
 
                 Select {
                     width: Spec.pickWidth
@@ -80,7 +84,10 @@ Column {
                     onChosen: i => {
                         root.typing = i === root.engines.length;
                         if (!root.typing)
-                            Config.put({ webSearch: root.engines[i][1] });
+                            {
+                                Draft.put({ webSearch: root.engines[i][1] });
+                                Draft.show("webSearch", "");
+                            }
                     }
                 }
             }
@@ -91,7 +98,7 @@ Column {
 
                 Field {
                     id: address
-                    readonly property string kept: Config.base.webSearch
+                    readonly property string kept: Draft.base.webSearch
                     mono: true
                     input.Accessible.name: "search address"
                     rule: text => /^https?:\/\/[^\s\/]+\S*$/.test(text.trim()) ? "" : "start with https://"
@@ -104,7 +111,8 @@ Column {
                             if (!address.verify())
                                 return;
                             root.typing = false;
-                            Config.put({ webSearch: address.text.trim() });
+                            Draft.put({ webSearch: address.text.trim() });
+                            Draft.show("webSearch", "");
                         }
                     }
                 }
@@ -148,7 +156,7 @@ Column {
                         Button {
                             size: Livery.sizeHeightDense
                             text: "remove"
-                            onClicked: Config.put({ openAtLogin: root.mine.filter(a => a !== app.modelData) })
+                            onClicked: root.open(root.mine.filter(a => a !== app.modelData))
                         }
                     }
                 }
@@ -162,7 +170,7 @@ Column {
                     model: root.others.map(a => a.name)
                     current: -1
                     Accessible.name: "add an app"
-                    onChosen: i => Config.put({ openAtLogin: [...root.mine, root.others[i].id] })
+                    onChosen: i => root.open([...root.mine, root.others[i].id])
                 }
             }
         }

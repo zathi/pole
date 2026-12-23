@@ -11,9 +11,9 @@ SettingRow {
     required property string name
     readonly property var kind: Config.all[name]
     property string profile
-    readonly property var usual: profile === "" ? kind.is : Config.base[name]
-    readonly property var value: profile === "" ? Config.base[name] : Config.profileSet(profile)[name] ?? usual
-    readonly property var over: profile === "" ? Config.profileSet(Config.profile)[name] : undefined // the profile in force has its own
+    readonly property var usual: profile === "" ? kind.is : Draft.base[name]
+    readonly property var value: profile === "" ? Draft.base[name] : Draft.profileSet(profile)[name] ?? usual
+    readonly property var over: profile === "" ? Draft.profileSet(Config.profile)[name] : undefined // the profile in force has its own
     readonly property bool typed: typeof kind.is === "string" && !kind.of || Array.isArray(kind.is)
 
     title: Pages.settings[name].title
@@ -27,9 +27,10 @@ SettingRow {
 
     function choose(to: var): void {
         if (profile === "")
-            Config.put({ [name]: to });
+            Draft.put({ [name]: to });
         else
-            Config.setProfile(profile, { set: { [name]: to } });
+            Draft.setProfile(profile, { set: { [name]: to } });
+        Draft.show(name, "");
     }
 
     Loader {

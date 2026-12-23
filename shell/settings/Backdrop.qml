@@ -1,10 +1,10 @@
 import QtQuick
-import qs
+import qs.settings
 
-// The wallpaper on the screen, behind a banner.
+// The wallpaper you picked, saved or not, behind a banner.
 Image {
     anchors.fill: parent
-    source: Shared.wallpaper === "" ? "" : "file://" + Shared.wallpaper.split("/").map(encodeURIComponent).join("/")
+    source: Draft.wallpaper === "" ? "" : "file://" + Draft.wallpaper.split("/").map(encodeURIComponent).join("/")
     sourceSize.width: width * Screen.devicePixelRatio
     fillMode: Image.PreserveAspectCrop
     autoTransform: true

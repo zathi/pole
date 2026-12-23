@@ -87,7 +87,7 @@ FocusScope {
                     welcome: `${root.steps.length === 4 ? "three" : "two"} choices and you're done. all of it is in settings later`,
                     island: "the island at the top of the screen changes as you pick",
                     keys: "pole sets no key by itself, and does not change niri's config. copy these lines into it",
-                    theme: "the windows of pole change; the island, the pills and the lock stay black"
+                    theme: `the windows of pole change; the island, the ${Pages.bottom} and the lock stay black`
                 })[root.name] ?? ""
             }
         }
@@ -198,7 +198,11 @@ FocusScope {
             spacing: Livery.spacePanel
             visible: root.name === "theme"
 
-            Sample { anchors.horizontalCenter: parent.horizontalCenter }
+            Sample {
+                anchors.horizontalCenter: parent.horizontalCenter
+                ink: Livery.palettes[Config.now.theme]
+                text: Pages.say("theme", Config.now.theme)
+            }
             Segmented {
                 id: themes
                 readonly property var values: Config.all.theme.of

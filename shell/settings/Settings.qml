@@ -88,7 +88,7 @@ Scope {
         target: "settings"
 
         function open(page: string): string {
-            // "island" is enough for "island & bar"
+            // "lock" is enough for "lock & login"
             const to = page === "" ? "" : Pages.all.find(p => p.name.startsWith(page.toLowerCase()))?.name;
             if (to === undefined)
                 return "the pages are " + Pages.all.map(p => p.name).join(", ");
@@ -147,6 +147,13 @@ Scope {
                 id: body
                 anchors.fill: parent
                 focus: true
+
+                // a field keeps what is in it when it loses the keyboard
+                function save(): void {
+                    forceActiveFocus();
+                    Draft.save();
+                }
+
                 Keys.onPressed: event => {
                     Modality.keys = true;
                     if (event.key !== Qt.Key_Escape)
@@ -175,6 +182,20 @@ Scope {
                     height: parent.height
                     page: Pages.find(kept.page) ?? Pages.all[0]
                     tight: side.compact
+                    covered: bar.visible ? bar.height + Spec.saveGap : 0
+                }
+                SaveBar {
+                    id: bar
+                    anchors.horizontalCenter: view.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: Spec.saveGap
+                    changes: Draft.count
+                    onSaved: body.save()
+                    onDiscarded: Draft.discard()
+                }
+                Shortcut {
+                    sequences: [StandardKey.Save]
+                    onActivated: body.save()
                 }
 
                 // the corners resize it

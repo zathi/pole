@@ -18,7 +18,7 @@ Scope {
         id: kept
         property bool open: false
         property int step: 0
-        property var steps: []
+        property string steps // with commas: a list does not outlive a reload
         property string output
         reloadableId: "welcome"
     }
@@ -33,7 +33,7 @@ Scope {
         NiriFile.refresh();
         // with a key for the launcher, the rest has been seen to
         const keys = NiriFile.why === "" && !Binds.of("launcher toggle");
-        kept.steps = ["welcome", "island", ...(keys ? ["keys"] : []), "theme"];
+        kept.steps = `welcome,island,${keys ? "keys," : ""}theme`;
         kept.step = 0;
         kept.output = Niri.focusedWorkspace?.output ?? "";
         there = true;
@@ -142,7 +142,7 @@ Scope {
                             height: implicitHeight
                             enabled: window.usable
                             opacity: card.out === 1 ? 1 : 0
-                            steps: kept.steps
+                            steps: kept.steps.split(",")
                             step: kept.step
                             onWent: step => kept.step = step
                             onFinished: root.finish()

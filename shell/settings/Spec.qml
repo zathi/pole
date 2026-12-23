@@ -49,8 +49,6 @@ Singleton {
     readonly property int heroNameLeast: 32 // ours: then it is cut
     readonly property int heroRise: 58
     readonly property int heroValueRise: 58 // ours: board A3 has 78, with nothing under it either way
-    readonly property int heroRiseCard: 46 // ours: with a notification over it
-    readonly property int heroRiseIsland: 38 // about 20 between the dashes and the letters, as in A4
     readonly property int heroRiseSmall: 18
     readonly property real heroBearing: 0.05 // of the size: the room a letter keeps on its left
     readonly property real heroRing: 0.68 // of the size
@@ -63,12 +61,20 @@ Singleton {
     readonly property real heroShadeMiddle: 0.36
     readonly property real heroShadeBottom: 0.9
 
+    // The screen it draws, with your changes on it: ours
+    readonly property int deskLeast: 760 // the pills side by side; narrower, they get smaller
+    readonly property int deskGap: 6
+    readonly property int deskWords: 72 // from the window's edge to its lines
+    readonly property var deskLines: [0.5, 0.72, 0.34]
+    readonly property int deskShow: 1600 // ms, a window over what hides from it
+    readonly property int deskPause: 500 // ms, before a notification comes
+
     // Appearance: a window in the theme
     readonly property int sampleRight: 32
     readonly property int sampleTop: 62
     readonly property int sampleWidth: 184
     readonly property int sampleHeight: 116
-    readonly property int sampleRoom: 800 // ours: a narrower banner leaves it out
+    readonly property int sampleLeast: 800 // ours: a narrower banner leaves it out
     readonly property var sampleLines: [0.82, 0.64]
     readonly property int sampleLine: 5
     readonly property real sampleButton: 0.38
@@ -91,7 +97,6 @@ Singleton {
     readonly property int openHeight: 88
     readonly property int openRadius: 22
     readonly property int line: 1
-    readonly property int dash: 3
     readonly property int openPadding: 18
 
     // Power: the minutes without touching anything, on a line
@@ -111,8 +116,7 @@ Singleton {
     readonly property int pickWidth: 200
 
     // Displays: ours, but for the dot grid and the lit edge
-    readonly property real screensPart: 0.62 // of their place, so there is room to drag
-    readonly property real screensWide: 0.5 // of the banner; the name has the rest
+    readonly property real screensPart: 0.72 // of their place, so there is room to drag
     readonly property int gridStep: 20
     readonly property int gridDot: 1
     readonly property int edgeLight: 2
@@ -133,6 +137,9 @@ Singleton {
     // Privacy, apps, about and profiles: ours
     readonly property int hourWidth: 88
     readonly property int nameWidth: 200
+    readonly property int appIcon: 72 // in the banner, and smaller as it shrinks
+    readonly property int appIconSmall: 44
+    readonly property int saveGap: 20 // from the save bar to the window's edge
     readonly property int mark: 112 // livery's, in the hero
     readonly property int meterWidth: 160
     readonly property int meterEvery: 3000 // ms

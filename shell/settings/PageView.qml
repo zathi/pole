@@ -10,13 +10,14 @@ Item {
 
     required property var page
     property bool tight: false
+    property real covered: 0 // at the bottom, by the save bar
     // The banner gets smaller as the page scrolls and stays at the top. False: it
     // scrolls away with the rest.
     readonly property bool stays: true
     property string found // the setting a search led to
     readonly property var names: Pages.names(page)
-    readonly property var changed: [...new Set(names.concat(page.own ?? []))].filter(n => Config.changed(n))
-    readonly property var ours: names.filter(n => Config.profileSet(Config.profile)[n] !== undefined) // the profile in force has its own
+    readonly property var changed: [...new Set(names.concat(page.own ?? []))].filter(n => Draft.changed(n))
+    readonly property var ours: names.filter(n => Draft.profileSet(Config.profile)[n] !== undefined) // the profile in force has its own
     property var before: null // what the reset took away, while it can come back
 
     function reveal(name: string): void {
@@ -30,7 +31,7 @@ Item {
     function show(item: Item): void {
         const y = item.mapToItem(scroll.contentItem, 0, 0).y;
         const top = Spec.pageTop + (stays ? Spec.heroSmall : 0) + Spec.sectionGap;
-        if (y + item.height > scroll.contentY + scroll.height - Spec.pageBottom || y < scroll.contentY + top)
+        if (y + item.height > scroll.contentY + scroll.height - Spec.pageBottom - root.covered || y < scroll.contentY + top)
             scroll.contentY = Math.max(0, Math.min(scroll.contentHeight - scroll.height, y - top - Spec.sectionGap));
     }
 
@@ -49,7 +50,7 @@ Item {
     ScrollArea {
         id: scroll
         anchors.fill: parent
-        contentHeight: column.y + column.height + Spec.pageBottom
+        contentHeight: column.y + column.height + Spec.pageBottom + root.covered
 
         Item {
             z: 1
@@ -68,7 +69,17 @@ Item {
                 x: column.x
                 y: Spec.pageTop
                 width: column.width
-                source: root.page.hero
+                source: Pages.hero
+                onLoaded: arrive.restart()
+
+                NumberAnimation {
+                    id: arrive
+                    target: banner
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                    duration: Motion.fade
+                }
 
                 Binding {
                     target: banner.item
@@ -113,16 +124,16 @@ Item {
                         verb: "reset"
                         visible: root.changed.length > 0
                         onConfirmed: {
-                            root.before = root.changed.reduce((all, n) => Object.assign(all, { [n]: Config.base[n] }), {});
+                            root.before = root.changed.reduce((all, n) => Object.assign(all, { [n]: Draft.base[n] }), {});
                             undo.restart();
-                            Config.reset(root.changed);
+                            Draft.reset(root.changed);
                         }
                     }
                     Button {
                         text: "undo reset"
                         visible: root.before !== null && root.changed.length === 0
                         onClicked: {
-                            Config.put(root.before);
+                            Draft.put(root.before);
                             root.before = null;
                         }
                     }

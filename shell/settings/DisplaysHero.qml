@@ -15,7 +15,6 @@ Hero {
     property var frame: ({ x: 0, y: 0, k: 0 })
     property string dragged: ""
     property var ghost: null // where the dragged one would land
-    readonly property bool narrow: width < Spec.sampleRoom // no room beside the name: over it
 
     function fit(): void {
         if (dragged !== "" || screens.length === 0 || area.width <= 0)
@@ -40,7 +39,7 @@ Hero {
     }
 
     onScreensChanged: fit()
-    title: "displays"
+    title: screens.length === 0 ? "displays" : ""
     aside: "pole does not change niri's config"
     caption: screens.length === 0 ? NiriFile.outputsWhy
         : screens.length === 1 ? "1 screen" : `${screens.length} screens · drag one to where it stands`
@@ -60,11 +59,8 @@ Hero {
 
     Item {
         id: area
-        anchors.right: parent.right
-        width: root.narrow ? parent.width : parent.width * Spec.screensWide
-        height: Spec.hero - (root.narrow ? root.rise + root.fitted : Livery.sizeHeightDefault + Spec.heroBottom)
-        opacity: root.rest
-        visible: opacity > 0
+        width: parent.width
+        height: root.height - Livery.sizeHeightDefault - Spec.heroBottom
         onWidthChanged: root.fit()
         onHeightChanged: root.fit()
 
