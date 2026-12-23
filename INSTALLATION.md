@@ -40,7 +40,7 @@ Close any other bar, dock or notification program. Two of them would fight for n
    };
    ```
 
-   That follows the newest version. To stay on one, name its tag: `github:zathi/pole/v0.0.1-beta`.
+   That follows the newest version. To stay on one, name its tag, such as `github:zathi/pole/v0.0.1-beta`.
 
 2. Import the module and turn it on. `my-computer` stands for the name of your own configuration:
 

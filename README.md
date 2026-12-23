@@ -4,7 +4,7 @@ A desktop shell for [Niri](https://github.com/niri-wm/niri) on NixOS: an island,
 
 ![The desktop with Pole: the island at the top, the workspace map, the dock and the background apps along the bottom](docs/img/desktop.png)
 
-**This is a beta (0.0.1).** It works day to day, but parts are missing and things still change. See [what is missing](#what-is-missing).
+**Pole has not had its launch yet.** It works day to day, but parts are missing and things still change. See [what is missing](#what-is-missing) and [what changed](CHANGELOG.md).
 
 - [What it does](#what-it-does)
 - [What is missing](#what-is-missing)

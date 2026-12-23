@@ -1,0 +1,22 @@
+# Changes
+
+What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
+
+## 0.1.0 (not published yet)
+
+- **First run:** a card that comes out of the island, to pick its shape, copy the keys for Niri and pick the theme. `pole call welcome open` brings it back.
+- **Settings:** a window with every choice, eighteen pages and a search, each page with its own banner.
+- **Profiles:** work, night and game change what you pick, by hand or by themselves.
+- **Privacy:** while the screen is shared or recorded, Pole hides notification text, events, music and network names, and a ring beside the island says so.
+- **Panels:** quick settings, notifications, calendar and power, opened from the pill at the bottom right.
+- **Dialogs:** the password for an administrator, Bluetooth pairing, and what an app may see of the screen.
+- **Login:** Pole's own, on greetd. Off by default.
+- **Lock:** the wallpaper out of focus behind it, and the whole screen goes into the island when it opens.
+- **Games:** frames a second, the processor's temperature and the time on the island.
+- **Launcher:** files show sooner.
+- **Fixed:** what depends on running on battery never came on.
+- **Gone:** the home-manager module.
+
+## 0.0.1-beta (2026-12-22)
+
+- The first version: the island, the pills with the minimap, the launcher, the clipboard, screenshots and recording, the lock, and the wallpaper.
