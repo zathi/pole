@@ -17,7 +17,8 @@ Singleton {
     readonly property list<string> hidden: Config.now.hiddenApps
     readonly property bool pastes: Config.now.clipboardEnter === "paste"
     readonly property int copies: Config.now.copiesKept // besides the pinned
-    readonly property real copiesFor: Config.now.copiesFor * 3600000 // 0 is until you log out
+    readonly property real copiesFor: Math.max(0, Config.now.copiesFor) * 3600000 // 0 is until you log out
+    readonly property bool copiesLast: Config.now.copiesFor < 0 // until you clear them
 
     readonly property string usualPictures: place(StandardPaths.PicturesLocation) + "/Screenshots" // where niri puts its own
     readonly property string usualVideos: place(StandardPaths.MoviesLocation) + "/Recordings"

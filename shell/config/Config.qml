@@ -99,7 +99,7 @@ Singleton {
         // clipboard
         clipboardEnter: { is: "paste", of: ["paste", "copy"] },
         copiesKept: { is: 100, of: [20, 50, 100, 200] }, // besides the pinned
-        copiesFor: { is: 0, of: [0, 1, 24] }, // hours; 0 is until you log out
+        copiesFor: { is: 0, of: [0, 1, 24, -1] }, // hours; 0 is until you log out, -1 until you clear them
 
         // capture
         shotFolder: { is: "" }, // "" is Screenshots in your pictures folder
@@ -318,8 +318,11 @@ Singleton {
         onLoaded: root.read(text())
         onLoadFailed: error => {
             // no file: the defaults
-            if (error !== FileViewError.FileNotFound)
+            if (error !== FileViewError.FileNotFound) {
+                root.broken = true; // there, and it cannot be opened
+                root.looked = true;
                 return;
+            }
             root.fresh = !root.looked; // later it is an editor saving, or someone clearing it
             root.looked = true;
             root.written = "";

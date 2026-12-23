@@ -75,8 +75,9 @@ Singleton {
 
         appsOrder: { title: "Order", text: "Between apps that fit what you typed as well", names: { used: "most used", name: "by name" } },
         clipboardEnter: { title: "Enter", text: "On something in the clipboard history", names: { paste: "pastes it", copy: "only copies it" } },
-        copiesKept: { title: "Keep", text: "How many copies, besides the pinned" },
-        copiesFor: { title: "Forget them", text: "The pinned stay", names: { 0: "at log out", 1: "after 1 h", 24: "after 1 day" } },
+        copiesKept: { title: "Keep", text: "How many copies, besides the pinned; past that, the oldest goes" },
+        copiesFor: { title: "Forget them", text: "The pinned stay", names: { 0: "at log out", 1: "after 1 h", 24: "after 1 day", "-1": "never" },
+            note: () => Draft.base.copiesFor < 0 ? `They stay on this computer's disk until you clear them, up to the ${Draft.base.copiesKept} you keep` : "" },
 
         shotFolder: { title: "Folder", text: "Where screenshots go", files: true, none: Launcher.Options.usualPictures },
         shotFormat: { title: "Format", text: "JPG is smaller, and loses a little", names: { png: "PNG", jpg: "JPG" } },

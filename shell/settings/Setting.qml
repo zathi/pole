@@ -23,7 +23,8 @@ SettingRow {
 
     title: Pages.settings[name].title
     readonly property string why: profile === "" ? Pages.settings[name].why?.() ?? "" : "" // it cannot be used now
-    text: why || (over === undefined ? Pages.settings[name].text
+    readonly property string note: Pages.settings[name].note?.() ?? "" // what its value brings
+    text: why || (over === undefined ? note || Pages.settings[name].text
         : `${Pages.capital(Config.profile)} has its own: ${Pages.say(name, over)}. This is for the rest of the time`)
     enabled: why === ""
     changed: !Config.same(value, usual)

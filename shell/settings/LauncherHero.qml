@@ -22,7 +22,7 @@ Hero {
 
     pictured: true
     caption: copies ? [view.clipboardEnter === "paste" ? "Enter pastes" : "Enter only copies", `keeps ${view.copiesKept}`,
-            { 0: "until you log out", 1: "for an hour", 24: "for a day" }[view.copiesFor]].join(" · ")
+            { 0: "until you log out", 1: "for an hour", 24: "for a day", "-1": "until you clear them" }[view.copiesFor]].join(" · ")
         : [view.appsOrder === "name" ? "By name" : "Most used first", view.searchOff.includes("calculator") ? "" : "= calculates",
             view.hiddenApps.length > 0 ? `${view.hiddenApps.length} hidden` : ""].filter(t => t !== "").join(" · ")
 
