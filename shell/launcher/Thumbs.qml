@@ -16,6 +16,9 @@ Singleton {
     property var small: ({}) // by picture: its small copy, or "-" when there is none
     property bool idle: true // whoever has none by now will not get one
     property bool again: false
+    // the tiles show them larger
+    readonly property var size: Options.tiles ? [2 * Spec.tilePictureWidth, 2 * Spec.tilePicture] : [2 * Spec.imageWidth, 2 * Spec.imageHeight]
+    onSizeChanged: look()
 
     // what to show for a picture; "" while its small copy is being made
     function of(picture: string): string {
@@ -33,7 +36,7 @@ Singleton {
         idle = false;
         maker.program = ["bash", Quickshell.shellPath("launcher/thumbs.sh"),
             StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace("file://", "") + "/pole/wallpapers",
-            2 * Spec.imageWidth, 2 * Spec.imageHeight, ...Shared.wallpapers];
+            ...size, ...Shared.wallpapers];
         maker.running = true;
     }
 

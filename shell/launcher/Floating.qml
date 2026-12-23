@@ -9,6 +9,7 @@ import qs.launcher
 // from the island. "dock": over the dock, rising from there, and the field stays put
 // while the results grow upwards. "centre": in the middle of the screen, where it
 // opens from a line both ways; then its top stays put and the results grow downwards.
+// In tiles there is no shape: they stand on the darker desktop, where the Mod panel is.
 Scope {
     id: root
 
@@ -51,8 +52,9 @@ Scope {
 
                 Rectangle {
                     anchors.fill: parent
-                    color: Dark.bgFloat
-                    opacity: root.open && body.ready ? Spec.dims : 0
+                    color: Options.tiles ? Dark.bgPanel : Dark.bgFloat
+                    opacity: !root.open || !body.ready ? 0 : !Options.tiles ? Spec.dims
+                        : Livery.theme === "light" ? Spec.tileDimsLight : Spec.tileDims
                     Behavior on opacity { NumberAnimation { duration: Motion.fade } }
                 }
                 MouseArea {
@@ -68,6 +70,9 @@ Scope {
                     property real out: 0 // 0 is closed, 1 open
                     property real tall: inside.implicitHeight
                     readonly property real room: page.height / window.k
+                    readonly property bool tiled: Options.tiles
+                    readonly property var panel: Spec.panels[Options.panel] ?? Spec.panels.mosaic
+                    readonly property real wide: tiled ? panel[0] : Spec.width
                     property real head // of the centred one: in the middle with what it opened with
 
                     // from the screen's bottom, what is under it
@@ -79,25 +84,26 @@ Scope {
                     onMeasuredChanged: {
                         if (!measured || ready)
                             return;
-                        head = Math.round((room - tall) / 2);
+                        head = Math.round((room - (tiled ? panel[1] : tall)) / 2);
                         ready = true;
                         out = Qt.binding(() => root.open ? 1 : 0);
                     }
-                    Behavior on out { Morph {} }
+                    Behavior on out { Morph { duration: body.tiled ? Motion.ms(Spec.tileOpening) : Motion.morph } }
                     Behavior on tall {
-                        enabled: body.ready
+                        enabled: body.ready && !body.tiled // the tiles move by themselves
                         Morph {}
                     }
 
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: (root.centred ? rest + tall * (1 - out) / 2 : room - under - height) * window.k
-                    width: root.centred ? Spec.centreFrom + (Spec.width - Spec.centreFrom) * out : Spec.width
-                    height: tall * out
-                    radius: Math.min(Spec.radius, height / 2)
-                    scale: window.k
+                    y: tiled ? ((root.centred ? rest : room - under - height) + Spec.tileRise * (1 - out)) * window.k
+                        : (root.centred ? rest + tall * (1 - out) / 2 : room - under - height) * window.k
+                    width: tiled ? wide : root.centred ? Spec.centreFrom + (Spec.width - Spec.centreFrom) * out : Spec.width
+                    height: tiled ? tall : tall * out
+                    radius: tiled ? 0 : Math.min(Spec.radius, height / 2)
+                    scale: window.k * (tiled ? Spec.tileFrom + (1 - Spec.tileFrom) * out : 1)
                     transformOrigin: Item.Top
-                    color: Livery.bgFloat
-                    clip: true
+                    color: tiled ? "transparent" : Livery.bgFloat
+                    clip: !tiled
                     visible: height > 0
 
                     MouseArea { anchors.fill: parent } // clicks on it stay on it
@@ -105,8 +111,8 @@ Scope {
                     Loader {
                         id: inside
                         x: (parent.width - width) / 2
-                        y: root.centred ? -body.tall * (1 - body.out) / 2 : parent.height - height
-                        width: Spec.width
+                        y: body.tiled ? 0 : root.centred ? -body.tall * (1 - body.out) / 2 : parent.height - height
+                        width: body.wide
                         focus: true
                         opacity: root.open && body.ready ? 1 : 0
                         sourceComponent: root.content

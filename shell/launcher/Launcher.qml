@@ -16,6 +16,9 @@ Scope {
     // that has one, whoever opened it; "island", the island turning into it, on one
     // that has none; "centre", the middle of the screen, without the island. The other modes of the shell add their place in this function.
     function place(page: string, output: string): string {
+        // the tiles take the place of the Mod panel, whatever else is on
+        if (Options.tiles)
+            return "centre";
         return page === "dock" || Shared.docks?.[output] ? "dock" : Options.island ? "island" : "centre";
     }
     readonly property string at: Shared.open === "launcher" ? place(Shared.page, Shared.output) : ""
@@ -140,12 +143,12 @@ Scope {
     Grown {
         id: clipboard
         name: "clipboard"
-        open: Options.island && Shared.open === name
+        open: Options.island && !Options.tiles && Shared.open === name
         content: copies
     }
     Floating {
         name: "clipboard"
-        at: !Options.island && Shared.open === name ? "centre" : ""
+        at: (!Options.island || Options.tiles) && Shared.open === name ? "centre" : ""
         content: copies
     }
     Component {
