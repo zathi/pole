@@ -46,8 +46,10 @@ Singleton {
     readonly property int tabPadding: 14
     readonly property int gap: 24
     readonly property int cardHead: 40
-    readonly property int rowPadding: 10
-    readonly property int rowLeast: 48
+    readonly property int rowPadding: 8
+    readonly property int rowLeast: 50
+    readonly property int rowLeastSub: 44 // one that depends on the row above
+    readonly property int rowSub: 16 // and how far in it is
     readonly property int rowLeastText: 56
     readonly property int rowWords: 120 // ours: with less room than this the control goes under them
     readonly property int orderRow: 44
@@ -67,18 +69,21 @@ Singleton {
 
     // Thumbnails
     readonly property int thumbPadding: 8
-    readonly property int thumbTheme: 112
+    // a theme from close by: its ground, a sheet that runs off it, and letters
+    readonly property int thumbTheme: 96
+    readonly property int themeSheetIn: 14
+    readonly property int themeSheetX: 10
+    readonly property int themeSheetY: 8
+    readonly property int themeLetters: 30
+    readonly property int themeLettersLine: 33
+    readonly property real themeLettersTracking: -0.04
+    readonly property var themeLines: [0.72, 0.44]
+    readonly property int themeLinesGap: 6
     readonly property int thumbShape: 88
     readonly property int thumbFoot: 44
     readonly property int thumbFootText: 56
     readonly property int thumbRadio: 14
     readonly property int themeIslandTop: 6
-    readonly property int themeIslandWidth: 34
-    readonly property int themeIslandHeight: 9
-    readonly property int themeWindowIn: 14
-    readonly property int themeWindowTop: 24
-    readonly property int themeButtonWidth: 34
-    readonly property int themeButtonHeight: 12
     readonly property int shapeIslandTop: 8
     readonly property int shapeIslandWidth: 58
     readonly property int shapeIslandHeight: 15
