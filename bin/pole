@@ -23,6 +23,9 @@ EOF
 
 case "${1:-}" in
     "")
+        # memory that is no longer used goes back to the system while Pole rests, and
+        # not only the next time it asks for more
+        export MALLOC_CONF="${MALLOC_CONF:-background_thread:true}"
         exec quickshell --no-duplicate --path "$shell"
         ;;
     call | ipc) # ipc: its first name, kept until nothing uses it
