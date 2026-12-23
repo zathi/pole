@@ -2,9 +2,10 @@ import QtQuick
 import Quickshell
 import qs
 import qs.kit
+import qs.services
 import qs.settings
 
-// How each screen shows its picture.
+// How each screen shows its picture, and the hours of the night light.
 Cards {
     id: root
 
@@ -14,7 +15,7 @@ Cards {
     readonly property var rotations: ["normal", "90", "180", "270"]
 
     function say(fact: string, value: var): string {
-        return fact === "mode" ? value.replace("x", " × ") : fact === "rate" ? `${(value / 1000).toFixed(value % 1000 ? 2 : 0)} Hz`
+        return fact === "mode" ? value.replace("x", " × ") : fact === "rate" ? NiriFile.hertz(screen, value)
             : fact === "transform" ? ({ normal: "None", 90: "90°", 180: "180°", 270: "270°" })[value] ?? Pages.capital(value) : Pages.capital(String(value));
     }
     function rowsOf(s: var): var {
@@ -116,6 +117,10 @@ Cards {
         at: "right"
 
         Setting { name: "nightLight" }
+        Setting {
+            name: "nightWarmth"
+            visible: Pages.shows(name)
+        }
         Hours {
             title: "The hours of the night"
             text: "It starts and ends at once"
@@ -125,6 +130,12 @@ Cards {
             starts: "Warm"
             ends: "As before"
             visible: Draft.base.nightLight
+        }
+        SettingRow {
+            title: "It is not working"
+            text: NightLight.why
+            error: true
+            visible: Draft.base.nightLight && NightLight.why !== ""
         }
     }
 }

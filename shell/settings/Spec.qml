@@ -96,6 +96,9 @@ Singleton {
     readonly property int markWide: 240
     readonly property int markTop: 100
     readonly property real screensTall: 0.6 // of the preview; the name of the screen is under it
+    readonly property int restIn: 24 // the window that rests under the island
+    readonly property int restTop: 128
+    readonly property int restBottom: 168
     readonly property int samplesTall: 518 // the two windows, one over the other
     readonly property int samplesUnder: 94 // at least, for the shelf
     readonly property int samplesWhole: 300 // a lower window has fewer lines
@@ -171,6 +174,7 @@ Singleton {
 
     // Network: how strong it is
     readonly property int signal: 220
+    readonly property int signalRow: 20 // in the list of networks
     readonly property int signalLine: 10 // ours
     readonly property int networkTop: 56
 
@@ -206,6 +210,8 @@ Singleton {
     // Displays: ours, but for the dot grid and the lit edge
     readonly property int screenIslandWidth: 40
     readonly property int screenIslandHeight: 11
+    readonly property int screensSide: 20 // beside the settings, from the edge to them
+    readonly property int screenGap: 4 // between two that touch
     readonly property real screensPart: 0.76 // of their place, so there is room to drag
     readonly property int gridStep: 20
     readonly property int gridDot: 1

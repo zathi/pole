@@ -23,7 +23,7 @@ Hero {
         const [x, y] = ["x", "y"].map(a => Math.min(...screens.map(s => s[a])));
         const w = Math.max(...screens.map(s => s.x + s.w)) - x;
         const h = Math.max(...screens.map(s => s.y + s.h)) - y;
-        const k = Math.min(area.width / w, area.height / h) * Spec.screensPart;
+        const k = Math.min(upright ? (area.width - 2 * Spec.screensSide) / w : area.width / w * Spec.screensPart, area.height / h * Spec.screensPart);
         frame = { k, x: (area.width - w * k) / 2 - x * k, y: (area.height - h * k) / 2 - y * k };
     }
     function boxes(name: string): var {
@@ -73,7 +73,7 @@ Hero {
         font.pixelSize: Livery.typeCaptionPointer.size * grow
         font.letterSpacing: 0
         color: Livery.textSecondary
-        text: [root.named?.label.split(" · ")[1] ?? "", root.named?.mode.replace("x", " × ") ?? ""].filter(t => t !== "").join(" · ")
+        text: [root.named?.label.split(" · ")[1] ?? "", root.named?.mode.replace("x", " × ") ?? "", root.named ? NiriFile.hertz(root.named, root.named.rate) : ""].filter(t => t !== "").join(" · ")
         visible: root.named !== null
     }
     Item {
@@ -96,11 +96,11 @@ Hero {
 
                 property point pull // how far the pointer has taken it
 
-                x: root.frame.x + (screen?.x ?? 0) * root.frame.k + pull.x
-                y: root.frame.y + (screen?.y ?? 0) * root.frame.k + pull.y
+                x: root.frame.x + (screen?.x ?? 0) * root.frame.k + Spec.screenGap / 2 + pull.x
+                y: root.frame.y + (screen?.y ?? 0) * root.frame.k + Spec.screenGap / 2 + pull.y
                 z: hand.pressed ? 1 : 0
-                width: (screen?.w ?? 0) * root.frame.k
-                height: (screen?.h ?? 0) * root.frame.k
+                width: Math.max(0, (screen?.w ?? 0) * root.frame.k - Spec.screenGap)
+                height: Math.max(0, (screen?.h ?? 0) * root.frame.k - Spec.screenGap)
                 readonly property bool picked: modelData === Pages.picked?.name
 
                 radius: Livery.radiusControlL
@@ -190,8 +190,8 @@ Hero {
 
                     function place(): var {
                         const at = Object.assign({}, box.screen, {
-                            x: Math.round((box.x - root.frame.x) / root.frame.k),
-                            y: Math.round((box.y - root.frame.y) / root.frame.k)
+                            x: Math.round((box.x - Spec.screenGap / 2 - root.frame.x) / root.frame.k),
+                            y: Math.round((box.y - Spec.screenGap / 2 - root.frame.y) / root.frame.k)
                         });
                         return Object.assign(at, Screens.snap(at, root.boxes(box.modelData), Spec.magnet / root.frame.k, Spec.shareLeast));
                     }

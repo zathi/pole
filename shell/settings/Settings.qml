@@ -125,7 +125,8 @@ Scope {
         function open(page: string): string {
             // "lock" is enough for "lock & login"; a page of the menu opens on its first tab
             const starts = p => p.name.toLowerCase().startsWith(page.toLowerCase());
-            const to = page === "" ? "" : (Pages.all.find(starts)?.name ?? Pages.menu.find(starts)?.tabs[0]);
+            const to = page === "" ? "" : (Pages.all.find(starts)?.name ?? Pages.menu.find(starts)?.tabs[0]
+                ?? Pages.moved[Object.keys(Pages.moved).find(name => starts({ name }))]);
             if (to === undefined)
                 return "the pages are " + Pages.all.map(p => p.name).join(", ");
             Shared.show("settings", to);
