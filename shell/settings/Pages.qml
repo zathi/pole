@@ -133,6 +133,7 @@ Singleton {
         notesFor: { title: "Keep them for", text: "In the list, which starts empty each time Pole does",
             names: { 0: "until cleared", 1: "1 day", 7: "7 days", 30: "30 days" } },
 
+        launcherLook: { title: "Look", text: "Of the launcher and the clipboard", names: { current: "one piece", tiles: "tiles" } },
         panelLayout: { title: "Layout", text: "Of the panel that Mod opens", names: { mosaic: "mosaic", wide: "wide cover", today: "today" } },
         privacyMode: { title: "Hide what is yours", text: "Sharing also counts a recording of the screen",
             names: { off: "never", sharing: "while sharing", on: "always" } }
@@ -180,10 +181,10 @@ Singleton {
             groups: [["Room", ["bottomPills", "pillsLinger", "showIdentity"], "left"], ["", ["minimap"], "right"],
                 ["Dock", ["dockShows", "dockIcons", "dockGrows", "windowPreviews", "previewAfter"], "left"]],
             rows: "BottomRows.qml", own: ["cornerOff", "pillsOff"], finds: ["Right corner", "Background apps", "Network", "Volume", "Time", "Date", "Screens"] },
-        { name: "launcher & clipboard", icon: "search", hero: "LauncherHero.qml",
+        { name: "launcher & clipboard", icon: "search", hero: "LauncherLookHero.qml", tall: true,
             text: "What the search finds, and what the clipboard keeps",
             groups: [["Launcher", ["appsOrder"], "left"], ["Clipboard", ["clipboardEnter", "copiesKept", "copiesFor"], "right"]],
-            rows: "LauncherRows.qml", own: ["searchOff", "hiddenApps"],
+            rows: "LauncherRows.qml", own: ["launcherLook", "searchOff", "hiddenApps"],
             finds: ["What the search looks in", "Hide an app", "What you opened", "What you copied"] },
         { name: "notifications", icon: "notifications", hero: "DeskHero.qml", scene: "note",
             text: "What may show on the island, and for how long. Quiet and muted apps",
@@ -291,6 +292,9 @@ Singleton {
         closeAfter: "note", quietApps: "note", mutedApps: "note", bottomPills: "pills", showIdentity: "pills"
     })[Draft.touched] ?? find(open)?.scene ?? ""
     readonly property string hero: ({
+        launcherLook: "LauncherLookHero.qml",
+        appsOrder: "LauncherHero.qml", hiddenApps: "LauncherHero.qml", searchOff: "LauncherHero.qml",
+        clipboardEnter: "LauncherHero.qml", copiesKept: "LauncherHero.qml", copiesFor: "LauncherHero.qml",
         reduceMotion: "MotionHero.qml", followPowerSaver: "MotionHero.qml",
         standby: "PowerHero.qml", standbyAfter: "PowerHero.qml", dimAfter: "PowerHero.qml", suspendAfter: "PowerHero.qml",
         lockMedia: "LockHero.qml", lockCount: "LockHero.qml", lockText: "LockHero.qml", privacyMode: "PrivacyHero.qml"
@@ -324,6 +328,11 @@ Singleton {
 
     // a name or a value where it stands on its own. The names below double as what `pole call` takes,
     // and values are written for the middle of a sentence
+    // what the launcher finds and how, in the foot of its previews
+    function finds(view: var): string {
+        return [view.appsOrder === "name" ? "By name" : "Most used first", view.searchOff.includes("calculator") ? "" : "= calculates",
+            view.hiddenApps.length > 0 ? `${view.hiddenApps.length} hidden` : ""].filter(t => t !== "").join(" · ");
+    }
     function capital(text: string): string {
         return /^(niri|livery)\b/.test(text) ? text : text.charAt(0).toUpperCase() + text.slice(1);
     }
