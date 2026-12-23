@@ -8,6 +8,8 @@ import qs.config
 // changes are in Config.
 Singleton {
     readonly property bool island: Config.now.island
+    readonly property bool tiles: Config.now.launcherLook === "tiles" // or in one piece
+    readonly property string panel: Config.now.panelLayout // the tiles take its place
     // desktop ids, the first five are shown; empty means browser, terminal and files
     property list<string> pinned: []
     // where "search the web" goes; the words are added at the end

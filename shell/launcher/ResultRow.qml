@@ -15,7 +15,9 @@ Control {
     property string query
     property bool selected: false
     property bool marked: false // something else draws the mark of the selected one
+    property bool large: false // a row of a tile
     property string number // its key while ctrl is down, or ""
+    readonly property color faint: large ? Livery.textSecondary : Livery.textTertiary
     readonly property bool armed: hold.item?.armed ?? false
 
     // ← and → on a setting; true when they did something with it
@@ -41,7 +43,8 @@ Control {
     }
     onSelectedChanged: if (!selected) { letGo(); hold.item?.disarm(); }
 
-    implicitHeight: result.picture ? Spec.imageRow : Kit.Spec.paletteRow
+    radius: large ? Livery.radiusControlL : Livery.radiusControl
+    implicitHeight: large ? Spec.tileRow : result.picture ? Spec.imageRow : Kit.Spec.paletteRow
     focused: false
     Accessible.role: Accessible.ListItem
     Accessible.name: result.text
@@ -51,15 +54,23 @@ Control {
         anchors.fill: parent
         radius: root.radius
         color: root.marked ? (root.held ? Livery.bgGroup : "transparent")
-            : root.selected && !root.held ? Livery.bgHover : root.surface("transparent")
+            : root.selected && !root.held ? Livery.bgHover
+            : root.large && root.held ? Livery.bgControl : root.surface("transparent")
     }
 
     Item {
         id: picture
-        x: Kit.Spec.menuItemPadding
+        x: root.large ? Livery.spaceIconLabel : Kit.Spec.menuItemPadding
         anchors.verticalCenter: parent.verticalCenter
-        width: root.result.picture ? Spec.imageWidth : Spec.icon
-        height: root.result.picture ? Spec.imageHeight : Spec.icon
+        width: root.large ? Spec.tileWell : root.result.picture ? Spec.imageWidth : Spec.icon
+        height: root.large ? Spec.tileWell : root.result.picture ? Spec.imageHeight : Spec.icon
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Livery.radiusControl
+            color: Livery.bgControl
+            visible: root.large
+        }
 
         Loader {
             anchors.fill: parent
@@ -80,6 +91,7 @@ Control {
 
         AppIcon {
             anchors.fill: parent
+            anchors.margins: root.large ? (Spec.tileWell - Spec.icon) / 2 : 0
             name: root.result.app ?? ""
             coloured: root.selected
             visible: name !== ""
@@ -87,6 +99,7 @@ Control {
         Icon {
             anchors.centerIn: parent
             name: root.result.icon ?? ""
+            size: root.large ? Spec.tileGlyph : Kit.Spec.icon
             color: root.selected ? Livery.textPrimary : Livery.textSecondary
             visible: name !== ""
         }
@@ -94,8 +107,9 @@ Control {
     Match {
         id: title
         anchors.left: picture.right
-        anchors.leftMargin: Livery.spaceControls
+        anchors.leftMargin: root.large ? Spec.tileRowGap : Livery.spaceControls
         anchors.verticalCenter: parent.verticalCenter
+        type: root.large ? Livery.typeBodyTouch : Livery.typeBodyPointer
         width: Math.min(implicitWidth, tail.x - x - Livery.spaceControls)
         elide: Text.ElideRight
         color: root.selected || root.hovered ? Livery.textPrimary : Livery.textBody
@@ -108,8 +122,8 @@ Control {
         anchors.right: tail.left
         anchors.rightMargin: Livery.spaceControls
         anchors.verticalCenter: parent.verticalCenter
-        type: Livery.typeCaptionPointer
-        color: Livery.textTertiary
+        type: root.large ? Livery.typeBodyPointer : Livery.typeCaptionPointer
+        color: root.faint
         elide: Text.ElideRight
         text: root.result.dial?.where() ?? root.result.sub ?? ""
         visible: width > 0
@@ -118,7 +132,7 @@ Control {
     Row {
         id: tail
         anchors.right: parent.right
-        anchors.rightMargin: Kit.Spec.menuItemPadding
+        anchors.rightMargin: root.large ? Livery.spaceControls : Kit.Spec.menuItemPadding
         anchors.verticalCenter: parent.verticalCenter
         spacing: Livery.spaceControls
 
@@ -129,7 +143,7 @@ Control {
             visible: active
             sourceComponent: Slider {
                 implicitWidth: Spec.control
-                ground: root.selected ? Livery.bgHover : Livery.bgFloat
+                ground: root.selected ? Livery.bgHover : root.large ? Livery.bgGroup : Livery.bgFloat
                 activeFocusOnTab: false
                 step: 5
                 value: root.result.dial.value()
@@ -175,15 +189,16 @@ Control {
             }
             Label {
                 type: Livery.typeLabelPointer
+                font.pixelSize: (root.large ? Kit.Spec.monoField : type.size) * grow
                 font.letterSpacing: 0
-                color: Livery.textTertiary
+                color: root.faint
                 text: root.result.state ?? ""
             }
         }
         Point {
             anchors.verticalCenter: parent.verticalCenter
-            implicitWidth: Kit.Spec.fieldPoint
-            implicitHeight: Kit.Spec.fieldPoint
+            implicitWidth: root.large ? Kit.Spec.point : Kit.Spec.fieldPoint
+            implicitHeight: implicitWidth
             flag: Livery.signalSelect
             visible: root.selected || root.result.dial !== undefined // controls keep their place
             opacity: root.selected ? 1 : 0

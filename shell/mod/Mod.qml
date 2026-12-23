@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
+import qs.center
 import qs.config
 import qs.island as Island
 import qs.mod
@@ -60,5 +61,6 @@ Scope {
         name: root.name
         on: root.on && root.free
     }
-    Panel { name: root.name }
+    Center { name: root.name }
+    Corner {}
 }

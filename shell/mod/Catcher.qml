@@ -5,10 +5,10 @@ import qs
 import qs.mod
 import qs.pills as Pills
 
-// The keyboard of the Mod panel until the panel, or the launcher, is ready for it: a
-// window of one clear pixel on each screen. It is there before the panel, so a letter
+// The keyboard of the Mod panel until the panel needs it, for Tab or a field, or until the
+// launcher is ready for it: a window of one clear pixel on each screen. It is there before the panel, so a letter
 // typed right after the tap is not the window's: making a window takes longer than
-// that. It lets go once what opened is drawn and nothing was typed for a moment.
+// that. For the launcher it lets go once that is drawn and nothing was typed for a moment.
 Scope {
     id: root
 
@@ -18,6 +18,7 @@ Scope {
 
     function release(): void {
         holding = false;
+        Shared.heard = false;
         Shared.handing = false;
         Shared.drawn = false;
     }
@@ -28,9 +29,14 @@ Scope {
                 Shared.handing = false;
                 Shared.drawn = false;
                 root.holding = true;
+                late.restart();
             } else if (!(Shared.open === "launcher" && Shared.handing)) {
                 root.release();
             }
+        }
+        function onReached(): void {
+            if (Shared.open === root.name)
+                root.release();
         }
         function onStruck(): void {
             if (quiet.running)
@@ -40,8 +46,14 @@ Scope {
     Timer {
         id: quiet
         interval: Spec.quiet
-        running: Shared.drawn && (root.holding || Shared.handing)
+        running: Shared.drawn && Shared.handing
         onTriggered: root.release()
+    }
+    // the keyboard did not come here: the panel opens anyway
+    Timer {
+        id: late
+        interval: Spec.late
+        onTriggered: Shared.heard = root.holding
     }
     // the launcher did not come: the keyboard goes back anyway
     Timer {
@@ -81,7 +93,10 @@ Scope {
                 TypeAhead {
                     id: ahead
                     name: root.name
+                    ahead: true
                     opacity: 0
+                    Accessible.name: "Type to search"
+                    onActiveFocusChanged: if (activeFocus && loader.takes) Shared.heard = true
 
                     Connections {
                         target: Shared

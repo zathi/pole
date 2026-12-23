@@ -88,6 +88,7 @@ Singleton {
         // notifications, by desktop entry or else by the name the app gives
         quietApps: { is: [] }, // kept in the list, never on the island
         mutedApps: { is: [] }, // not shown and not kept
+        quiet: { is: false }, // the Quiet button: only the critical ones show, the others wait in the list
 
         // privacy: when it hides, and what. See Privacy.qml
         privacyMode: { is: "sharing", of: ["off", "sharing", "on"] },

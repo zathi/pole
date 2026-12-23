@@ -9,46 +9,51 @@ import "calc.js" as Calc
 Item {
     id: root
 
-    property string sum
-    readonly property var result: Calc.solve(sum, Sums.ans)
-    readonly property bool failed: result.error !== undefined
-    readonly property bool ready: !failed && !result.empty && result.whole
-    readonly property string text: failed || result.empty ? "" : Calc.write(result.value) + (result.unit ? " " + result.unit : "")
-    readonly property string bare: ready ? Calc.bare(result.value) : ""
+    required property Solution solution
+    property bool large: false // a tile of its own, with what was asked above
 
-    implicitHeight: column.implicitHeight + 2 * Livery.spacePanel
+    implicitHeight: column.implicitHeight + (large ? Spec.tileSumTop + Livery.spaceGroup : 2 * Livery.spacePanel)
 
     Column {
         id: column
-        x: Kit.Spec.menuItemPadding
-        y: Livery.spacePanel
+        x: root.large ? Livery.spaceGroup : Kit.Spec.menuItemPadding
+        y: root.large ? Spec.tileSumTop : Livery.spacePanel
         width: parent.width - 2 * x
-        spacing: Livery.spaceControls
+        spacing: root.large ? Livery.spaceIconLabel : Livery.spaceControls
 
         Chip {
             text: `ans = ${Calc.write(Sums.ans ?? 0)}`
-            visible: Sums.ans !== null && /ans/i.test(root.sum)
+            visible: Sums.ans !== null && /ans/i.test(root.solution.sum)
         }
         Label {
             width: parent.width
-            type: Livery.typeDisplayMPointer
+            type: Livery.typeSectionPointer
+            font.weight: Livery.typeBodyPointer.weight
+            elide: Text.ElideLeft
+            color: Livery.textSecondary
+            text: root.solution.result.empty ? hint.text : root.solution.sum
+            visible: root.large && !root.solution.failed
+        }
+        Label {
+            width: parent.width
+            type: root.large ? Livery.typeDisplayLPointer : Livery.typeDisplayMPointer
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Livery.typeSectionPointer.size
-            color: root.ready ? Livery.textPrimary : Livery.textTertiary
-            text: root.text
+            color: root.solution.ready ? Livery.textPrimary : Livery.textTertiary
+            text: root.large && !root.solution.ready && !root.solution.failed ? "…" : root.solution.text
             visible: text !== ""
         }
         Label {
             type: Livery.typeBodyTouch
             color: Livery.textBody
-            text: root.result.error ?? ""
-            visible: root.failed
+            text: root.solution.result.error ?? ""
+            visible: root.solution.failed
         }
         Row {
-            visible: root.failed
+            visible: root.solution.failed
 
             Repeater {
-                model: root.failed ? [root.sum.slice(0, root.result.from), root.sum.slice(root.result.from, root.result.to), root.sum.slice(root.result.to)] : []
+                model: root.solution.failed ? [root.solution.sum.slice(0, root.solution.result.from), root.solution.sum.slice(root.solution.result.from, root.solution.result.to), root.solution.sum.slice(root.solution.result.to)] : []
 
                 Label {
                     id: part
@@ -73,10 +78,11 @@ Item {
             }
         }
         Label {
+            id: hint
             type: Livery.typeCaptionPointer
             color: Livery.textTertiary
             text: "A sum, or units: 10 km in mi"
-            visible: root.result.empty ?? false
+            visible: !root.large && (root.solution.result.empty ?? false)
         }
     }
 }

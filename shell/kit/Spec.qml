@@ -171,6 +171,7 @@ Singleton {
     readonly property int sliderHandleHeight: 16
     readonly property int sliderHandlePressed: 14 // 09d
     readonly property int sliderHandleRing: 3
+    readonly property int sliderKnob: 14 // the round one, Pole canvas "The Mod panel"
     readonly property int sliderValueWidth: 34
     readonly property int sliderWidth: 240
 

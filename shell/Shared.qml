@@ -102,6 +102,12 @@ Singleton {
     property bool handing: false
     property Item heir: null // the launcher's field, once it is there: it gets the keys
     property bool drawn: false // what opened is on the screen. Written by it, on its second frame
+    // Catcher hears the keys: what is heavy to build may begin, as a key that comes while
+    // Pole is busy right after the keyboard moved is lost too.
+    property bool heard: false
+    // The panel is used and not typed on, so it needs the keyboard: way is 1 for Tab, -1
+    // for Shift+Tab, 0 for a list that opened in it.
+    signal reached(int way)
     signal struck() // a key was pressed: the keyboard changes hands only after a pause
     // typed before there was an heir: letters erased off the end (-1 is all), then more
     signal typed(int erased, string more)
