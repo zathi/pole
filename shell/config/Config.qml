@@ -16,6 +16,9 @@ Singleton {
     readonly property var all: ({
         // appearance
         theme: { is: "dark", of: ["dark", "light", "night", "high-contrast", "oled"] },
+        themeByDay: { is: false }, // light from dayFrom to dayTo, and theme for the rest
+        dayFrom: { is: "07:00", hour: true },
+        dayTo: { is: "19:00", hour: true },
         wallpaperFolder: { is: Quickshell.env("HOME") + "/Pictures/wallpapers" },
         wallpaperEvery: { is: 0, of: [0, 10, 30, 60, 1440] }, // minutes; 0 is only by hand
         wallpaperOrder: { is: "name", of: ["name", "random"] },
@@ -102,6 +105,9 @@ Singleton {
         volumeLimit: { is: 100, of: [60, 80, 100] },
         ignoredPlayers: { is: [] }, // by the name they give
 
+        // power
+        saverBelow: { is: 0, of: [0, 10, 20, 30] }, // percent of the battery; 0 is never
+
         // standby and lock
         standby: { is: true },
         standbyAfter: { is: 5, of: [2, 5, 10] }, // minutes
@@ -129,10 +135,13 @@ Singleton {
         "lockMedia", "lockCount", "lockFollowsTheme", "privacyMode"]
     readonly property var profiles: isSet(saved.profiles) ? saved.profiles : ({})
     property string profile // the one in force, or "". Written by Settings
-    property var byHand: ({}) // chosen on a surface while the profile says something else; until it changes
+    property var byHand: ({}) // chosen on a surface while the profile or the hour says something else; until it changes
     onProfileChanged: byHand = {}
+    property bool day: false // it is between dayFrom and dayTo. Written by Settings
+    readonly property var hours: base.themeByDay && day ? { theme: "light" } : ({})
+    onHoursChanged: if (base.themeByDay) byHand = {}
 
-    readonly property var now: Object.assign({}, base, profileSet(profile), byHand)
+    readonly property var now: Object.assign({}, base, hours, profileSet(profile), byHand)
 
     function isSet(value: var): bool {
         return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -162,16 +171,31 @@ Singleton {
     property bool unsaved: false // the last change did not reach the disk
     property string written: "" // the file as it was last read or written
 
+    // "9:30" as minutes, or -1, and back
+    function minutes(text: var): int {
+        const found = String(text ?? "").match(/^(\d{1,2}):(\d{2})$/);
+        return found && found[1] < 24 && found[2] < 60 ? found[1] * 60 + Number(found[2]) : -1;
+    }
+    function hour(minute: int): string {
+        return [Math.floor(minute / 60), minute % 60].map(n => String(n).padStart(2, "0")).join(":");
+    }
+    // also over midnight; from and to the same is never
+    function within(minute: real, from: int, to: int): bool {
+        return from >= 0 && to >= 0 && from !== to && (from < to ? minute >= from && minute < to : minute >= from || minute < to);
+    }
+
     function same(a: var, b: var): bool {
         return JSON.stringify(a) === JSON.stringify(b);
     }
     // the right kind of value, and one of those it takes
     function fits(name: string, value: var): bool {
-        const { is, of } = all[name] ?? {};
+        const { is, of, hour } = all[name] ?? {};
         if (is === undefined || value === undefined || value === null)
             return false;
         if (Array.isArray(is))
             return Array.isArray(value) && value.every(v => typeof v === "string");
+        if (hour)
+            return minutes(value) >= 0;
         return typeof value === typeof is && (!of || of.includes(value));
     }
     function changed(name: string): bool {
@@ -182,6 +206,11 @@ Singleton {
     function set(name: string, value: var): void {
         if (!fits(name, value)) {
             console.warn(`settings: ${name} cannot be`, JSON.stringify(value));
+            return;
+        }
+        // where the hour picks the theme, one by hand is for now and not for every night
+        if (name === "theme" && base.themeByDay) {
+            byHand = Object.assign({}, byHand, { theme: value });
             return;
         }
         if (name in profileSet(profile))

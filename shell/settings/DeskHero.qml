@@ -19,6 +19,9 @@ Hero {
     readonly property string picture: Draft.wallpaperOn(kind === "wall" ? Pages.wall : "")
     readonly property int at: pictures.indexOf(picture)
 
+    // the hours are what you are changing: the day, in its theme
+    readonly property bool light: view.themeByDay && ["themeByDay", "dayFrom", "dayTo"].includes(Draft.touched)
+
     // a window reaches the edges, and what hides from it is away until peek
     property bool windowed: false
     property bool peek: true
@@ -143,6 +146,7 @@ Hero {
     pictured: picture !== ""
     caption: off ? low ? "Off · nothing at the bottom" : "Off · nothing at the top"
         : kind === "note" && !view.island ? "The island is off"
+        : light ? `Light from ${Pages.say("dayFrom", view.dayFrom)}, ${Pages.say("theme", Draft.base.theme)} from ${Pages.say("dayTo", view.dayTo)}`
         : kind === "look" ? "The whole shell wears it"
         : kind === "wall" ? (pictures.length === 0 ? `No images in ${Pages.say("wallpaperFolder", view.wallpaperFolder)}`
             : Draft.touched === "wallpaperEvery" && view.wallpaperEvery > 0 ? `Another one every ${Pages.say("wallpaperEvery", view.wallpaperEvery)}`
@@ -201,7 +205,7 @@ Hero {
 
         property real down: root.low ? 1 : 0
         readonly property real k: Math.min(1, width / Spec.deskLeast) // the pills, side by side
-        readonly property var ink: Livery.palettes[root.view.theme] ?? Livery.palettes.dark
+        readonly property var ink: Livery.palettes[root.light ? "light" : root.view.theme] ?? Livery.palettes.dark
 
         width: root.width
         height: root.kind === "look" ? root.tall : Math.max(root.tall, width * (Screen.height / Math.max(1, Screen.width)))
@@ -378,7 +382,7 @@ Hero {
             y: Spec.sampleTop
             width: other.visible ? (root.width - 2 * x - Spec.sampleGap) * Spec.samplePart : root.width - 2 * x
             ink: desk.ink
-            text: Pages.shown("theme", root.view.theme)
+            text: Pages.shown("theme", root.light ? "light" : root.view.theme)
         }
         Sample {
             id: other

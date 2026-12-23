@@ -2,6 +2,7 @@ pragma Singleton
 
 import Quickshell
 import qs.config
+import qs.kit
 import qs.launcher as Launcher
 import qs.services
 import qs.settings
@@ -16,6 +17,9 @@ Singleton {
     readonly property var settings: ({
         theme: { title: "Theme", text: `The windows of Pole, the island and the ${bottom} all wear it`,
             names: { "high-contrast": "high contrast", oled: "OLED" } },
+        themeByDay: { title: "Light by day", text: "The light theme between two hours, and the one you picked for the rest" },
+        dayFrom: { title: "Day starts", text: "Light from here" },
+        dayTo: { title: "Day ends", text: "Then the theme you picked" },
         wallpaperFolder: { title: "Wallpaper folder", text: "PNG and JPG images; one you add shows up at once", files: true },
         wallpaperEvery: { title: "Change by itself", text: "To another one in the folder",
             names: { 0: "never", 10: "10 min", 30: "30 min", 60: "1 h", 1440: "1 day" } },
@@ -90,6 +94,9 @@ Singleton {
         calendars: { title: "Calendar folders", text: "ICS files on this computer, separated by commas", files: true },
         addresses: { title: "Your addresses", text: "An event someone else organised is an invite" },
 
+        saverBelow: { title: "With little battery", text: "Power saver under this, and back once it charges",
+            names: { 0: "never", 10: "10%", 20: "20%", 30: "30%" }, when: () => Power.available },
+
         standby: { title: "Standby", text: "A black screen with a dim clock; any key or movement wakes it" },
         standbyAfter: { title: "Standby after", text: "Without touching anything", names: { 2: "2 min", 5: "5 min", 10: "10 min" },
             why: () => Draft.base.standby ? "" : "Standby is off" },
@@ -122,7 +129,7 @@ Singleton {
             text: `${p.text}. It keeps only what it changes; the rest is as on the other pages`, groups: [], rows: "ProfileRows.qml", finds: [`When ${p.name} comes on by itself`] })),
         { name: "appearance", tab: "Theme", icon: "appearance", hero: "DeskHero.qml", scene: "look",
             text: "The colours of the whole shell",
-            groups: [["", ["lockFollowsTheme"], "left"]], rows: "ThemeRows.qml", own: ["theme"] },
+            groups: [["", ["lockFollowsTheme"], "left"]], rows: "ThemeRows.qml", own: ["theme", "themeByDay", "dayFrom", "dayTo"], finds: ["The hours of the day"] },
         { name: "wallpaper", tab: "Wallpaper", icon: "wallpaper", hero: "DeskHero.qml", scene: "wall",
             text: "The image behind the windows",
             groups: [["", ["wallpaperEvery", "wallpaperOrder"], "left"], ["", ["wallpaperFit", "wallpaperChange"], "right"], ["", ["wallpaperFolder"], "left"]], rows: "WallpaperRows.qml", finds: ["Images"] },
@@ -181,7 +188,7 @@ Singleton {
             finds: Binds.all.map(a => a.title) },
         { name: "power", icon: "power", hero: "PowerHero.qml",
             text: "The profile in force, and what happens when you step away",
-            groups: [], rows: "PowerRows.qml", finds: ["Power profile"], own: ["standby", "standbyAfter", "lockAfter", "followPowerSaver"] },
+            groups: [], rows: "PowerRows.qml", finds: ["Power profile"], own: ["standby", "standbyAfter", "lockAfter", "followPowerSaver", "saverBelow"] },
         { name: "lock & login", tab: "Lock and login", icon: "lock", hero: "LockHero.qml",
             text: "When the screen locks, and what it shows then",
             groups: [["When", ["lockByItself", "lockAfter", "lockOnSuspend"], "left"], ["On the lock", ["lockFollowsTheme", "lockMedia", "lockCount"], "right"]] },
@@ -246,7 +253,7 @@ Singleton {
 
     // the banner on show: the page's own, or the one that shows what you changed last on it
     readonly property string scene: ({
-        theme: "look", wallpaper: "wall", wallpaperFolder: "wall", wallpaperEvery: "wall", wallpaperOrder: "wall", wallpaperFit: "wall", wallpaperChange: "wall",
+        theme: "look", themeByDay: "look", dayFrom: "look", dayTo: "look", wallpaper: "wall", wallpaperFolder: "wall", wallpaperEvery: "wall", wallpaperOrder: "wall", wallpaperFit: "wall", wallpaperChange: "wall",
         island: "island", shelf: "pills", islandShape: "island", islandClean: "island", topStrip: "island", topReturns: "island", breakReminder: "island",
         closeAfter: "note", quietApps: "note", mutedApps: "note", bottomPills: "pills", showIdentity: "pills"
     })[Draft.touched] ?? find(open)?.scene ?? ""
@@ -296,6 +303,8 @@ Singleton {
         const tilde = v => settings[name].files && v.startsWith(home) ? "~/" + v.slice(home.length) : v;
         if (Array.isArray(value))
             return value.map(tilde).join(", ");
+        if (Config.all[name].hour)
+            return Dates.time(new Date(2000, 0, 1, 0, Config.minutes(value)));
         if (value === "" && settings[name].none)
             return tilde(settings[name].none);
         return settings[name].names?.[value] ?? tilde(String(value));

@@ -90,10 +90,8 @@ Singleton {
     }
     readonly property int minute: clock.hours * 60 + clock.minutes
 
-    // "9:30" as minutes, or -1
     function minutes(text: var): int {
-        const found = String(text ?? "").match(/^(\d{1,2}):(\d{2})$/);
-        return found && found[1] < 24 && found[2] < 60 ? found[1] * 60 + Number(found[2]) : -1;
+        return Config.minutes(text);
     }
     readonly property string full: {
         const space = Niri.focusedWorkspace;
@@ -106,8 +104,7 @@ Singleton {
     // why its time has come, or ""
     function reason(name: string): string {
         const w = when(name);
-        const from = minutes(w.from), to = minutes(w.to);
-        if (from >= 0 && to >= 0 && from !== to && (from < to ? minute >= from && minute < to : minute >= from || minute < to))
+        if (Config.within(minute, minutes(w.from), minutes(w.to)))
             return `it is between ${w.from} and ${w.to}`;
         if (w.screen && Quickshell.screens.some(s => s.name === w.screen))
             return `${w.screen} is connected`;

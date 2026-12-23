@@ -33,5 +33,9 @@ Cards {
         label: "Power saver"
 
         Setting { name: "followPowerSaver" }
+        Setting {
+            name: "saverBelow"
+            visible: Pages.shows(name)
+        }
     }
 }

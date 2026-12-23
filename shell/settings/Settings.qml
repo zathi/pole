@@ -67,6 +67,12 @@ Scope {
         value: Profiles.active
     }
     Binding {
+        target: Config
+        property: "day"
+        value: Config.within(Profiles.minute, Config.minutes(Config.base.dayFrom), Config.minutes(Config.base.dayTo))
+    }
+    PowerGuard {}
+    Binding {
         target: Pages
         property: "open"
         value: kept.page

@@ -172,6 +172,7 @@ Singleton {
     readonly property int awayMarkHeld: 5 // ours
     readonly property int awayTall: 20
     readonly property int awayLabel: 22
+    readonly property int hoursStep: 15 // ours: minutes, for the ends of a time of the day
     readonly property int profilePadding: 9
     readonly property int profileRing: 16
 
