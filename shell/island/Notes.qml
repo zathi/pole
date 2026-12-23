@@ -12,7 +12,7 @@ import qs.island
 Singleton {
     id: root
 
-    property bool on: false // the island is up and can show them
+    property bool on: false // the island, or the corner, is up and can show them
 
     // a click on it: a reply, the app's own action, or nothing
     function answers(note: Notification): string {
@@ -76,6 +76,8 @@ Singleton {
             if (note.transient)
                 gone.restart();
             if (Config.now.quietApps.includes(Notifications.app(note)))
+                return;
+            if (Config.now.quiet && note.urgency !== NotificationUrgency.Critical)
                 return;
             const app = "note " + Notifications.app(note);
             // not under the pointer, or while you answer it

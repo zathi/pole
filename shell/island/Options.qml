@@ -26,6 +26,10 @@ Singleton {
     readonly property int levelFor: Config.now.levelFor * 1000
     readonly property bool clean: Config.now.islandClean // it only shows what you open; the rest goes beside it
     readonly property bool on: Config.now.island // off, it only brings what you open
+    // the island is off and the Mod panel is on: what the island would say goes on a card
+    // in the corner of the screen instead (center/Corner.qml)
+    readonly property bool corner: !on && Config.now.modPanel
+    readonly property bool speaks: on || corner
     readonly property list<string> off: on ? Config.now.islandOff : Quickshell.screens.map(s => s.name) // screens where it does not rest
     readonly property bool followSaver: Config.now.followPowerSaver // power saver also stops the animations
 }

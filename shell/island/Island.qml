@@ -11,12 +11,13 @@ import qs.island
 Scope {
     id: root
 
-    // off, Pole says nothing by itself, and leaves the notifications to another program
-    Binding { target: Notes; property: "on"; value: Options.on }
-    Binding { target: Levels; property: "on"; value: Options.on }
+    // with nowhere to say it, Pole says nothing by itself, and leaves the notifications to
+    // another program
+    Binding { target: Notes; property: "on"; value: Options.speaks }
+    Binding { target: Levels; property: "on"; value: Options.speaks }
     Binding { target: Listening; property: "on"; value: Options.on }
     Binding { target: Beside; property: "on"; value: Options.on }
-    Binding { target: News; property: "on"; value: Options.on }
+    Binding { target: News; property: "on"; value: Options.speaks }
 
     Binding {
         target: Shared
@@ -35,7 +36,7 @@ Scope {
     Binding {
         target: Moments
         property: "held"
-        value: Shared.open === "island" || Shared.guest !== null
+        value: Shared.open === "island" || Shared.guest !== null || Options.corner && Shared.open !== ""
     }
 
     Variants {

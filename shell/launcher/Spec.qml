@@ -1,6 +1,8 @@
 pragma Singleton
 
+import QtQuick
 import Quickshell
+import qs
 
 // The launcher's own geometry and timings, in px and ms, for a 1080 px tall
 // screen. What livery draws for a command palette comes from the kit's Spec.
@@ -70,4 +72,55 @@ Singleton {
     readonly property int wallpaperLetters: 4 // of the word, to show some
     readonly property int fileWait: 30 // fd itself takes about 7
     readonly property int filesFound: 200
+
+    // The launcher and the clipboard in tiles, boards K1 to K6 of the canvas "Pole · the
+    // Mod panel". They take the panel's place: as wide, and with the field where its
+    // field is. By panelLayout: [the panel's width, its height]
+    readonly property var panels: ({ mosaic: [936, 530], wide: [900, 628], today: [900, 576] })
+    readonly property int tileGap: 12
+    readonly property int tileTop: 56 // the field
+    readonly property int tileTopPadding: 20
+    readonly property int tileTopIcon: 20
+    readonly property int tileField: 17 // its text
+    readonly property int tileRowGap: 14 // from an icon to its text
+    readonly property int tilePins: 3 // columns, and more when more are pinned
+    readonly property int tilePin: 112
+    readonly property int tilePinIcon: 32
+    readonly property int tilePinGap: 10
+    readonly property int tilePinNumber: 10 // from the top
+    readonly property int tileHead: 32
+    readonly property int tileHeadTop: 8
+    readonly property int tileRow: 52
+    readonly property int tileRows: 2 // between them
+    readonly property int tileWell: 36
+    readonly property int tileGlyph: 18
+    readonly property int tileFoot: 48
+    readonly property int tileSumTop: 20
+    readonly property int tileAcross: 4 // wallpapers in one line
+    readonly property int tilePicture: 116
+    readonly property int tilePictureWidth: 218 // at the widest
+    readonly property int tilePictureTop: 4
+    readonly property int tileName: 10 // over a wallpaper's name
+    readonly property int tileImageRow: 72
+    readonly property int tileImageWidth: 100
+    readonly property int tileImageHeight: 56
+    readonly property int tileCode: 14
+    readonly property int tilesTall: design - tilesTop(panels.mosaic[1]) - centreEdge - tileTop - tileFoot - 2 * tileGap // then the list scrolls
+    readonly property int tileOpening: 260
+    readonly property int tileRise: 6
+    readonly property real tileFrom: 0.97
+    readonly property real tileDims: 0.6
+    readonly property real tileDimsLight: 0.35
+    readonly property int tileReach: 64 // the room a shadow has beside a list that is cut
+
+    // where the field is, on a screen of the usual height
+    function tilesTop(panel: int): int {
+        return Math.round((design - panel) / 2);
+    }
+    // the line around a tile is livery's; the shadow is the boards', softer in light
+    function tileElevation(light: bool): var {
+        const shadow = light ? { y: 6, blur: 18, opacity: 0.14 } : { y: 16, blur: 40, opacity: 0.35 };
+        return [...Livery.elevationFloating.filter(l => l.blur === 0),
+            { x: 0, y: shadow.y, blur: shadow.blur, spread: 0, color: Qt.alpha(Dark.bgFloat, shadow.opacity) }];
+    }
 }
