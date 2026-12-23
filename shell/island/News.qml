@@ -23,6 +23,10 @@ Singleton {
     Connections {
         target: Shared
         function onFinished(text: string): void { root.finished(text); }
+        function onSoon(key: string, text: string): void {
+            if (root.on)
+                Moments.show({ key, kind: "finished", what: { text }, hold: Spec.soonHold });
+        }
     }
     Connections {
         target: Transfers

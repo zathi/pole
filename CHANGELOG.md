@@ -2,6 +2,18 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## 0.7.0 (not published yet)
+
+Everything here is off, or as it was, until you turn it on.
+
+- **Wallpaper:** it can change by itself, by name or in any order, fill the screen or show whole, and wipe from one to the next. A screen can have an image of its own, and so can the lock.
+- **Appearance:** the light theme between two hours, a night light, and larger text in the launcher, the panels and the settings.
+- **Power:** the screen can dim and the computer suspend after some minutes, power saver can come on with little battery, and a battery that knows how can stop charging early.
+- **Weather:** the temperature of a city and a warning before rain, from Open-Meteo. Only the coordinates of the city leave the computer, and only while it is on.
+- **Calendar:** a reminder 5, 10 or 30 minutes before an event. New calendar folders are read at once.
+- **Notifications:** they can go after 1, 7 or 30 days, and the lock can say what the last one says.
+- **Sound:** how loud each app is, while it plays.
+
 ## 0.6.0 (not published yet)
 
 - **Settings, redesigned:** a sidebar with your profile, icons and the current state of each page, tabs inside the larger pages, cards in two columns, and save under the preview.

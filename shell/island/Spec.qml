@@ -128,6 +128,7 @@ Singleton {
     readonly property int newsWidth: 220
     readonly property int breakWidth: 240
     readonly property int finishedHold: 2000
+    readonly property int soonHold: 5000 // for the rain; the same for a reminder
     readonly property int finishedHeight: 12
     readonly property int chargingHold: 3000
     readonly property int batteryCritical: 5
