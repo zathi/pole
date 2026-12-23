@@ -2,6 +2,13 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## 0.9.0 (not published yet)
+
+- **Settings, the preview:** it may stand beside the settings instead of on top. Pick it in About, under "Where the preview goes"; it changes at once.
+- **Network:** each network around has its signal, and a button that connects. One you know can be forgotten from there.
+- **Night light:** it is on the page of the screens, with its warmth and its hours, and no longer a tab of Appearance. `pole call settings open "night light"` still opens it.
+- **Screens:** a refresh rate reads as people know it, such as 144 Hz.
+
 ## 0.8.0 (not published yet)
 
 - **Hardware:** About shows what the computer is made of and how busy it is: processor, graphics, memory, disks, motherboard and screens.
