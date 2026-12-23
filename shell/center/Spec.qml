@@ -167,4 +167,22 @@ Singleton {
     readonly property int partGap: 4
     readonly property int partTop: 8
     readonly property int partText: 15
+
+    // With the island off, what it would say: a card in the corner of the screen. From the
+    // boards P8 and P9 of the same canvas.
+    readonly property int cornerEdge: 12
+    readonly property int cornerSlide: 24 // it comes in from this far
+    readonly property int cardWidth: 380
+    readonly property int cardHeight: 72
+    readonly property int cardLeft: 14
+    readonly property int cardRight: 16
+    readonly property int cardIcon: 44
+    readonly property int tallWidth: 124 // the volume and the brightness, upright
+    readonly property int tallHeight: 196
+    readonly property int tallPadding: 12
+    readonly property int tallGap: 10 // under the number
+    readonly property int tallIcon: 18
+    readonly property int tallIconGap: 6
+    readonly property int sectorGap: 4
+    readonly property int sectorRadius: 10
 }

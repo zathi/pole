@@ -62,4 +62,5 @@ Scope {
         on: root.on && root.free
     }
     Center { name: root.name }
+    Corner {}
 }

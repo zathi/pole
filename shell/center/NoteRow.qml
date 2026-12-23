@@ -19,6 +19,8 @@ Control {
         const title = Island.Notes.plain(note?.summary ?? ""), body = Island.Notes.plain(note?.body ?? "");
         return hidden ? "New notification" : [title, body].filter(t => t).join(": ");
     }
+    property real iconSize: Spec.noteIcon
+    property bool alarm: false // its app calls it critical, and it says so
     property bool torn: false // on its way out
 
     signal dismissed // once it is gone
@@ -70,6 +72,7 @@ Control {
             id: icon
             anchors.verticalCenter: parent.verticalCenter
             note: root.note
+            size: root.iconSize
         }
         Column {
             anchors.left: icon.right
@@ -80,9 +83,17 @@ Control {
 
             Label {
                 width: parent.width
+                leftPadding: root.alarm ? alarm.width + Livery.spaceIconLabel : 0
                 elide: Text.ElideRight
                 type: Livery.typeTitlePointer
                 text: Island.Notes.plain(root.note?.appName ?? "") || "Notification"
+
+                Point {
+                    id: alarm
+                    anchors.verticalCenter: parent.verticalCenter
+                    flag: Livery.signalCritical
+                    visible: root.alarm
+                }
             }
             Label {
                 width: parent.width

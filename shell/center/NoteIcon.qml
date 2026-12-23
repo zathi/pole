@@ -22,8 +22,10 @@ Rectangle {
         return (own && Quickshell.iconPath(own, true)) || (entry?.icon && Quickshell.iconPath(entry.icon, true)) || "";
     }
 
-    implicitWidth: Spec.noteIcon
-    implicitHeight: Spec.noteIcon
+    property real size: Spec.noteIcon
+
+    implicitWidth: size
+    implicitHeight: size
     radius: Livery.radiusControl
     color: Livery.bgHover
 
