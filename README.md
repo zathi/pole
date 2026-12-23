@@ -31,7 +31,7 @@ Off until you turn it on.
 
 ![The open island: date, clock, the day as a ruler, the next event and four actions](docs/img/island.png)
 
-An empty pill at the top of the screen. Bring the pointer near and it shows the time; rest there, or open it with a key, and it grows into three pages: your space, now playing and calendar. Notifications, volume, brightness and a running recording show up in it and leave by themselves.
+The time, in a pill at the top of the screen. Rest the pointer there, or open it with a key, and it grows into three pages: your space, now playing and calendar. Notifications, volume, brightness and a running recording show up in it and leave by themselves.
 
 ![The now playing page: cover, title, progress and controls](docs/img/music.png)
 

@@ -30,7 +30,7 @@ Singleton {
         const to = last ? lasting : brief;
         if (!available || move.running || to === passing)
             return;
-        move.command = ["sh", "-c", 'umask 077; mkdir -p "$2" && chmod 700 "$2" && for f in "$1"/*.png; do [ ! -e "$f" ] || mv -f "$f" "$2"/ || exit 1; done; rm -rf "$1"', "sh", passing, to];
+        move.command = ["sh", "-c", 'umask 077; mkdir -p "$2" && chmod 700 "$2" && for f in "$1"/*.png; do [ ! -e "$f" ] || mv -f "$f" "$2"/ || exit 1; done; : >> "$2/list.json" && chmod 600 "$2/list.json"; rm -rf "$1"', "sh", passing, to];
         move.to = to;
         move.running = true;
     }
@@ -91,6 +91,8 @@ Singleton {
     }
     function clear(): void {
         keep(all.filter(c => c.pinned));
+        // the pinned have their own pictures: here nothing stays, not even what a crash left
+        Quickshell.execDetached(["sh", "-c", 'rm -f "$1"/*.png "$1"/new.*', "sh", passing]);
     }
     function keep(next: var): void {
         const gone = all.filter(c => c.kind === "image" && !next.some(n => n.id === c.id && n.pinned === c.pinned));
@@ -121,7 +123,8 @@ Singleton {
         }
     }
 
-    // the folders first, for this person only; then what was there; then listen. All of
+    // the folders and the lists first, for this person only (a list that is there keeps
+    // its mode when it is written); then what was there; then listen. All of
     // it after the settings are read: they say where it is
     readonly property bool told: Config.looked
     onToldChanged: Qt.callLater(begin)
@@ -136,7 +139,7 @@ Singleton {
         id: begun
         // what lasted and no longer should is not left on the disk; with settings that
         // cannot be read, nobody knows whether it should
-        command: ["sh", "-c", 'umask 077; [ "$1" = "$3" ] || [ -n "$4" ] || rm -rf "$3"; mkdir -p "$1" "$2" && chmod 700 "$1" "$2"; command -v wl-paste', "sh", root.passing, root.kept, root.lasting, Config.broken ? "keep" : ""]
+        command: ["sh", "-c", 'umask 077; [ "$1" = "$3" ] || [ -n "$4" ] || rm -rf "$3"; mkdir -p "$1" "$2" && chmod 700 "$1" "$2"; for f in "$1" "$2"; do : >> "$f/list.json"; chmod 600 "$f/list.json"; done; command -v wl-paste', "sh", root.passing, root.kept, root.lasting, Config.broken ? "keep" : ""]
         onExited: code => {
             root.all = [...root.read(passingList), ...root.read(keptList)].sort((a, b) => b.at - a.at);
             root.available = code === 0;

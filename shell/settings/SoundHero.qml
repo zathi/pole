@@ -47,7 +47,7 @@ Hero {
         id: bar
 
         x: root.upright ? root.width - Spec.heroPadding - width : Spec.heroPadding
-        width: root.upright ? Spec.volumeWide : root.width - 2 * x
+        width: root.upright ? Spec.volumeWide : root.width - 2 * Spec.heroPadding
         height: root.upright ? root.tall - 2 * Spec.heroPadding : Spec.volumeBar
         y: root.tall - Spec.heroPadding - height
         z: 1

@@ -2,6 +2,18 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## 0.10.0 (not published yet)
+
+- **Island:** the clock is always there, floating or hanging, and not only with the pointer near.
+- **Shelf:** the minimap, the dock and the corner have the same height, 45 px.
+- **Notifications:** an open group folds again with "Show less". What you dismiss is torn off, and Clear all takes the whole list in one pull.
+- **Volume:** past 70 the bar turns yellow.
+- **Clipboard:** it can keep what you copied until you clear it, on the disk and readable only by you.
+- **Settings:** changes left on another page wait above About, with Discard and Save. The previews of the island and the shelf show each change as it happens.
+- **Calendar:** the week starts on Sunday, unless you pick Monday.
+- **Power:** standby can wait up to 30 minutes, and never comes later than the lock.
+- **Fixed:** the volume bar was missing when Sound was the first page opened, and Esc did not close the notifications after Clear all from the keyboard.
+
 ## 0.9.0 (not published yet)
 
 - **Settings, the preview:** it may stand beside the settings instead of on top. Pick it in About, under "Where the preview goes"; it changes at once.

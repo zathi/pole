@@ -146,7 +146,11 @@ Panel {
             text: "Clear all"
             id: clear
             enabled: root.cards.length > 0 && torn.length === 0
-            onClicked: { film.pull(); root.tear([...Notifications.list]); }
+            onClicked: {
+                list.forceActiveFocus(); // the button turns off, and would take esc with it
+                film.pull();
+                root.tear([...Notifications.list]);
+            }
         }
     }
 
