@@ -95,6 +95,9 @@ Singleton {
         weekStart: { title: "First day of the week", text: "In the calendar" },
         weekNumbers: { title: "Week numbers", text: "Beside each week of the calendar" },
 
+        sounds: { title: "Pole sounds", text: "Short tones when something changes" },
+        soundStyle: { title: "Style", text: "", names: { soft: "Soft", tap: "Tap", livery: "livery" }, why: () => mute },
+        soundVolume: { title: "Volume of the sounds", text: "", why: () => mute },
         volumeStep: { title: "One press", text: "Of a volume key", names: { 1: "1%", 2: "2%", 5: "5%", 10: "10%" } },
         volumeLimit: { title: "Highest volume", text: "Another app can still go over it", names: { 60: "60%", 80: "80%", 100: "100%" } },
 
@@ -139,6 +142,7 @@ Singleton {
         privacyMode: { title: "Hide what is yours", text: "Sharing also counts a recording of the screen",
             names: { off: "never", sharing: "while sharing", on: "always" } }
     })
+    readonly property string mute: Draft.base.sounds ? "" : "Pole sounds are off"
     readonly property string alone: Draft.base.lockByItself ? "" : "Lock by itself is off"
 
     property string open // the page on show, for the rows and the hero that several share
@@ -207,7 +211,7 @@ Singleton {
         { name: "sound", icon: "volume", hero: "SoundHero.qml",
             text: "Where sound goes, and where it comes from. Volume, speakers and microphone",
             groups: [["Volume keys", ["volumeStep", "volumeLimit"], "right"]], rows: "SoundRows.qml",
-            finds: ["Plays on", "Listens with", "Level", "Try the speakers", "Players", "Volume of each app"], own: ["ignoredPlayers"] },
+            finds: ["Plays on", "Listens with", "Level", "Try the speakers", "Players", "Volume of each app", "Sounds"], own: ["ignoredPlayers", "sounds", "soundStyle", "soundVolume"] },
         { name: "displays", tab: "Screens", icon: "display", hero: "DisplaysHero.qml", tall: true,
             text: "The size, the rate and the place of each screen", groups: [], rows: "DisplayRows.qml", own: ["niriScreens", "nightLight", "nightWarmth", "nightFrom", "nightTo"],
             finds: ["The hours of the night", "Resolution", "Refresh rate", "Variable refresh", "Scale", "Rotation"] },
