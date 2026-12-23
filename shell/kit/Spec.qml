@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import qs
 
 // Measures livery draws on its boards but does not publish as tokens, in px and
 // ms. Every line cites its board. When one becomes a token, delete it here.
@@ -288,4 +289,12 @@ Singleton {
 
     // scroll ends share the kerb; a wheel notch past the end holds it this long
     readonly property int kerbWheelHold: 120
+
+    // Pole's own times, from the animations. livery has
+    // 330, 200 and 120
+    readonly property int full: 660 // the theme, the wallpaper
+    readonly property int sector: 90 // from one sector of the wallpaper to the next
+    readonly property int ringOut: 550 // the ring that leaves a notification
+    readonly property int lead: Livery.durationContentDelay // the edge of a highlight that goes ahead
+    readonly property int tail: 60 // the small delays
 }
