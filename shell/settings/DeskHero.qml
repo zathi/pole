@@ -29,6 +29,8 @@ Hero {
     readonly property bool there: view.shelf && view.bottomPills !== "off" && (view.bottomPills === "reserve" || !windowed || peek)
 
     property bool open: false // the island, with a notification
+    property bool pointed: false // the pointer rests on it
+    property bool peeks: false // the windows of an app, over the dock
     property int stays: 0 // ms
     readonly property string output: QsWindow.window?.screen?.name ?? ""
     readonly property bool gone: !view.island || view.islandOff.includes(output) // no island on this screen
@@ -58,6 +60,17 @@ Hero {
         if (name === "wallpaperChange")
             wall.play();
         points.running = name === "dockGrows" && view.dockGrows;
+        glance.stop();
+        glimpse.stop();
+        reach.stop();
+        hand.opacity = 0;
+        pointed = false;
+        // off, they show for a moment and leave
+        peeks = name === "windowPreviews" && !view.windowPreviews;
+        if (peeks)
+            glimpse.restart();
+        else if (["windowPreviews", "previewAfter"].includes(name) && view.windowPreviews)
+            glance.restart();
         const about = Draft.last.about;
         if (name === "pillsLinger") {
             windowed = true;
@@ -69,6 +82,12 @@ Hero {
         else if (["momentsOff", "momentOrder"].includes(name) && about !== "")
             tell(name, about, ...{ notification: ["Messages", "Dinner at eight?"], charging: ["Charging", "80%"],
                 finished: ["Ready", "Saved to pictures"], break: ["Break reminder", "Time to stretch"] }[about]);
+        else if (name === "openAfter") {
+            quiet();
+            if (!gone)
+                reach.restart();
+        } else if (name === "islandPage")
+            notify("Opens on", Pages.shown(name, view.islandPage));
         else if (name === "islandClean")
             notify("Messages", "Dinner at eight?");
         else if (name === "breakReminder" && view.breakReminder > 0)
@@ -110,10 +129,43 @@ Hero {
         id: points
         interval: Spec.deskShow
     }
+    // the pointer rests on an app, then its windows show for a moment
+    Timer {
+        id: glance
+        interval: root.view.previewAfter * 1000
+        onTriggered: { root.peeks = true; glimpse.restart(); }
+    }
+    Timer {
+        id: glimpse
+        interval: Spec.deskShow
+        onTriggered: root.peeks = false
+    }
+    // a pointer goes to the island, rests or clicks there, and it opens
+    SequentialAnimation {
+        id: reach
+        ScriptAction { script: { hand.x = desk.width / 2 + Spec.handAway; hand.y = Spec.handFrom; } }
+        NumberAnimation { target: hand; property: "opacity"; to: 1; duration: Motion.fade }
+        ParallelAnimation {
+            Morph { target: hand; property: "x"; to: (desk.width - hand.width) / 2 }
+            Morph { target: hand; property: "y"; to: sketch.y + (Spec.restHeight - hand.height) / 2 + Spec.handLow }
+        }
+        ScriptAction { script: root.pointed = true }
+        PauseAnimation { duration: root.view.openAfter > 0 ? root.view.openAfter * 1000 : Spec.deskPause }
+        ScriptAction {
+            script: {
+                root.said = { from: root.view.openAfter > 0 ? "Opens" : "Opens with a click", text: Pages.shown("islandPage", root.view.islandPage) };
+                root.stays = Spec.deskShow;
+                root.open = true;
+                root.pointed = false;
+                stay.restart();
+            }
+        }
+        NumberAnimation { target: hand; property: "opacity"; to: 0; duration: Motion.fade }
+    }
 
     SystemClock {
         id: now
-        precision: SystemClock.Minutes
+        precision: root.pointed ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     onKindChanged: play("")
@@ -217,8 +269,9 @@ Hero {
         readonly property var ink: Livery.palettes[root.light ? "light" : root.view.theme] ?? Livery.palettes.dark
 
         width: root.width
-        height: root.kind === "look" ? root.tall : Math.max(root.tall, width * (Screen.height / Math.max(1, Screen.width)))
-        y: down * (root.tall - height)
+        // whole pixels, or what is drawn in parts shows its seams
+        height: Math.round(root.kind === "look" ? root.tall : Math.max(root.tall, width * (Screen.height / Math.max(1, Screen.width))))
+        y: Math.round(down * (root.tall - height))
         Behavior on down { Morph {} }
 
         // a window, in the theme you picked
@@ -226,11 +279,11 @@ Hero {
             id: window
 
             readonly property bool covers: !root.view.island || root.view.topStrip === "auto" && !(root.peek && root.view.topReturns === "push")
-            readonly property real head: covers ? 0 : sketch.shape + Spec.deskGap
+            readonly property real head: covers ? Spec.deskGap : sketch.shape + Spec.deskGap
             // upright there is room for one that rests under the island, away from the edges
             readonly property bool rests: root.upright && root.kind === "island" && !root.windowed
             readonly property real foot: root.view.shelf && root.view.bottomPills === "reserve"
-                ? (Pills.Spec.dockHeight + (root.hangs ? 0 : Pills.Spec.edge)) * desk.k + Spec.deskGap : 0
+                ? (Pills.Spec.dockHeight + (root.hangs ? 0 : Pills.Spec.edge)) * desk.k + Spec.deskGap : Spec.deskGap
 
             x: rests ? Spec.restIn : Spec.deskGap
             y: rests ? Spec.restTop : head
@@ -272,7 +325,10 @@ Hero {
         component Outline: DashedRim {
             color: Dark.textPrimary
             radius: height / 2
-            visible: root.off
+            property bool on: root.off
+            opacity: on ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: Motion.fade } }
         }
         Outline {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -280,7 +336,7 @@ Hero {
             width: Spec.openWidth
             height: Spec.openHeight
             radius: Spec.openRadius
-            visible: root.off && !root.low
+            on: root.off && !root.low
         }
         Repeater {
             model: root.low ? Spec.offPills : []
@@ -296,7 +352,8 @@ Hero {
         }
         Sketch {
             id: sketch
-            visible: !root.off || root.low
+            // off, it leaves the way it came
+            visible: gone < 1
             anchors.horizontalCenter: parent.horizontalCenter
             hangs: root.hangs
             away: root.gone || root.view.topStrip === "auto" && root.windowed && !root.peek
@@ -307,7 +364,7 @@ Hero {
                 type: Livery.typeTitlePointer
                 color: Ink.shell.textPrimary
                 opacity: root.open ? 0 : 1
-                text: Dates.hour(now.date, root.view.clock === "12")
+                text: Dates.hour(now.date, root.view.clock === "12") + (root.pointed ? Qt.formatTime(now.date, ":ss") : "")
             }
             Column {
                 anchors.centerIn: parent
@@ -376,7 +433,28 @@ Hero {
             up: root.there && !root.off
             named: root.view.showIdentity
             view: root.view
-            points: points.running
+            points: points.running || glance.running || root.peeks
+            // as a picture, so that no seam shows where it gets smaller
+            layer.enabled: desk.k < 1
+            layer.smooth: true
+            layer.mipmap: true
+        }
+        WindowsSketch {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: desk.height - (Pills.Spec.dockHeight + 2 * Pills.Spec.edge) * desk.k - height - Spec.deskGap + (1 - shown) * Spec.deskGap
+            on: root.peeks && root.low && root.there && !root.off
+        }
+        // the pointer
+        Rectangle {
+            id: hand
+            width: Spec.hand
+            height: Spec.hand
+            radius: width / 2
+            color: Dark.textPrimary
+            border.width: Spec.line
+            border.color: Dark.bgGround
+            opacity: 0
+            visible: opacity > 0
         }
     }
 

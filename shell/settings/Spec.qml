@@ -142,6 +142,13 @@ Singleton {
     readonly property var deskLines: [0.5, 0.72, 0.34]
     readonly property int deskShow: 1600 // ms, a window over what hides from it
     readonly property int deskPause: 500 // ms, before a notification comes
+    readonly property int hand: 12 // the pointer, as a point
+    readonly property int handAway: 140 // from the middle, where it comes from
+    readonly property int handFrom: 150 // and from the top
+    readonly property int handLow: 20 // under the clock
+    readonly property int glimpseWidth: 116 // a window over the dock
+    readonly property int glimpseHeight: 64
+    readonly property int glimpsePadding: 8
 
     // Wallpaper, clock, capture and windows: ours
     readonly property int pictureLeast: 200
