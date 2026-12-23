@@ -126,6 +126,11 @@ Scope {
         id: standby
         locked: session.secure
     }
+    Away {
+        locked: Shared.locked // the session's own does not tell when it opens: see follow()
+        busy: standby.busy
+        fullscreen: standby.fullscreen
+    }
     Idle {
         on: Options.proven
         minutes: Options.lockAfter
