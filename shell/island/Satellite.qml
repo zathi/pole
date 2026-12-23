@@ -27,7 +27,7 @@ Item {
     readonly property real away: (Spec.gap + (Spec.gapHanging - Spec.gap) * body.hang) * out - Spec.tuck * (1 - out)
 
     width: wide * out
-    height: Spec.restHeight
+    height: Math.min(Spec.restHeight, body.height) // never seen below the island while that shrinks
     readonly property real over: past ? past.width + past.out * Spec.gap : 0
     x: side < 0 ? body.x - away - over - width : body.x + body.width + away + over
     y: body.y
@@ -36,7 +36,7 @@ Item {
     Body {
         anchors.fill: parent
         hang: root.body.hang
-        radius: Math.min(Spec.restRadius, width / 2)
+        radius: Math.min(Spec.restRadius, width / 2, height / 2)
         flag: root.flag
     }
     MouseArea {

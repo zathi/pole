@@ -13,6 +13,7 @@ Item {
     property bool used: true // false: there is none, hidden or not
     property bool hanging: false
     property bool outlined: true
+    property bool turning: false // the shelf itself was turned on or off
     property var ink: Livery // its colours; the settings' banner has those of a theme not saved yet
     property alias cut: body.clip // nothing shows outside the shape while it grows
     default property alias content: body.data
@@ -31,12 +32,16 @@ Item {
     }
     function move(): void {
         slide.stop();
-        slide.to = up ? 1 : 0;
-        slide.duration = up ? Motion.morph : Motion.fade;
+        const middle = side === Qt.AlignHCenter;
+        lag.duration = !turning ? 0 : up ? middle ? Motion.ms(Spec.turnLag) : Motion.delay
+            : middle ? Motion.ms(Spec.turnLag) : 0;
+        rising.to = up ? 1 : 0;
+        rising.duration = up || turning ? Motion.morph : Motion.fade;
         slide.start();
     }
 
-    onUpChanged: move()
+    // later in the same turn: whoever sets up may set turning after it
+    onUpChanged: Qt.callLater(move)
     Component.onCompleted: move()
 
     width: Math.ceil(implicitWidth) // a whole pixel, or the ear beside it shows a line
@@ -47,7 +52,11 @@ Item {
     visible: rise > 0
 
     Behavior on hang { Morph {} }
-    Morph { id: slide; target: root; property: "rise" }
+    SequentialAnimation {
+        id: slide
+        PauseAnimation { id: lag }
+        Morph { id: rising; target: root; property: "rise" }
+    }
 
     Item {
         id: around
@@ -96,5 +105,7 @@ Item {
     Item {
         id: body
         anchors.fill: parent
+        // it shows in the last third of the way
+        opacity: root.turning ? Math.max(0, 3 * root.rise - 2) : 1
     }
 }

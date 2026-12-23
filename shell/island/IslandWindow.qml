@@ -292,6 +292,72 @@ PanelWindow {
     onPeeksChanged: if (Moments.here() === output) call(Spec.peekFor)
     onWorkspaceChanged: call(Spec.peekFor)
 
+    // ── turned on or off ─────────────────────────────────────────────────
+    // It grows from the edge or goes back into it, once and only for this; when it only
+    // hides, it slides. At login it is simply there.
+    property bool turning: false
+    property real born: 1 // 0 is a line on the edge
+    property real words: 1 // the opacity of what is in it
+    property bool grown: false // so it does not slide in as well
+    property bool waiting: false // what is beside it stays under it for a moment
+
+    // later in the same turn: what asks whether it is off is still being worked out
+    onOffChanged: Qt.callLater(growOrGo)
+    function growOrGo(): void {
+        if (!Shared.started || Motion.reduced || wanted !== restView || !resting && !turning) {
+            settle();
+            return;
+        }
+        const hidden = body.gone > 0.5;
+        if (off && hidden)
+            return;
+        growing.stop();
+        shrinking.stop();
+        turning = true; // and gone is 0 from here
+        if (!off && hidden)
+            born = words = 0;
+        waiting = !off;
+        grown = true;
+        off ? shrinking.start() : growing.start();
+    }
+    // something opened while it was leaving: it comes back with that
+    onWantedChanged: {
+        if (!turning || !off || wanted === restView)
+            return;
+        shrinking.stop();
+        growing.start();
+    }
+    function settle(): void {
+        growing.stop();
+        shrinking.stop();
+        turning = waiting = false;
+        born = words = 1;
+    }
+    ParallelAnimation {
+        id: growing
+        onFinished: root.settle()
+
+        Morph { target: root; property: "born"; to: 1 }
+        SequentialAnimation {
+            PauseAnimation { duration: Motion.delay }
+            NumberAnimation { target: root; property: "words"; to: 1; duration: Motion.fade }
+        }
+        SequentialAnimation {
+            PauseAnimation { duration: Motion.ms(Spec.besideAfter) }
+            ScriptAction { script: root.waiting = false }
+        }
+    }
+    ParallelAnimation {
+        id: shrinking
+        onFinished: { root.grown = false; root.settle(); }
+
+        NumberAnimation { target: root; property: "words"; to: 0; duration: Motion.delay }
+        SequentialAnimation {
+            PauseAnimation { duration: Motion.delay }
+            Morph { target: root; property: "born"; to: 0 }
+        }
+    }
+
     Timer {
         id: calling
         onTriggered: root.called = false
@@ -407,7 +473,7 @@ PanelWindow {
                 id: music
                 side: -1
                 body: body
-                on: Beside.music && !root.off && !under.fullscreen && root.shown !== startView
+                on: Beside.music && !root.off && !root.waiting && !under.fullscreen && root.shown !== startView
                 content: MusicBeside { open: music.hovered }
                 onPressed: root.openFull("music", false)
             }
@@ -416,7 +482,7 @@ PanelWindow {
                 side: 1
                 body: body
                 // it starts in the island, and moves here
-                on: Beside.recording && !root.off && !under.fullscreen && root.shown !== startView && root.owner?.kind !== "recording" && root.moment?.kind !== "recording"
+                on: Beside.recording && !root.off && !root.waiting && !under.fullscreen && root.shown !== startView && root.owner?.kind !== "recording" && root.moment?.kind !== "recording"
                 flag: "critical"
                 content: RecordView { open: record.hovered; beside: true }
                 onPressed: Beside.show()
@@ -426,7 +492,7 @@ PanelWindow {
                 side: 1
                 body: body
                 // while someone watches, the ring is in that pill
-                on: Privacy.on && !root.off && !Beside.recording && !under.fullscreen && root.shown !== startView
+                on: Privacy.on && !root.off && !root.waiting && !Beside.recording && !under.fullscreen && root.shown !== startView
                 content: PrivacyView { open: privacy.hovered }
                 onPressed: Shared.show("settings", "privacy")
             }
@@ -471,14 +537,20 @@ PanelWindow {
                 property real leanY: pull.y
 
                 // at rest a notch is as wide as the pill, ears included
-                width: root.shown.width - (root.hangs && root.shown === restView ? 2 * Spec.ear : 0)
-                height: root.shown.height
-                radius: root.shown.radius
+                property real wide: root.shown.width - (root.hangs && root.shown === restView ? 2 * Spec.ear : 0)
+                property real tall: root.shown.height
+                property real round: root.shown.radius
+                width: Spec.bornWidth + (wide - Spec.bornWidth) * root.born
+                height: tall * root.born
+                radius: Math.min(round, height / 2)
+                visible: root.born > 0
                 hang: root.hangs ? 1 : 0
                 x: (stage.width - width) / 2 + leanX
-                y: Spec.top * (1 - hang) + leanY - gone * (Spec.top + height)
-                property real gone: root.away || root.unseen ? 1 : 0
-                Behavior on gone { NumberAnimation { duration: Motion.ms(Spec.hideFor) } }
+                y: Spec.top * (1 - hang) * root.born + leanY - gone * (Spec.top + height)
+                readonly property real gone: root.turning || root.grown ? 0 : slid
+                onSlidChanged: if (slid === 0) root.grown = false
+                property real slid: root.away || root.unseen ? 1 : 0
+                Behavior on slid { NumberAnimation { duration: Motion.ms(Spec.hideFor) } }
                 saver: Power.profile === "power saver" && root.shown === restView
                 flag: root.shown.flag
                 alarm: Notes.critical(root.owner)
@@ -486,9 +558,9 @@ PanelWindow {
                 trace: Motion.reduced ? 0 : root.trace
                 near: Qt.point(Math.max(0, Math.min(width, hover.px)), Math.max(0, Math.min(height, hover.py)))
 
-                Behavior on width { Morph {} }
-                Behavior on height { Morph {} }
-                Behavior on radius { Morph {} }
+                Behavior on wide { Morph {} }
+                Behavior on tall { Morph {} }
+                Behavior on round { Morph {} }
                 Behavior on hang { Morph {} }
                 Behavior on leanX { NumberAnimation { duration: Motion.fade } }
                 Behavior on leanY { NumberAnimation { duration: Motion.fade } }
@@ -503,8 +575,11 @@ PanelWindow {
                     weight: Spec.clockWeight
                     tracking: 0
                     enabled: root.shown === restView
-                    opacity: root.shown === restView ? inside.opacity : 0
-                    Behavior on opacity { NumberAnimation { duration: Motion.fade } }
+                    opacity: root.shown === restView ? inside.opacity * root.words : 0
+                    Behavior on opacity {
+                        enabled: !root.turning
+                        NumberAnimation { duration: Motion.fade }
+                    }
                 }
                 FocusScope {
                     anchors.fill: parent
