@@ -6,9 +6,9 @@ import Quickshell
 // livery's glyphs on their 20 px grid: [stroke, fill]. Copied from board 07; the
 // eight after them are the ones boards 09 and 09b draw inside their parts. The
 // player's five and charging are not on any board yet: Lucide's, redrawn to the grid as board 07
-// says, until livery has its own. The last seven, six for
+// says, until livery has its own. The last eight, seven for
 // the pages of the settings and the grip of a row that is dragged, are ours, drawn to
-// the same grid; no board has them yet.
+// the same grid; livery has none of them yet.
 Singleton {
     readonly property var paths: ({
         "search": ["M3.5 9a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0zM13 13l4 4", ""],
@@ -66,6 +66,7 @@ Singleton {
         "wallpaper": ["M4.5 3.5h11a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zM7 17h6M10 13.5V17M2.5 11l4-3.5 3.5 3 2.5-2 5 4", ""],
         "windows": ["M4.5 4h5a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-5a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2zM17.5 4h-1.5a1.5 1.5 0 0 0 -1.5 1.5v9a1.5 1.5 0 0 0 1.5 1.5h1.5", ""],
         "keyboard": ["M4.5 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zM5.8 8.3h.01M8.6 8.3h.01M11.4 8.3h.01M14.2 8.3h.01M7 11.8h6", ""],
+        "panel": ["M4.5 3h5a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1 -1.5 1.5h-5a1.5 1.5 0 0 1 -1.5 -1.5v-11a1.5 1.5 0 0 1 1.5 -1.5zM15 3h.5a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1 -1.5 1.5h-.5a1.5 1.5 0 0 1 -1.5 -1.5v-3a1.5 1.5 0 0 1 1.5 -1.5zM15 11.5h.5a1.5 1.5 0 0 1 1.5 1.5v2.5a1.5 1.5 0 0 1 -1.5 1.5h-.5a1.5 1.5 0 0 1 -1.5 -1.5v-2.5a1.5 1.5 0 0 1 1.5 -1.5z", ""],
         "grip": ["M7.5 5h.01M12.5 5h.01M7.5 10h.01M12.5 10h.01M7.5 15h.01M12.5 15h.01", ""]
     })
 }

@@ -133,6 +133,7 @@ Singleton {
         notesFor: { title: "Keep them for", text: "In the list, which starts empty each time Pole does",
             names: { 0: "until cleared", 1: "1 day", 7: "7 days", 30: "30 days" } },
 
+        panelLayout: { title: "Layout", text: "Of the panel that Mod opens", names: { mosaic: "mosaic", wide: "wide cover", today: "today" } },
         privacyMode: { title: "Hide what is yours", text: "Sharing also counts a recording of the screen",
             names: { off: "never", sharing: "while sharing", on: "always" } }
     })
@@ -160,6 +161,9 @@ Singleton {
         { name: "motion", tab: "Motion", icon: "play", hero: "MotionHero.qml",
             text: "How things move; the timings are livery's",
             groups: [["", ["reduceMotion"], "left"], ["", ["followPowerSaver"], "right"]] },
+        { name: "panel", icon: "panel", hero: "PanelHero.qml", tall: true,
+            text: "How the panel that Mod opens is laid out",
+            groups: [], rows: "PanelRows.qml", own: ["panelLayout"], finds: ["Open and close", "Search"] },
         { name: "island", icon: "island", hero: "DeskHero.qml", scene: "island",
             power: "island",
             text: "How the island sits on each screen, and what comes on it",
@@ -239,6 +243,7 @@ Singleton {
     // what is in force there. About goes alone at the bottom.
     readonly property var menu: [
         { name: "Appearance", section: "Pole", tabs: ["appearance", "wallpaper", "motion"], now: () => shown("theme", Config.now.theme) },
+        { name: "Panel", section: "Pole", now: () => shown("panelLayout", Config.now.panelLayout) },
         { name: "Island", section: "Pole", now: () => !isOn("island", Config.now) ? "Off" : ({ auto: "Auto", island: "Floats", notch: "Hangs" })[Config.now.islandShape] },
         { name: capital(bottom), section: "Pole", now: () => !isOn(bottom, Config.now) ? "Off" : ({ reserve: "Stays", auto: "Hides", off: "Off" })[Config.now.bottomPills] },
         { name: "Launcher & clipboard", section: "Pole" },
