@@ -11,11 +11,12 @@ Control {
     property string title
     property string text
     property bool chosen: false
+    property bool inside: false // of a card
     property real tall: Spec.thumbShape
     default property alias picture: picture.data
 
     implicitHeight: picture.y + picture.height + foot.height
-    radius: Livery.radiusCard
+    radius: inside ? Livery.radiusControlL : Livery.radiusCard
     Accessible.role: Accessible.RadioButton
     Accessible.name: text === "" ? title : `${title}, ${text}`
     Accessible.checked: chosen
@@ -23,7 +24,7 @@ Control {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.surface(root.look.bgGroup)
+        color: root.surface(root.inside ? root.look.bgControl : root.look.bgGroup)
     }
     ClippingRectangle {
         id: picture

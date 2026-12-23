@@ -15,8 +15,9 @@ Hero {
             Audio.setVolume(Math.max(0, Math.min(100, Audio.volume + by)));
     }
 
-    drop: Spec.volumeTop
-    label: Audio.available ? `Output · ${Audio.nameOf(Audio.sink)}` : "Output"
+    drop: upright ? -1 : Spec.volumeTop
+    keep: upright ? Spec.volumeWide + Spec.gap : 0
+    label: Audio.available ? `Output${upright ? "\n" : " · "}${Audio.nameOf(Audio.sink)}` : "Output"
     title: !Audio.available ? "–" : Audio.volume === 100 ? "MAX" : Audio.volume
     titleColor: ready ? Livery.textPrimary : Livery.textDisabled
     caption: !Audio.available ? Audio.why : Audio.muted ? "Muted" : Draft.view.volumeLimit < 100 ? `Pole stops at ${Draft.view.volumeLimit}%` : ""
@@ -45,9 +46,9 @@ Hero {
     Item {
         id: bar
 
-        x: Spec.heroPadding
-        width: root.width - 2 * x
-        height: Spec.volumeBar
+        x: root.upright ? root.width - Spec.heroPadding - width : Spec.heroPadding
+        width: root.upright ? Spec.volumeWide : root.width - 2 * x
+        height: root.upright ? root.tall - 2 * Spec.heroPadding : Spec.volumeBar
         y: root.tall - Spec.heroPadding - height
         z: 1
         visible: Audio.available
@@ -61,6 +62,8 @@ Hero {
             const act = {
                 [Qt.Key_Left]: () => root.nudge(-step),
                 [Qt.Key_Right]: () => root.nudge(step),
+                [Qt.Key_Down]: () => root.nudge(-step),
+                [Qt.Key_Up]: () => root.nudge(step),
                 [Qt.Key_Home]: () => Audio.setVolume(0),
                 [Qt.Key_End]: () => Audio.setVolume(100)
             };
@@ -71,9 +74,11 @@ Hero {
         }
 
         Sectors {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width
-            height: Spec.volumeBar
+            // upright, it lies on its side: from the bottom up
+            anchors.centerIn: parent
+            width: root.upright ? parent.height : parent.width
+            height: root.upright ? parent.width : parent.height
+            rotation: root.upright ? -90 : 0
             radius: Livery.radiusControlL
             gap: Spec.volumeGap
             value: Audio.volume / 100
@@ -101,16 +106,16 @@ Hero {
             preventStealing: true
             cursorShape: Qt.PointingHandCursor
 
-            function follow(x: real): void {
-                Audio.setVolume(Math.round(100 * Math.max(0, Math.min(1, x / width))));
+            function follow(x: real, y: real): void {
+                Audio.setVolume(Math.round(100 * Math.max(0, Math.min(1, root.upright ? 1 - y / height : x / width))));
             }
 
             onPressed: event => {
                 Modality.keys = false;
                 bar.forceActiveFocus(Qt.MouseFocusReason);
-                follow(event.x);
+                follow(event.x, event.y);
             }
-            onPositionChanged: event => { if (pressed) follow(event.x); }
+            onPositionChanged: event => { if (pressed) follow(event.x, event.y); }
         }
     }
 }

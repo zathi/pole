@@ -17,6 +17,7 @@ FocusScope {
     readonly property var value: direct ? Config.now[name] : Draft.base[name]
     readonly property var over: Draft.profileSet(Config.profile)[name] // the profile in force has its own
 
+    property bool inside: false // of a card
     property bool direct: false // for good at once, as in the first run
 
     signal picked // Enter
@@ -82,6 +83,7 @@ FocusScope {
                     onImplicitHeightChanged: Qt.callLater(grid.measure)
                     Component.onCompleted: Qt.callLater(grid.measure)
                     tall: root.tall
+                    inside: root.inside
                     title: modelData.title
                     text: modelData.text ?? ""
                     chosen: index === list.current

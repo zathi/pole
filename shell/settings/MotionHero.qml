@@ -43,11 +43,10 @@ Hero {
 
     Item {
         id: curve
-        anchors.right: parent.right
-        anchors.rightMargin: Spec.curveRight
-        y: Spec.curveTop
-        visible: root.width >= Spec.sampleLeast
-        width: Spec.curveWidth
+        x: root.upright ? (parent.width - width) / 2 : parent.width - width - Spec.curveRight
+        y: root.upright ? Spec.uprightTop : Spec.curveTop
+        visible: root.upright || root.width >= Spec.sampleLeast
+        width: Math.min(Spec.curveWidth, parent.width - 2 * Spec.heroPadding)
         height: Spec.curveHeight
 
         Shape {

@@ -8,8 +8,8 @@ import qs.settings
 
 // The preview of a page: what its settings do, drawn, or what it is about right now,
 // very large; and a foot that says it in words, with the page's buttons. Changes wait
-// there to be saved. It takes whatever size it is given, so that it may stand on top of
-// the settings or, one day, beside them.
+// there to be saved. It takes whatever size it is given, so that it stands on top of
+// the settings or beside them, where it is upright.
 Rectangle {
     id: root
 
@@ -18,6 +18,8 @@ Rectangle {
     property var ink: pictured ? Dark : Livery
     property color titleColor: ink.textPrimary
     property int rise: Spec.heroRise // from the bottom to the title
+    property int largest: Spec.heroName
+    property real keep: 0 // room at the right that the words leave free
     property int drop: -1 // or from the top
     property var ring: null // the colour of a ring before the title
     property string label // small, at the top: what the title is
@@ -26,15 +28,16 @@ Rectangle {
     property string caption // in the foot
     property bool pictured: false // a picture behind it, so the ground gets darker under the words
     readonly property real tall: stage.height
+    readonly property bool upright: tall > width // beside the settings
     property alias back: back.data // the picture, under that ground
     default property alias content: body.data // what is drawn, over it and in its own colours
     property alias front: front.data
     property alias buttons: row.data
 
     // as large as it can be, and never wider than its place
-    readonly property real room: width - 2 * Spec.heroPadding - (ring ? Spec.gap : 0)
-    readonly property int fitted: Math.max(Spec.heroNameLeast, Math.min(Spec.heroName,
-        title === "" ? Spec.heroName : room / (metrics.advanceWidth / Spec.heroName + (ring ? Spec.heroRing : 0))))
+    readonly property real room: width - 2 * Spec.heroPadding - keep - (ring ? Spec.gap : 0)
+    readonly property int fitted: Math.max(Spec.heroNameLeast, Math.min(largest,
+        title === "" ? largest : room / (metrics.advanceWidth / Spec.heroName + (ring ? Spec.heroRing : 0))))
 
     Accessible.role: Accessible.Heading
     Accessible.name: title || Pages.capital(Pages.open)
@@ -123,7 +126,7 @@ Rectangle {
             id: label
             x: Spec.heroPadding + (point.visible ? Spec.point + Livery.spaceIconLabel : 0)
             y: Spec.heroLabelTop
-            width: root.width - x - Spec.heroPadding - (aside.visible ? aside.width + Spec.gap : 0)
+            width: root.width - x - Spec.heroPadding - root.keep - (aside.visible ? aside.width + Spec.gap : 0)
             text: root.label
         }
         Small {
@@ -158,7 +161,7 @@ Rectangle {
             // the letters start where the small ones do, not their box
             x: Spec.heroPadding + (ring.visible ? ring.width + Spec.gap : 0) - Math.round(root.fitted * Spec.heroBearing)
             y: root.drop >= 0 ? root.drop : root.tall - root.rise - height
-            width: root.width - x - Spec.heroPadding
+            width: root.width - x - Spec.heroPadding - root.keep
             grow: 1 // it is as large as fits
             type: Object.assign({}, Livery.typeDisplayLPointer, { size: root.fitted })
             color: root.titleColor
@@ -171,10 +174,19 @@ Rectangle {
     Item {
         id: foot
         readonly property bool waits: Draft.count > 0
+        // upright there is no room for the words and the page's buttons beside the change
+        readonly property bool short: waits && root.upright
+        readonly property real free: width - said.x - Spec.gap - (short ? 0 : row.width) - save.width - (save.visible ? Spec.footRight : 0)
         anchors.top: stage.bottom
         width: parent.width
         height: Spec.foot
 
+        // the caption, all of it: where it does not fit, its first part says enough
+        TextMetrics {
+            id: whole
+            font: words.font
+            text: root.caption
+        }
         Row {
             id: said
             x: Spec.footLeft
@@ -190,21 +202,25 @@ Rectangle {
             Label {
                 id: count
                 anchors.verticalCenter: parent.verticalCenter
+                width: foot.short ? Math.max(0, Math.min(implicitWidth, foot.free - Spec.point - said.spacing)) : implicitWidth
+                elide: Text.ElideRight
                 font.weight: Livery.typeTitlePointer.weight
                 text: Draft.count === 1 ? "1 unsaved change" : `${Draft.count} unsaved changes`
                 visible: foot.waits
             }
             // what a change does is worth more here than that it waits
             Label {
+                id: words
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, foot.width - said.x - row.width - save.width - 3 * Spec.gap - (foot.waits ? count.width + Spec.gap : 0))
+                width: Math.min(implicitWidth, root.upright ? Math.max(0, foot.free) : foot.width - said.x - row.width - save.width - 3 * Spec.gap - (foot.waits ? count.width + Spec.gap : 0))
                 type: foot.waits ? Livery.typeCaptionPointer : Livery.typeLabelPointer
                 font.pixelSize: Livery.typeCaptionPointer.size * grow
                 font.letterSpacing: 0
                 color: foot.waits ? look.textTertiary : look.textSecondary
                 elide: Text.ElideRight
-                text: foot.waits && (Draft.touched === "" || root.caption === "") ? "Only up here until you save" : root.caption
-                visible: width >= Math.min(implicitWidth, Spec.rowWords)
+                text: foot.waits && (Draft.touched === "" || root.caption === "") ? "Only up here until you save"
+                    : root.upright && whole.advanceWidth > foot.free ? root.caption.split(" · ")[0] : root.caption
+                visible: !foot.short && width >= Math.min(implicitWidth, Spec.rowWords)
             }
         }
         Row {
@@ -213,6 +229,7 @@ Rectangle {
             anchors.rightMargin: save.visible ? Livery.spaceChip : 0
             anchors.verticalCenter: parent.verticalCenter
             spacing: Livery.spaceChip
+            visible: !foot.short
         }
         Row {
             id: save

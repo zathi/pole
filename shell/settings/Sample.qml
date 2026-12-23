@@ -11,6 +11,7 @@ Rectangle {
     property string text
     property var lines: Spec.sampleLines
     property bool buttons: true
+    property bool upright: false // tall: its name very large, its buttons at the bottom
 
     height: Spec.sampleHeight
     radius: Livery.radiusControlL
@@ -28,7 +29,9 @@ Rectangle {
 
         Label {
             grow: Draft.view.textSize / 100 // before it is saved
-            type: Livery.typeTitlePointer
+            type: root.upright ? Livery.typeDisplayMPointer : Livery.typeTitlePointer
+            width: parent.width
+            elide: Text.ElideRight
             color: root.ink["text.primary"]
             text: root.text
             visible: text !== ""
@@ -46,7 +49,7 @@ Rectangle {
             }
         }
         Row {
-            topPadding: Spec.point
+            topPadding: root.upright ? parent.parent.height - 2 * parent.y - Livery.sizeHeightDense - y : Spec.point
             spacing: Livery.spaceIconLabel
             visible: root.buttons
 

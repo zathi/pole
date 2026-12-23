@@ -155,9 +155,6 @@ Singleton {
         { name: "wallpaper", tab: "Wallpaper", icon: "wallpaper", hero: "DeskHero.qml", scene: "wall",
             text: "The image behind the windows",
             groups: [["", ["wallpaperEvery", "wallpaperOrder"], "left"], ["", ["wallpaperFit", "wallpaperChange"], "right"], ["", ["wallpaperFolder"], "left"]], rows: "WallpaperRows.qml", finds: ["Images", "Where", "Lock screen"] },
-        { name: "night light", tab: "Night light", icon: "nightLight", hero: "DeskHero.qml", scene: "warm",
-            text: "Warmer screens at night",
-            groups: [["", ["nightLight", "nightWarmth"], "left"]], rows: "NightRows.qml", own: ["nightFrom", "nightTo"], finds: ["The hours of the night"] },
         { name: "motion", tab: "Motion", icon: "play", hero: "MotionHero.qml",
             text: "How things move; the timings are livery's",
             groups: [["", ["reduceMotion"], "left"], ["", ["followPowerSaver"], "right"]] },
@@ -203,8 +200,8 @@ Singleton {
             groups: [["Volume keys", ["volumeStep", "volumeLimit"], "right"]], rows: "SoundRows.qml",
             finds: ["Plays on", "Listens with", "Level", "Try the speakers", "Players", "Volume of each app"], own: ["ignoredPlayers"] },
         { name: "displays", tab: "Screens", icon: "display", hero: "DisplaysHero.qml", tall: true,
-            text: "The size, the rate and the place of each screen", groups: [], rows: "DisplayRows.qml", own: ["niriScreens"],
-            finds: ["Resolution", "Refresh rate", "Variable refresh", "Scale", "Rotation"] },
+            text: "The size, the rate and the place of each screen", groups: [], rows: "DisplayRows.qml", own: ["niriScreens", "nightLight", "nightWarmth", "nightFrom", "nightTo"],
+            finds: ["The hours of the night", "Resolution", "Refresh rate", "Variable refresh", "Scale", "Rotation"] },
         { name: "windows", tab: "Windows", icon: "windows", hero: "WindowsHero.qml",
             text: "How niri lays windows out", groups: [], rows: "WindowRows.qml", own: ["niriWindows"],
             finds: ["Space between windows", "Rounded corners", "Focus ring", "Ring width", "Focus follows the mouse"] },
@@ -233,13 +230,13 @@ Singleton {
                 ["Recordings", ["recordFolder", "recordFps", "recordQuality", "recordSound", "recordMic", "recordPointer"], "right"]] },
         { name: "about", icon: "file", hero: "AboutHero.qml",
             text: "This computer, and what Pole is made of", groups: [], rows: "AboutRows.qml",
-            finds: ["Copy settings", "Paste settings", "Up for", "System", "Compositor", "NixOS generations", "Hardware", "Processor", "Graphics", "Graphics memory", "Memory", "Disk", "Motherboard", "Screens"] }
+            finds: ["Copy settings", "Paste settings", "Up for", "System", "Compositor", "NixOS generations", "Where the preview goes", "Hardware", "Processor", "Graphics", "Graphics memory", "Memory", "Disk", "Motherboard", "Screens"] }
     ]
 
     // The menu: a page is one entry above or a few of them, as tabs. now is a word on
     // what is in force there. About goes alone at the bottom.
     readonly property var menu: [
-        { name: "Appearance", section: "Pole", tabs: ["appearance", "wallpaper", "night light", "motion"], now: () => shown("theme", Config.now.theme) },
+        { name: "Appearance", section: "Pole", tabs: ["appearance", "wallpaper", "motion"], now: () => shown("theme", Config.now.theme) },
         { name: "Island", section: "Pole", now: () => !isOn("island", Config.now) ? "Off" : ({ auto: "Auto", island: "Floats", notch: "Hangs" })[Config.now.islandShape] },
         { name: capital(bottom), section: "Pole", now: () => !isOn(bottom, Config.now) ? "Off" : ({ reserve: "Stays", auto: "Hides", off: "Off" })[Config.now.bottomPills] },
         { name: "Launcher & clipboard", section: "Pole" },
@@ -291,6 +288,9 @@ Singleton {
         standby: "PowerHero.qml", standbyAfter: "PowerHero.qml", dimAfter: "PowerHero.qml", suspendAfter: "PowerHero.qml",
         lockMedia: "LockHero.qml", lockCount: "LockHero.qml", lockText: "LockHero.qml", privacyMode: "PrivacyHero.qml"
     })[Draft.touched] ?? (Draft.touched !== "" && scene !== "" ? "DeskHero.qml" : (find(open) ?? all[0]).hero)
+
+    // pages that are now a part of another: `pole call` still takes their names
+    readonly property var moved: ({ "night light": "displays" })
 
     function find(name: string): var {
         return all.find(p => p.name === name) ?? null;

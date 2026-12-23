@@ -59,7 +59,7 @@ Roving {
                     x: Spec.menuRow
                     anchors.verticalCenter: parent.verticalCenter
                     name: tab.page?.icon ?? ""
-                    color: tab.ink
+                    color: tab.here ? tab.look.signalSelect : tab.ink
                 }
                 Label {
                     id: words

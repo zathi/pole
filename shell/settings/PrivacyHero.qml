@@ -33,11 +33,12 @@ Hero {
     Grid {
         id: grid
 
-        readonly property real tall: (root.tall - 2 * Spec.heroPadding - rowSpacing) / 2
+        readonly property int rows: root.kinds.length / columns
+        readonly property real tall: (root.tall - 2 * Spec.heroPadding - (rows - 1) * rowSpacing) / rows
 
         x: Spec.heroPadding
         y: Spec.heroPadding
-        columns: 3
+        columns: root.upright ? 2 : 3
         rowSpacing: Spec.margin
         columnSpacing: Spec.margin
 
@@ -50,7 +51,7 @@ Hero {
                 required property var modelData
                 readonly property bool hides: root.mode !== "off" && Draft.view.hides.includes(modelData.kind)
 
-                width: (root.width - 2 * Spec.heroPadding - 2 * grid.columnSpacing) / 3
+                width: (root.width - 2 * Spec.heroPadding - (grid.columns - 1) * grid.columnSpacing) / grid.columns
                 height: grid.tall
                 radius: Livery.radiusControlL
                 color: Livery.bgFloat

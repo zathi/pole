@@ -32,13 +32,12 @@ Hero {
         text: Computer.version
     }
     Image {
-        anchors.right: parent.right
-        anchors.rightMargin: Spec.markRight
-        anchors.verticalCenter: parent.verticalCenter
-        width: Spec.mark
-        height: Spec.mark
-        sourceSize: Qt.size(2 * Spec.mark, 2 * Spec.mark)
+        x: root.upright ? (parent.width - width) / 2 : parent.width - width - Spec.markRight
+        y: root.upright ? Spec.markTop : (parent.height - height) / 2
+        width: root.upright ? Spec.markWide : Spec.mark
+        height: width
+        sourceSize: Qt.size(2 * Spec.markWide, 2 * Spec.markWide)
         source: Livery.theme === "light" ? "livery-mark-paper.svg" : "livery-mark.svg"
-        visible: root.width >= Spec.sampleLeast
+        visible: root.upright || root.width >= Spec.sampleLeast
     }
 }

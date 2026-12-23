@@ -101,6 +101,13 @@ Singleton {
         return name.replace(/^_/, "").toLowerCase().replace(/^flipped(?=\d)/, "flipped-");
     }
 
+    // a rate as people know it, "144 Hz"; with its decimals where two would read the same
+    function hertz(screen: var, rate: int): string {
+        const near = v => Math.round(v / 1000);
+        const twin = screen.modes.some(m => m.refresh_rate !== rate && near(m.refresh_rate) === near(rate)
+            && `${m.width}x${m.height}` === screen.mode);
+        return `${twin && rate % 1000 ? (rate / 1000).toFixed(2) : near(rate)} Hz`;
+    }
     // the screens that are on, as they are
     readonly property var kept: outputs.filter(o => o.logical && o.modes[o.current_mode]).map(o => {
         const mode = o.modes[o.current_mode];

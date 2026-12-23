@@ -227,20 +227,23 @@ Hero {
 
             readonly property bool covers: !root.view.island || root.view.topStrip === "auto" && !(root.peek && root.view.topReturns === "push")
             readonly property real head: covers ? 0 : sketch.shape + Spec.deskGap
+            // upright there is room for one that rests under the island, away from the edges
+            readonly property bool rests: root.upright && root.kind === "island" && !root.windowed
             readonly property real foot: root.view.shelf && root.view.bottomPills === "reserve"
                 ? (Pills.Spec.dockHeight + (root.hangs ? 0 : Pills.Spec.edge)) * desk.k + Spec.deskGap : 0
 
-            x: Spec.deskGap
-            y: head
+            x: rests ? Spec.restIn : Spec.deskGap
+            y: rests ? Spec.restTop : head
             width: parent.width - 2 * x
-            height: parent.height - head - foot
+            height: parent.height - y - (rests ? Spec.restBottom : foot)
             radius: Livery.radiusControl
             color: desk.ink["bg.ground"]
             border.width: Spec.line
             border.color: desk.ink["line.default"]
-            opacity: root.windowed ? 1 : 0
+            opacity: root.windowed || rests ? 1 : 0
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: Motion.fade } }
+            Behavior on x { Morph {} }
             Behavior on y { Morph {} }
             Behavior on height { Morph {} }
 
@@ -261,8 +264,8 @@ Hero {
                     }
                 }
             }
-            Lines { y: Spec.deskWords }
-            Lines { anchors.bottom: parent.bottom; anchors.bottomMargin: Spec.deskWords }
+            Lines { y: window.rests ? Spec.gap : Spec.deskWords }
+            Lines { anchors.bottom: parent.bottom; anchors.bottomMargin: Spec.deskWords; visible: !window.rests }
         }
 
         // off: only where they would be
@@ -388,20 +391,25 @@ Hero {
         Sample {
             id: first
             x: Spec.heroPadding
-            y: Spec.sampleTop
-            width: other.visible ? (root.width - 2 * x - Spec.sampleGap) * Spec.samplePart : root.width - 2 * x
+            readonly property real two: Math.min(Spec.samplesTall, root.tall - y - Spec.samplesUnder) - Spec.sampleGap // tall, together
+            y: root.upright ? Spec.uprightTop : Spec.sampleTop
+            width: other.visible && !root.upright ? (root.width - 2 * x - Spec.sampleGap) * Spec.samplePart : root.width - 2 * x
+            height: root.upright ? two * Spec.samplePart : Spec.sampleHeight
+            upright: root.upright
+            lines: root.upright ? Spec.sampleTallLines.slice(0, height < Spec.samplesWhole ? 3 : undefined) : Spec.sampleLines
             ink: desk.ink
             text: Pages.shown("theme", root.light ? "light" : root.view.theme)
         }
         Sample {
             id: other
-            x: first.x + first.width + Spec.sampleGap
-            y: Spec.sampleTop
+            x: root.upright ? first.x : first.x + first.width + Spec.sampleGap
+            y: root.upright ? first.y + first.height + Spec.sampleGap : Spec.sampleTop
             width: root.width - x - Spec.heroPadding
+            height: root.upright ? first.two - first.height : Spec.sampleHeight
             ink: desk.ink
             lines: Spec.sampleOther
             buttons: false
-            visible: root.width >= Spec.sampleLeast
+            visible: root.upright || root.width >= Spec.sampleLeast
         }
     }
 }

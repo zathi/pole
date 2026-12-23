@@ -68,6 +68,7 @@ Cards {
         color: look.textBody
     }
 
+    PreviewPicker {}
     Carry { at: "right" }
     Card {
         at: "left"

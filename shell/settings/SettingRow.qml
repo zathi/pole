@@ -17,9 +17,11 @@ Control {
     property bool selected: Pages.found !== "" && Pages.found === title // a search led here
     property int least: text === "" ? Spec.rowLeast : Spec.rowLeastText
     default property alias control: slot.data
+    property alias lead: first.data // before the words
 
     readonly property color ink: enabled ? look.textPrimary : look.textDisabled
-    readonly property real inside: width - 2 * Livery.spacePanel
+    readonly property real start: Livery.spacePanel + (first.width > 0 ? first.width + Livery.spaceControls : 0)
+    readonly property real inside: width - start - Livery.spacePanel
     readonly property real wanted: slot.implicitWidth > 0 && slot.visible ? slot.implicitWidth + Livery.spaceControls : 0
     // larger words need their room sooner
     readonly property bool under: wanted > 0 && inside - wanted < (title.grow > 1 && text !== "" ? Spec.rowWords * title.grow : Math.min(Spec.rowWords, title.implicitWidth))
@@ -37,9 +39,14 @@ Control {
         color: root.look.bgHover
         visible: root.selected
     }
+    Row {
+        id: first
+        x: Livery.spacePanel
+        anchors.verticalCenter: words.verticalCenter
+    }
     Column {
         id: words
-        x: Livery.spacePanel
+        x: root.start
         y: root.under ? Spec.rowPadding : (parent.height - height) / 2
         width: root.inside - (root.under ? 0 : root.wanted)
         spacing: Spec.line
@@ -83,7 +90,7 @@ Control {
     }
     Row {
         id: slot
-        x: root.under ? Livery.spacePanel : parent.width - width - Livery.spacePanel
+        x: root.under ? root.start : parent.width - width - Livery.spacePanel
         y: root.under ? parent.height - height - Spec.rowPadding : (parent.height - height) / 2
         spacing: Livery.spaceControls
         visible: !root.loading && children.length > 0

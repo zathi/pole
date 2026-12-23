@@ -32,13 +32,12 @@ Hero {
 
     front: Grid {
         id: month
-        readonly property int tall: Math.floor((root.tall - 2 * Spec.heroPadding) / 7)
+        readonly property int tall: root.upright ? Spec.monthDay : Math.floor((root.tall - 2 * Spec.heroPadding) / 7)
 
-        anchors.right: parent?.right
-        anchors.rightMargin: Spec.heroPadding
-        y: Spec.heroPadding
+        x: root.upright ? (root.width - width) / 2 : root.width - width - Spec.heroPadding
+        y: root.upright ? Spec.uprightTop : Spec.heroPadding
         columns: root.columns
-        visible: root.width >= Spec.sampleLeast
+        visible: root.upright || root.width >= Spec.sampleLeast
 
         component Day: Label {
             width: Spec.monthDay
