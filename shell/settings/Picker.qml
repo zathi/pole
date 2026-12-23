@@ -12,7 +12,8 @@ FocusScope {
     required property string name // the setting
     required property var model // { value, title, text }
     required property Component picture // drawn in each; it is given `entry`
-    property int across: model.length
+    property int across: lying > 0 ? 1 : model.length
+    property real lying: 0 // one under the other, with the words beside a picture this wide
     property real tall: Spec.thumbShape
     readonly property var value: direct ? Config.now[name] : Draft.base[name]
     readonly property var over: Draft.profileSet(Config.profile)[name] // the profile in force has its own
@@ -47,6 +48,7 @@ FocusScope {
         focus: true
         count: root.model.length
         ticks: true
+        vertical: root.lying > 0
         onCurrentChanged: index = Math.max(0, current)
         onMoved: i => choose(i)
         onTicked: i => choose(i)
@@ -84,6 +86,7 @@ FocusScope {
                     Component.onCompleted: Qt.callLater(grid.measure)
                     tall: root.tall
                     inside: root.inside
+                    lying: root.lying
                     title: modelData.title
                     text: modelData.text ?? ""
                     chosen: index === list.current

@@ -40,7 +40,7 @@ Singleton {
         // island and bar. Pole starts as a launcher and nothing else: these two bring the rest, each with everything it does
         island: { is: false }, // also what it says by itself: notifications, volume, recording
         shelf: { is: false }, // the minimap, the dock and the corner
-        modPanel: { is: false }, // a tap of Mod opens a panel. Not in Settings yet: it has no look
+        modPanel: { is: false }, // a tap of Mod opens a panel
         islandShape: { is: "auto", of: ["auto", "island", "notch"] },
         topStrip: { is: "reserve", of: ["reserve", "auto"] },
         topReturns: { is: "over", of: ["over", "push"] },
@@ -98,6 +98,7 @@ Singleton {
         webSearch: { is: "https://duckduckgo.com/?q=" }, // the words go at the end
         openAtLogin: { is: [] }, // desktop ids, in the order they open
         searchOff: { is: [] }, // files, windows, settings, calculator
+        launcherLook: { is: "current", of: ["current", "tiles"] },
         appsOrder: { is: "used", of: ["used", "name"] }, // between two that fit the same
         hiddenApps: { is: [] }, // desktop ids
 

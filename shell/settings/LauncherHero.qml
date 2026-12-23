@@ -23,83 +23,99 @@ Hero {
     pictured: true
     caption: copies ? [view.clipboardEnter === "paste" ? "Enter pastes" : "Enter only copies", `keeps ${view.copiesKept}`,
             { 0: "until you log out", 1: "for an hour", 24: "for a day", "-1": "until you clear them" }[view.copiesFor]].join(" · ")
-        : [view.appsOrder === "name" ? "By name" : "Most used first", view.searchOff.includes("calculator") ? "" : "= calculates",
-            view.hiddenApps.length > 0 ? `${view.hiddenApps.length} hidden` : ""].filter(t => t !== "").join(" · ")
+        : Pages.finds(view)
 
     back: Backdrop {}
 
-    front: Rectangle {
-        anchors.horizontalCenter: parent?.horizontalCenter
-        y: Spec.heroPadding
-        width: Math.min(Launcher.Spec.width, root.width - 2 * Spec.heroPadding)
-        height: root.tall - 2 * y
-        radius: Launcher.Spec.radius
-        color: Ink.shell.bgFloat
-        border.width: Spec.line
-        border.color: Ink.shell.lineHairline
-        clip: true
+    readonly property bool tiled: view.launcherLook === "tiles"
 
-        Column {
-            width: parent.width
+    front: [
+        LauncherTiles {
+            anchors.horizontalCenter: parent?.horizontalCenter
+            y: Spec.heroPadding
+            width: root.width - 2 * Spec.heroPadding
+            height: root.tall - 2 * y
+            visible: root.tiled
+            upright: root.upright
+            glyph: root.copies ? "clipboard" : "search"
+            hint: root.copies ? "Search clipboard" : "Apps, files, settings, actions"
+            name: "Recent"
+            rows: root.rows
+        },
+        Rectangle {
+            anchors.horizontalCenter: parent?.horizontalCenter
+            y: Spec.heroPadding
+            visible: !root.tiled
+            width: Math.min(Launcher.Spec.width, root.width - 2 * Spec.heroPadding)
+            height: root.tall - 2 * y
+            radius: Launcher.Spec.radius
+            color: Ink.shell.bgFloat
+            border.width: Spec.line
+            border.color: Ink.shell.lineHairline
+            clip: true
 
-            component Line: Item {
-                property alias glyph: glyph.name
-                property string app
-                property alias words: words.text
-                property alias kind: kind.text
-
+            Column {
                 width: parent.width
-                height: Livery.sizeHeightDefault
 
-                AppPicture {
-                    x: Livery.spacePanel
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: parent.app
-                }
-                Icon {
-                    id: glyph
-                    x: Livery.spacePanel
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Ink.shell.textTertiary
-                    visible: parent.app === ""
-                }
-                Label {
-                    id: words
-                    x: glyph.x + glyph.width + Livery.spaceControls
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Ink.shell.textPrimary
-                }
-                Label {
-                    id: kind
-                    anchors.right: parent.right
-                    anchors.rightMargin: Livery.spacePanel
-                    anchors.verticalCenter: parent.verticalCenter
-                    type: Livery.typeCaptionPointer
-                    color: Ink.shell.textTertiary
-                }
-            }
-            component AppPicture: Launcher.AppIcon {
-                width: glyphSize.width
-                height: width
-                visible: name !== ""
-                Icon { id: glyphSize; visible: false; name: "window" }
-            }
-            Line {
-                height: Kit.Spec.paletteField
-                glyph: root.copies ? "clipboard" : "search"
-                words: root.copies ? "Search clipboard" : "Apps, files, settings, actions"
-            }
-            Repeater {
-                model: root.rows
+                component Line: Item {
+                    property alias glyph: glyph.name
+                    property string app
+                    property alias words: words.text
+                    property alias kind: kind.text
 
+                    width: parent.width
+                    height: Livery.sizeHeightDefault
+
+                    AppPicture {
+                        x: Livery.spacePanel
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: parent.app
+                    }
+                    Icon {
+                        id: glyph
+                        x: Livery.spacePanel
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: Ink.shell.textTertiary
+                        visible: parent.app === ""
+                    }
+                    Label {
+                        id: words
+                        x: glyph.x + glyph.width + Livery.spaceControls
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: Ink.shell.textPrimary
+                    }
+                    Label {
+                        id: kind
+                        anchors.right: parent.right
+                        anchors.rightMargin: Livery.spacePanel
+                        anchors.verticalCenter: parent.verticalCenter
+                        type: Livery.typeCaptionPointer
+                        color: Ink.shell.textTertiary
+                    }
+                }
+                component AppPicture: Launcher.AppIcon {
+                    width: glyphSize.width
+                    height: width
+                    visible: name !== ""
+                    Icon { id: glyphSize; visible: false; name: "window" }
+                }
                 Line {
-                    required property var modelData
-                    app: modelData[0]
-                    glyph: modelData[1]
-                    words: modelData[2]
-                    kind: modelData[3] ?? ""
+                    height: Kit.Spec.paletteField
+                    glyph: root.copies ? "clipboard" : "search"
+                    words: root.copies ? "Search clipboard" : "Apps, files, settings, actions"
+                }
+                Repeater {
+                    model: root.rows
+
+                    Line {
+                        required property var modelData
+                        app: modelData[0]
+                        glyph: modelData[1]
+                        words: modelData[2]
+                        kind: modelData[3] ?? ""
+                    }
                 }
             }
         }
-    }
+    ]
 }

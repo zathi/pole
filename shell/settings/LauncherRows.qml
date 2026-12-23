@@ -18,6 +18,27 @@ Cards {
         Draft.show("hiddenApps", about);
     }
 
+    Picker {
+        lying: width < LauncherSpec.lying ? LauncherSpec.thumbWide : 0
+        tall: lying > 0 ? LauncherSpec.thumbLying : LauncherSpec.thumb
+        name: "launcherLook"
+        model: [["current", "Everything together, as it is today"], ["tiles", "Separate pieces, like the panel"]]
+            .map(([value, text]) => ({ value, title: Pages.shown("launcherLook", value), text }))
+
+        picture: Rectangle {
+            id: small
+
+            property var entry: ({ value: "current" })
+            color: Ink.shell.bgGround
+
+            LauncherSketch {
+                anchors.centerIn: parent
+                layout: small.entry.value
+                bars: true
+                k: Math.min(plan.thumb, (small.width - 2 * LauncherSpec.thumbIn) / plan.size[0], (small.height - 2 * LauncherSpec.thumbIn) / plan.size[1])
+            }
+        }
+    }
     Parts {
         at: "left"
         name: "searchOff"
