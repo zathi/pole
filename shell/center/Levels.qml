@@ -25,7 +25,7 @@ Tile {
             id: sound
             width: parent.width
             wide: root.wide
-            icon: "volume"
+            icon: Audio.icon
             name: !Audio.available ? "No sound" : Audio.muted ? "Muted" : "Volume"
             value: Audio.volume
             high: Audio.muted ? 100 : Audio.loud

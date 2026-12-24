@@ -21,13 +21,6 @@ Singleton {
     readonly property real scrim: 0.6
     readonly property real scrimLight: 0.35
 
-    // the line around a tile is livery's; the shadow is the boards', softer in light
-    function elevation(light: bool): var {
-        const shadow = light ? { y: 6, blur: 18, opacity: 0.14 } : { y: 16, blur: 40, opacity: 0.35 };
-        return [...Livery.elevationFloating.filter(l => l.blur === 0),
-            { x: 0, y: shadow.y, blur: shadow.blur, spread: 0, color: Qt.alpha(Dark.bgFloat, shadow.opacity) }];
-    }
-
     // Where each part goes: [x, y, width, height]. The search is on top, as wide as
     // the panel; "part" is where a list opens, over what is there.
     readonly property var layouts: ({
