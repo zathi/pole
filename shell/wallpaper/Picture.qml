@@ -1,8 +1,8 @@
 import QtQuick
 import qs.kit
 
-// An image, and how the next one takes its place: at once, or from the left over
-// the one before. It waits until the next one is read.
+// An image, and how the next one takes its place: at once, or over the one before in three
+// sectors, one after the other. It waits until the next one is read.
 Item {
     id: root
 
@@ -20,7 +20,7 @@ Item {
             come(front);
     }
     function take(): void {
-        wipe.complete();
+        wipe.complete(); // the one before arrives at once
         const slot = front === one ? two : one;
         coming = slot;
         slot.path = path;
@@ -32,31 +32,64 @@ Item {
         const last = slot === one ? two : one;
         coming = null;
         front = slot;
-        slot.z = 1;
-        last.z = 0;
-        if (change === "wipe" && Motion.morph > 0) {
-            slot.width = 0;
-            wipe.target = slot;
-            wipe.last = last;
+        if (change === "wipe" && !Motion.reduced && slot.path !== "")
             wipe.restart();
-        } else {
-            slot.width = Qt.binding(() => root.width);
+        else
             last.path = "";
-        }
     }
 
     onPathChanged: take()
     Component.onCompleted: if (path !== "" && front.path !== path) take()
 
-    Morph {
+    // how far open each sector is
+    property real first: 0
+    property real second: 0
+    property real third: 0
+    ParallelAnimation {
         id: wipe
-        property Item last: null
-        property: "width"
+        onStopped: (root.front === one ? two : one).path = ""
+
+        Sector { property: "first" }
+        SequentialAnimation {
+            PropertyAction { target: root; property: "second"; value: 0 }
+            PauseAnimation { duration: Motion.ms(Spec.sector) }
+            Sector { property: "second" }
+        }
+        SequentialAnimation {
+            PropertyAction { target: root; property: "third"; value: 0 }
+            PauseAnimation { duration: Motion.ms(2 * Spec.sector) }
+            Sector { property: "third" }
+        }
+    }
+    component Sector: Morph {
+        target: root
         from: 0
-        to: root.width
-        onFinished: {
-            front.width = Qt.binding(() => root.width);
-            last.path = "";
+        to: 1
+        duration: Motion.ms(Spec.full)
+    }
+
+    // The new image three times, over the one before. Qt keeps one copy of it: they ask
+    // for the same file in the same size.
+    Repeater {
+        model: wipe.running ? 3 : 0
+
+        Item {
+            id: sector
+
+            required property int index
+            readonly property real open: [root.first, root.second, root.third][index]
+            readonly property real from: Math.round(root.width * index / 3)
+
+            z: 1
+            x: from
+            width: Math.ceil((Math.round(root.width * (index + 1) / 3) - from) * open)
+            height: root.height
+            clip: true
+
+            Copy {
+                path: root.front.path
+                x: -sector.from - root.width * Spec.sectorShift * (1 - sector.open)
+            }
         }
     }
 
@@ -68,21 +101,27 @@ Item {
 
         width: root.width
         height: root.height
-        clip: true
+        // while it changes the new one is only in its sectors
+        visible: slot === root.front ? !wipe.running : wipe.running
         onDoneChanged: if (done && root.coming === slot) root.come(slot)
 
-        Image {
+        Copy {
             id: image
-            width: root.width
-            height: root.height
-            source: slot.path === "" ? "" : "file://" + slot.path.split("/").map(encodeURIComponent).join("/")
-            // no bigger in memory than it needs
-            sourceSize: Qt.size(root.width * root.density, root.height * root.density)
-            fillMode: root.fit === "fit" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
-            autoTransform: true
-            asynchronous: true
-            retainWhileLoading: true
+            path: slot.path
         }
+    }
+    component Copy: Image {
+        property string path
+
+        width: root.width
+        height: root.height
+        source: path === "" ? "" : "file://" + path.split("/").map(encodeURIComponent).join("/")
+        // no bigger in memory than it needs
+        sourceSize: Qt.size(root.width * root.density, root.height * root.density)
+        fillMode: root.fit === "fit" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+        autoTransform: true
+        asynchronous: true
+        retainWhileLoading: true
     }
     Slot { id: one }
     Slot { id: two }
