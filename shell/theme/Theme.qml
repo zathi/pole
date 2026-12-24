@@ -160,6 +160,9 @@ Scope {
             property bool covered: false
             property real grown: 0
 
+            // Only the hole moves, and it is not itself on show: now and then Qt did not count that
+            // as something to draw, and the circle stopped where it was until the end.
+            onGrownChanged: all.Window.window?.update()
             onReadChanged: root.look()
             onCoveredChanged: root.look()
 
