@@ -3,6 +3,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs
+import qs.kit
+import qs.pills as Pills
 import qs.wallpaper
 
 // The image behind the windows, the same on every screen but for those with one of
@@ -30,7 +32,13 @@ Scope {
             WlrLayershell.layer: WlrLayer.Background
 
             Picture {
+                // while the panel or the launcher is open on this screen it steps back
+                readonly property bool back: ["mod", "launcher"].includes(Shared.open) && Shared.output === window.modelData.name
+                    && path !== "" && !Motion.reduced && !Pills.Fullscreen.on(window.modelData.name)
+
                 anchors.fill: parent
+                scale: back ? Spec.wallpaperBack : 1
+                Behavior on scale { Morph { duration: Motion.ms(Spec.full) } }
                 path: Library.on(window.modelData.name)
                 fit: Options.fit
                 change: Options.change
