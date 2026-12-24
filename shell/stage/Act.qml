@@ -31,8 +31,8 @@ FocusScope {
 
     // where a tile is at this moment, in these coordinates
     function cut(key: string): rect {
-        // while it closes too: the grounds are still its own
-        return stage.act === root ? stage.pieces.room(key) : stage.pieces.roomBefore(key);
+        // while it closes too: the grounds are still its own. The field is always here
+        return here || stage.act === root ? stage.pieces.room(key) : stage.pieces.roomBefore(key);
     }
 
     property real shown: 0
