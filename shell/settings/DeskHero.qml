@@ -26,6 +26,7 @@ Hero {
     property bool windowed: false
     property bool peek: true
     readonly property bool hangs: view.islandShape === "notch" || view.islandShape === "auto" && windowed
+    readonly property bool clings: hangs && !view.shelfFloats // the pills at the bottom
     readonly property bool there: view.shelf && view.bottomPills !== "off" && (view.bottomPills === "reserve" || !windowed || peek)
 
     property bool open: false // the island, with a notification
@@ -47,7 +48,7 @@ Hero {
         later.stop();
         hide.stop();
         peek = true;
-        windowed = kind === "pills" && name !== "shelfLit"; // they hang under a window, and are plain there
+        windowed = kind === "pills" && (name !== "shelfLit" || view.shelfFloats); // hanging under it, they are plain
         if (name === "islandShape" && view.islandShape === "auto") {
             windowed = true;
             later.restart();
@@ -209,7 +210,10 @@ Hero {
             ? `The windows of an app show after ${Pages.say("previewAfter", view.previewAfter)}` : "No window previews"
         : low && Draft.touched === "dockShows" ? { all: "Every open app", screen: "The pinned, and what is open on this screen", pinned: "Only the pinned" }[view.dockShows]
         : low && Draft.touched === "shelfLit" ? !view.shelfLit ? "The dock and the corner are plain"
-            : hangs ? "Plain while they hang from the edge" : "Light while they float, plain where a window makes them hang"
+            : view.shelfFloats ? "The dock and the corner have light"
+            : clings ? "Plain while they hang from the edge" : "Light while they float, plain where a window makes them hang"
+        : low && Draft.touched === "shelfFloats" ? view.shelfFloats ? "They float, also over a window"
+            : view.islandShape === "auto" ? "They hang where a window reaches the edge" : clings ? "They hang from the edge" : "They float, like the island"
         : low && Draft.touched === "pillsLinger" ? `Hides ${Pages.say("pillsLinger", view.pillsLinger)} after the pointer leaves`
         : low && view.pillsOff.includes(output) ? `No ${Pages.bottom} on ${output}`
         : low ? { reserve: "Windows stop above it", auto: "Away from a window, back when the pointer rests on the edge",
@@ -286,7 +290,7 @@ Hero {
             // upright there is room for one that rests under the island, away from the edges
             readonly property bool rests: root.upright && root.kind === "island" && !root.windowed
             readonly property real foot: root.view.shelf && root.view.bottomPills === "reserve"
-                ? (Pills.Spec.dockHeight + (root.hangs ? 0 : Pills.Spec.edge)) * desk.k + Spec.deskGap : Spec.deskGap
+                ? (Pills.Spec.dockHeight + (root.clings ? 0 : Pills.Spec.edge)) * desk.k + Spec.deskGap : Spec.deskGap
 
             x: rests ? Spec.restIn : Spec.deskGap
             y: rests ? Spec.restTop : head
@@ -434,7 +438,7 @@ Hero {
             height: parent.height / desk.k
             scale: desk.k
             transformOrigin: Item.TopLeft
-            hangs: root.hangs
+            hangs: root.clings
             up: root.there && !root.off
             named: root.view.showIdentity
             view: root.view
