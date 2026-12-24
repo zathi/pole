@@ -28,6 +28,12 @@ Singleton {
             || (moment?.kind === "notification" && moment.what?.urgency === NotificationUrgency.Critical);
     }
 
+    // its app wants none, or plays its own
+    function silent(note: Notification): bool {
+        const hints = note.hints;
+        return !!hints["suppress-sound"] || !!hints["sound-file"] || !!hints["sound-name"];
+    }
+
     // one line of plain words, whatever the app sent
     function plain(text: string): string {
         return text.replace(/<br\s*\/?>/gi, " ").replace(/<\/?[a-z][^>]*>/gi, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
@@ -83,7 +89,7 @@ Singleton {
             // not under the pointer, or while you answer it
             const busy = Moments.pinned && Moments.current?.key === app && Moments.current.id !== note.id;
             Moments.show({ key: busy ? `${app} ${note.id}` : app, kind: "notification",
-                what: note, id: note.id, hold: Options.closeAfter });
+                what: note, id: note.id, hold: Options.closeAfter, silent: silent(note) });
         }
         function onHereChanged(): void {
             const here = Notifications.here;

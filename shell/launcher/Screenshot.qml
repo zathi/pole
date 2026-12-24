@@ -140,6 +140,7 @@ Scope {
                 return;
             }
             close();
+            Chimes.play("shot");
             if (saves)
                 saved(path);
             // a png on the clipboard, which every app takes
@@ -160,11 +161,13 @@ Scope {
         if (saves) {
             written.path = path;
             written.running = true;
+        } else {
+            Chimes.play("shot");
         }
     }
 
     function saved(path: string): void {
-        Shared.finished(`Saved to ${Options.pictures === Options.usualPictures ? "Pictures" : path.split("/").slice(-2)[0]}`);
+        Shared.captured(`Saved to ${Options.pictures === Options.usualPictures ? "Pictures" : path.split("/").slice(-2)[0]}`);
     }    readonly property string stills: passing + "/stills"
     readonly property string passing: Quickshell.env("XDG_RUNTIME_DIR") + "/pole"
     function newPath(format: string): string {
@@ -205,9 +208,10 @@ Scope {
         command: ["sh", "-c", `for i in $(seq 50); do [ -s "$1" ] && break; sleep .1; done; [ -s "$1" ] || exit 1
             [ "$1" = "$2" ] || { sleep .2; ffmpeg -v error -nostdin -y -i "$1" -q:v 2 "$2" && rm -- "$1"; }`, "sh", path, last]
         onExited: code => {
-            if (code === 0)
+            if (code === 0) {
+                Chimes.play("shot");
                 root.saved(last);
-            else
+            } else
                 console.warn("screenshot: niri did not write", path);
         }
     }

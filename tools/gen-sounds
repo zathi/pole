@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Renders Pole's sounds, in three styles. Everything is synthesised here, no samples.
+
+usage: gen-sounds OUT_DIR   writes OUT_DIR/<voice>/<sound>.wav and OUT_DIR/manifest.json
+Needs numpy. Rules (livery): fundamentals 250-600 Hz, sines, -24 LUFS; sounds that repeat sit lower.
+The files are HEADROOM dB louder than that: Pole plays them at (volume / 100) ** 1.5, 70 by default.
+"""
+import json, os, sys, wave
+import numpy as np
+
+SR = 48000
+# sound -> voice -> notes [start ms, length ms, Hz]
+S = {
+    "arrive":   dict(livery=[[0,90,440],[130,140,587]], soft=[[0,150,392],[95,230,587]], tap=[[0,60,440],[95,90,587]]),
+    "critical": dict(livery=[[0,90,330],[150,90,330],[300,90,330]], soft=[[0,120,370],[140,200,294]], tap=[[0,60,330],[110,60,330],[220,90,262]]),
+    "finished": dict(livery=[[0,80,392],[110,80,494],[220,160,587]], soft=[[0,130,294],[70,140,440],[140,220,587]], tap=[[0,60,392],[85,60,494],[170,110,587]]),
+    "lamp":     dict(livery=[[0,25,520]], soft=[[0,60,294]], tap=[[0,40,330]]),
+    "unlocked":     dict(livery=[], soft=[[0,160,294],[40,300,440]], tap=[[0,70,440],[80,110,587]]),
+    "device":   dict(livery=[[0,70,294],[300,70,370],[600,70,440]], soft=[[0,130,294],[110,230,440]], tap=[[0,50,294],[75,50,370],[150,90,440]]),
+    "step":     dict(livery=[[0,20,440]], soft=[[0,35,349]], tap=[[0,20,440]]),
+    "max":      dict(livery=[[0,20,392],[70,20,392]], soft=[[0,35,294],[90,45,294]], tap=[[0,20,330],[70,20,330]]),
+    "shot":     dict(livery=[[0,25,523],[60,45,392]], soft=[[0,50,523],[55,120,349]], tap=[[0,20,587],[45,40,392]]),
+    "panel":    dict(livery=[[0,60,294]], soft=[[0,150,262]], tap=[[0,40,262]]),
+}
+HEADROOM = 4.6
+LEVEL = dict(lamp=-32, step=-34, max=-32, shot=-28, panel=-32)  # the rest: -24
+TRIANGLE = {"critical"}  # livery's recipe
+
+def onepole(x, hz):
+    a = np.exp(-2 * np.pi * hz / SR); y = np.empty_like(x); s = 0.0
+    for i, v in enumerate(x): s = (1 - a) * v + a * s; y[i] = s
+    return y
+
+def note(voice, ms, f, tri):
+    n = int(SR * (ms + 170) / 1000); t = np.arange(n) / SR; L = ms / 1000
+    s = lambda k: np.sin(2 * np.pi * f * k * t)
+    if voice == "livery":
+        w = s(1) - s(3) / 9 + s(5) / 25 if tri else s(1)
+        env = np.where(t < L, 1, np.exp(-(t - L) / .018))
+        x = (w + .3 * s(.5)) * env * np.minimum(t / .012, 1)
+        x = onepole(x, min(3 * f, 2200))
+    elif voice == "soft":
+        w = .5 * s(1) + .5 * s(1.0018) + .10 * s(2) + .22 * s(.5)
+        a = min(.028, L * .4)
+        env = np.sin(np.clip(t / a, 0, 1) * np.pi / 2) ** 2 * np.exp(-np.maximum(t - a, 0) / (L * .42))
+        x = w * env
+    else:
+        w = s(1) * np.exp(-t / max(L * .55, .016)) + .16 * s(3.93) * np.exp(-t / .010) + .2 * s(.5) * np.exp(-t / .03)
+        x = onepole(w * np.minimum(t / .003, 1), 2200)
+    return x * np.clip((n - np.arange(n)) / (SR * .03), 0, 1)
+
+def biquad(x, b, a):
+    y = np.zeros_like(x); x1 = x2 = y1 = y2 = 0.0
+    for i, v in enumerate(x):
+        o = b[0]*v + b[1]*x1 + b[2]*x2 - a[0]*y1 - a[1]*y2
+        x2, x1, y2, y1 = x1, v, y1, o; y[i] = o
+    return y
+
+def lufs(x):  # BS.1770, loudest 400 ms, mono
+    x = np.concatenate([x, np.zeros(SR)])
+    x = biquad(x, (1.53512485958697, -2.69169618940638, 1.19839281085285), (-1.69065929318241, .73248077421585))
+    x = biquad(x, (1, -2, 1), (-1.99004745483398, .99007225036621))
+    c = np.cumsum(np.concatenate([[0], x * x])); w = int(.4 * SR)
+    return -.691 + 10 * np.log10(np.max(c[w:] - c[:-w]) / w)
+
+out = sys.argv[1]; os.makedirs(out, exist_ok=True); man = {}
+for name, voices in S.items():
+    for voice, notes in voices.items():
+        man.setdefault(name, {})[voice] = dict(notes=notes)
+        if not notes: continue
+        x = np.zeros(int(SR * (max(a + d for a, d, _ in notes) + 175) / 1000))
+        for a, d, f in notes:
+            v = note(voice, d, f, name in TRIANGLE); i = int(SR * a / 1000); x[i:i+len(v)] += v[:len(x)-i]
+        x *= 10 ** ((LEVEL.get(name, -24) + HEADROOM - lufs(x)) / 20)
+        peak = 20 * np.log10(np.abs(x).max()); assert peak < -3, (name, voice, peak)
+        loud = np.nonzero(np.abs(x) > np.abs(x).max() * .05)[0][-1] / SR * 1000
+        man[name][voice].update(ms=round(loud), lufs=round(lufs(x), 1), peak=round(peak, 1))
+        x = x[: int(SR * loud / 1000) + int(.09 * SR)]; k = int(.02 * SR); x[-k:] *= np.linspace(1, 0, k)
+        os.makedirs(f"{out}/{voice}", exist_ok=True)
+        with wave.open(f"{out}/{voice}/{name}.wav", "wb") as w:  # nothing above 2.4 kHz matters: 24 kHz is enough
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR // 2); w.writeframes((x[::2] * 32767).astype("<i2").tobytes())
+        print(f"{name:9}{voice:7}{loud:5.0f} ms  peak {peak:6.1f}")
+json.dump(man, open(f"{out}/manifest.json", "w"))

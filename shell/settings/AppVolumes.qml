@@ -11,7 +11,7 @@ import qs.settings
 Card {
     id: root
 
-    readonly property list<PwNode> playing: Pipewire.nodes.values.filter(n => n.isStream && n.type === PwNodeType.AudioOutStream)
+    readonly property list<PwNode> playing: Audio.streams
 
     label: "Apps"
 

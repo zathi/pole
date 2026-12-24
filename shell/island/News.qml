@@ -16,13 +16,14 @@ Singleton {
     property bool on: false
 
     // ── ready ────────────────────────────────────────────────────────────
-    function finished(text: string): void {
+    function finished(text: string, silent: bool): void {
         if (on)
-            Moments.show({ key: "finished", kind: "finished", what: { text }, hold: Spec.finishedHold });
+            Moments.show({ key: "finished", kind: "finished", what: { text }, hold: Spec.finishedHold, silent });
     }
     Connections {
         target: Shared
-        function onFinished(text: string): void { root.finished(text); }
+        function onFinished(text: string): void { root.finished(text, false); }
+        function onCaptured(text: string): void { root.finished(text, true); }
         function onSoon(key: string, text: string): void {
             if (root.on)
                 Moments.show({ key, kind: "finished", what: { text }, hold: Spec.soonHold });
@@ -30,7 +31,7 @@ Singleton {
     }
     Connections {
         target: Transfers
-        function onFinished(id: string, name: string): void { root.finished(`${name} ready`); }
+        function onFinished(id: string, name: string): void { root.finished(`${name} ready`, false); }
     }
 
     // ── battery ──────────────────────────────────────────────────────────
@@ -48,7 +49,8 @@ Singleton {
             Moments.show({ key: "charging", kind: "charging", what: { percent: Power.percent }, hold: Spec.chargingHold });
     }
     readonly property bool dying: Power.unplugged && !charging && Power.percent <= Spec.batteryCritical
-    readonly property int left: dying ? Power.percent : -1
+    // the first answer of a battery is 0, before the true one
+    readonly property int left: dying && settled ? Power.percent : -1
     // at 5 %, and again at every percent it loses
     onLeftChanged: tellBattery()
     onOnChanged: tellBattery()
@@ -56,6 +58,21 @@ Singleton {
         if (on && left >= 0)
             Moments.show({ key: "battery", kind: "critical", hold: Options.closeAfter,
                 what: { text: `Battery ${left}% · plug in`, value: Power.minutes > 0 ? `${Power.minutes} min` : "" } });
+    }
+
+    // ── a device ─────────────────────────────────────────────────────────
+    // It has no card, only a sound. A Bluetooth one also brings an output, which is not a
+    // second device, and what a program makes is none at all
+    readonly property list<string> connected: Bluetooth.devices.filter(d => d.connected).map(d => d.address)
+    readonly property list<string> outputs: Audio.sinks.map(n => n.name).filter(name => name.startsWith("alsa_output"))
+    property var there: []
+    onConnectedChanged: meet()
+    onOutputsChanged: meet()
+    function meet(): void {
+        const now = [...connected, ...outputs];
+        if (on && now.some(id => !there.includes(id)))
+            Chimes.play("device");
+        there = now;
     }
 
     // ── disk ─────────────────────────────────────────────────────────────

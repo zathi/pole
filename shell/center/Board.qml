@@ -4,11 +4,12 @@ import qs
 import qs.kit
 import qs.config
 import qs.services
+import qs.stage
 import qs.center
 
 // The pieces of the panel, placed by the layout you chose. A list opens over the large
 // ones, and its page is Shared.page, so that anything can open the panel there.
-FocusScope {
+Act {
     id: root
 
     readonly property var plan: Spec.layouts[Config.now.panelLayout] ?? Spec.layouts.mosaic
@@ -17,12 +18,22 @@ FocusScope {
     readonly property bool listed: ["sound", "wi-fi", "bluetooth"].includes(page) || page === "notifications" && plan !== Spec.layouts.mosaic
     property string opener // the page whose arrow had the keyboard
 
-    signal done // something was used, and the panel is over
-
-    // where a tile goes, or undefined while a list is over it
-    function at(name: string): var {
-        return listed && plan.hides.includes(name) ? undefined : plan[name];
+    // where each tile goes; not those a list is over
+    readonly property var places: {
+        const all = {}, none = ["part", "hides", ...(listed ? plan.hides : []), ...(Backlight.available ? ["alone"] : ["volume", "brightness"])];
+        for (const key in plan)
+            if (Array.isArray(plan[key]) && !none.includes(key))
+                all[key] = plan[key];
+        if (listed)
+            all.part = plan.part;
+        return all;
     }
+    rects: Object.keys(places).map(key => {
+        const [x, y, width, height] = places[key];
+        return { key, x, y, width, height };
+    })
+    hint: "Type to search"
+
     function toggle(to: string): void {
         Shared.page = page === to ? "" : to;
     }
@@ -46,39 +57,39 @@ FocusScope {
     height: plan.height
 
     // In the order Tab goes: along the rows, from the top.
-    default property alias search: search.data
-    Tile {
-        id: search
-        place: [0, 0, root.plan.width, Spec.search, 0]
-        focus: true
-    }
     Part {
         id: part
-        place: root.listed ? root.plan.part : undefined
+        act: root
+        key: "part"
         page: root.page
         onBack: root.back()
         onUsed: root.done()
     }
-    Clock { place: root.at("time") }
-    Cover { place: root.at("cover") }
-    Day { place: root.at("day") }
+    Clock { act: root; key: "time" }
+    Cover { act: root; key: "cover" }
+    Day { act: root; key: "day" }
     Bell {
-        place: root.plan === Spec.layouts.mosaic ? root.at("notes") : undefined
+        act: root
+        key: "notes"
+        place: root.plan === Spec.layouts.mosaic ? root.places.notes : undefined
         onUsed: root.done()
     }
     Levels {
         id: sound
-        place: Backlight.available ? root.plan.volume : root.plan.alone
+        act: root
+        key: Backlight.available ? "volume" : "alone"
         brightness: false
         onAsked: root.toggle("sound")
     }
     Levels {
-        place: Backlight.available ? root.plan.brightness : undefined
+        act: root
+        key: "brightness"
         volume: false
     }
     Switch {
         id: network
-        place: root.plan.network
+        act: root
+        key: "network"
         icon: Network.hasWifi ? "wifi" : "web"
         name: Network.hasWifi ? "Wi-Fi" : "Network"
         text: !Network.available ? "No network" : Network.hasWifi && !Network.wifiOn && !Network.wired ? "Wi-Fi off"
@@ -93,7 +104,8 @@ FocusScope {
     }
     Switch {
         id: bluetooth
-        place: root.plan.bluetooth
+        act: root
+        key: "bluetooth"
         icon: "bluetooth"
         name: "Bluetooth"
         text: !Bluetooth.available ? "No Bluetooth" : !Bluetooth.on ? "Bluetooth off"
@@ -107,7 +119,8 @@ FocusScope {
     }
     Switch {
         id: quiet
-        place: root.plan.quiet
+        act: root
+        key: "quiet"
         icon: "notifications"
         name: "Quiet"
         text: Config.now.quiet ? "Quiet" : "Quiet off"
@@ -118,7 +131,8 @@ FocusScope {
         onAsked: root.toggle("notifications")
     }
     Switch {
-        place: root.plan.night
+        act: root
+        key: "night"
         icon: "nightLight"
         name: "Night light"
         text: Config.now.nightLight ? "Night light" : "Night off"
@@ -127,11 +141,14 @@ FocusScope {
     }
     Levels {
         id: levels
-        place: root.plan.levels
+        act: root
+        key: "levels"
         onAsked: root.toggle("sound")
     }
     Bell {
-        place: root.plan === Spec.layouts.mosaic ? undefined : root.at("notes")
+        act: root
+        key: "notes"
+        place: root.plan === Spec.layouts.mosaic ? undefined : root.places.notes
         onUsed: root.done()
     }
 }

@@ -63,11 +63,18 @@ Scope {
     Auth {
         id: auth
         onOpenChanged: if (open) leave.start()
+        property int seen: 0
+        onLitChanged: { // all at once with reduced motion, and then one sound
+            if (lit > seen)
+                Chimes.play("lamp");
+            seen = lit;
+        }
     }
     Timer { // the lamps are seen going out
         id: leave
         interval: Motion.delay
         onTriggered: {
+            Chimes.play("unlocked");
             way.go();
             root.unlock();
         }

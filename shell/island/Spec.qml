@@ -157,6 +157,9 @@ Singleton {
     // Top of the screen
     readonly property int windowGap: 2 // from the island at rest to a window, seen on screen
     readonly property int hideFor: 200
+    // turned on or off in the settings: it grows from the edge, and goes back into it
+    readonly property int bornWidth: 60
+    readonly property int besideAfter: 200 // what is beside it comes out once it is there
     readonly property int markWidth: 26
     readonly property int markHeight: 3
     readonly property int callFor: 300 // a rest on the top edge

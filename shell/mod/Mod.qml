@@ -3,8 +3,10 @@ import Quickshell
 import Quickshell.Io
 import qs
 import qs.center
+import qs.stage
 import qs.config
 import qs.island as Island
+import qs.kit
 import qs.mod
 import qs.pills as Pills
 import qs.services
@@ -39,6 +41,24 @@ Scope {
             Shared.toggle(name);
     }
 
+    // Only when it opens: not on the way back from the launcher, nor turned round while it
+    // still closes
+    property string before: ""
+    Connections {
+        target: Shared
+        function onOpenChanged(): void {
+            if (Shared.open === root.name && root.before !== "launcher" && !closing.running)
+                Chimes.play("panel");
+            if (root.before === root.name && Shared.open === "")
+                closing.restart();
+            root.before = Shared.open;
+        }
+    }
+    Timer {
+        id: closing
+        interval: Motion.delay
+    }
+
     Tap {
         id: tap
         on: root.on && root.free
@@ -61,6 +81,6 @@ Scope {
         name: root.name
         on: root.on && root.free
     }
-    Center { name: root.name }
+    Stage { name: root.name }
     Corner {}
 }

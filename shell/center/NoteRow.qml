@@ -17,7 +17,8 @@ Control {
     readonly property bool hidden: Privacy.hides("notifications")
     readonly property string said: {
         const title = Island.Notes.plain(note?.summary ?? ""), body = Island.Notes.plain(note?.body ?? "");
-        return hidden ? "New notification" : [title, body].filter(t => t).join(": ");
+        const named = title === Island.Notes.plain(note?.appName ?? ""); // the row says that already
+        return hidden ? "New notification" : [named && body ? "" : title, body].filter(t => t).join(": ");
     }
     property bool card: false // in the corner, where it may be taller
     readonly property real needs: lines.implicitHeight

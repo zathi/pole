@@ -26,6 +26,7 @@ Singleton {
     readonly property int markWidth: 26
     readonly property int markHeight: 3
     readonly property int rest: 300 // the pointer on the edge before they come back
+    readonly property int turnLag: 60 // turned on or off, the middle one against the outer two
     readonly property int changed: 2000 // after a workspace change
     readonly property int top: 35 // what the island reserves
     readonly property int reach: 1 // the row of pixels that feels the pointer while they are away

@@ -105,6 +105,11 @@ Singleton {
     // Catcher hears the keys: what is heavy to build may begin, as a key that comes while
     // Pole is busy right after the keyboard moved is lost too.
     property bool heard: false
+    // The stage has the keyboard itself: Catcher leaves it there. Written by the stage
+    property bool seated: false
+    // The last close of the stage was a choice, and it closes into what was chosen a moment
+    // later. Written by the stage just before "open" changes, false again on the next opening
+    property bool chosen: false
     // The panel is used and not typed on, so it needs the keyboard: way is 1 for Tab, -1
     // for Shift+Tab, 0 for a list that opened in it.
     signal reached(int way)
@@ -112,8 +117,13 @@ Singleton {
     // typed before there was an heir: letters erased off the end (-1 is all), then more
     signal typed(int erased, string more)
 
+    // The button or row that is about to change the theme, which opens from its middle.
+    // Whoever changes it says so just before; without it, it comes from the bottom.
+    property Item themeFrom: null
+
     // something you waited for is ready: the island shows the chequer once
     signal finished(string text)
+    signal captured(string text) // the same for a picture, whose own sound was already heard
     // something is about to happen, an event or the rain: it stays longer. key: a new one
     // takes the place of the last with the same
     signal soon(string key, string text)
