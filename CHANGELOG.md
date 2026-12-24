@@ -10,6 +10,7 @@ What is new in each version, newest first. Small changes raise the third number 
 - **Power:** four tiles. Lock and Sleep act on a click; Restart and Shut down still ask you to hold.
 - **Background apps:** two tiles, with dragging between them as before.
 - **Dock and corner:** they stay black. A switch in Settings, Shelf, gives them the light too.
+- **Shelf that floats:** a switch in Settings, Shelf, keeps the minimap, the dock and the corner off the edge of the screen, whatever the island does. Off from the start.
 - **Fixed:** with the island off and the panel on, settings said reminders, the rain warning and how long a notification stays had no effect. They do.
 - **Fixed:** the line around a dialog follows the theme, so it is clear in high contrast.
 
