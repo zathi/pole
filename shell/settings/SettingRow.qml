@@ -37,7 +37,7 @@ Control {
     Accessible.description: root.text || root.hint
     focused: false
 
-    Rectangle {
+    RowMark {
         anchors.fill: parent
         anchors.margins: Spec.bleed
         radius: Livery.radiusControlL

@@ -38,7 +38,7 @@ Card {
             Slider {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Spec.levelWidth
-                ground: look.bgGroup
+                ground: Spec.card
                 value: Audio.percent(row.modelData)
                 enabled: !(row.modelData.audio?.muted ?? true)
                 Accessible.name: `Volume of ${row.title}`

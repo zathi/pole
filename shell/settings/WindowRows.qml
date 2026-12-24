@@ -71,7 +71,7 @@ Cards {
                 Component {
                     id: amount
                     Slider {
-                        ground: look.bgGroup
+                        ground: Spec.card
                         from: row.setting.of[0]
                         to: row.setting.of[1]
                         step: row.setting.of[2]

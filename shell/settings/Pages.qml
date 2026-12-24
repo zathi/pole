@@ -65,6 +65,7 @@ Singleton {
 
         pillsLinger: { under: "bottomPills", title: "Hide again after", text: "Once the pointer leaves", names: { 0.5: "0.5 s", 1: "1 s", 3: "3 s" },
             when: () => Draft.base.bottomPills === "auto" },
+        shelfLit: { says: true, title: "Light on the dock and corner", text: "The minimap stays as it is" },
         minimap: { title: "Minimap", text: "The workspaces of the screen and their windows, on the left" },
         dockIcons: { title: "Icon size", text: "The dock keeps its height" },
         dockGrows: { title: "Grow under the pointer", text: "And the ones beside it a little" },
@@ -186,7 +187,7 @@ Singleton {
         { name: bottom, icon: "shelf", hero: "DeskHero.qml", scene: "pills",
             power: "shelf",
             text: "The minimap, the dock and the background apps, at the bottom of each screen",
-            groups: [["Room", ["bottomPills", "pillsLinger", "showIdentity"], "left"], ["", ["minimap"], "right"],
+            groups: [["Room", ["bottomPills", "pillsLinger", "showIdentity"], "left"], ["", ["minimap", "shelfLit"], "right"],
                 ["Dock", ["dockShows", "dockIcons", "dockGrows", "windowPreviews", "previewAfter"], "left"]],
             rows: "BottomRows.qml", own: ["cornerOff", "pillsOff"], finds: ["Right corner", "Background apps", "Network", "Volume", "Time", "Date", "Screens"] },
         { name: "launcher & clipboard", icon: "search", hero: "LauncherLookHero.qml", tall: true,

@@ -10,7 +10,7 @@ import qs.settings
 // very large; and a foot that says it in words, with the page's buttons. Changes wait
 // there to be saved. It takes whatever size it is given, so that it stands on top of
 // the settings or beside them, where it is upright.
-Rectangle {
+Item {
     id: root
 
     property string title
@@ -43,9 +43,8 @@ Rectangle {
     Accessible.name: title || Pages.capital(Pages.open)
 
     implicitHeight: Spec.stage + Spec.foot
-    radius: Livery.radiusCard
-    color: Livery.bgGroup
 
+    Lit { anchors.fill: parent }
     ClippingRectangle {
         id: stage
         width: parent.width

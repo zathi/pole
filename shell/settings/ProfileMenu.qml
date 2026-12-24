@@ -34,7 +34,7 @@ Control {
     Accessible.name: `Profile, ${name.text}`
     onClicked: list.visible ? list.close() : list.open()
 
-    Rectangle {
+    RowMark {
         anchors.fill: parent
         radius: root.radius
         color: root.opened || Profiles.names.includes(root.page) ? root.look.bgHover : root.surface("transparent")

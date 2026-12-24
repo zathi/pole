@@ -64,14 +64,12 @@ FocusScope {
         onReleased: root.opened = false
     }
 
-    Rectangle {
+    Item {
         id: panel
         readonly property int inset: root.icons ? Spec.menuIconsPadding : Spec.menuPadding
 
         width: root.icons ? Spec.menuIcons : Spec.menu
         height: parent.height
-        radius: Livery.radiusCard
-        color: Livery.bgGroup
         Keys.onEscapePressed: event => {
             event.accepted = root.opened;
             root.opened = false;
@@ -82,6 +80,7 @@ FocusScope {
             onActiveChanged: if (active) QsWindow.window.startSystemMove()
         }
 
+        Lit { anchors.fill: parent }
         ProfileMenu {
             id: profile
             x: panel.inset
@@ -278,7 +277,7 @@ FocusScope {
         Accessible.selected: here
         onClicked: root.choose(row)
 
-        Rectangle {
+        RowMark {
             anchors.fill: parent
             radius: place.radius
             color: place.here && !place.held ? place.look.bgHover : place.surface("transparent")
