@@ -107,7 +107,7 @@ FocusScope {
         id: note
         x: Livery.spacePanel
         anchors.bottom: parent.bottom
-        type: Livery.typeCaptionPointer
+        type: Livery.typeBodyPointer
         color: look.textTertiary
         text: root.direct || root.over === undefined ? "" : `${Pages.capital(Config.profile)} has its own: ${Pages.say(root.name, root.over)}. This is for the rest of the time`
         visible: text !== ""

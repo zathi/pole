@@ -22,13 +22,13 @@ Cards {
         ] },
         { title: "Mouse", rows: [
             { name: "mouse/accel-speed", title: "Speed", text: "0 is the mouse's own", usual: 0, kind: "amount", of: [-1, 1, 0.1] },
-            { name: "mouse/accel-profile", title: "Acceleration", text: "Adaptive goes further when you move fast", usual: "adaptive", kind: "pick", of: ["adaptive", "flat"] },
-            { name: "mouse/natural-scroll", title: "Natural scroll", text: "The page follows the wheel, as on a phone", usual: false, kind: "flip" },
-            { name: "mouse/left-handed", title: "Left-handed", text: "Swaps the two buttons", usual: false, kind: "flip" }
+            { name: "mouse/accel-profile", title: "Acceleration", hint: "Adaptive goes further when you move fast", usual: "adaptive", kind: "pick", of: ["adaptive", "flat"] },
+            { name: "mouse/natural-scroll", title: "Natural scroll", hint: "The page follows the wheel, as on a phone", usual: false, kind: "flip" },
+            { name: "mouse/left-handed", title: "Left-handed", hint: "Swaps the two buttons", usual: false, kind: "flip" }
         ] },
         { title: "Touchpad", rows: [
             { name: "touchpad/tap", title: "Tap to click", text: "", usual: false, kind: "flip" },
-            { name: "touchpad/natural-scroll", title: "Natural scroll", text: "The page follows your fingers", usual: false, kind: "flip" },
+            { name: "touchpad/natural-scroll", title: "Natural scroll", hint: "The page follows your fingers", usual: false, kind: "flip" },
             { name: "touchpad/dwt", title: "Off while typing", text: "", usual: false, kind: "flip" },
             { name: "touchpad/accel-speed", title: "Speed", text: "0 is the touchpad's own", usual: 0, kind: "amount", of: [-1, 1, 0.1] }
         ].map(r => NiriFile.touchpad ? r : Object.assign(r, { none: true, text: "This computer has no touchpad" })) }
@@ -84,7 +84,8 @@ Cards {
                 readonly property var was: root.wasOf(setting)
 
                 title: setting.title
-                text: setting.text
+                text: setting.text ?? ""
+                hint: setting.hint ?? ""
                 enabled: !setting.none
                 changed: value !== was
                 delta: setting.kind === "words" ? "" : `${root.say(setting, was)} → ${root.say(setting, value)}`

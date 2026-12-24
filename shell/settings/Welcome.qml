@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs
 import qs.kit
+import qs.kit as Kit
 import qs.config
 import qs.services
 import qs.settings
@@ -114,7 +115,7 @@ Scope {
                     Elevation {
                         anchors.fill: parent
                         radius: card.radius
-                        elevation: Livery.elevationFloating
+                        elevation: Kit.Spec.floating(Livery)
                         opacity: card.out // the island has none
                     }
                     Rectangle {

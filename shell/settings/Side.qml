@@ -255,6 +255,7 @@ FocusScope {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Livery.spaceChip
             type: Livery.typeLabelPointer
+            font.pixelSize: Livery.typeBodyPointer.size * grow
             font.letterSpacing: 0
             color: Livery.textTertiary
         }
@@ -311,7 +312,7 @@ FocusScope {
             Label {
                 width: parent.width
                 elide: Text.ElideRight
-                type: Livery.typeCaptionPointer
+                type: Livery.typeBodyPointer
                 color: place.look.textTertiary
                 text: place.row.place ?? ""
                 visible: text !== ""
@@ -325,6 +326,7 @@ FocusScope {
             width: Math.min(implicitWidth, Spec.menuState)
             elide: Text.ElideRight
             type: Livery.typeLabelPointer
+            font.pixelSize: Livery.typeBodyPointer.size * grow
             font.letterSpacing: 0
             color: place.look.textTertiary
             text: place.row.now?.() ?? ""

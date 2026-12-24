@@ -105,7 +105,7 @@ Column {
                             flag: Livery.signalOk
                         }
                         Label {
-                            type: Livery.typeCaptionPointer
+                            type: Livery.typeBodyPointer
                             color: Livery.textSecondary
                             text: "In use"
                         }

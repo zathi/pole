@@ -70,7 +70,7 @@ Hero {
         width: parent.width - 2 * x
         elide: Text.ElideRight
         type: Livery.typeLabelPointer
-        font.pixelSize: Livery.typeCaptionPointer.size * grow
+        font.pixelSize: Livery.typeBodyPointer.size * grow
         font.letterSpacing: 0
         color: Livery.textSecondary
         text: [root.named?.label.split(" · ")[1] ?? "", root.named?.mode.replace("x", " × ") ?? "", root.named ? NiriFile.hertz(root.named, root.named.rate) : ""].filter(t => t !== "").join(" · ")

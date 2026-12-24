@@ -224,7 +224,7 @@ Item {
                 Label {
                     x: Livery.spacePanel
                     anchors.verticalCenter: parent.verticalCenter
-                    type: Livery.typeCaptionPointer
+                    type: Livery.typeBodyPointer
                     color: look.textTertiary
                     text: root.changed.length === 0 ? "As it came" : root.changed.length === 1 ? "1 setting here is not as it came" : `${root.changed.length} settings here are not as they came`
                 }

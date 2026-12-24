@@ -17,7 +17,8 @@ Cards {
 
         SettingRow {
             title: "Power profile"
-            text: Power.hasProfiles ? "How hard the computer works" : Power.profilesWhy
+            text: Power.hasProfiles ? "" : Power.profilesWhy
+            hint: "How hard the computer works"
             enabled: Power.hasProfiles
 
             ProfilePicker {}

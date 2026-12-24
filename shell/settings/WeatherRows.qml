@@ -61,7 +61,7 @@ Cards {
         }
         SettingRow {
             title: "Find a city"
-            text: "In a list on this computer"
+            hint: "In a list on this computer"
 
             SearchField {
                 id: field
