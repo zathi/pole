@@ -27,6 +27,7 @@ Hero {
 
     back: Backdrop {}
 
+    readonly property bool grown: copies ? view.island : Draft.grows(QsWindow.window?.screen?.name ?? "") // black, like the island
     readonly property bool tiled: view.launcherLook === "tiles"
 
     front: [
@@ -49,13 +50,18 @@ Hero {
             width: Math.min(Launcher.Spec.width, root.width - 2 * Spec.heroPadding)
             height: root.tall - 2 * y
             radius: Launcher.Spec.radius
-            color: Ink.shell.bgFloat
-            border.width: Spec.line
-            border.color: Ink.shell.lineHairline
-            clip: true
+            color: root.grown ? Ink.shell.bgFloat : "transparent"
+
+            Lit {
+                anchors.fill: parent
+                look: Ink.shell
+                radius: parent.radius
+                visible: !root.grown
+            }
 
             Column {
-                width: parent.width
+                anchors.fill: parent
+                clip: true // not the line of the ground
 
                 component Line: Item {
                     property alias glyph: glyph.name

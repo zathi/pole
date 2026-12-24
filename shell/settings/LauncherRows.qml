@@ -35,6 +35,7 @@ Cards {
                 anchors.centerIn: parent
                 layout: small.entry.value
                 bars: true
+                grown: Draft.grows(small.QsWindow.window?.screen?.name ?? "")
                 k: Math.min(plan.thumb, (small.width - 2 * LauncherSpec.thumbIn) / plan.size[0], (small.height - 2 * LauncherSpec.thumbIn) / plan.size[1])
             }
         }

@@ -78,6 +78,12 @@ Singleton {
         touch(name);
     }
 
+    // the launcher in one piece grows from the island, and not where there is a dock:
+    // Launcher.place
+    function grows(output: string): bool {
+        return view.island && !(view.shelf && view.bottomPills !== "off" && !view.pillsOff.includes(output));
+    }
+
     function changed(name: string): bool {
         return !Config.same(base[name], Config.all[name].is);
     }

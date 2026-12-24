@@ -40,6 +40,8 @@ Singleton {
             foot: [0, 404, 936, 48], signs: [20, 14], esc: [846, 14], footSize: 13
         }
     })
+    // a pinned app of the one piece where it has light: its circle, and no plate
+    readonly property var well: ({ at: [33.5, 8, 44, 44], app: [41.5, 16], appSize: 28, name: 58 })
     readonly property int glyph: 20
     readonly property int line: 20 // of the words
     // in a thumbnail the words are bars and the glyphs are points

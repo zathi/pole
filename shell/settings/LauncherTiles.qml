@@ -36,11 +36,9 @@ Item {
         width: Math.min(LauncherSpec.wide, root.width / root.k)
         spacing: LauncherSpec.gap
 
-        component Tile: Rectangle {
+        component Tile: Lit {
             radius: LauncherSpec.radius
-            color: root.ink.bgGroup
-            border.width: Spec.line
-            border.color: root.ink.lineHairline
+            look: root.ink
         }
 
         Tile {

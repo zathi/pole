@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs
 import qs.settings
 
@@ -20,6 +21,7 @@ Hero {
         anchors.centerIn: parent
         layout: Draft.view.launcherLook
         moves: true
+        grown: Draft.grows(root.QsWindow.window?.screen?.name ?? "")
         k: Math.min(plan.banner * root.tall / LauncherSpec.stage, (parent.width - 2 * LauncherSpec.bannerIn) / plan.size[0])
     }
 }
