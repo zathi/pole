@@ -134,6 +134,7 @@ Singleton {
     readonly property real heroLightAt: 0.85
     readonly property real heroLightEnd: 0.7
     readonly property real heroMiddle: 0.45
+    readonly property real grain: 0.45 // ours: at its full strength the ground is as light as the cards
     readonly property real heroShadeTop: 0.16
     readonly property real heroShadeMiddle: 0.36
     readonly property real heroShadeBottom: 0.9

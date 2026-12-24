@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs
+import qs.settings
 
 // The grain of the ground, in the themes whose black takes it: a small picture repeated,
 // each of its pixels one of the screen's, whatever the scale.
@@ -10,6 +11,7 @@ Item {
     readonly property real dots: QsWindow.window?.devicePixelRatio ?? 1
 
     visible: ["dark", "night"].includes(Livery.theme)
+    opacity: Spec.grain
 
     Image {
         width: Math.ceil(root.width * root.dots)
