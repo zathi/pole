@@ -20,6 +20,7 @@ Item {
         x: Livery.spacePanel
         anchors.verticalCenter: parent.verticalCenter
         type: Livery.typeLabelPointer
+        font.pixelSize: Kit.Spec.monoField * grow
         font.letterSpacing: 0
         color: root.faint
         text: root.view.nothing ? "No results" : root.view.results.length === 1 ? "1 result" : `${root.view.results.length} results`

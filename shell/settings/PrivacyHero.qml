@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 import qs.kit
+import qs.kit as Kit
 import qs.config
 import qs.services
 import qs.settings
@@ -66,6 +67,7 @@ Hero {
 
                     Label {
                         type: Livery.typeLabelPointer
+                        font.pixelSize: Kit.Spec.monoField * grow
                         font.letterSpacing: 0
                         color: Livery.textTertiary
                         text: tile.modelData.from

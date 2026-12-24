@@ -1,14 +1,14 @@
 import QtQuick
 import qs
 
-// Mono 10: what a group of rows is. livery's boards draw it in capitals; Pole
+// Mono 13: what a group of rows is. livery's boards draw it in capitals; Pole
 // writes it in sentence case, like all its text.
 Label {
     id: root
 
     type: Livery.typeLabelPointer
-    font.pixelSize: Spec.labelSmall * grow
+    font.pixelSize: Spec.monoField * grow
     font.weight: Spec.partWeight
-    font.letterSpacing: Spec.labelSmallTracking * Spec.labelSmall
+    font.letterSpacing: 0
     color: root.look.textTertiary
 }

@@ -251,7 +251,7 @@ Roving {
                                     value: cell.value?.progress ?? 0
                                 }
                                 Label {
-                                    type: Livery.typeCaptionPointer
+                                    type: Livery.typeBodyPointer
                                     color: root.look.textBody
                                     text: cell.value?.text ?? ""
                                 }
@@ -268,7 +268,7 @@ Roving {
         width: parent.width
         height: Spec.tableRow
         horizontalAlignment: Text.AlignHCenter
-        type: Livery.typeCaptionPointer
+        type: Livery.typeBodyPointer
         color: root.look.textTertiary
         text: root.empty
         visible: root.rows.length === 0

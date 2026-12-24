@@ -302,6 +302,7 @@ Act {
 
                     Highlight {
                         id: mark
+                        onTile: true
                         place: root.spot
                         gliding: kept.settled
                         color: root.ringed ? "transparent" : root.view.chosen !== "" ? Livery.bgInverse : Livery.bgHover

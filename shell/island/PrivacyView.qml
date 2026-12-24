@@ -20,7 +20,7 @@ Item {
         PrivacyRing { anchors.verticalCenter: parent.verticalCenter }
         Words {
             anchors.verticalCenter: parent.verticalCenter
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: Livery.textTertiary
             text: "Hiding"
             visible: root.open

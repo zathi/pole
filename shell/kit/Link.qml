@@ -18,7 +18,7 @@ Control {
 
     Label {
         id: label
-        type: Livery.typeCaptionPointer
+        type: Livery.typeBodyPointer
         font.underline: root.underlined || root.hovered
         color: root.hovered || root.held || root.ringed ? root.look.textPrimary : root.ink
     }

@@ -64,7 +64,7 @@ Panel {
         Label {
             width: parent.width
             elide: Text.ElideRight
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: root.look.textSecondary
             text: root.text
             visible: text !== ""

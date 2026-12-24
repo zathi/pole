@@ -96,6 +96,7 @@ Column {
     }
     Label {
         type: Livery.typeLabelPointer
+        font.pixelSize: Spec.monoField * grow
         font.letterSpacing: 0
         color: root.look.textTertiary
         text: root.range

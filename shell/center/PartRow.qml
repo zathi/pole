@@ -22,7 +22,7 @@ Item {
     width: parent?.width ?? 0
     implicitHeight: row.height + (open ? under.childrenRect.height + Livery.spaceControls : 0)
 
-    Rectangle {
+    RowMark {
         anchors.fill: parent
         radius: row.radius
         color: root.chosen || root.open ? Livery.bgHover : row.surface("transparent")

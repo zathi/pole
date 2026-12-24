@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import qs
 
 // The settings window's geometry, in px. From the boards of the Settings canvas unless a line says otherwise; "ours" marks what no board shows.
 Singleton {
@@ -39,7 +40,7 @@ Singleton {
     readonly property int menuIconsLine: 20
     readonly property real menuBehind: 0.35 // under the profiles
     readonly property int profilesPadding: 6
-    readonly property int profilesRadius: 16
+    readonly property int profilesRadius: Livery.radiusCard
 
     // Page
     readonly property int twoColumns: 700 // ours: narrower, one column
@@ -200,7 +201,7 @@ Singleton {
     readonly property int restRadius: 18
     readonly property int openWidth: 360
     readonly property int openHeight: 88
-    readonly property int openRadius: 22
+    readonly property int openRadius: Livery.radiusCard
     readonly property int line: 1
     readonly property int openPadding: 18
     readonly property int besideGap: 10
@@ -261,7 +262,7 @@ Singleton {
     readonly property int welcomeFor: 1080 // the height of screen these are for
     readonly property int welcomeTop: 62
     readonly property int welcomeWidth: 440
-    readonly property int welcomeRadius: 24
+    readonly property int welcomeRadius: Livery.radiusCard
     readonly property int welcomePadding: 24
     readonly property int welcomeTitle: 22
     readonly property int welcomeStep: 28

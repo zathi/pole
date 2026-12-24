@@ -47,6 +47,7 @@ Item {
                 anchors.rightMargin: Livery.spacePanel
                 anchors.verticalCenter: parent.verticalCenter
                 type: Livery.typeLabelPointer
+                font.pixelSize: Kit.Spec.monoField * grow
                 font.letterSpacing: 0
                 color: Livery.textTertiary
                 text: root.view.count

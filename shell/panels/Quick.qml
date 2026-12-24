@@ -530,7 +530,7 @@ Sheet {
                                         Accessible.checked: chosen
                                         onClicked: Power.setProfile(modelData)
 
-                                        Rectangle {
+                                        RowMark {
                                             anchors.fill: parent
                                             radius: profile.radius
                                             color: profile.hovered ? Livery.bgHover : "transparent"

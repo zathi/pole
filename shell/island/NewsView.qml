@@ -36,7 +36,7 @@ Item {
         Words {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, end.x - Spec.glanceGap - x - start.x)
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             font.weight: Spec.clockWeight
             elide: Text.ElideMiddle
             text: root.kind === "break" ? "Break reminder" : root.what?.text ?? ""

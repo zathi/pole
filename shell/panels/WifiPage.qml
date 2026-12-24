@@ -73,7 +73,7 @@ Column {
 
         Loading { anchors.verticalCenter: parent.verticalCenter }
         Label {
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: root.parent?.look?.textTertiary ?? Livery.textTertiary
             text: "Looking for networks"
         }

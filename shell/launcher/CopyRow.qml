@@ -24,7 +24,8 @@ Control {
     Accessible.name: title.plain
     Accessible.selected: selected
 
-    Rectangle {
+    RowMark {
+        onTile: root.large
         anchors.fill: parent
         radius: root.radius
         color: root.selected && !root.held ? Livery.bgHover
@@ -75,7 +76,7 @@ Control {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             type: Livery.typeLabelPointer
-            font.pixelSize: (root.large ? Kit.Spec.monoField : type.size) * grow
+            font.pixelSize: Kit.Spec.monoField * grow
             font.letterSpacing: 0
             color: root.large ? Livery.textSecondary : Livery.textTertiary
             text: Search.ago(root.copy.at)

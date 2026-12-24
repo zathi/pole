@@ -233,8 +233,7 @@ FocusScope {
                         }
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
-                            type: Livery.typeLabelPointer
-                            font.letterSpacing: 0
+                            type: Livery.typeBodyPointer
                             color: Livery.textSecondary
                             text: "Opens it, and points at it"
                         }

@@ -17,7 +17,7 @@ Singleton {
     readonly property var looks: ({
         current: {
             tiles: false, size: [600, 364], banner: 0.66, thumb: 0.33,
-            radius: 28, pinRadius: 14, rowRadius: 10,
+            radius: 28, pinRadius: 12, rowRadius: 10,
             search: [0, 0, 600, 55], glyph: [18, 20], hint: [48, 18], hintSize: 15,
             line: [0, 55, 600, 1], line2: [0, 323, 600, 1],
             pinned: [16, 64],

@@ -33,7 +33,7 @@ Item {
         Words {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, Spec.satelliteTitle / 2)
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: Livery.textTertiary
             elide: Text.ElideRight
             text: Beside.who

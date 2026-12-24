@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import qs
 
 // The island's geometry and timings, in px and ms for a 1080 px tall screen.
 // They are Pole's own; "board" is Pole on livery, 02.
@@ -21,7 +22,7 @@ Singleton {
     readonly property int glanceWidth: 280
     readonly property int openWidth: 360
     readonly property int openHeight: 88
-    readonly property int openRadius: 22
+    readonly property int openRadius: Livery.radiusCard
 
     // Rest
     readonly property int clock: 14 // the board has 12

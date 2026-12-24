@@ -36,7 +36,7 @@ Item {
         Words {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, Spec.satelliteTitle)
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             elide: Text.ElideRight
             text: Players.title
         }

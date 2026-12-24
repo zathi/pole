@@ -66,7 +66,7 @@ Control {
         }
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             font.pixelSize: (root.touch ? Spec.buttonTextL : type.size) * grow
             font.weight: Spec.partWeight
             color: root.ink

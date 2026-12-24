@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs
 import qs.kit
+import qs.kit as Kit
 import qs.services
 import qs.lock
 
@@ -26,6 +27,7 @@ LockPill {
         }
         Label {
             type: Livery.typeLabelPointer
+            font.pixelSize: Kit.Spec.monoField
             color: Look.lock.textSecondary
             text: "Offline"
         }
@@ -43,6 +45,7 @@ LockPill {
         }
         Label {
             type: Livery.typeLabelPointer
+            font.pixelSize: Kit.Spec.monoField
             color: Look.lock.textSecondary
             text: Power.percent + "%"
         }
@@ -51,6 +54,7 @@ LockPill {
         anchors.verticalCenter: parent.verticalCenter
         visible: root.keyboard && text !== ""
         type: Livery.typeLabelPointer
+        font.pixelSize: Kit.Spec.monoField
         color: Look.lock.textSecondary
         text: Niri.layouts[Niri.layout] ?? ""
     }

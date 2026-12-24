@@ -151,13 +151,13 @@ Singleton {
     readonly property int fieldPoint: 5
     readonly property int caretWidth: 2
     readonly property int caretHeight: 14
-    readonly property int monoField: 12
+    readonly property int monoField: 13
     readonly property int textareaMin: 96 // 09b
     readonly property int textareaMax: 240
     readonly property int textareaPadding: 10
 
     // 09, Menu
-    readonly property int menuRadius: 14
+    readonly property int menuRadius: Livery.radiusControlL
     readonly property int menuPadding: 6
     readonly property int menuGap: 2
     readonly property int menuItemPadding: 10
@@ -178,7 +178,7 @@ Singleton {
     readonly property int sliderWidth: 240
 
     // 09, Row and group
-    readonly property int groupRadius: 16
+    readonly property int groupRadius: Livery.radiusCard
     readonly property int rowPaddingX: 16
     readonly property int rowPaddingY: 13
     readonly property int rowTextGap: 2
@@ -190,7 +190,6 @@ Singleton {
     readonly property int tagPaddingX: 7
     readonly property int tagPaddingY: 3
     readonly property int labelSmall: 10 // mono 10
-    readonly property real labelSmallTracking: 0.08
 
     // 09, Meter
     readonly property int bar: 4
@@ -200,14 +199,14 @@ Singleton {
     readonly property int countMax: 3
 
     // 09, Tabs
-    readonly property int tabRadius: 14
+    readonly property int tabRadius: Livery.radiusControlL
 
     // 09, Tooltip
     readonly property int tooltipDelay: 600
     readonly property int tooltipPadding: 10
 
     // 09, Toast
-    readonly property int toastRadius: 16
+    readonly property int toastRadius: Livery.radiusCard
     readonly property int toastPaddingX: 16
     readonly property int toastPaddingY: 14
     readonly property int toastPoint: 7
@@ -330,6 +329,8 @@ Singleton {
         return look === Livery && Livery.theme === "light"
             ? [tileElevation[0], { x: 0, y: 12, blur: 36, spread: 0, color: Qt.alpha(Dark.bgFloat, 0.22) }] : Livery.elevationOverlay;
     }
+    // the themes in which a tile has light on it
+    readonly property bool lit: Livery.theme !== "light" && Livery.theme !== "high-contrast"
     readonly property int well: 44 // under an icon
     readonly property int wellIcon: 18
 

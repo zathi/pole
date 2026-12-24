@@ -63,7 +63,7 @@ Control {
         }
         Label {
             width: parent.width
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: root.enabled ? root.look.textTertiary : root.look.textDisabled
             wrapMode: Text.WordWrap
             text: root.text

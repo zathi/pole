@@ -94,7 +94,7 @@ Control {
     Label {
         id: label
         anchors.centerIn: parent
-        type: Livery.typeCaptionPointer
+        type: Livery.typeBodyPointer
         font.weight: Spec.partWeight
         // livery: never red text on a hover surface
         color: !root.enabled ? root.look.textDisabled : root.hovered && !root.armed && !root.held ? root.look.textPrimary : root.look.textDanger

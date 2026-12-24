@@ -38,7 +38,7 @@ Item {
         Accessible.description: root.connected ? "Connected" : root.text
         onClicked: root.clicked()
 
-        Rectangle {
+        RowMark {
             anchors.fill: parent
             anchors.margins: Kit.Spec.rowInset
             radius: Livery.radiusControlS
@@ -72,7 +72,7 @@ Item {
             Label {
                 id: state_
                 anchors.verticalCenter: parent.verticalCenter
-                type: Livery.typeCaptionPointer
+                type: Livery.typeBodyPointer
                 color: row.look.textTertiary
                 text: root.text
                 visible: text !== ""
@@ -107,6 +107,7 @@ Item {
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 type: Livery.typeLabelPointer
+                font.pixelSize: Kit.Spec.monoField * grow
                 font.letterSpacing: 0
                 color: row.look.textSecondary
                 text: Math.round(root.level * 100)

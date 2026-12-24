@@ -121,7 +121,7 @@ Panel {
                 Label {
                     x: Livery.spacePanel
                     anchors.verticalCenter: parent.verticalCenter
-                    type: Livery.typeCaptionPointer
+                    type: Livery.typeBodyPointer
                     color: Livery.textTertiary
                     text: "Drag an app here"
                     visible: Pins.pinned.length === 0 && Tray.items.length > 0
@@ -178,7 +178,7 @@ Panel {
                 }
                 Label {
                     anchors.centerIn: parent
-                    type: Livery.typeCaptionPointer
+                    type: Livery.typeBodyPointer
                     color: Livery.textTertiary
                     text: !Tray.available ? Tray.why : Tray.items.length === 0 ? "No background apps" : "All of them are on the pill"
                     visible: Pins.others.length === 0
@@ -193,7 +193,7 @@ Panel {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - hint.width - Livery.spaceControls
                     elide: Text.ElideRight
-                    type: Livery.typeCaptionPointer
+                    type: Livery.typeBodyPointer
                     color: Livery.textSecondary
                     text: !root.told ? "" : [Tray.label(root.told), root.told.tooltipDescription].filter(t => t).join(" · ")
                 }

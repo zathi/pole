@@ -48,7 +48,7 @@ Control {
         Label {
             id: title
             width: parent.width
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: root.hovered ? Livery.textPrimary : Livery.textSecondary
             elide: Text.ElideRight
             text: Niri.windows[root.win]?.title ?? ""

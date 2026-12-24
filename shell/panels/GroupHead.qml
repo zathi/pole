@@ -18,7 +18,7 @@ Control {
     Accessible.role: Accessible.Button
     Accessible.name: `Show less of ${name}`
 
-    Rectangle {
+    RowMark {
         anchors.fill: parent
         radius: root.radius
         color: root.surface("transparent")

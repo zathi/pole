@@ -32,7 +32,7 @@ Item {
                 text: Listening.write(Listening.total)
             }
             Words {
-                type: Livery.typeCaptionPointer
+                type: Livery.typeBodyPointer
                 color: Livery.textTertiary
                 text: root.week.before === 0 ? "Nothing last week"
                     : `${root.change < 0 ? "−" : "+"}${Listening.write(Math.abs(root.change))} on last week`

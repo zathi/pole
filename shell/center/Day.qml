@@ -70,7 +70,7 @@ Tile {
         Repeater {
             model: root.whole.slice(0, Spec.dayWholes)
 
-            Rectangle {
+            RowMark {
                 required property var modelData
                 width: all.width
                 height: Spec.dayWhole
@@ -125,7 +125,7 @@ Tile {
         Repeater {
             model: root.timed
 
-            Rectangle {
+            RowMark {
                 id: block
                 required property var modelData
                 readonly property real room: scroll.width - Spec.dayEvents - Spec.padding

@@ -18,13 +18,13 @@ Item {
 
     Label {
         id: name
-        type: Livery.typeCaptionPointer
+        type: Livery.typeBodyPointer
         color: root.look.textTertiary
     }
     Label {
         id: value
         anchors.right: parent.right
-        type: Livery.typeCaptionPointer
+        type: Livery.typeBodyPointer
         font.family: root.mono ? Livery.typeLabelPointer.family : type.family
         color: root.look.textBody
     }

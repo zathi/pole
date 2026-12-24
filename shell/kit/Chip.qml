@@ -23,9 +23,9 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         type: Livery.typeLabelPointer
-        font.pixelSize: (root.tag ? Spec.labelSmall : type.size) * grow
+        font.pixelSize: Spec.monoField * grow
         font.weight: Spec.partWeight
-        font.letterSpacing: root.tag ? Spec.labelSmallTracking * Spec.labelSmall : 0
+        font.letterSpacing: 0
         color: root.tag ? root.look.textTertiary : root.look.textBody
         text: root.text
     }

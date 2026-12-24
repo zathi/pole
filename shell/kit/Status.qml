@@ -21,7 +21,7 @@ Row {
     }
     Label {
         id: label
-        type: Livery.typeCaptionPointer
+        type: Livery.typeBodyPointer
         color: root.look.textBody
     }
 }

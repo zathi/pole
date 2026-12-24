@@ -35,7 +35,7 @@ FocusScope {
         Label {
             id: does
             anchors.verticalCenter: parent.verticalCenter
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: Dark.textBody
         }
     }
@@ -175,7 +175,7 @@ FocusScope {
                         flag: Dark.signalCritical
                     }
                     Label {
-                        type: Livery.typeCaptionPointer
+                        type: Livery.typeBodyPointer
                         color: Dark.textDanger
                         text: root.auth.problem
                     }

@@ -29,14 +29,14 @@ Item {
 
     Label {
         id: name
-        type: Livery.typeCaptionPointer
+        type: Livery.typeBodyPointer
         color: root.enabled ? root.look.textTertiary : root.look.textDisabled
         text: root.label
         visible: text !== ""
     }
     Label {
         anchors.right: parent.right
-        type: Livery.typeCaptionPointer
+        type: Livery.typeBodyPointer
         color: root.look.textTertiary
         text: "Optional"
         visible: root.optional
@@ -72,7 +72,7 @@ Item {
             visible: root.problem !== ""
         }
         Label {
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: root.problem !== "" ? root.look.textBody : root.look.textSecondary
             text: root.problem || root.help
         }

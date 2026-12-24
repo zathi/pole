@@ -127,7 +127,7 @@ Control {
         anchors.right: tail.left
         anchors.rightMargin: Livery.spaceControls
         anchors.verticalCenter: parent.verticalCenter
-        type: root.large ? Livery.typeBodyPointer : Livery.typeCaptionPointer
+        type: root.large ? Livery.typeBodyPointer : Livery.typeBodyPointer
         color: root.faint
         elide: Text.ElideRight
         text: root.result.dial?.where() ?? root.result.sub ?? ""
@@ -194,7 +194,7 @@ Control {
             }
             Label {
                 type: Livery.typeLabelPointer
-                font.pixelSize: (root.large ? Kit.Spec.monoField : type.size) * grow
+                font.pixelSize: Kit.Spec.monoField * grow
                 font.letterSpacing: 0
                 color: root.faint
                 text: root.result.state ?? ""

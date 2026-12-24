@@ -17,7 +17,7 @@ ShaderEffect {
     property rect whole: Qt.rect(0, 0, width, height)
 
     readonly property bool plain: color.a > 0
-    readonly property bool lit: !plain && Livery.theme !== "light" && Livery.theme !== "high-contrast"
+    readonly property bool lit: !plain && Spec.lit
     readonly property color flat: plain ? color : Livery.theme === "light" ? Livery.bgPanel : Livery.bgGroup
 
     // for the shader

@@ -15,8 +15,8 @@ Control {
     property bool bare: false // no ground of its own
     property real size: Spec.arrow
     property real iconSize: Kit.Spec.icon
-    property color ground: bare ? "transparent" : on ? Livery.bgInverse : Livery.bgHover
-    property color over: on ? Livery.textBody : bare ? Livery.bgHover : Livery.lineDefault
+    property color ground: bare ? "transparent" : on ? Livery.bgInverse : Kit.Spec.lit ? Livery.lineDefault : Livery.bgHover
+    property color over: on ? Livery.textBody : bare || Kit.Spec.lit ? Livery.bgHover : Livery.lineDefault
     property color ink: !enabled ? Livery.textDisabled : on ? Livery.textInverse : Livery.textBody
 
     implicitWidth: size

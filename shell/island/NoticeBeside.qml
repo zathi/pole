@@ -49,7 +49,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, Spec.besideNote - 2 * Spec.glancePadding - point.width - Spec.satelliteGap
                 - (from.visible ? from.width + Spec.satelliteGap : 0))
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             elide: Text.ElideRight
             text: root.title
         }

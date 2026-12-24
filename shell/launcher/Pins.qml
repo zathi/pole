@@ -80,7 +80,7 @@ Column {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: Math.min(implicitWidth, pin.width - 2 * Livery.spaceIconLabel)
                         elide: Text.ElideRight
-                        type: Livery.typeCaptionPointer
+                        type: Livery.typeBodyPointer
                         text: pin.modelData.name
                     }
                 }

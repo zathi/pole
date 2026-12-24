@@ -20,7 +20,7 @@ Item {
 
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: root.look.textBody
             text: root.text
         }

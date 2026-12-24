@@ -79,7 +79,7 @@ Item {
         }
         Label {
             id: hint
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: Livery.textTertiary
             text: "A sum, or units: 10 km in mi"
             visible: !root.large && (root.solution.result.empty ?? false)

@@ -65,7 +65,7 @@ Roving {
                 Label {
                     id: name
                     anchors.centerIn: parent
-                    type: Livery.typeCaptionPointer
+                    type: Livery.typeBodyPointer
                     font.weight: Spec.partWeight
                     color: !item.enabled ? root.look.textDisabled
                         : item.chosen ? root.look.textInverse

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Widgets
 import qs
 import qs.kit
+import qs.kit as Kit
 import qs.settings
 import "Screens.js" as Screens
 
@@ -172,6 +173,7 @@ Hero {
                             width: parent.width
                             elide: Text.ElideRight
                             type: Livery.typeLabelPointer
+                            font.pixelSize: Kit.Spec.monoField * grow
                             font.letterSpacing: 0
                             color: Livery.textSecondary
                             text: box.screen ? box.screen.mode.replace("x", " × ") : ""

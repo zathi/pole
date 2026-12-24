@@ -20,7 +20,7 @@ Hero {
 
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: Livery.textSecondary
             text: "Launcher"
         }

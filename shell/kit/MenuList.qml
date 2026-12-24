@@ -97,7 +97,7 @@ Roving {
         id: nothing
         x: Spec.menuItemPadding
         height: implicitHeight
-        type: Livery.typeCaptionPointer
+        type: Livery.typeBodyPointer
         color: root.look.textTertiary
         text: root.empty
         visible: root.count === 0

@@ -178,7 +178,7 @@ Modal {
                     }
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        type: Livery.typeCaptionPointer
+                        type: Livery.typeBodyPointer
                         color: root.look.textTertiary
                         text: "Try fewer letters"
                     }

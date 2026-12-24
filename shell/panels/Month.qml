@@ -156,7 +156,7 @@ Panel {
                     readonly property date week: new Date(day.getFullYear(), day.getMonth(), day.getDate() + (4 - Dates.first))
                     onClicked: root.at = day
 
-                    Rectangle {
+                    RowMark {
                         id: circle
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: Spec.dayCircle
@@ -202,7 +202,7 @@ Panel {
             text: `${root.weekdays[root.at.getDay()]} ${root.at.getDate()}` + (root.isToday ? " · today" : "")
         }
         Label {
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: root.look.textTertiary
             text: Agenda.available ? "Nothing" : Agenda.why
             visible: root.events.length === 0
@@ -221,6 +221,7 @@ Panel {
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     type: Livery.typeLabelPointer
+                    font.pixelSize: Kit.Spec.monoField * grow
                     font.letterSpacing: 0
                     color: event.invite ? root.look.signalAsk : root.look.textTertiary
                     text: event.modelData.allDay ? "All day" : event.modelData.unsure ? "?"
@@ -237,7 +238,7 @@ Panel {
             }
         }
         Label {
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: root.look.textTertiary
             text: `${root.events.length - Spec.agendaRows} more`
             visible: root.events.length > Spec.agendaRows

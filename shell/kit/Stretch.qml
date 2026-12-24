@@ -4,8 +4,10 @@ import qs
 // The mark under what is selected. The edge on the side it goes to arrives first and the
 // opposite one follows, so it stretches on the way. Give it places in the coordinates of
 // the list, so that it moves with it.
-Rectangle {
+RowMark {
     id: root
+
+    onTile: false
 
     property real leftAt: 0
     property real topAt: 0
