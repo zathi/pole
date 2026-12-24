@@ -56,7 +56,7 @@ Item {
     property real moved: 1
     property real slipped: 1
     property real faded: 0
-    property int slots: 0 // they only grow in number, so that none is made on the way
+    property int slots: Spec.pieceSlots // more only when more are needed, so that few are made on the way
 
     // the whole now, for how flat the line is
     readonly property real wide: groupBefore.width + (group.width - groupBefore.width) * moved
@@ -135,7 +135,7 @@ Item {
         const whole = Plan.bounds(next), rest = t => Plan.rest(t, whole);
         const now = parts.filter(p => !p.under && !p.gone).map(p => ({ key: p.key, shape: shape(p) }));
         const unders = parts.filter(p => p.under && !p.gone);
-        const plan = Plan.plan(there ? [] : now, next.filter(t => !t.under), whole);
+        const plan = Plan.plan(there ? [] : now, next.filter(t => !t.under), whole, 2 * Spec.pieceSlots);
         let comes = false, goes = false, slides = false;
         for (const t of next.filter(t => t.under)) {
             const had = there ? undefined : unders.find(p => p.key === t.key);
