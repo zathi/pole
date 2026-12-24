@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs
 import qs.center
+import qs.stage
 import qs.config
 import qs.island as Island
 import qs.kit
@@ -80,6 +81,6 @@ Scope {
         name: root.name
         on: root.on && root.free
     }
-    Center { name: root.name }
+    Stage { name: root.name }
     Corner {}
 }

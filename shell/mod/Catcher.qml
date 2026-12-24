@@ -25,6 +25,8 @@ Scope {
     Connections {
         target: Shared
         function onOpenChanged(): void {
+            if (Shared.open === root.name && Shared.seated)
+                return;
             if (Shared.open === root.name) {
                 Shared.handing = false;
                 Shared.drawn = false;

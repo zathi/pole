@@ -105,6 +105,11 @@ Singleton {
     // Catcher hears the keys: what is heavy to build may begin, as a key that comes while
     // Pole is busy right after the keyboard moved is lost too.
     property bool heard: false
+    // The stage has the keyboard itself: Catcher leaves it there. Written by the stage
+    property bool seated: false
+    // The last close of the stage was a choice, and it closes into what was chosen a moment
+    // later. Written by the stage just before "open" changes, false again on the next opening
+    property bool chosen: false
     // The panel is used and not typed on, so it needs the keyboard: way is 1 for Tab, -1
     // for Shift+Tab, 0 for a list that opened in it.
     signal reached(int way)
