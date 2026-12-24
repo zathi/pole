@@ -1,10 +1,12 @@
 import QtQuick
 import qs
 import qs.kit
+import qs.kit as Kit
 import qs.pills
 
 // The black shape of a bottom pill. It floats, or hangs from the edge with ears
-// when the island is a notch, and slides out of the screen when it is not up.
+// when the island is a notch, and slides out of the screen when it is not up. It can have
+// the light of a tile while it floats: hanging, it is part of the edge, and black.
 Item {
     id: root
 
@@ -14,6 +16,7 @@ Item {
     property bool hanging: false
     property bool outlined: true
     property bool turning: false // the shelf itself was turned on or off
+    property bool lit: false // the light of a tile, in place of black
     property var ink: Livery // its colours; the settings' banner has those of a theme not saved yet
     property alias cut: body.clip // nothing shows outside the shape while it grows
     default property alias content: body.data
@@ -64,13 +67,32 @@ Item {
         width: root.width + (root.side === Qt.AlignHCenter ? 0 : root.beside)
         height: root.height + root.under
     }
+    Elevation {
+        anchors.fill: parent
+        radius: height / 2
+        elevation: Kit.Spec.floating(root.ink).filter(layer => layer.blur > 0) // its line is inside
+        opacity: light.opacity
+        visible: light.visible
+    }
     Rectangle {
+        id: shape
         anchors.fill: parent
         color: root.ink.bgFloat
         topLeftRadius: root.between(height / 2, root.side === Qt.AlignLeft ? 0 : height / 2)
         topRightRadius: root.between(height / 2, root.side === Qt.AlignRight ? 0 : height / 2)
         bottomLeftRadius: root.between(height / 2, 0)
         bottomRightRadius: root.between(height / 2, 0)
+    }
+    Ground {
+        id: light
+        anchors.fill: parent
+        look: root.ink
+        topLeftRadius: shape.topLeftRadius
+        topRightRadius: shape.topRightRadius
+        bottomLeftRadius: shape.bottomLeftRadius
+        bottomRightRadius: shape.bottomRightRadius
+        opacity: 1 - root.hang
+        visible: root.lit && opacity > 0
     }
 
     // inside the shape, so a pill with it is as tall as one without

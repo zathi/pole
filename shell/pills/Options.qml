@@ -13,6 +13,7 @@ Singleton {
     readonly property string shows: Config.now.dockShows // all, screen, pinned
     readonly property bool previews: Config.now.windowPreviews
     readonly property int previewAfter: Config.now.previewAfter * 1000
+    readonly property bool lit: Config.now.shelfLit // the dock and the corner; never the minimap
     readonly property bool minimap: Config.now.minimap
     readonly property list<string> cornerOff: Config.now.cornerOff // parts of the corner that are not there
     readonly property bool identity: Config.now.showIdentity // "show user and host"

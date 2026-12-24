@@ -14,6 +14,7 @@ Base {
     property int icon: Spec.icons[Options.icons]
     property bool grows: Options.grows
     property string shows: Options.shows
+    lit: Options.lit
     readonly property var keys: Apps.on(output, shows)
     readonly property int at: grows ? keys.indexOf(pointed) : -1
 
