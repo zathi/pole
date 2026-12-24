@@ -175,6 +175,7 @@ Scope {
                 }
             }
 
+            Grain { anchors.fill: parent }
             Item {
                 id: body
                 anchors.fill: parent

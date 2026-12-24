@@ -95,7 +95,7 @@ Singleton {
         weekStart: { title: "First day of the week", text: "In the calendar" },
         weekNumbers: { title: "Week numbers", text: "Beside each week of the calendar" },
 
-        sounds: { title: "Pole sounds", text: "Short tones when something changes" },
+        sounds: { says: true, title: "Pole sounds", text: "Short tones when something changes" },
         soundStyle: { title: "Style", text: "", names: { soft: "Soft", tap: "Tap", livery: "livery" }, why: () => mute },
         soundVolume: { title: "Volume of the sounds", text: "", why: () => mute },
         volumeStep: { title: "One press", text: "Of a volume key", names: { 1: "1%", 2: "2%", 5: "5%", 10: "10%" } },
