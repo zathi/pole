@@ -7,6 +7,7 @@ import qs.stage
 import qs.config
 import qs.island as Island
 import qs.kit
+import qs.launcher as Launcher
 import qs.mod
 import qs.pills as Pills
 import qs.services
@@ -81,6 +82,13 @@ Scope {
         name: root.name
         on: root.on && root.free
     }
-    Stage { name: root.name }
+    Stage {
+        name: root.name
+        finder: Launcher.Options.tiles ? tiles : null
+    }
+    Component {
+        id: tiles
+        Launcher.TileLook {}
+    }
     Corner {}
 }

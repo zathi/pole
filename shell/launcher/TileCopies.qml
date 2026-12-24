@@ -20,7 +20,7 @@ Tiles {
             const second = root.pinned > 0 && i >= root.pinned;
             const tile = groups.itemAt(second ? 1 : 0), at = second ? i - root.pinned : i;
             const row = tile.rows.itemAt(at), top = tile.y + row.parent.y + row.y;
-            root.reveal(at === 0 ? tile.y : top, at === tile.modelData.copies.length - 1 ? tile.y + tile.height : top + row.height);
+            root.list.reveal(at === 0 ? tile.y : top, at === tile.modelData.copies.length - 1 ? tile.y + tile.height : top + row.height);
         }
     }
 

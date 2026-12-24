@@ -8,20 +8,14 @@ import qs.launcher
 Scope {
     id: root
 
-    // esc never clears what was typed: it is there next time
-    property string query
-    property int cursor
-
     // Where the launcher opens, decided only here: "dock", over the dock, on a screen
     // that has one, whoever opened it; "island", the island turning into it, on one
     // that has none; "centre", the middle of the screen, without the island. The other modes of the shell add their place in this function.
     function place(page: string, output: string): string {
-        // the tiles take the place of the Mod panel, whatever else is on
-        if (Options.tiles)
-            return "centre";
         return page === "dock" || Shared.docks?.[output] ? "dock" : Options.island ? "island" : "centre";
     }
-    readonly property string at: Shared.open === "launcher" ? place(Shared.page, Shared.output) : ""
+    // in tiles it stands where the Mod panel does, in its window: see mod/Mod.qml
+    readonly property string at: Shared.open === "launcher" && !Options.tiles ? place(Shared.page, Shared.output) : ""
 
     // What is typed on the Mod panel before the launcher is there. With nothing left of
     // it, the panel comes back.
@@ -33,8 +27,10 @@ Scope {
     Connections {
         target: Shared
         function onTyped(erased: int, more: string): void {
-            root.query = root.edited(root.query, erased, more);
-            root.cursor = root.query.length;
+            if (Options.tiles)
+                return;
+            const text = root.edited(Typed.text, erased, more);
+            Typed.keep(text, text.length);
         }
     }
 
@@ -89,7 +85,7 @@ Scope {
     Component {
         id: view
 
-        View {
+        OnePiece {
             id: shown
             property bool finished: false // something was opened
             property int frames: 0
@@ -100,8 +96,8 @@ Scope {
                     // opened again before it was gone
                     finished = false;
                     renew();
-                    query = root.query;
-                    cursor = root.cursor;
+                    query = Typed.text;
+                    cursor = Typed.cursor;
                 }
                 inherit();
             }
@@ -131,8 +127,8 @@ Scope {
             onImplicitHeightChanged: launcher.height = implicitHeight
             Component.onCompleted: {
                 low = root.at === "dock"; // and it stays so while it folds
-                query = root.query;
-                cursor = root.cursor;
+                query = Typed.text;
+                cursor = Typed.cursor;
                 inherit();
                 launcher.height = implicitHeight;
             }
@@ -141,13 +137,11 @@ Scope {
                     Shared.heir = null;
                 if (finished)
                     return;
-                root.query = query;
-                root.cursor = cursor;
+                Typed.keep(query, cursor);
             }
             onDone: {
                 finished = true;
-                root.query = "";
-                root.cursor = 0;
+                Typed.keep("", 0);
                 floating.toward = middle;
                 Shared.hide("launcher");
             }

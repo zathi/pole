@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs
+import qs.center as Center
 
 // The launcher's own geometry and timings, in px and ms, for a 1080 px tall
 // screen. What livery draws for a command palette comes from the kit's Spec.
@@ -80,8 +81,7 @@ Singleton {
 
     // The launcher and the clipboard in tiles, boards K1 to K6 of the canvas "Pole · the
     // Mod panel". They take the panel's place: as wide, and with the field where its
-    // field is. By panelLayout: [the panel's width, its height]
-    readonly property var panels: ({ mosaic: [936, 530], wide: [900, 628], today: [900, 576] })
+    // field is.
     readonly property int tileGap: 12
     readonly property int tileTop: 56 // the field
     readonly property int tileTopPadding: 20
@@ -100,6 +100,8 @@ Singleton {
     readonly property int tileWell: 36
     readonly property int tileGlyph: 18
     readonly property int tileFoot: 48
+    readonly property int tileFootHides: 24 // of it, still behind the list, when its words begin
+    readonly property int tileFootShows: 30 // and on the way until they are whole
     readonly property int tileSumTop: 20
     readonly property int tileAcross: 4 // wallpapers in one line
     readonly property int tilePicture: 116
@@ -110,7 +112,7 @@ Singleton {
     readonly property int tileImageWidth: 100
     readonly property int tileImageHeight: 56
     readonly property int tileCode: 14
-    readonly property int tilesTall: design - tilesTop(panels.mosaic[1]) - centreEdge - tileTop - tileFoot - 2 * tileGap // then the list scrolls
+    readonly property int tilesTall: design - tilesTop(Center.Spec.layouts.mosaic.height) - centreEdge - tileTop - tileFoot - 2 * tileGap // then the list scrolls
     readonly property int tileOpening: 260
     readonly property int tileRise: 6
     readonly property real tileFrom: 0.97

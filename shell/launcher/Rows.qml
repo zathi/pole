@@ -8,6 +8,7 @@ QtObject {
     id: root
 
     required property var plan // by key: { x, y, width, height } and what the item shows
+    property bool awake: true // it shows, or is about to
     property bool settled: false // before this, what changes is simply there
     property var keys: []
     property var gone: []
@@ -29,9 +30,17 @@ QtObject {
     }
 
     onPlanChanged: sync()
+    // once whoever made this has filled in what was typed last time
+    function settle(): void {
+        settled = awake;
+    }
+    onAwakeChanged: {
+        settled = false;
+        sync();
+        Qt.callLater(settle);
+    }
     Component.onCompleted: {
         sync();
-        // once whoever made this has filled in what was typed last time
-        Qt.callLater(() => settled = true);
+        Qt.callLater(settle);
     }
 }

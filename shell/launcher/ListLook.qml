@@ -11,6 +11,7 @@ Item {
 
     required property var view // View.qml
     readonly property alias slot: place // of the field
+    property bool low: false
 
     readonly property real pinWide: (body.width - (Spec.pins - 1) * Spec.pinGap) / Spec.pins
     readonly property bool untold: view.nothing && !view.summing && view.query.trim() !== ""
@@ -116,14 +117,14 @@ Item {
 
     Item {
         id: column
-        y: root.view.low ? root.implicitHeight - height : 0 // the field stays, over the dock
+        y: root.low ? root.implicitHeight - height : 0 // the field stays, over the dock
         width: parent.width
         height: field.height + Kit.Spec.line + list.height + Kit.Spec.line + footer.height
         opacity: root.view.last
 
         Item {
             id: field
-            y: root.view.low ? list.height + Kit.Spec.line : 0
+            y: root.low ? list.height + Kit.Spec.line : 0
             width: parent.width
             height: Kit.Spec.paletteField
 
@@ -154,16 +155,16 @@ Item {
             }
         }
         Rectangle {
-            y: root.view.low ? list.height : field.height
+            y: root.low ? list.height : field.height
             width: parent.width
             height: Kit.Spec.line
             color: Livery.lineSubtle
-            visible: !root.view.low || list.height > 0
+            visible: !root.low || list.height > 0
         }
 
         ScrollArea {
             id: list
-            y: root.view.low ? 0 : field.height + Kit.Spec.line
+            y: root.low ? 0 : field.height + Kit.Spec.line
             width: parent.width
             height: root.tall
             contentHeight: root.whole

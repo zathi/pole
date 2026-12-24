@@ -11,6 +11,7 @@ Control {
     required property var app
     required property int number
     property bool selected: false
+    property bool bare: false // its ground is drawn elsewhere
 
     implicitHeight: Spec.tilePin
     radius: Livery.radiusCard
@@ -21,6 +22,7 @@ Control {
 
     Tile {
         anchors.fill: parent
+        bare: root.bare
         color: root.held ? Livery.bgControl : root.selected || root.hovered ? Livery.bgHover : Livery.bgGroup
     }
     Column {

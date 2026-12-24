@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.kit
+import qs.center as Center
 import qs.launcher
 
 // The launcher and the clipboard in a shape of their own, when they do not grow
@@ -85,8 +86,8 @@ Scope {
                     property real tall: inside.implicitHeight
                     readonly property real room: page.height / window.k
                     readonly property bool tiled: Options.tiles
-                    readonly property var panel: Spec.panels[Options.panel] ?? Spec.panels.mosaic
-                    readonly property real wide: tiled ? panel[0] : Spec.width
+                    readonly property var panel: Center.Spec.layouts[Options.panel] ?? Center.Spec.layouts.mosaic
+                    readonly property real wide: tiled ? panel.width : Spec.width
                     property real head // of the centred one: in the middle with what it opened with
 
                     // from the screen's bottom, what is under it
@@ -98,7 +99,7 @@ Scope {
                     onMeasuredChanged: {
                         if (!measured || ready)
                             return;
-                        head = Math.round((room - (tiled ? panel[1] : tall)) / 2);
+                        head = Math.round((room - (tiled ? panel.height : tall)) / 2);
                         ready = true;
                         out = Qt.binding(() => root.open ? 1 : 0);
                     }

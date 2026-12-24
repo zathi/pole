@@ -7,23 +7,24 @@ import qs.launcher
 import "calc.js" as Calc
 
 // The launcher: what is typed, what it finds, what is selected and what the keys do.
-// How it looks is in ListLook.qml, one piece, or TileLook.qml, a tile for each group.
-FocusScope {
+// How it looks, and whose field it is, is in OnePiece.qml or in TileLook.qml.
+Item {
     id: root
 
-    property alias query: input.text
-    property alias cursor: input.cursorPosition
-    readonly property alias field: input
+    required property Item field // a TextInput
+    readonly property alias ears: ears
+    property string query // what it says
+    property bool awake: true // it shows, or is about to
+    property bool grid: false // the pictures stand side by side
     readonly property alias sum: sum
     property string picked // the selected result's key; "" is the first
     property int pin: -1 // the selected pinned app, or -1
     property bool ctrl: false
-    property bool low: false // over the dock: the results on top, the field under them
 
     readonly property string sign: Search.prefix(query)
     readonly property string words: Search.words(query)
     readonly property bool pinning: query.trim() === "" && Apps.pinned.length > 0
-    readonly property var results: held ?? Search.results(query)
+    readonly property var results: held ?? (awake ? Search.results(query) : [])
     readonly property int current: Math.max(0, results.findIndex(r => r.key === picked))
     readonly property var result: pin >= 0 ? pinned : results[current] ?? null
     readonly property var pinned: pin >= 0 && Apps.pinned[pin] ? Search.appResult(Apps.pinned[pin]) : null
@@ -33,7 +34,7 @@ FocusScope {
     readonly property bool nothing: results.length === 0 || results[0].key === "web"
 
     // the selected one is a picture among others beside it, so ← and → move too
-    readonly property bool tiled: Options.tiles && pin < 0 && result?.picture !== undefined
+    readonly property bool tiled: grid && pin < 0 && result?.picture !== undefined
     readonly property bool grouped: results.some(r => r.group !== results[0].group)
 
     property Item marked // the selected result's row
@@ -42,7 +43,6 @@ FocusScope {
     // is listed stays as it was, and only its own row and the field are left at the end.
     property string chosen
     property var held: null
-    property real middle: -1 // of what was opened, from the top; the shape folds there
     property real others: 1 // how much of the rest is left
     property real last: 1 // and of what was opened
 
@@ -53,6 +53,11 @@ FocusScope {
         : Files.looking ? "Searching" : `No matches for “${words}”`
 
     signal went(int i) // to a result, or to the pinned apps with -1: keep it in view
+
+    function write(text: string, cursor: int): void {
+        field.text = text;
+        field.cursorPosition = cursor;
+    }
 
     signal done // something was opened: close, and start clean next time
 
@@ -129,7 +134,6 @@ FocusScope {
     function leave(what: string): void {
         held = results;
         chosen = what;
-        middle = look.item.middleOf(what);
         going.restart();
         done();
     }
@@ -137,7 +141,6 @@ FocusScope {
     function renew(): void {
         going.stop();
         others = last = 1;
-        middle = -1;
         chosen = "";
         held = null;
     }
@@ -187,12 +190,11 @@ FocusScope {
         const next = Math.max(-1, Math.min(Sums.past.length - 1, back + by));
         if (next === back)
             return;
-        query = "=" + (Sums.past[next] ?? "");
+        const text = "=" + (Sums.past[next] ?? "");
+        write(text, text.length);
         back = next;
     }
 
-    focus: true
-    implicitHeight: look.implicitHeight
     onQueryChanged: { picked = ""; pin = -1; back = -1; }
     onPinningChanged: if (!pinning) pin = -1
 
@@ -205,6 +207,7 @@ FocusScope {
     Binding {
         target: Files
         property: "query"
+        when: root.awake
         value: root.sign === "/" || root.sign === "" && !Options.out.includes("files") ? root.words : ""
     }
 
@@ -212,34 +215,10 @@ FocusScope {
         id: sum
         sum: root.summing ? root.words : ""
     }
-    QueryInput {
-        id: input
-        parent: look.item?.slot ?? root // where this look has its field
-        onParentChanged: {
-            if (!parent || !look)
-                return; // it is closing
-            look.focus = true; // a loader is a focus scope
-            focus = true;
-        }
-        anchors.left: parent?.left
-        anchors.right: parent?.right
-        anchors.verticalCenter: parent?.verticalCenter
-        placeholder: "Apps, files, settings, actions"
-        served: Shared.handing
-        readOnly: root.chosen !== ""
-        size: Options.tiles ? Spec.tileField : Kit.Spec.paletteText
-        faint: Options.tiles ? Livery.textSecondary : Livery.textTertiary
+    // what the field forwards its keys to
+    Item {
+        id: ears
 
-        // × ÷ − √ as they are typed
-        onTextEdited: {
-            if (!root.summing)
-                return;
-            const nice = Calc.pretty(text, cursorPosition);
-            if (nice.text === text)
-                return;
-            text = nice.text;
-            cursorPosition = nice.cursor;
-        }
         Keys.onPressed: event => {
             Modality.keys = true;
             Shared.struck();
@@ -298,48 +277,54 @@ FocusScope {
                 root.row()?.letGo();
             event.accepted = false;
         }
-        onActiveFocusChanged: if (!activeFocus) root.ctrl = false
+    }
+    Connections {
+        target: root.field
+
+        // × ÷ − √ as they are typed
+        function onTextEdited(): void {
+            if (!root.summing)
+                return;
+            const nice = Calc.pretty(root.field.text, root.field.cursorPosition);
+            if (nice.text !== root.field.text)
+                root.write(nice.text, nice.cursor);
+        }
+        function onActiveFocusChanged(): void { if (!root.field.activeFocus) root.ctrl = false; }
+    }
+
+    // what is still missing, and the brackets around the caret, drawn on the field
+    Item {
+        id: marks
+        parent: root.field ?? root
+        anchors.fill: parent
+        visible: root.awake && root.summing
 
         // where a letter starts; reading contentWidth asks again when the text changes
         function at(i: int): real {
-            return contentWidth > 0 ? positionToRectangle(i).x : 0;
+            return root.field.contentWidth > 0 ? root.field.positionToRectangle(i).x : 0;
         }
-        // what is still missing, and the brackets around the caret
-        readonly property var pair: root.summing ? Calc.pair(text, cursorPosition) : null
+        readonly property var pair: visible ? Calc.pair(root.field.text, root.field.cursorPosition) : null
+
         Label {
             id: ghosts
-            x: input.at(input.length)
+            x: marks.visible ? marks.at(root.field.length) : 0
             anchors.verticalCenter: parent.verticalCenter
-            font.pixelSize: input.font.pixelSize
+            font.pixelSize: root.field?.font.pixelSize ?? 1
             font.letterSpacing: 0
             color: Livery.textDisabled
-            text: root.summing ? ")".repeat(sum.result.ghosts) : ""
+            text: marks.visible ? ")".repeat(sum.result.ghosts) : ""
         }
         Repeater {
-            model: input.pair ?? []
+            model: marks.pair ?? []
 
             Rectangle {
                 required property int modelData
-                x: input.at(modelData < 0 ? input.length : modelData)
-                y: input.height - height
-                width: modelData < 0 ? ghosts.implicitWidth / Math.max(1, ghosts.text.length) : input.at(modelData + 1) - x
+                x: marks.at(modelData < 0 ? root.field.length : modelData)
+                y: marks.height - height
+                width: modelData < 0 ? ghosts.implicitWidth / Math.max(1, ghosts.text.length) : marks.at(modelData + 1) - x
                 height: Kit.Spec.focusLine
                 color: Livery.signalSelect
             }
         }
-    }
-
-    Loader {
-        id: look
-        width: parent.width
-        sourceComponent: Options.tiles ? tiles : list
-    }
-    Component {
-        id: list
-        ListLook { view: root }
-    }
-    Component {
-        id: tiles
-        TileLook { view: root }
     }
 }
