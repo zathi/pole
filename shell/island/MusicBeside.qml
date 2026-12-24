@@ -58,6 +58,7 @@ Item {
         x: root.width - Spec.barsSide - width
         anchors.verticalCenter: parent.verticalCenter
         values: Beside.bars
+        ink: enabled ? Livery.textPrimary : Livery.textDisabled // the window may be dark for a cover, this pill is not
         enabled: Players.playing && !Audio.muted
     }
 
