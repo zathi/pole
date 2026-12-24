@@ -15,6 +15,7 @@ Item {
     // moves the tiles, or, with the group closed, is just there. A tile with "under" that
     // comes later slips out from behind the one above it.
     property var tiles: []
+    property bool fixed: false // a new list is just there
     property real grown: 0 // from the line to the full size
     property real split: 0 // from one piece to tiles
     property real gap: Spec.pieceGap
@@ -130,7 +131,7 @@ Item {
         if (same(next, last))
             return;
         last = next;
-        const there = grown === 0 && !growing.running;
+        const there = fixed || grown === 0 && !growing.running;
         const whole = Plan.bounds(next), rest = t => Plan.rest(t, whole);
         const now = parts.filter(p => !p.under && !p.gone).map(p => ({ key: p.key, shape: shape(p) }));
         const unders = parts.filter(p => p.under && !p.gone);
