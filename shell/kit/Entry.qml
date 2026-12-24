@@ -15,6 +15,7 @@ Control {
     property bool pointFirst: false
     property bool danger: false
     property bool quiet: false // rests in secondary text, as in a sidebar
+    property bool onTile: true // what it is on has light: its mark has a line there. False on black
     property bool compact: false // only the icon, named in a tooltip
     default property alias trailing: extra.data
 
@@ -31,8 +32,10 @@ Control {
     Accessible.name: text
     Accessible.selected: selected
 
-    Rectangle {
+    RowMark {
         anchors.fill: parent
+        look: root.look
+        onTile: root.onTile
         radius: root.radius
         color: root.selected && !root.held ? root.look.bgHover : root.surface("transparent")
     }

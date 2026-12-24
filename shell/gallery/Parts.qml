@@ -214,7 +214,7 @@ Page {
         Item {
             width: tip.implicitWidth
             height: tip.implicitHeight
-            Surface { anchors.fill: parent; radius: Livery.radiusControlS }
+            Surface { anchors.fill: parent; radius: Livery.radiusControlS; color: Livery.bgControl }
             TooltipBody { id: tip; text: "Screenshot"; key: "Print" }
         }
         Button { icon: "screenshot"; tip: "Screenshot"; tipKey: "Print" }

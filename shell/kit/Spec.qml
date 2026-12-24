@@ -315,22 +315,22 @@ Singleton {
     readonly property real tileLightTurn: 0.45
     readonly property real tileEdge: 0.1
     readonly property int tileEdgeReach: 8 // a piece this far down the whole has no light on its edge
-    readonly property var tileElevation: [
-        { x: 0, y: 0, blur: 0, spread: line, color: Livery.lineHairline },
-        Livery.theme === "light" ? lightShadow : { x: 0, y: 16, blur: 40, spread: 0, color: Qt.alpha(Dark.bgFloat, 0.35) }
-    ]
-    readonly property var lightShadow: ({ x: 0, y: 6, blur: 18, spread: 0, color: Qt.alpha(Dark.bgFloat, 0.14) })
-    // livery's is made for dark. Look tells a surface that stays dark in every theme
+    readonly property var tileElevation: floating(Livery)
+    // a line and a shadow straight down, of everything that floats. Look tells a surface
+    // that stays dark in every theme
     function floating(look: var): var {
-        return look === Livery && Livery.theme === "light" ? tileElevation : Livery.elevationFloating;
+        return [
+            { x: 0, y: 0, blur: 0, spread: line, color: look.lineHairline },
+            Look.theme(look) === "light" ? { x: 0, y: 6, blur: 18, spread: 0, color: Qt.alpha(Dark.bgFloat, 0.14) }
+                : { x: 0, y: 16, blur: 40, spread: 0, color: Qt.alpha(Dark.bgFloat, 0.35) }
+        ];
     }
-    // a dialog, over what floats: the same, a little stronger
+    // a dialog, over what floats: livery's, which is made for dark
     function overlay(look: var): var {
-        return look === Livery && Livery.theme === "light"
-            ? [tileElevation[0], { x: 0, y: 12, blur: 36, spread: 0, color: Qt.alpha(Dark.bgFloat, 0.22) }] : Livery.elevationOverlay;
+        return [floating(look)[0], ...(Look.theme(look) === "light" ? [{ x: 0, y: 12, blur: 36, spread: 0, color: Qt.alpha(Dark.bgFloat, 0.22) }]
+            : Livery.elevationOverlay.filter(l => l.blur > 0))];
     }
-    // the themes in which a tile has light on it
-    readonly property bool lit: Livery.theme !== "light" && Livery.theme !== "high-contrast"
+    readonly property bool lit: Look.lit(Livery) // the theme in force has light on its tiles
     readonly property int well: 44 // under an icon
     readonly property int wellIcon: 18
 

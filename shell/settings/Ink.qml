@@ -12,7 +12,7 @@ Singleton {
 
     // a theme that is not the one in force, by the names Livery gives its colours
     function named(palette: var): var {
-        const colours = {};
+        const colours = { theme }; // Look asks it
         for (const key in palette)
             colours[key.replace(/[.-](\w)/g, (all, letter) => letter.toUpperCase())] = Qt.color(palette[key]);
         return colours;

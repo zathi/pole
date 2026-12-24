@@ -1,25 +1,6 @@
-import QtQuick
-import Quickshell
 import qs
 
-// A floating panel's ground: shadow, hairline and fill.
-Item {
-    id: root
-
-    readonly property var look: Look.of(QsWindow.window)
-
-    property real radius: Livery.radiusCard
-    property color color: root.look.bgPanel
-    property var elevation: Spec.floating(look)
-
-    Elevation {
-        anchors.fill: parent
-        radius: root.radius
-        elevation: root.elevation
-    }
-    Rectangle {
-        anchors.fill: parent
-        radius: root.radius
-        color: root.color
-    }
-}
+// The ground of what floats over a window: a menu, a panel, a dialog. It is a tile that
+// others put their own things over, instead of in it. With a colour it is flat, as a
+// tooltip, too low for the light.
+TileSurface {}

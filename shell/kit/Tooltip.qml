@@ -36,7 +36,10 @@ T.Popup {
         }
     }
 
-    background: Surface { radius: Livery.radiusControlS }
+    background: Surface {
+        radius: Livery.radiusControlS
+        color: look.bgControl
+    }
     contentItem: TooltipBody {
         text: root.text
         key: root.key

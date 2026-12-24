@@ -75,7 +75,7 @@ Item {
         width: name.implicitWidth + 2 * Kit.Spec.tagPaddingX
         height: name.implicitHeight + 2 * Kit.Spec.tagPaddingY
         radius: Livery.radiusKey
-        color: root.ink.bgFloat
+        color: root.ink.bgControl // flat: it is too low for the light of a tile
         opacity: wait.passed && Previews.key !== root.app?.key ? 1 : 0
         visible: opacity > 0
 

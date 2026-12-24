@@ -70,7 +70,7 @@ Roving {
                         width: parent.width - 2 * x
                         height: Spec.line
                         anchors.verticalCenter: parent.verticalCenter
-                        color: root.look.lineSubtle
+                        color: root.look.lineHairline
                         visible: slot.line
                     }
                     Entry {

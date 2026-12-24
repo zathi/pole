@@ -103,7 +103,7 @@ Modal {
         Rectangle {
             width: parent.width
             height: Spec.line
-            color: root.look.lineSubtle
+            color: root.look.lineHairline
         }
 
         ScrollArea {
@@ -189,7 +189,7 @@ Modal {
         Rectangle {
             width: parent.width
             height: Spec.line
-            color: root.look.lineSubtle
+            color: root.look.lineHairline
         }
         Row {
             leftPadding: Livery.spacePanel

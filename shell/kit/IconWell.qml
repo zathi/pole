@@ -7,7 +7,7 @@ import qs
 Rectangle {
     id: root
 
-    readonly property var look: Look.of(QsWindow.window)
+    property var look: Look.of(QsWindow.window)
 
     property string icon // a glyph, or none
     property real size: Spec.well
@@ -18,8 +18,8 @@ Rectangle {
     implicitWidth: size
     implicitHeight: size
     radius: size / 2
-    color: on ? look.bgInverse : look === Livery && Livery.theme === "light" ? look.bgControl
-        : Livery.theme === "high-contrast" ? look.bgHover : look.lineDefault // there the line is as light as a glyph that is off
+    color: on ? look.bgInverse : Look.theme(look) === "light" ? look.bgControl
+        : Look.theme(look) === "high-contrast" ? look.bgHover : look.lineDefault // there the line is as light as a glyph that is off
 
     Icon {
         anchors.centerIn: parent

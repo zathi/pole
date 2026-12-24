@@ -16,4 +16,12 @@ Singleton {
     function of(window: var): var {
         return !window || window.locks ? lock : window.dark ? Dark : Livery;
     }
+    // the theme those colours are of. A palette of the settings' banner says it itself
+    function theme(look: var): string {
+        return look === Dark && Livery.theme === "light" ? "dark" : look?.theme ?? Livery.theme;
+    }
+    // the ones in which a tile has light on it
+    function lit(look: var): bool {
+        return !["light", "high-contrast"].includes(theme(look));
+    }
 }

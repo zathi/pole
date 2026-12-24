@@ -25,11 +25,10 @@ Modal {
             anchors.fill: parent
             radius: Livery.radiusCard
         }
-        Rectangle {
+        Ground {
             anchors.fill: parent
             topLeftRadius: Livery.radiusCard
             bottomLeftRadius: Livery.radiusCard
-            color: root.look.bgPanel
         }
     }
 
