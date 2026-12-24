@@ -2,7 +2,9 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
-## 0.13.0 (not published yet)
+## 0.13.0 (2026-12-24)
+
+It brings 0.12.0 with it, which was not published on its own.
 
 - **Look:** the panels, the launcher in tiles and the cards share one surface, with a soft light from its corner. In the light theme the shadows are short and soft. What there is to read is at least 13 px.
 - **Quick settings:** a column of tiles, with your name on top. Only the circle of what is on lights up, and the circle is what switches it.
@@ -13,7 +15,7 @@ What is new in each version, newest first. Small changes raise the third number 
 - **Password dialog:** it says who asks, and Details shows the program. It opens by itself when the program is not one of the system's.
 - **Empty lists:** they say so in larger letters.
 
-## 0.12.0 (not published yet)
+## 0.12.0 (published with 0.13.0)
 
 - **Movement:** the panel opens from a line into its tiles, the same tiles become the launcher as you type, and all of it closes into what you chose. The wallpaper steps back meanwhile. Reduced motion turns it off.
 - **Theme:** a new theme opens in a circle from the button you pressed. By the hour, over a game and on the lock it changes at once.
