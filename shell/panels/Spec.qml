@@ -67,7 +67,7 @@ Singleton {
     readonly property int dayCircle: 28
     readonly property int dayDot: 4
     readonly property int dayGap: 2
-    readonly property int time: 56 // the times before the titles
+    readonly property int time: 64 // the times before the titles
     readonly property int agendaRows: 5 // ours: a longer day says how many more
 
     // ours: the panel is gone from the screen before a colour is picked on it
