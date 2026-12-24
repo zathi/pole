@@ -51,8 +51,4 @@ Control {
         color: Livery.textSecondary
         text: String(root.number)
     }
-    Ring {
-        radius: root.radius
-        visible: root.selected
-    }
 }

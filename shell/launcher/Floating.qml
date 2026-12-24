@@ -18,14 +18,23 @@ Scope {
     property Component content
     readonly property bool open: at !== ""
     property bool centred: false // and it stays so while it folds
+    property real toward: -1 // where it folds after a choice, from its top; -1 is as it opened
+    readonly property bool choice: !open && toward >= 0
 
     onAtChanged: if (at !== "") centred = at === "centre"
-    onOpenChanged: open ? folding.stop() : folding.start()
+    onOpenChanged: {
+        if (open) {
+            toward = -1;
+            folding.stop();
+        } else {
+            folding.start();
+        }
+    }
 
     // closed, and still on its way out
     Timer {
         id: folding
-        interval: Motion.morph + Spec.shotClear
+        interval: Motion.morph + (root.choice ? Motion.ms(Spec.foldWait) : 0) + Spec.shotClear
     }
 
     LazyLoader {
@@ -55,7 +64,12 @@ Scope {
                     color: Options.tiles ? Dark.bgPanel : Dark.bgFloat
                     opacity: !root.open || !body.ready ? 0 : !Options.tiles ? Spec.dims
                         : Livery.theme === "light" ? Spec.tileDimsLight : Spec.tileDims
-                    Behavior on opacity { NumberAnimation { duration: Motion.fade } }
+                    Behavior on opacity {
+                        SequentialAnimation {
+                            PauseAnimation { duration: root.choice ? Motion.delay : 0 }
+                            NumberAnimation { duration: Motion.fade }
+                        }
+                    }
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -88,7 +102,14 @@ Scope {
                         ready = true;
                         out = Qt.binding(() => root.open ? 1 : 0);
                     }
-                    Behavior on out { Morph { duration: body.tiled ? Motion.ms(Spec.tileOpening) : Motion.morph } }
+                    // where it opens from and folds to, from its top
+                    readonly property real middle: root.toward >= 0 ? root.toward : root.centred ? tall / 2 : tall
+                    Behavior on out {
+                        SequentialAnimation {
+                            PauseAnimation { duration: !root.choice ? 0 : body.tiled ? Motion.delay : Motion.ms(Spec.foldWait) }
+                            Morph { duration: body.tiled ? Motion.ms(Spec.tileOpening) : Motion.morph }
+                        }
+                    }
                     Behavior on tall {
                         enabled: body.ready && !body.tiled // the tiles move by themselves
                         Morph {}
@@ -96,7 +117,7 @@ Scope {
 
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: tiled ? ((root.centred ? rest : room - under - height) + Spec.tileRise * (1 - out)) * window.k
-                        : (root.centred ? rest + tall * (1 - out) / 2 : room - under - height) * window.k
+                        : ((root.centred ? rest : room - under - tall) + middle * (1 - out)) * window.k
                     width: tiled ? wide : root.centred ? Spec.centreFrom + (Spec.width - Spec.centreFrom) * out : Spec.width
                     height: tiled ? tall : tall * out
                     radius: tiled ? 0 : Math.min(Spec.radius, height / 2)
@@ -111,13 +132,19 @@ Scope {
                     Loader {
                         id: inside
                         x: (parent.width - width) / 2
-                        y: body.tiled ? 0 : root.centred ? -body.tall * (1 - body.out) / 2 : parent.height - height
+                        y: body.tiled ? 0 : root.centred ? -body.middle * (1 - body.out) : body.tall - height - body.middle * (1 - body.out)
                         width: body.wide
                         focus: true
                         opacity: root.open && body.ready ? 1 : 0
                         sourceComponent: root.content
                         Keys.onEscapePressed: Shared.hide(root.name)
-                        Behavior on opacity { NumberAnimation { duration: root.open ? Motion.fade : Motion.delay } }
+                        Behavior on opacity {
+                            SequentialAnimation {
+                                // after a choice the content goes piece by piece, by itself
+                                PauseAnimation { duration: root.choice ? Motion.delay : 0 }
+                                NumberAnimation { duration: root.open ? Motion.fade : Motion.delay }
+                            }
+                        }
                     }
                 }
             }

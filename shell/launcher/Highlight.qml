@@ -2,41 +2,37 @@ import QtQuick
 import qs
 import qs.launcher
 
-// The one mark under the selected item. It slides when you move, each step from
-// where it is, and is simply there when what is listed changes.
+// The one mark under the selected item. It slides from where it is to where that item
+// is going, and is simply there on a fresh opening.
 Rectangle {
     id: root
 
-    property Item target
-    property Item within // what x and y are in
+    property var place: null // { x, y, width, height, radius }, or null
     property bool gliding: false
-    readonly property rect place: {
-        let x = 0, y = 0;
-        for (let item = target; item && item !== within; item = item.parent) {
-            x += item.x;
-            y += item.y;
-        }
-        return Qt.rect(x, y, target?.width ?? 0, target?.height ?? 0);
-    }
+    property bool moving: false
 
-    // while the rows are made again it stays where it was
     function follow(): void {
-        if (!target || place.height === 0)
+        if (!place) {
+            moving = false;
             return;
+        }
         x = place.x;
         y = place.y;
         width = place.width;
         height = place.height;
-        radius = target.radius;
+        radius = place.radius;
+        moving = gliding;
     }
     onPlaceChanged: follow()
-    onTargetChanged: follow()
+    onGlidingChanged: moving = gliding && place !== null
+    Component.onCompleted: follow()
 
     color: Livery.bgHover
+    visible: place !== null
 
-    Behavior on x { enabled: root.gliding; Glide {} }
-    Behavior on y { enabled: root.gliding; Glide {} }
-    Behavior on width { enabled: root.gliding; Glide {} }
-    Behavior on height { enabled: root.gliding; Glide {} }
-    Behavior on radius { enabled: root.gliding; Glide {} }
+    Behavior on x { enabled: root.moving; Glide {} }
+    Behavior on y { enabled: root.moving; Glide {} }
+    Behavior on width { enabled: root.moving; Glide {} }
+    Behavior on height { enabled: root.moving; Glide {} }
+    Behavior on radius { enabled: root.moving; Glide {} }
 }

@@ -14,9 +14,11 @@ Item {
     readonly property alias slot: place // of the field
     readonly property alias body: body
     readonly property alias list: list
+    readonly property real resting: scroll.running ? scroll.to : list.contentY // where it is scrolled to
     property alias tail: tail.data // after the field
     property alias foot: foot.content
     default property alias tiles: body.data
+    property real whole: 0 // how high what is listed is
     property bool settled: false // it has opened
 
     signal pointed(real x, real y) // the pointer itself moved, over the body
@@ -34,11 +36,7 @@ Item {
 
     implicitHeight: head.height + Spec.tileGap + (list.height > 0 ? list.height + Spec.tileGap : 0) + foot.height
 
-    Timer {
-        running: true
-        interval: Spec.tileOpening
-        onTriggered: root.settled = true
-    }
+    Component.onCompleted: Qt.callLater(() => settled = true)
 
     ScrollArea {
         id: list
@@ -50,7 +48,7 @@ Item {
         y: root.low ? 0 : head.height + Spec.tileGap
         width: root.width + 2 * Spec.tileReach
         height: shown
-        contentHeight: body.implicitHeight
+        contentHeight: root.whole
         clip: contentHeight > height
         // what is cut has the corners of a tile, and no shadow beside it
         layer.enabled: clip
@@ -88,11 +86,11 @@ Item {
             }
         }
 
-        Column {
+        Item {
             id: body
             x: Spec.tileReach
             width: root.width
-            spacing: Spec.tileGap
+            height: root.whole
         }
     }
 

@@ -48,58 +48,66 @@ Tiles {
         }
     ]
 
-    Tile {
-        width: root.width
-        height: Spec.tileRow
-        visible: root.view.copies.length === 0
+    whole: column.implicitHeight
 
-        TileHead {
-            x: Livery.spaceControls
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 2 * x
-            text: root.view.message
-        }
-    }
-    Repeater {
-        id: groups
-        model: [{ title: "Pinned", from: 0, copies: root.view.copies.slice(0, root.pinned) },
-            { title: "Recent", from: root.pinned, copies: root.view.copies.slice(root.pinned) }].filter(g => g.copies.length > 0)
+    Column {
+        id: column
+        width: parent.width
+        spacing: Spec.tileGap
 
         Tile {
-            id: tile
-
-            required property var modelData
-            readonly property alias rows: rows
-
             width: root.width
-            height: inside.height + Spec.tileHeadTop + Livery.spaceControls
+            height: Spec.tileRow
+            visible: root.view.copies.length === 0
 
-            Column {
-                id: inside
+            TileHead {
                 x: Livery.spaceControls
-                y: Spec.tileHeadTop
+                anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 2 * x
-                spacing: Spec.tileRows
+                text: root.view.message
+            }
+        }
+        Repeater {
+            id: groups
+            model: [{ title: "Pinned", from: 0, copies: root.view.copies.slice(0, root.pinned) },
+                { title: "Recent", from: root.pinned, copies: root.view.copies.slice(root.pinned) }].filter(g => g.copies.length > 0)
 
-                TileHead {
-                    width: parent.width
-                    text: tile.modelData.title
-                }
-                Repeater {
-                    id: rows
-                    model: tile.modelData.copies
+            Tile {
+                id: tile
 
-                    CopyRow {
-                        required property var modelData
-                        required property int index
+                required property var modelData
+                readonly property alias rows: rows
 
-                        large: true
-                        width: inside.width
-                        focusItem: root.view.field
-                        copy: modelData
-                        query: root.view.field.text.trim()
-                        selected: tile.modelData.from + index === root.view.current
-                        onClicked: root.view.paste(modelData)
+                width: root.width
+                height: inside.height + Spec.tileHeadTop + Livery.spaceControls
+
+                Column {
+                    id: inside
+                    x: Livery.spaceControls
+                    y: Spec.tileHeadTop
+                    width: parent.width - 2 * x
+                    spacing: Spec.tileRows
+
+                    TileHead {
+                        width: parent.width
+                        text: tile.modelData.title
+                    }
+                    Repeater {
+                        id: rows
+                        model: tile.modelData.copies
+
+                        CopyRow {
+                            required property var modelData
+                            required property int index
+
+                            large: true
+                            width: inside.width
+                            focusItem: root.view.field
+                            copy: modelData
+                            query: root.view.field.text.trim()
+                            selected: tile.modelData.from + index === root.view.current
+                            onClicked: root.view.paste(modelData)
+                        }
                     }
                 }
             }

@@ -81,6 +81,7 @@ Scope {
         content: view
     }
     Floating {
+        id: floating
         name: "launcher"
         at: root.at === "island" ? "" : root.at
         content: view
@@ -90,11 +91,18 @@ Scope {
 
         View {
             id: shown
-            property bool finished: false
+            property bool finished: false // something was opened
             property int frames: 0
             readonly property bool live: root.at !== ""
             onLiveChanged: {
                 frames = 0;
+                if (live && finished) {
+                    // opened again before it was gone
+                    finished = false;
+                    renew();
+                    query = root.query;
+                    cursor = root.cursor;
+                }
                 inherit();
             }
             // in the middle of what was typed, or there is nothing to say
@@ -104,7 +112,7 @@ Scope {
                 else if (Shared.heir === field)
                     Shared.heir = null;
             }
-            onQueryChanged: if (query === "" && live && root.typedOn) Shared.show("mod", "")
+            onQueryChanged: if (query === "" && live && !finished && root.typedOn) Shared.show("mod", "")
 
             Connections {
                 target: Shared
@@ -131,11 +139,16 @@ Scope {
             Component.onDestruction: {
                 if (Shared.heir === field)
                     Shared.heir = null;
-                root.query = finished ? "" : query;
-                root.cursor = finished ? 0 : cursor;
+                if (finished)
+                    return;
+                root.query = query;
+                root.cursor = cursor;
             }
             onDone: {
                 finished = true;
+                root.query = "";
+                root.cursor = 0;
+                floating.toward = middle;
                 Shared.hide("launcher");
             }
         }

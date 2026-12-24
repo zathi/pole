@@ -23,7 +23,7 @@ FocusScope {
     readonly property string sign: Search.prefix(query)
     readonly property string words: Search.words(query)
     readonly property bool pinning: query.trim() === "" && Apps.pinned.length > 0
-    readonly property var results: Search.results(query)
+    readonly property var results: held ?? Search.results(query)
     readonly property int current: Math.max(0, results.findIndex(r => r.key === picked))
     readonly property var result: pin >= 0 ? pinned : results[current] ?? null
     readonly property var pinned: pin >= 0 && Apps.pinned[pin] ? Search.appResult(Apps.pinned[pin]) : null
@@ -37,7 +37,14 @@ FocusScope {
     readonly property bool grouped: results.some(r => r.group !== results[0].group)
 
     property Item marked // the selected result's row
-    property bool gliding: false // the mark slides when you move, not when what is listed changes
+
+    // What was opened, until the launcher is gone: a result's key, "pin" or "sum". What
+    // is listed stays as it was, and only its own row and the field are left at the end.
+    property string chosen
+    property var held: null
+    property real middle: -1 // of what was opened, from the top; the shape folds there
+    property real others: 1 // how much of the rest is left
+    property real last: 1 // and of what was opened
 
     // why there is nothing to show
     readonly property string message: sign === "/" && !Files.available ? Files.why
@@ -54,17 +61,15 @@ FocusScope {
         went(i);
     }
     function pickPin(i: int): void {
-        gliding = true;
         pin = Math.max(0, Math.min(Apps.pinned.length - 1, i));
         went(-1);
     }
     function select(i: int): void {
-        gliding = true;
         pin = -1;
         picked = results[i].key;
     }
     function row(): var {
-        return pin < 0 ? marked : null;
+        return pin < 0 && marked?.result?.key === result?.key ? marked : null;
     }
     // the pinned apps are one line, before the first result and after the last
     function move(by: int): void {
@@ -120,18 +125,45 @@ FocusScope {
         if (/^(app|file):/.test(key))
             Memory.add(key);
     }
-    function open(result: var): void {
-        if (!result?.run || result.hold)
-            return;
-        remember(result.key);
+    // it is on its way out, and what was opened does not wait for that
+    function leave(what: string): void {
+        held = results;
+        chosen = what;
+        middle = look.item.middleOf(what);
+        going.restart();
         done();
+    }
+    // opened again before it was gone
+    function renew(): void {
+        going.stop();
+        others = last = 1;
+        middle = -1;
+        chosen = "";
+        held = null;
+    }
+    function open(result: var): void {
+        if (!result?.run || result.hold || chosen !== "")
+            return;
+        leave(pin >= 0 ? "pin" : result.key);
+        remember(result.key);
+        result.run();
+    }
+    // held long enough
+    function confirm(result: var): void {
+        if (chosen !== "")
+            return;
+        leave(result.key);
         result.run();
     }
     function openNumber(n: int): void {
         if (pinning && n <= offset)
-            open(Search.appResult(Apps.pinned[n - 1]));
+            openPin(n - 1);
         else if (n - offset <= results.length)
             use(n - offset - 1);
+    }
+    function openPin(i: int): void {
+        pin = i;
+        open(pinned);
     }
     // a click or a number: opens it, or selects what is not opened with one press
     function use(i: int): void {
@@ -142,11 +174,11 @@ FocusScope {
 
     // the answer goes to the clipboard, and with paste to the window too
     function answer(paste: bool): void {
-        if (!sum.ready)
+        if (!sum.ready || chosen !== "")
             return;
         const text = sum.bare;
         Sums.keep(words, sum.result.value);
-        done();
+        leave("sum");
         Paster.copy(text);
         if (paste)
             Paster.paste();
@@ -163,7 +195,12 @@ FocusScope {
     implicitHeight: look.implicitHeight
     onQueryChanged: { picked = ""; pin = -1; back = -1; }
     onPinningChanged: if (!pinning) pin = -1
-    onResultsChanged: gliding = false
+
+    SequentialAnimation {
+        id: going
+        NumberAnimation { target: root; property: "others"; to: 0; duration: Motion.delay }
+        NumberAnimation { target: root; property: "last"; to: 0; duration: Motion.delay }
+    }
 
     Binding {
         target: Files
@@ -189,6 +226,7 @@ FocusScope {
         anchors.verticalCenter: parent?.verticalCenter
         placeholder: "Apps, files, settings, actions"
         served: Shared.handing
+        readOnly: root.chosen !== ""
         size: Options.tiles ? Spec.tileField : Kit.Spec.paletteText
         faint: Options.tiles ? Livery.textSecondary : Livery.textTertiary
 
@@ -210,7 +248,9 @@ FocusScope {
             const enter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
             event.accepted = true;
 
-            if (event.key === Qt.Key_Control) {
+            if (root.chosen !== "") {
+                // it is leaving
+            } else if (event.key === Qt.Key_Control) {
                 root.ctrl = true;
             } else if (root.summing && enter) {
                 if (!event.isAutoRepeat)
@@ -230,10 +270,10 @@ FocusScope {
             } else if (enter && event.isAutoRepeat) {
                 // a held key opens nothing twice
             } else if (enter && root.result?.hold) {
-                root.row().press();
+                root.row()?.press();
             } else if (enter && ctrl) {
                 if (root.result?.other?.())
-                    root.done();
+                    root.leave(root.pin >= 0 ? "pin" : root.result.key);
                 else
                     root.open(root.result);
             } else if (enter) {

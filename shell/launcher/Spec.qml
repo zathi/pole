@@ -13,6 +13,10 @@ Singleton {
     readonly property real dims: 0.35
     readonly property int stagger: 40 // between one row arriving and the next
 
+    // movement, from the specification of the prototype "Pole motion", section 5
+    readonly property int rowWait: 40 // before a new row shows
+    readonly property int foldWait: 180 // after a choice, before the shape folds
+
     // over the dock. Its measures are from board 02
     readonly property int design: 1080 // the height every measure is for
     readonly property int dockEdge: 4
