@@ -74,11 +74,11 @@ Item {
                     onClicked: { root.leave(); Draft.discard(); }
                 }
                 Button {
-                    id: keep
+                    id: saver
                     width: (parent.width - parent.spacing) / 2
                     kind: "primary"
                     text: "Save"
-                    onClicked: { root.leave(); Draft.save(keep); }
+                    onClicked: { root.leave(); Draft.save(saver); }
                 }
             }
         }
