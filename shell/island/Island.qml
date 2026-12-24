@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs
 import qs.kit
+import qs.pills as Pills
 import qs.services
 import qs.island
 
@@ -15,6 +16,12 @@ Scope {
     // another program
     Binding { target: Notes; property: "on"; value: Options.speaks }
     Binding { target: Levels; property: "on"; value: Options.speaks }
+    Binding {
+        target: Chimes
+        property: "playing"
+        value: Quickshell.screens.some(s => Options.game(Niri.windows[Niri.on(s.name).find(w => w.is_active)?.active_window_id]?.app_id ?? "")
+            && Pills.Fullscreen.on(s.name))
+    }
     Binding { target: Listening; property: "on"; value: Options.on }
     Binding { target: Beside; property: "on"; value: Options.on }
     Binding { target: News; property: "on"; value: Options.speaks }

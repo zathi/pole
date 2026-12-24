@@ -5,6 +5,7 @@ import qs
 import qs.center
 import qs.config
 import qs.island as Island
+import qs.kit
 import qs.mod
 import qs.pills as Pills
 import qs.services
@@ -37,6 +38,24 @@ Scope {
             Shared.hide("launcher");
         else
             Shared.toggle(name);
+    }
+
+    // Only when it opens: not on the way back from the launcher, nor turned round while it
+    // still closes
+    property string before: ""
+    Connections {
+        target: Shared
+        function onOpenChanged(): void {
+            if (Shared.open === root.name && root.before !== "launcher" && !closing.running)
+                Chimes.play("panel");
+            if (root.before === root.name && Shared.open === "")
+                closing.restart();
+            root.before = Shared.open;
+        }
+    }
+    Timer {
+        id: closing
+        interval: Motion.delay
     }
 
     Tap {
