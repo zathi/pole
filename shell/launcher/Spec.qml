@@ -53,6 +53,7 @@ Singleton {
     readonly property int shotTools: 44
     readonly property int shotPadding: 6
     readonly property int shotEdge: 16
+    readonly property int shotAir: 12 // over the shelf
     // ours: the board draws no window list, and says nothing of keys or waits
     readonly property int shotList: 420
     readonly property int shotReach: 12 // around a corner, to take it
@@ -123,11 +124,5 @@ Singleton {
     // where the field is, on a screen of the usual height
     function tilesTop(panel: int): int {
         return Math.round((design - panel) / 2);
-    }
-    // the line around a tile is livery's; the shadow is the boards', softer in light
-    function tileElevation(light: bool): var {
-        const shadow = light ? { y: 6, blur: 18, opacity: 0.14 } : { y: 16, blur: 40, opacity: 0.35 };
-        return [...Livery.elevationFloating.filter(l => l.blur === 0),
-            { x: 0, y: shadow.y, blur: shadow.blur, spread: 0, color: Qt.alpha(Dark.bgFloat, shadow.opacity) }];
     }
 }

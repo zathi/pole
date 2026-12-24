@@ -23,7 +23,7 @@ Control {
     Tile {
         anchors.fill: parent
         bare: root.bare
-        color: root.held ? Livery.bgControl : root.selected || root.hovered ? Livery.bgHover : Livery.bgGroup
+        color: root.held ? Livery.bgControl : root.selected || root.hovered ? Livery.bgHover : "transparent"
     }
     Column {
         anchors.centerIn: parent

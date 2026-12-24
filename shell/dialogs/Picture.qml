@@ -101,8 +101,6 @@ Control {
         Label {
             width: parent.width
             elide: Text.ElideRight
-            type: Livery.typeLabelPointer
-            font.letterSpacing: 0
             color: Livery.textTertiary
             text: root.detail
         }

@@ -1,26 +1,18 @@
 import QtQuick
-import qs
 import qs.kit
-import qs.launcher
 
 // One piece of the launcher in tiles.
 Item {
     id: root
 
-    property alias color: face.color
+    property color color: "transparent" // anything else is flat, as under the pointer
     property bool bare: false // its ground is drawn elsewhere
-    default property alias content: face.data
+    default property alias content: face.content
 
-    Elevation {
-        anchors.fill: parent
-        elevation: Spec.tileElevation(Livery.theme === "light")
-        radius: face.radius
-        visible: !root.bare
-    }
-    Ground {
+    TileSurface {
         id: face
         anchors.fill: parent
-        radius: Livery.radiusCard
+        color: root.color
         visible: !root.bare
     }
 }
