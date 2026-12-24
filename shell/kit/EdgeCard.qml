@@ -8,7 +8,7 @@ Item {
 
     property real full // its width when open
     property real radius: Livery.radiusCard
-    property var elevation: Livery.elevationFloating
+    property var elevation: Spec.tileElevation
     property color edge: "transparent" // the light it is, before it opens
     property bool ring: false // one leaves the edge as it comes
     default property alias content: inside.data

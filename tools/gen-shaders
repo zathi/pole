@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Compiles every shell/**/*.frag into the .qsb beside it, which is what Qt loads.
+# Needs qsb: nix shell --inputs-from . nixpkgs#qt6.qtshadertools -c tools/gen-shaders
+set -eu
+cd "$(dirname "$0")/.."
+find shell -name '*.frag' | while read -r file; do
+    qsb --glsl "100 es,120,150" --batchable -o "$file.qsb" "$file"
+done

@@ -1,5 +1,6 @@
 pragma Singleton
 
+import QtQuick
 import Quickshell
 import qs
 
@@ -304,10 +305,28 @@ Singleton {
     readonly property int pieceLine: 130
     readonly property int pieceLineHeight: 2
     readonly property int pieceGap: 12
-    readonly property real pieceSeam: 0.6 // two that touch overlap this much, so no seam shows
+    readonly property real pieceSeam: 1 // two that touch overlap this much, a whole soft edge, so no seam shows
     readonly property real pieceNear: 0.05 // under this split they are one
     readonly property int pieceSlots: 12
     readonly property int pieceSlip: 150 // before the keys slip out from under the list
+
+    // The design audit: the light of a tile, by shares of its
+    // width and height, and the shadow under it
+    readonly property vector4d tileLight: Qt.vector4d(0.85, 0, 1.2, 1.3) // its centre and reach
+    readonly property real tileLightTurn: 0.45
+    readonly property real tileEdge: 0.1
+    readonly property int tileEdgeReach: 8 // a piece this far down the whole has no light on its edge
+    readonly property var tileElevation: [
+        { x: 0, y: 0, blur: 0, spread: line, color: Livery.lineHairline },
+        Livery.theme === "light" ? lightShadow : { x: 0, y: 16, blur: 40, spread: 0, color: Qt.alpha(Dark.bgFloat, 0.35) }
+    ]
+    readonly property var lightShadow: ({ x: 0, y: 6, blur: 18, spread: 0, color: Qt.alpha(Dark.bgFloat, 0.14) })
+    // livery's is made for dark. Look tells a surface that stays dark in every theme
+    function floating(look: var): var {
+        return look === Livery && Livery.theme === "light" ? tileElevation : Livery.elevationFloating;
+    }
+    readonly property int well: 44 // under an icon
+    readonly property int wellIcon: 18
 
     // the same animations: a card that opens from the screen's edge
     readonly property int edge: 3

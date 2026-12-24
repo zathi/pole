@@ -20,7 +20,7 @@ Item {
     property real split: 0 // from one piece to tiles
     property real gap: Spec.pieceGap
     property real radius: Livery.radiusCard
-    property var elevation: Livery.elevationFloating
+    property var elevation: Spec.tileElevation
     readonly property bool moving: growing.running || splitting.running || moves.running || slips.running || fades.running
 
     signal closed()
@@ -112,6 +112,29 @@ Item {
             x, y, width, height,
             corners: s.round.map((r, i) => Math.min(most, radius * (s.outer[i] * (1 - split) + r * split)))
         };
+    }
+
+    // As they are drawn at this moment, and what the light of each falls on: the whole while
+    // it is one piece, then its tile. Once a frame for all of them
+    readonly property var places: moving ? parts.map(p => drawn(p)) : []
+    readonly property var lights: {
+        const at = places, of = parts;
+        if (at.length !== of.length || !at.length)
+            return [];
+        const now = {}, was = {}, add = (map, key, i) => (map[key] = map[key] ?? []).push(at[i]);
+        of.forEach((p, i) => {
+            add(now, p.key, i);
+            add(was, p.was, i);
+        });
+        for (const map of [now, was])
+            for (const key in map)
+                map[key] = Plan.bounds(map[key]);
+        const all = Plan.bounds(at.filter((p, i) => !of[i].under));
+        return of.map(p => {
+            const to = p.key === undefined ? was[p.was] : now[p.key], from = p.was === undefined ? to : was[p.was];
+            const mix = side => all[side] + (from[side] + (to[side] - from[side]) * moved - all[side]) * split;
+            return { x: mix("x"), y: mix("y"), width: mix("width"), height: mix("height") };
+        });
     }
 
     function cover(list: var): rect {
@@ -213,7 +236,8 @@ Item {
             required property int index
             readonly property var part: root.parts[index]
             readonly property bool shown: root.moving && part !== undefined && (!part.late || root.slipped > 0)
-            readonly property var at: shown ? root.drawn(part) : { x: 0, y: 0, width: 0, height: 0, corners: [0, 0, 0, 0] }
+            readonly property var at: shown && root.places[index] || { x: 0, y: 0, width: 0, height: 0, corners: [0, 0, 0, 0] }
+            readonly property var lit: shown && root.lights[index] || at
             readonly property real fade: part?.gone ? 1 - root.faded : 1
 
             Elevation {
@@ -262,6 +286,7 @@ Item {
                 topRightRadius: piece.at.corners[1]
                 bottomRightRadius: piece.at.corners[2]
                 bottomLeftRadius: piece.at.corners[3]
+                whole: Qt.rect(piece.lit.x - x, piece.lit.y - y, piece.lit.width, piece.lit.height)
                 visible: piece.shown
                 opacity: piece.fade
             }
