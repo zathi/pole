@@ -39,12 +39,12 @@ Card {
                     y: Livery.spaceIconLabel
                     height: small.height - y - Livery.spaceIconLabel
                     radius: Livery.radiusKey
-                    color: root.look.bgGroup
+                    color: Spec.card
                 }
 
                 Rectangle {
                     anchors.fill: parent
-                    color: root.look.bgPanel
+                    color: Spec.ground
                 }
                 Part {
                     x: Livery.spaceIconLabel

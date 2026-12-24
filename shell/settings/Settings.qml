@@ -160,7 +160,7 @@ Scope {
                 : own?.is_floating ?? true ? Qt.size(Math.min(Spec.minWidth, startWidth), Math.min(Spec.minHeight, startHeight))
                 : Qt.size(Spec.minColumn, 0)
             maximumSize: placed ? Qt.size(Spec.anySize, Spec.anySize) : Qt.size(startWidth, startHeight)
-            color: Livery.theme === "light" ? Livery.bgGround : Livery.bgPanel // there the cards are bgPanel
+            color: Spec.ground
             onVisibleChanged: if (!visible) kept.open = false
             onNumberChanged: if (number >= 0) placed = true
 

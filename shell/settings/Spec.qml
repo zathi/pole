@@ -16,6 +16,8 @@ Singleton {
     readonly property int corner: 12 // ours: where a drag resizes it
     readonly property int fold: 1000 // narrower, the menu is only icons
     readonly property int margin: 12 // around the panels, and between them
+    // the window under the cards, which in light are bgPanel
+    readonly property color ground: Livery.theme === "light" ? Livery.bgGround : Livery.bgPanel
     // what a control in a card is cut out of: the colour a card has where the light does not reach
     readonly property color card: Livery.theme === "light" ? Livery.bgPanel : Livery.bgGroup
     readonly property int bleed: 4 // ours: room for a focus ring at the edge of what scrolls

@@ -65,7 +65,7 @@ Singleton {
 
         pillsLinger: { under: "bottomPills", title: "Hide again after", text: "Once the pointer leaves", names: { 0.5: "0.5 s", 1: "1 s", 3: "3 s" },
             when: () => Draft.base.bottomPills === "auto" },
-        shelfLit: { says: true, title: "Light on the dock and corner", text: "The minimap stays as it is" },
+        shelfLit: { says: true, title: "Light on the dock and corner", text: "While they float; the minimap stays as it is" },
         minimap: { title: "Minimap", text: "The workspaces of the screen and their windows, on the left" },
         dockIcons: { title: "Icon size", text: "The dock keeps its height" },
         dockGrows: { title: "Grow under the pointer", text: "And the ones beside it a little" },
