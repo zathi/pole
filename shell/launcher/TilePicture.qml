@@ -36,10 +36,6 @@ Control {
             sourceSize.width: 2 * Spec.tilePictureWidth
             source: Thumbs.of(root.result.picture)
         }
-        Ring {
-            radius: Livery.radiusControlL
-            visible: root.selected
-        }
         Keycap {
             anchors.right: parent.right
             anchors.top: parent.top

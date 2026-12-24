@@ -72,7 +72,7 @@ Scope {
         windows = Object.values(Niri.windows).sort((a, b) => used(b) - used(a)).map(Search.windowResult);
         window = 0;
         stage = "looking";
-        folding.interval = before === "" ? 0 : Motion.delay + Motion.morph + Spec.shotClear;
+        folding.interval = before === "" ? 0 : Motion.ms(Spec.foldWait) + Motion.morph + Spec.shotClear;
         folding.start();
     }
     function close(): void {

@@ -253,6 +253,7 @@ Scope {
                 Item {
                     id: desk
 
+                    readonly property Act act: window.act
                     readonly property alias pieces: pieces
                     readonly property bool still: window.up && !pieces.moving
                     readonly property alias field: head.field
@@ -271,6 +272,7 @@ Scope {
                         id: pieces
                         anchors.fill: parent
                         gap: Spec.gap
+                        fixed: window.act.sliding
                         elevation: Spec.elevation(Livery.theme === "light")
                         tiles: [{ key: "field", x: 0, y: 0, width: desk.width, height: Spec.search }, ...window.act.rects]
                         onClosed: Qt.callLater(window.spent)
