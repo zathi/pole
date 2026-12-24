@@ -65,6 +65,7 @@ The clock, the date, what is playing and the password. It locks when you ask; lo
 |---|---|
 | Wallpaper | One image from a folder, changed from the launcher or with a command |
 | Calendar | Reads `.ics` files on this computer, nothing online |
+| Sounds | Short ones when something changes, in three styles; silent in a game, while recording and in Quiet |
 | Lyrics | Shown when an `.lrc` file sits beside the track |
 | Settings | The look, the island, the shelf, sound, network and more; a change shows before it saves |
 | System dialogs | The administrator password, Bluetooth pairing and what to share, each [turned on](INSTALLATION.md#password-prompts) by you |
@@ -75,7 +76,6 @@ The clock, the date, what is playing and the password. It locks when you ask; lo
 
 - **Signs without the island.** With it off, nothing shows that the screen is being recorded or shared. The volume as it changes shows only with the panel on.
 - **Settings of Niri.** What you pick for displays, windows, keyboard and keybinds is saved, but Niri does not use it yet.
-- **Sounds.** Pole is silent for now.
 - **Desktop widgets** and a page for Spotify.
 
 ## Install

@@ -2,6 +2,16 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## 0.12.0 (not published yet)
+
+- **Movement:** the panel opens from a line into its tiles, the same tiles become the launcher as you type, and all of it closes into what you chose. The wallpaper steps back meanwhile. Reduced motion turns it off.
+- **Theme:** a new theme opens in a circle from the button you pressed. By the hour, over a game and on the lock it changes at once.
+- **Wallpaper:** a new one comes in three parts, one after the other.
+- **Launcher:** results glide to their new place as you type, instead of being drawn again.
+- **Notifications in the corner:** each comes from the edge of the screen, up to three at once, with the volume under them. A critical one stays until you dismiss it.
+- **Sounds:** short ones for notifications, the volume, a screenshot, the lock, a device and the panel, in three styles. On from the start, and silent in a game, while recording and in Quiet. Settings, Sound has the switch, the style and how loud.
+- **Memory:** Pole gives back what it no longer uses, and with the island and the shelf off it keeps less.
+
 ## 0.11.0 (2026-12-23)
 
 - **Panel:** a tap of Mod opens it in the middle of the screen, and another closes it. Time, music, notifications, volume, network, Bluetooth, Quiet and night light, in one of three layouts: Mosaic, Wide cover or Today. Start typing and the launcher takes over; delete it all and the panel is back. Off until you turn it on in Settings, Panel.
