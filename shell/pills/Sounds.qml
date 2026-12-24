@@ -12,7 +12,7 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property list<PwNode> streams: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioOutStream)
+    readonly property list<PwNode> streams: Audio.streams
 
     function of(app: var): var {
         const owners = app.windows.map(id => Niri.windows[id]?.pid).filter(pid => pid > 0);

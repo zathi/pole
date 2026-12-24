@@ -19,10 +19,12 @@ Singleton {
     }
     // false at an end: the kerb takes it
     function volume(up: bool, fine: bool): void {
-        const moved = Audio.step(up, fine);
+        const was = Audio.volume, moved = Audio.step(up, fine);
         show("volume");
         if (!moved)
             pushes++;
+        else if (on && Moments.current?.kind === "level")
+            Chimes.step(up && Audio.after(was, up, fine) >= Audio.limit);
     }
     function mute(): void {
         Audio.mute(!Audio.muted);

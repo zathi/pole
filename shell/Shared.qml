@@ -114,6 +114,7 @@ Singleton {
 
     // something you waited for is ready: the island shows the chequer once
     signal finished(string text)
+    signal captured(string text) // the same for a picture, whose own sound was already heard
     // something is about to happen, an event or the rain: it stays longer. key: a new one
     // takes the place of the last with the same
     signal soon(string key, string text)

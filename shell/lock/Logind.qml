@@ -50,8 +50,10 @@ Scope {
                     root.going = line.includes("true");
                     if (root.going)
                         root.sleeping();
-                    else
+                    else {
                         root.held = true; // awake again
+                        Chimes.woke();
+                    }
                 }
             }
         }

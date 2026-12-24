@@ -29,6 +29,10 @@ Singleton {
     readonly property list<PwNode> sinks: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioSink)
     readonly property list<PwNode> sources: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioSource)
 
+    // What apps play. Pole's own sounds have a stream that is always there (Voices.qml),
+    // and Qt gives it no name but the program's
+    readonly property list<PwNode> streams: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioOutStream && n.name !== "quickshell")
+
     // the apps a microphone is sending to
     readonly property list<string> listeners: [...new Set(Pipewire.linkGroups.values
         .filter(g => g.source?.type === PwNodeType.AudioSource && g.target?.isStream)
@@ -48,10 +52,14 @@ Singleton {
         if (available)
             sink.audio.volume = Math.max(0, Math.min(limit, to)) / 100;
     }
+    // where a step takes it
+    function after(from: int, up: bool, small: bool): int {
+        const next = Steps.by(from, up, small ? Steps.fine : Config.now.volumeStep);
+        return up ? Math.max(from, Math.min(limit, next)) : next;
+    }
     // false at the end, where the kerb takes the push
     function step(up: bool, small: bool): bool {
-        const next = Steps.by(volume, up, small ? Steps.fine : Config.now.volumeStep);
-        const to = up ? Math.max(volume, Math.min(limit, next)) : next;
+        const to = after(volume, up, small);
         if (!available || to === volume)
             return false;
         setVolume(to);
