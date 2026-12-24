@@ -9,7 +9,8 @@ import qs.services
 import qs.launcher
 
 // The wallpapers' small copies, in ~/.cache/pole/wallpapers. Made when Pole
-// starts; checked again when the list changes and each time the launcher opens.
+// starts; checked again when the list changes and each time the launcher opens, once it
+// has: a picture can change and keep its name.
 Singleton {
     id: root
 
@@ -44,7 +45,12 @@ Singleton {
     Connections {
         target: Shared
         function onWallpapersChanged(): void { root.look(); }
-        function onOpenChanged(): void { if (Shared.open === "launcher") root.look(); }
+        function onOpenChanged(): void { Shared.open === "launcher" ? opened.restart() : opened.stop(); }
+    }
+    Timer {
+        id: opened
+        interval: Spec.thumbsWait
+        onTriggered: root.look()
     }
     Tied {
         id: maker

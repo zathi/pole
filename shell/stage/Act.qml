@@ -16,10 +16,14 @@ FocusScope {
     property string hint
     property bool busy: false // it is still looking
 
+    // Its rects follow something else that moves, like a list that scrolls: the grounds are
+    // just there. Only while still.
+    property bool sliding: false
+
     signal done // something was used: close
 
     // ── what the stage gives it ──────────────────────────────────────────
-    // { pieces, still, field, typed, width }. While still is false the stage draws the
+    // { act, pieces, still, field, typed, width }. While still is false the stage draws the
     // grounds, and what is on a tile is cut by cut(). typed: it opened by typing on the
     // panel, so the field has the text already.
     property var stage
@@ -27,7 +31,8 @@ FocusScope {
 
     // where a tile is at this moment, in these coordinates
     function cut(key: string): rect {
-        return here ? stage.pieces.room(key) : stage.pieces.roomBefore(key);
+        // while it closes too: the grounds are still its own
+        return stage.act === root ? stage.pieces.room(key) : stage.pieces.roomBefore(key);
     }
 
     property real shown: 0

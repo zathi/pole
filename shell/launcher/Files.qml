@@ -13,7 +13,9 @@ Singleton {
     property bool available: false
     readonly property string why: available ? "" : "File search needs fd"
     readonly property bool looking: wait.running || finder.running
-    property var found: [] // paths; a folder ends in "/"
+    // paths; a folder ends in "/". While it looks again they are the last ones, so that
+    // what still fits stays listed: whoever shows them leaves out the rest
+    property var found: []
 
     readonly property string home: Quickshell.env("HOME")
 
@@ -29,11 +31,12 @@ Singleton {
 
     onQueryChanged: {
         finder.running = false;
-        found = [];
-        if (available && query.length >= Spec.fileLetters)
+        if (available && query.length >= Spec.fileLetters) {
             wait.restart();
-        else
+        } else {
             wait.stop();
+            found = [];
+        }
     }
 
     Timer {

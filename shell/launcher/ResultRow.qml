@@ -14,10 +14,10 @@ Control {
     property var result
     property string query
     property bool selected: false
-    property bool marked: false // something else draws the mark of the selected one
+    property bool chosen: false // opened: on the inverse ground, on its way out
     property bool large: false // a row of a tile
     property string number // its key while ctrl is down, or ""
-    readonly property color faint: large ? Livery.textSecondary : Livery.textTertiary
+    readonly property color faint: chosen ? Livery.textInverse : large ? Livery.textSecondary : Livery.textTertiary
     readonly property bool armed: hold.item?.armed ?? false
 
     // ← and → on a setting; true when they did something with it
@@ -41,7 +41,13 @@ Control {
         hold.item.keyDown = true;
         hold.item.clicked();
     }
-    onSelectedChanged: if (!selected) { letGo(); hold.item?.disarm(); }
+    // what is typed next, or going elsewhere, takes back what was armed
+    function rest(): void {
+        letGo();
+        hold.item?.disarm();
+    }
+    onSelectedChanged: if (!selected) rest()
+    onQueryChanged: rest()
 
     radius: large ? Livery.radiusControlL : Livery.radiusControl
     implicitHeight: large ? Spec.tileRow : result.picture ? Spec.imageRow : Kit.Spec.paletteRow
@@ -53,9 +59,8 @@ Control {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.marked ? (root.held ? Livery.bgGroup : "transparent")
-            : root.selected && !root.held ? Livery.bgHover
-            : root.large && root.held ? Livery.bgControl : root.surface("transparent")
+        // the mark of the selected one is under this
+        color: !root.held || root.chosen ? "transparent" : root.large ? Livery.bgControl : Livery.bgGroup
     }
 
     Item {
@@ -69,7 +74,7 @@ Control {
             anchors.fill: parent
             radius: Livery.radiusControl
             color: Livery.bgControl
-            visible: root.large
+            visible: root.large && !root.chosen
         }
 
         Loader {
@@ -100,7 +105,7 @@ Control {
             anchors.centerIn: parent
             name: root.result.icon ?? ""
             size: root.large ? Spec.tileGlyph : Kit.Spec.icon
-            color: root.selected ? Livery.textPrimary : Livery.textSecondary
+            color: root.chosen ? Livery.textInverse : root.selected ? Livery.textPrimary : Livery.textSecondary
             visible: name !== ""
         }
     }
@@ -112,9 +117,9 @@ Control {
         type: root.large ? Livery.typeBodyTouch : Livery.typeBodyPointer
         width: Math.min(implicitWidth, tail.x - x - Livery.spaceControls)
         elide: Text.ElideRight
-        color: root.selected || root.hovered ? Livery.textPrimary : Livery.textBody
+        color: root.chosen ? Livery.textInverse : root.selected || root.hovered ? Livery.textPrimary : Livery.textBody
         plain: root.result.text
-        query: root.query
+        query: root.chosen ? "" : root.query // its letters have a colour of their own
     }
     Label {
         anchors.left: title.right
@@ -184,7 +189,7 @@ Control {
 
             Point {
                 anchors.verticalCenter: parent.verticalCenter
-                flag: Livery.textPrimary
+                flag: root.chosen ? Livery.textInverse : Livery.textPrimary
                 visible: root.result.live ?? false
             }
             Label {
@@ -201,11 +206,12 @@ Control {
             implicitHeight: implicitWidth
             flag: Livery.signalSelect
             visible: root.selected || root.result.dial !== undefined // controls keep their place
-            opacity: root.selected ? 1 : 0
+            opacity: root.selected && !root.chosen ? 1 : 0
         }
         Keycap {
             anchors.verticalCenter: parent.verticalCenter
             text: root.number || "↵"
+            opacity: root.chosen ? 0 : 1
             visible: root.number !== "" || (root.selected && !root.result.dial)
         }
     }

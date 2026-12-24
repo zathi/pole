@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs
 import qs.kit
 import qs.kit as Kit
@@ -12,12 +11,63 @@ Item {
 
     required property var view // View.qml
     readonly property alias slot: place // of the field
-    property bool arriving: true // the rows come in after the island has its size
+    property bool low: false
+
+    readonly property real pinWide: (body.width - (Spec.pins - 1) * Spec.pinGap) / Spec.pins
+    readonly property bool untold: view.nothing && !view.summing && view.query.trim() !== ""
+    readonly property real gap: Kit.Spec.menuGap
+
+    // where everything goes, in the body: each row by its result's key, the name over
+    // each group by its own, and how high it all is
+    readonly property var plan: {
+        const rows = {}, heads = {};
+        let y = view.pinning ? pins.implicitHeight + gap : view.summing ? sheet.implicitHeight + gap : untold ? Kit.Spec.paletteRow + gap : 0;
+        view.results.forEach((result, i) => {
+            if (result.group !== "" && result.group !== view.results[i - 1]?.group) {
+                heads[result.group + (result.group in heads ? i : "")] = { i, title: result.group, x: 0, y, width: body.width, height: Kit.Spec.paletteLabel };
+                y += Kit.Spec.paletteLabel + gap;
+            }
+            const height = result.picture ? Spec.imageRow : Kit.Spec.paletteRow;
+            rows[result.key] = { i, result, x: 0, y, width: body.width, height };
+            y += height + gap;
+        });
+        return { rows, heads, height: Math.max(0, y - gap) };
+    }
+    // of the selected one, in what scrolls
+    readonly property var spot: {
+        if (view.pin >= 0)
+            return { x: body.x + pins.row.x + view.pin * (pinWide + Spec.pinGap), y: body.y + pins.row.y, width: pinWide, height: Spec.pinHeight, radius: Spec.pinRadius };
+        const row = plan.rows[view.result?.key];
+        return row ? { x: body.x, y: body.y + row.y, width: row.width, height: row.height, radius: Livery.radiusControl } : null;
+    }
+    // nothing pinned and nothing recent: only the field and its keys
+    readonly property real whole: plan.height > 0 ? plan.height + 2 * Kit.Spec.menuPadding : 0
+    readonly property real tall: Math.min(whole, 2 * Kit.Spec.menuPadding + 2 * Kit.Spec.paletteLabel
+        + (view.pinning ? pins.implicitHeight : 0) + Kit.Spec.menuVisible * (Kit.Spec.paletteRow + Kit.Spec.menuGap))
+
+    // the rows it opens with come one by one, once the shape has its size
+    function stagger(i: int): int {
+        return Motion.morph + i * Motion.ms(Spec.stagger);
+    }
+    // of what was opened, from the top
+    function middleOf(what: string): real {
+        const at = scroll.running ? scroll.to : list.contentY;
+        return column.y + list.y + (what === "sum" || !spot ? tall / 2 : Math.max(0, Math.min(tall, spot.y + spot.height / 2 - at)));
+    }
+
+    Rows {
+        id: kept
+        plan: root.plan.rows
+    }
+    Rows {
+        id: heads
+        plan: root.plan.heads
+    }
 
     // each step from where the last one was going
     function reveal(top: real, bottom: real): void {
         const from = scroll.running ? scroll.to : list.contentY;
-        const to = Math.max(0, top < from ? top : Math.max(from, bottom - list.height));
+        const to = Math.max(0, top < from ? top : Math.max(from, bottom - tall));
         if (to === from)
             return;
         scroll.stop();
@@ -29,23 +79,25 @@ Item {
     function point(at: point): void {
         const p = list.contentItem.mapFromItem(list, at.x, at.y);
         if (view.pinning) {
-            const x = p.x - body.x - pins.x - pins.row.x, y = p.y - body.y - pins.y - pins.row.y;
-            const plate = y >= 0 && y < pins.row.height ? pins.row.childAt(x, y) : null;
-            for (let i = 0; plate && i < Apps.pinned.length; i++) {
-                if (pins.itemAt(i) === plate && view.pin !== i) {
-                    view.gliding = true;
+            const x = p.x - body.x - pins.row.x, y = p.y - body.y - pins.row.y;
+            const i = Math.floor(x / (pinWide + Spec.pinGap));
+            if (y >= 0 && y < Spec.pinHeight) {
+                if (i >= 0 && i < Apps.pinned.length && x - i * (pinWide + Spec.pinGap) < pinWide)
                     view.pin = i;
-                }
-            }
-            if (plate)
                 return;
+            }
         }
-        const slot = body.childAt(p.x - body.x, p.y - body.y);
-        if (slot?.row && slot.index !== undefined && p.y - body.y >= slot.y + slot.row.y && (view.pin >= 0 || slot.index !== view.current))
-            view.select(slot.index);
+        for (let i = 0; i < rows.count; i++) {
+            const row = rows.itemAt(i);
+            if (row.leaving || p.y - body.y < row.y || p.y - body.y >= row.y + row.height)
+                continue;
+            if (view.pin >= 0 || row.spot.i !== view.current)
+                view.select(row.spot.i);
+            return;
+        }
     }
 
-    implicitHeight: column.implicitHeight
+    implicitHeight: field.height + tall + footer.height + 2 * Kit.Spec.line
 
     Connections {
         target: root.view
@@ -56,24 +108,23 @@ Item {
                 return;
             }
             // the first shows what is above it, and the last what is below
-            const slot = rows.itemAt(i), top = i === 0 && !root.view.pinning ? 0 : body.y + slot.y;
-            root.reveal(top, i === root.view.results.length - 1 ? list.contentHeight : body.y + slot.y + slot.height);
+            const row = root.plan.rows[root.view.results[i].key], head = i === 0 || root.view.results[i].group !== root.view.results[i - 1].group;
+            const top = body.y + row.y - (head ? Kit.Spec.paletteLabel + root.gap : 0);
+            root.reveal(i === 0 && !root.view.pinning ? 0 : top, i === root.view.results.length - 1 ? root.whole : body.y + row.y + row.height);
         }
-    }
-    Timer {
-        running: true
-        interval: Motion.morph + Motion.ms(Spec.stagger) * Spec.numbered + Motion.fade
-        onTriggered: root.arriving = false
+        function onQueryChanged(): void { root.reveal(0, 0); }
     }
 
     Item {
         id: column
+        y: root.low ? root.implicitHeight - height : 0 // the field stays, over the dock
         width: parent.width
-        implicitHeight: field.height + Kit.Spec.line + list.height + Kit.Spec.line + footer.height
+        height: field.height + Kit.Spec.line + list.height + Kit.Spec.line + footer.height
+        opacity: root.view.last
 
         Item {
             id: field
-            y: root.view.low ? list.height + Kit.Spec.line : 0
+            y: root.low ? list.height + Kit.Spec.line : 0
             width: parent.width
             height: Kit.Spec.paletteField
 
@@ -104,23 +155,22 @@ Item {
             }
         }
         Rectangle {
-            y: root.view.low ? list.height : field.height
+            y: root.low ? list.height : field.height
             width: parent.width
             height: Kit.Spec.line
             color: Livery.lineSubtle
-            visible: !root.view.low || list.height > 0
+            visible: !root.low || list.height > 0
         }
 
         ScrollArea {
             id: list
-            y: root.view.low ? 0 : field.height + Kit.Spec.line
+            y: root.low ? 0 : field.height + Kit.Spec.line
             width: parent.width
-            height: Math.min(contentHeight, 2 * Kit.Spec.menuPadding + 2 * Kit.Spec.paletteLabel
-                + (root.view.pinning ? pins.height : 0) + Kit.Spec.menuVisible * (Kit.Spec.paletteRow + Kit.Spec.menuGap))
-            // nothing pinned and nothing recent: only the field and its keys
-            contentHeight: body.implicitHeight > 0 ? body.implicitHeight + 2 * Kit.Spec.menuPadding : 0
+            height: root.tall
+            contentHeight: root.whole
             onMovementStarted: scroll.stop()
 
+            Behavior on height { enabled: kept.settled; Morph {} }
             Glide {
                 id: scroll
                 target: list
@@ -139,41 +189,47 @@ Item {
             }
 
             // under everything: the plates of the pinned apps, then the highlight
-            Repeater {
-                model: root.view.pinning ? Apps.pinned.length : 0
+            Item {
+                x: body.x + pins.row.x
+                y: body.y + pins.row.y
+                opacity: pins.opacity
+                visible: pins.visible
 
-                Rectangle {
-                    required property int index
-                    x: body.x + pins.x + pins.row.x + index * (width + Spec.pinGap)
-                    y: body.y + pins.y + pins.row.y
-                    width: (pins.width - (Spec.pins - 1) * Spec.pinGap) / Spec.pins
-                    height: Spec.pinHeight
-                    radius: Spec.pinRadius
-                    color: Livery.bgGroup
+                Repeater {
+                    model: Apps.pinned.length
+
+                    Rectangle {
+                        required property int index
+                        x: index * (width + Spec.pinGap)
+                        width: root.pinWide
+                        height: Spec.pinHeight
+                        radius: Spec.pinRadius
+                        color: Livery.bgGroup
+                    }
                 }
             }
             Highlight {
-                id: mark
-                within: list.contentItem
-                target: root.view.pin >= 0 ? pins.itemAt(root.view.pin) : root.view.marked
-                gliding: root.view.gliding
-                visible: root.view.result !== null && !root.view.summing
+                place: root.view.summing ? null : root.spot
+                gliding: kept.settled
+                color: root.view.chosen !== "" && root.view.pin < 0 ? Livery.bgInverse : Livery.bgHover
             }
 
-            Column {
+            Item {
                 id: body
                 x: Kit.Spec.menuPadding
                 y: Kit.Spec.menuPadding
                 width: list.width - 2 * x
-                spacing: Kit.Spec.menuGap
 
                 Pins {
                     id: pins
                     width: parent.width
-                    visible: root.view.pinning
+                    opacity: root.view.pinning ? root.view.pin >= 0 ? 1 : root.view.others : 0
+                    visible: opacity > 0
+                    enabled: root.view.pinning
                     numbers: root.view.ctrl
                     focusItem: root.view.field
-                    onChosen: app => root.view.open(Search.appResult(app))
+                    onChosen: i => root.view.openPin(i)
+                    Fading on opacity { enabled: kept.settled && root.view.chosen === "" }
                 }
                 Answer {
                     id: sheet
@@ -186,68 +242,65 @@ Item {
                     height: Kit.Spec.paletteRow
                     color: Livery.textBody
                     text: root.view.message
-                    visible: root.view.nothing && !root.view.summing && root.view.query.trim() !== ""
+                    opacity: root.view.others
+                    visible: root.untold
                 }
                 Repeater {
-                    id: rows
-                    // a row stays while its result does: made again, it would forget that it is held
-                    model: ScriptModel {
-                        values: root.view.results
-                        objectProp: "key"
-                    }
+                    model: heads.model
 
-                    Column {
-                        id: slot
-
-                        required property int index
-                        required property var modelData
-                        property alias row: row
-                        readonly property int number: root.view.offset + index + 1
-
-                        width: body.width
-                        spacing: Kit.Spec.menuGap
+                    Listed {
+                        id: head
+                        rows: heads
+                        wait: heads.settled ? Motion.ms(Spec.rowWait) : root.stagger(spot.i)
+                        opacity: shown * root.view.others
 
                         SmallLabel {
                             x: Kit.Spec.menuItemPadding
-                            height: Kit.Spec.paletteLabel
-                            text: slot.modelData.group
-                            visible: text !== "" && text !== root.view.results[slot.index - 1]?.group
+                            height: parent.height
+                            text: head.spot.title
                         }
-                        // there can be many: each is made once it is near the view. Before
-                        // the slots are laid out, none can be higher than this
+                    }
+                }
+                Repeater {
+                    id: rows
+                    model: kept.model
+
+                    // there can be many: each is made once it is near the view
+                    Listed {
+                        id: slot
+
+                        readonly property int number: root.view.offset + spot.i + 1
+                        readonly property bool selected: !leaving && root.view.pin < 0 && root.view.result?.key === modelData
+                        readonly property bool chosen: root.view.chosen === modelData
+                        readonly property bool near: selected
+                            || body.y + spot.y + spot.height > list.contentY - root.tall / 2 && body.y + spot.y < list.contentY + 1.5 * root.tall
+
+                        rows: kept
+                        wait: kept.settled ? Motion.ms(Spec.rowWait) : root.stagger(spot.i)
+                        opacity: shown * (chosen ? 1 : root.view.others)
+                        onSelectedChanged: if (selected) root.view.marked = row.item
+
                         Loader {
                             id: row
 
-                            readonly property real above: Math.max(slot.y, slot.index * (Kit.Spec.paletteRow + Kit.Spec.menuGap))
-                            readonly property bool near: selected
-                                || above + slot.height > list.contentY - list.height / 2 && above < list.contentY + 1.5 * list.height
-                            readonly property bool selected: root.view.pin < 0 && slot.index === root.view.current
+                            readonly property bool near: slot.near
 
-                            width: parent.width
-                            height: slot.modelData.picture ? Spec.imageRow : Kit.Spec.paletteRow
-                            onNearChanged: if (near) active = true
-                            onSelectedChanged: if (selected) root.view.marked = item
+                            anchors.fill: parent
                             active: false
+                            onNearChanged: if (near) active = true
                             Component.onCompleted: if (near) active = true
+                            onLoaded: if (slot.selected) root.view.marked = item
 
                             sourceComponent: ResultRow {
                                 focusItem: root.view.field
-                                result: slot.modelData
-                                query: slot.modelData.picture ? root.view.words.replace(/^wallpapers?\s*/i, "") : root.view.words
-                                marked: true
-                                selected: row.selected
-                                Component.onCompleted: if (selected) root.view.marked = this
+                                result: slot.spot.result
+                                query: result.picture ? root.view.words.replace(/^wallpapers?\s*/i, "") : root.view.words
+                                selected: slot.selected
+                                chosen: slot.chosen
                                 number: root.view.ctrl && slot.number <= Spec.numbered ? String(slot.number) : ""
-                                onClicked: root.view.use(slot.index)
-                                onConfirmed: { root.view.done(); result.run(); }
+                                onClicked: root.view.use(slot.spot.i)
+                                onConfirmed: root.view.confirm(result)
                             }
-                        }
-
-                        SequentialAnimation {
-                            running: true
-                            PropertyAction { target: slot; property: "opacity"; value: root.arriving ? 0 : 1 }
-                            PauseAnimation { duration: root.arriving ? Motion.morph + slot.index * Motion.ms(Spec.stagger) : 0 }
-                            NumberAnimation { target: slot; property: "opacity"; to: 1; duration: root.arriving ? Motion.fade : 0 }
                         }
                     }
                 }
@@ -263,7 +316,7 @@ Item {
         Footer {
             id: footer
             view: root.view
-            y: parent.implicitHeight - height
+            y: parent.height - height
             width: parent.width
             height: Kit.Spec.paletteFooter
         }
