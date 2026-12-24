@@ -13,10 +13,13 @@ TextInput {
     id: root
 
     required property string name // of the panel, in Shared
+    // The launcher is drawn in this same window, with this field as its own: what is typed
+    // is said as before, and the keyboard goes nowhere.
+    property bool stays: false
     property string sent
 
     focus: true
-    Keys.forwardTo: Shared.heir ? [Shared.heir] : []
+    Keys.forwardTo: Shared.heir && !stays ? [Shared.heir] : []
     Keys.onPressed: event => {
         Shared.struck();
         event.accepted = false;
@@ -46,8 +49,10 @@ TextInput {
         sent = text;
         Shared.struck();
         if (first) {
-            Shared.drawn = false;
-            Shared.handing = true;
+            if (!stays) {
+                Shared.drawn = false;
+                Shared.handing = true;
+            }
             Shared.typed(-1, "");
             Shared.show("launcher", "");
         }
