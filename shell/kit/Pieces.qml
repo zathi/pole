@@ -224,7 +224,8 @@ Item {
                 radius: Math.max(...piece.at.corners)
                 elevation: root.elevation.filter(l => l.blur > 0)
                 visible: piece.shown
-                opacity: piece.fade
+                // a line has none: whole, those of all the pieces would add up under it
+                opacity: piece.fade * root.grown
             }
             Repeater {
                 model: root.elevation.filter(l => l.blur === 0)
