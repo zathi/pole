@@ -16,6 +16,8 @@ Control {
     property bool selected: false
     property bool chosen: false // opened: on the inverse ground, on its way out
     property bool large: false // a row of a tile
+    property bool onTile: large // what it is on has light
+    property bool marks: false // it draws its own mark, where nothing else does
     property string number // its key while ctrl is down, or ""
     readonly property color faint: chosen ? Livery.textInverse : large ? Livery.textSecondary : Livery.textTertiary
     readonly property bool armed: hold.item?.armed ?? false
@@ -56,11 +58,13 @@ Control {
     Accessible.name: result.text
     Accessible.selected: selected
 
-    Rectangle {
+    RowMark {
         anchors.fill: parent
+        onTile: root.onTile
         radius: root.radius
         // the mark of the selected one is under this
-        color: !root.held || root.chosen ? "transparent" : root.large ? Livery.bgControl : Livery.bgGroup
+        color: root.held && !root.chosen ? (root.onTile ? Livery.bgControl : Livery.bgGroup)
+            : root.marks && root.selected ? Livery.bgHover : "transparent"
     }
 
     Item {
@@ -82,7 +86,7 @@ Control {
             active: root.result.picture !== undefined
             sourceComponent: ClippingRectangle {
                 radius: Spec.imageRadius
-                color: Livery.bgGroup
+                color: root.onTile ? Livery.bgControl : Livery.bgGroup
 
                 Image {
                     anchors.fill: parent
@@ -148,7 +152,8 @@ Control {
             visible: active
             sourceComponent: Slider {
                 implicitWidth: Spec.control
-                ground: root.selected ? Livery.bgHover : root.large ? Livery.bgGroup : Livery.bgFloat
+                ground: root.selected ? Livery.bgHover : !root.onTile ? Livery.bgFloat
+                    : Livery.theme === "light" ? Livery.bgPanel : Kit.Spec.lit ? Livery.bgControl : Livery.bgGroup
                 activeFocusOnTab: false
                 step: 5
                 value: root.result.dial.value()

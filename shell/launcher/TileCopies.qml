@@ -38,6 +38,7 @@ Tiles {
             x: Livery.spacePanel
             anchors.verticalCenter: parent?.verticalCenter
             copy: root.view.copy
+            room: (clear.visible ? clear.x - Livery.spaceControls : (parent?.width ?? 0) - Livery.spacePanel) - x
         },
         ClearButton {
             id: clear

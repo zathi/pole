@@ -44,6 +44,7 @@ Scope {
         PanelWindow {
             id: window
             property bool grows: true // the text, see kit/TextSize.qml
+            readonly property bool onTile: true // what is in it stands on the light, not on the island's black
 
             readonly property real k: screen ? Math.min(screen.width, screen.height) / Spec.design : 1
 
@@ -78,7 +79,7 @@ Scope {
                     // until the pointer moves
                     onReleased: Shared.hide(root.name)
                 }
-                Rectangle {
+                Item {
                     id: body
 
                     property bool ready: false
@@ -121,29 +122,36 @@ Scope {
                         : ((root.centred ? rest : room - under - tall) + middle * (1 - out)) * window.k
                     width: tiled ? wide : root.centred ? Spec.centreFrom + (Spec.width - Spec.centreFrom) * out : Spec.width
                     height: tiled ? tall : tall * out
-                    radius: tiled ? 0 : Math.min(Spec.radius, height / 2)
                     scale: window.k * (tiled ? Spec.tileFrom + (1 - Spec.tileFrom) * out : 1)
                     transformOrigin: Item.Top
-                    color: tiled ? "transparent" : Livery.bgFloat
-                    clip: !tiled
                     visible: height > 0
 
+                    TileSurface {
+                        anchors.fill: parent
+                        radius: Math.min(Spec.radius, height / 2)
+                        visible: !body.tiled
+                    }
                     MouseArea { anchors.fill: parent } // clicks on it stay on it
-                    // the field does not move with the height: over the dock it is at the bottom
-                    Loader {
-                        id: inside
-                        x: (parent.width - width) / 2
-                        y: body.tiled ? 0 : root.centred ? -body.middle * (1 - body.out) : body.tall - height - body.middle * (1 - body.out)
-                        width: body.wide
-                        focus: true
-                        opacity: root.open && body.ready ? 1 : 0
-                        sourceComponent: root.content
-                        Keys.onEscapePressed: Shared.hide(root.name)
-                        Behavior on opacity {
-                            SequentialAnimation {
-                                // after a choice the content goes piece by piece, by itself
-                                PauseAnimation { duration: root.choice ? Motion.delay : 0 }
-                                NumberAnimation { duration: root.open ? Motion.fade : Motion.delay }
+                    Item {
+                        anchors.fill: parent
+                        clip: !body.tiled
+
+                        // the field does not move with the height: over the dock it is at the bottom
+                        Loader {
+                            id: inside
+                            x: (parent.width - width) / 2
+                            y: body.tiled ? 0 : root.centred ? -body.middle * (1 - body.out) : body.tall - height - body.middle * (1 - body.out)
+                            width: body.wide
+                            focus: true
+                            opacity: root.open && body.ready ? 1 : 0
+                            sourceComponent: root.content
+                            Keys.onEscapePressed: Shared.hide(root.name)
+                            Behavior on opacity {
+                                SequentialAnimation {
+                                    // after a choice the content goes piece by piece, by itself
+                                    PauseAnimation { duration: root.choice ? Motion.delay : 0 }
+                                    NumberAnimation { duration: root.open ? Motion.fade : Motion.delay }
+                                }
                             }
                         }
                     }
