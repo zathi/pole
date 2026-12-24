@@ -96,6 +96,8 @@ Item {
     }
     Item {
         anchors.fill: parent
+        // the cut is straight: a little inside, so that nothing passes the round corners
+        anchors.leftMargin: clip ? ground.radius * (1 - Math.SQRT1_2) : 0
         clip: root.grown < 1
 
         Item {
