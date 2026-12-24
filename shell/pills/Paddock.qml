@@ -35,6 +35,7 @@ Base {
     }
 
     cut: true
+    lit: Options.lit
     side: Qt.AlignRight
     implicitWidth: row.width + Spec.paddockPadding + Spec.paddockEnd
     implicitHeight: Spec.paddockHeight
