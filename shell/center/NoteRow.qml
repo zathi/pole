@@ -22,6 +22,7 @@ Control {
     }
     property bool card: false // in the corner, where it may be taller
     readonly property real needs: lines.implicitHeight
+    property TearOff film: own // what is pulled off: in the corner, the whole card
     property bool alarm: false // its app calls it critical, and it says so
     property bool torn: false // on its way out
 
@@ -68,7 +69,7 @@ Control {
 
     Item {
         anchors.fill: parent
-        opacity: film.remains
+        opacity: own.remains
 
         NoteIcon {
             id: icon
@@ -113,7 +114,7 @@ Control {
         }
     }
     TearOff {
-        id: film
+        id: own
         anchors.fill: parent
         radius: root.radius
     }
