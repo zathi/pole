@@ -55,7 +55,7 @@ Item {
         anchors.fill: parent
         enabled: root.interactive
         hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: {
             Modality.keys = false;
             root.focusItem.forceActiveFocus(Qt.MouseFocusReason);
