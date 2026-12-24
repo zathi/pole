@@ -23,7 +23,7 @@ Modal {
     enter: Transition { Morph { property: "opacity"; from: 0; to: 1 } }
     exit: Transition { Morph { property: "opacity"; from: 1; to: 0 } }
 
-    background: Surface { elevation: Livery.elevationOverlay }
+    background: Surface { elevation: Spec.overlay(look) }
 
     contentItem: Column {
         spacing: Spec.dialogGap

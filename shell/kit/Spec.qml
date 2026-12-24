@@ -325,6 +325,11 @@ Singleton {
     function floating(look: var): var {
         return look === Livery && Livery.theme === "light" ? tileElevation : Livery.elevationFloating;
     }
+    // a dialog, over what floats: the same, a little stronger
+    function overlay(look: var): var {
+        return look === Livery && Livery.theme === "light"
+            ? [tileElevation[0], { x: 0, y: 12, blur: 36, spread: 0, color: Qt.alpha(Dark.bgFloat, 0.22) }] : Livery.elevationOverlay;
+    }
     readonly property int well: 44 // under an icon
     readonly property int wellIcon: 18
 
