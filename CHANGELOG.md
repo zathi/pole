@@ -2,7 +2,7 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
-## 0.14.0 (not published yet)
+## 0.14.0 (2026-12-24)
 
 - **Panel:** it is on from the start, so a tap of Mod opens it. If you never touched its switch, it comes on with the update, and so does showing notifications in the corner, unless another program already does. The same happens if you had turned it on and off again: Pole kept no note of that until now. Turn it off in Settings, Panel, and it stays off. The island and the shelf are still off from the start.
 - **Look:** the light of the tiles is now in menus, lists of choices, dialogs, window previews, the launcher in one piece, the clipboard, the screenshot bar and the cards of settings. In light and high contrast they stay flat.
