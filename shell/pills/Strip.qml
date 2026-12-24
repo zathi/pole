@@ -213,6 +213,7 @@ PanelWindow {
             hanging: root.hanging
             up: root.up && used
             turning: root.turning
+            room: (page.width - dock.full) / 2 - Spec.paddockClear - beside
             readonly property size taken: up ? Qt.size(touch.width * root.k, touch.height * root.k) : Qt.size(0, 0)
             onTakenChanged: Corner.tell(root.output, taken)
             Component.onDestruction: Corner.tell(root.output, Qt.size(0, 0))

@@ -25,7 +25,10 @@ SettingRow {
     title: Pages.settings[name].title
     readonly property string why: profile === "" ? Pages.settings[name].why?.() ?? "" : "" // it cannot be used now
     readonly property string note: Pages.settings[name].note?.() ?? "" // what its value brings
-    text: why || (over === undefined ? note || Pages.settings[name].text
+    // only what prevents a mistake is on show; the rest is for the search and screen readers
+    hint: Pages.settings[name].text
+    sub: profile === "" && !!Pages.settings[name].under
+    text: why || (over === undefined ? note || (Pages.settings[name].says ? hint : "")
         : `${Pages.capital(Config.profile)} has its own: ${Pages.say(name, over)}. This is for the rest of the time`)
     enabled: why === ""
     changed: !Config.same(value, usual)
@@ -52,6 +55,7 @@ SettingRow {
         Toggle {
             on: root.value
             Accessible.name: root.title
+            Accessible.description: root.text || root.hint
             onToggled: on => root.choose(on)
         }
     }
@@ -61,6 +65,7 @@ SettingRow {
             model: root.choices.map(v => Pages.shown(root.name, v))
             current: root.choices.indexOf(root.value)
             Accessible.name: root.title
+            Accessible.description: root.text || root.hint
             onChosen: i => root.choose(root.choices[i])
         }
     }

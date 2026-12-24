@@ -4,12 +4,14 @@ import qs.kit
 import qs.kit as Kit
 import qs.panels
 
-// A level with its name: brightness or volume. Keys and the wheel go 5 at a time,
+// A level behind its glyph: brightness or volume. Keys and the wheel go 5 at a time,
 // 1 with shift, as everywhere in Pole; past an end the kerb takes the push.
 Item {
     id: root
 
+    property string icon
     property string name
+    property string word // in place of the number
     property real value
     property alias high: slider.high
     property var step: (up, small) => false // of the service: false at the end
@@ -21,18 +23,25 @@ Item {
             slider.nudge(up ? 1 : -1);
     }
 
-    implicitHeight: slider.implicitHeight
+    implicitHeight: Spec.levelRow
 
-    SmallLabel {
+    Icon {
+        id: glyph
         anchors.verticalCenter: parent.verticalCenter
-        text: root.name
+        name: root.icon
+        size: Spec.levelIcon
+        color: root.enabled ? Livery.textPrimary : Livery.textDisabled
     }
     Slider {
         id: slider
-        x: Spec.level
-        width: parent.width - x
+        x: glyph.width + Spec.levelGap
+        width: number.x - Spec.levelGap - x
+        anchors.verticalCenter: parent.verticalCenter
+        round: true
+        showValue: false
+        ground: Livery.bgGroup
         value: root.value
-        Accessible.name: `${root.name} ${text}`
+        Accessible.name: `${root.name} ${root.word || text}`
         Keys.forwardTo: [keys]
         onMoved: to => root.moved(to)
 
@@ -47,6 +56,18 @@ Item {
                 settle.restart();
             }
         }
+    }
+    Label {
+        id: number
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        width: Math.max(Spec.levelValue * grow, implicitWidth)
+        horizontalAlignment: Text.AlignRight
+        type: root.word ? Livery.typeBodyPointer : Livery.typeLabelPointer
+        font.pixelSize: Spec.levelText * grow
+        font.letterSpacing: 0
+        color: !root.enabled ? Livery.textDisabled : root.word ? Livery.textSecondary : Livery.textPrimary
+        text: root.word || slider.text
     }
     Item {
         id: keys

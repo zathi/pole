@@ -72,7 +72,7 @@ Control {
         Label {
             width: parent.width
             elide: Text.ElideRight
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: root.look.textTertiary
             text: Profiles.active === "" ? "Your own settings" : "Profile · " + root.changes(Profiles.active).toLowerCase()
         }
@@ -182,7 +182,7 @@ Control {
                                     id: more
                                     width: parent.width
                                     elide: Text.ElideRight
-                                    type: Livery.typeCaptionPointer
+                                    type: Livery.typeBodyPointer
                                     color: root.look.textTertiary
                                     text: slot.modelData.edit ? "" : slot.on ? root.changes(slot.modelData.name) + ", pick it to stop" : root.comes(slot.modelData.name)
                                     visible: text !== ""

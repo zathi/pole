@@ -1,60 +1,59 @@
 import QtQuick
 import qs
 import qs.config
+import qs.kit
 import qs.settings
 
-// The themes, each on your wallpaper: its island, and a window that wears it.
+// The themes from close by: the ground of each, a sheet on it, and its letters.
 Picker {
     name: "theme"
     tall: Spec.thumbTheme
     across: width < Spec.twoColumns ? 3 : model.length
-    model: ["dark", "light", "night", "oled", "high-contrast"].map(value => ({ value, title: Pages.shown("theme", value) }))
+    model: [["dark", "Matte and dark"], ["light", "Paper"], ["night", "Warm, for late"], ["oled", "True black"], ["high-contrast", "Clear lines"]]
+        .map(([value, text]) => ({ value, title: Pages.shown("theme", value), text }))
 
-    picture: Item {
+    picture: Rectangle {
         id: one
 
         property var entry: ({ value: "dark" })
         readonly property var ink: Livery.palettes[entry.value]
+        readonly property bool lined: entry.value === "high-contrast"
+        color: ink["bg.ground"]
 
-        Backdrop {}
+        // its line shows at the top and the left; the rest runs off the picture
         Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: Spec.themeIslandTop
-            width: Spec.themeIslandWidth
-            height: Spec.themeIslandHeight
-            radius: height / 2
-            color: one.ink["bg.float"]
-        }
-        Rectangle {
-            x: Spec.themeWindowIn
-            y: Spec.themeWindowTop
-            width: parent.width - 2 * x
-            height: parent.height - y
-            topLeftRadius: Livery.radiusControlS
-            topRightRadius: Livery.radiusControlS
-            color: one.ink["bg.panel"]
+            x: Spec.themeSheetIn
+            y: Spec.themeSheetIn
+            width: parent.width - x + Spec.line
+            height: parent.height - y + Spec.line
+            topLeftRadius: Livery.radiusControl
+            color: one.ink[["light", "oled"].includes(one.entry.value) ? "bg.float" : "bg.control"]
+            border.width: one.lined ? Spec.line : 0
+            border.color: one.ink["line.default"]
 
             Column {
-                x: Livery.spaceControls
-                y: Livery.spaceControls
+                x: Spec.themeSheetX
+                y: Spec.themeSheetY
                 width: parent.width - 2 * x
-                spacing: Spec.shapeWindowGap
+                spacing: Spec.themeLinesGap
 
-                component Line: Rectangle {
-                    property real part
-                    width: parent.width * part
-                    height: Spec.themeLine
-                    radius: height / 2
-                    color: one.ink["text.disabled"]
+                Label {
+                    grow: 1
+                    type: Object.assign({}, Livery.typeDisplaySPointer, { size: Spec.themeLetters, tracking: Spec.themeLettersTracking })
+                    lineHeight: Spec.themeLettersLine
+                    color: one.ink["text.primary"]
+                    text: "Aa"
                 }
-                Line { part: 0.54; height: Spec.sampleLine; color: one.ink["text.primary"] }
-                Line { part: 0.86 }
-                Line { part: 0.7 }
-                Rectangle {
-                    width: Spec.themeButtonWidth
-                    height: Spec.themeButtonHeight
-                    radius: Livery.spaceChip
-                    color: one.ink["button.primary.bg"]
+                Repeater {
+                    model: Spec.themeLines
+
+                    Rectangle {
+                        required property real modelData
+                        width: parent.width * modelData
+                        height: Spec.themeLine
+                        radius: height / 2
+                        color: one.ink["text.secondary"]
+                    }
                 }
             }
         }

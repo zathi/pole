@@ -58,7 +58,7 @@ Control {
             text: root.title
         }
         Label {
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: root.look.textTertiary
             text: root.used ? "In use" : "Use it"
         }

@@ -265,7 +265,8 @@ Hero {
         id: desk
 
         property real down: root.low ? 1 : 0
-        readonly property real k: Math.min(1, width / Spec.deskLeast) // the pills, side by side
+        property real k: Math.min(1, width / Math.max(Spec.deskLeast, bottom.needs)) // the pills, side by side
+        Behavior on k { enabled: bottom.there; Morph {} }
         readonly property var ink: Livery.palettes[root.light ? "light" : root.view.theme] ?? Livery.palettes.dark
 
         width: root.width
@@ -426,6 +427,7 @@ Hero {
         }
 
         BottomSketch {
+            id: bottom
             width: parent.width / desk.k
             height: parent.height / desk.k
             scale: desk.k

@@ -163,7 +163,6 @@ Scope {
                         anchors.right: parent.right
                         anchors.rightMargin: Spec.cornerEdge
                         y: desk.floor - height
-                        elevation: Spec.elevation(Livery.theme === "light")
 
                         readonly property bool here: loader.leveled
                         onHereChanged: here ? open() : close()

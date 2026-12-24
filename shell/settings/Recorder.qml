@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.kit
+import qs.kit as Kit
 import qs.settings
 
 // Press the new key for one of Pole's actions. While it listens, niri leaves its
@@ -35,7 +36,7 @@ Modal {
 
     enter: Transition { Morph { property: "opacity"; from: 0; to: 1 } }
     exit: Transition { Morph { property: "opacity"; from: 1; to: 0 } }
-    background: Surface { elevation: Livery.elevationOverlay }
+    background: Surface { elevation: Kit.Spec.overlay(Livery) }
 
     contentItem: Column {
         spacing: Spec.gap
@@ -88,7 +89,7 @@ Modal {
         Label {
             id: hint
             width: parent.width
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: look.textSecondary
             wrapMode: Text.WordWrap
             text: root.bind === "" ? "With Mod, Ctrl or Alt, or a key such as F5 or Print"

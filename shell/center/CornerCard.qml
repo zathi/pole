@@ -32,7 +32,7 @@ EdgeCard {
     edge: critical ? Livery.signalCritical : asks ? Livery.signalAsk : Livery.textBody
     // only these two have a colour around them, and it is still
     elevation: {
-        const all = Spec.elevation(Livery.theme === "light");
+        const all = Kit.Spec.tileElevation;
         return !critical && !asks ? all : [
             ...all.map(l => l.blur > 0 ? l : Object.assign({}, l, { color: Qt.alpha(edge, Spec.rim) })),
             { x: 0, y: 0, blur: Spec.glow, spread: 0, color: Qt.alpha(edge, Spec.glowOpacity) }
@@ -96,7 +96,6 @@ EdgeCard {
         anchors.leftMargin: Spec.cardLeft
         anchors.rightMargin: Spec.cardRight
         note: visible ? root.kept.what : null
-        alarm: root.critical
         visible: root.kind === "notification"
         // its app may take it back, and then there is nothing left to show
         opacity: note ? 1 : 0

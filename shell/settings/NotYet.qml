@@ -16,7 +16,7 @@ Card {
             x: Livery.spacePanel
             y: Spec.rowPadding
             width: parent.width - 2 * x
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: look.textSecondary
             wrapMode: Text.WordWrap
             text: "What you save here is kept, and is not in effect in niri yet"

@@ -107,7 +107,7 @@ Rectangle {
 
         component Small: Label {
             type: Livery.typeLabelPointer
-            font.pixelSize: Livery.typeCaptionPointer.size * grow
+            font.pixelSize: Livery.typeBodyPointer.size * grow
             font.letterSpacing: 0
             color: root.ink.textSecondary
             elide: Text.ElideRight
@@ -213,8 +213,8 @@ Rectangle {
                 id: words
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, root.upright ? Math.max(0, foot.free) : foot.width - said.x - row.width - save.width - 3 * Spec.gap - (foot.waits ? count.width + Spec.gap : 0))
-                type: foot.waits ? Livery.typeCaptionPointer : Livery.typeLabelPointer
-                font.pixelSize: Livery.typeCaptionPointer.size * grow
+                type: foot.waits ? Livery.typeBodyPointer : Livery.typeLabelPointer
+                font.pixelSize: Livery.typeBodyPointer.size * grow
                 font.letterSpacing: 0
                 color: foot.waits ? look.textTertiary : look.textSecondary
                 elide: Text.ElideRight

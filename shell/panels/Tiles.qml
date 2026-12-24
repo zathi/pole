@@ -10,8 +10,8 @@ Singleton {
     id: root
 
     readonly property var known: ["network", "bluetooth", "microphone", "record", "screenshot", "light theme", "colour picker"]
-    readonly property var first: [ // board 24, without what is not built yet
-        { id: "network", wide: true },
+    readonly property var first: [ // the design audit: all of one column
+        { id: "network", wide: false },
         { id: "bluetooth", wide: false },
         { id: "microphone", wide: false },
         { id: "record", wide: false },

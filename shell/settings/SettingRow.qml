@@ -12,24 +12,29 @@ Control {
 
     property string title
     property string text
+    property string hint // what text could say and the title already does: not on show
+    property bool sub: false // it depends on the one above
     property bool changed: false
     property string delta // "1 → 1.25"
     property bool selected: Pages.found !== "" && Pages.found === title // a search led here
-    property int least: text === "" ? Spec.rowLeast : Spec.rowLeastText
+    property int least: text !== "" ? Spec.rowLeastText : sub ? Spec.rowLeastSub : Spec.rowLeast
     default property alias control: slot.data
     property alias lead: first.data // before the words
 
-    readonly property color ink: enabled ? look.textPrimary : look.textDisabled
-    readonly property real start: Livery.spacePanel + (first.width > 0 ? first.width + Livery.spaceControls : 0)
+    readonly property color ink: !enabled ? look.textDisabled : sub ? look.textSecondary : look.textPrimary
+    readonly property real start: Livery.spacePanel + (sub ? Spec.rowSub : 0) + (first.width > 0 ? first.width + Livery.spaceControls : 0)
     readonly property real inside: width - start - Livery.spacePanel
     readonly property real wanted: slot.implicitWidth > 0 && slot.visible ? slot.implicitWidth + Livery.spaceControls : 0
-    // larger words need their room sooner
-    readonly property bool under: wanted > 0 && inside - wanted < (title.grow > 1 && text !== "" ? Spec.rowWords * title.grow : Math.min(Spec.rowWords, title.implicitWidth))
+    // a second line needs its room sooner, or it breaks at each word
+    readonly property bool under: wanted > 0 && inside - wanted < (text !== "" ? Spec.rowWords * title.grow : Math.min(Spec.rowWords, title.implicitWidth))
 
     width: parent?.width ?? implicitWidth
     implicitHeight: under ? words.implicitHeight + Livery.spaceIconLabel + slot.implicitHeight + 2 * Spec.rowPadding
         : Math.max(least, Math.max(words.implicitHeight, slot.implicitHeight) + 2 * Spec.rowPadding)
     interactive: false
+    Accessible.role: Accessible.StaticText
+    Accessible.name: root.title
+    Accessible.description: root.text || root.hint
     focused: false
 
     Rectangle {
@@ -68,6 +73,7 @@ Control {
                 id: title
                 width: Math.min(implicitWidth, parent.width - (point.visible ? point.width + parent.spacing : 0))
                 type: Livery.typeTitlePointer
+                font.weight: root.sub ? Livery.typeBodyPointer.weight : type.weight
                 wrapMode: Text.WordWrap
                 color: root.ink
                 text: root.title
@@ -81,7 +87,7 @@ Control {
         }
         Label {
             width: parent.width
-            type: Livery.typeCaptionPointer
+            type: Livery.typeBodyPointer
             color: root.enabled ? root.look.textTertiary : root.look.textDisabled
             wrapMode: Text.WordWrap
             text: root.text

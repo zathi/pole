@@ -3,27 +3,20 @@ import Quickshell
 import Quickshell.Services.Notifications
 import qs
 import qs.kit
-import qs.config
 import qs.services
 import qs.island as Island
 import qs.center
 
-// One notification on one line of the panel: its app, what it says and when it came. A
+// One notification: its app's icon, what it says, its app, and when it came. A
 // click does what its app offers; the cross, or Delete, dismisses it.
 Control {
     id: root
 
     property Notification note
-    readonly property bool hidden: Privacy.hides("notifications")
-    readonly property string said: {
-        const title = Island.Notes.plain(note?.summary ?? ""), body = Island.Notes.plain(note?.body ?? "");
-        const named = title === Island.Notes.plain(note?.appName ?? ""); // the row says that already
-        return hidden ? "New notification" : [named && body ? "" : title, body].filter(t => t).join(": ");
-    }
+    readonly property var said: Island.Notes.said(note)
     property bool card: false // in the corner, where it may be taller
     readonly property real needs: lines.implicitHeight
     property TearOff film: own // what is pulled off: in the corner, the whole card
-    property bool alarm: false // its app calls it critical, and it says so
     property bool torn: false // on its way out
 
     signal dismissed // once it is gone
@@ -42,7 +35,7 @@ Control {
     activeFocusOnTab: true
     radius: Livery.radiusControlL
     Accessible.role: Accessible.ListItem
-    Accessible.name: `${note?.appName}: ${said}`
+    Accessible.name: `${said.title}, ${said.under}`
     Keys.onDeletePressed: dismiss()
     onClicked: {
         const own = Island.Notes.open(note);
@@ -71,23 +64,35 @@ Control {
         anchors.fill: parent
         opacity: own.remains
 
-        NoteIcon {
+        Island.NoteIcon {
             id: icon
             anchors.verticalCenter: parent.verticalCenter
             note: root.note
+            flag: root.note?.urgency === NotificationUrgency.Critical ? Livery.signalCritical : "transparent"
         }
-        Lines {
+        Column {
             id: lines
             anchors.left: icon.right
             anchors.leftMargin: Livery.spaceControls
             anchors.right: when.left
             anchors.rightMargin: Livery.spaceControls
             anchors.verticalCenter: parent.verticalCenter
-            height: implicitHeight
-            title: Island.Notes.plain(root.note?.appName ?? "") || "Notification"
-            text: root.said
-            alarm: root.alarm
-            card: root.card
+
+            Label {
+                width: parent.width
+                elide: Text.ElideRight
+                type: Livery.typeTitlePointer
+                text: root.said.title
+            }
+            Label {
+                width: parent.width
+                elide: Text.ElideRight
+                wrapMode: root.card ? Text.Wrap : Text.NoWrap
+                maximumLineCount: root.card ? Spec.cardLines : 1
+                color: Livery.textSecondary
+                text: root.said.under
+                visible: text !== ""
+            }
         }
         When {
             id: when

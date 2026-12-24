@@ -77,7 +77,7 @@ Cards {
         }
         SettingRow {
             title: "Change something"
-            text: "It starts as it is on its own page"
+            hint: "It starts as it is on its own page"
             visible: root.others.length > 0
 
             Select {

@@ -24,12 +24,10 @@ Control {
         color: root.surface("transparent")
     }
     Label {
-        x: Spec.tilePadding
+        x: Spec.noteAir
         anchors.verticalCenter: parent.verticalCenter
         width: less.x - x - Livery.spaceControls
         elide: Text.ElideRight
-        type: Livery.typeLabelPointer
-        font.letterSpacing: 0
         color: root.look.textTertiary
         text: [root.name, root.count].filter(t => t).join(" · ")
     }
@@ -38,14 +36,13 @@ Control {
         anchors.right: arrow.left
         anchors.rightMargin: Livery.spaceIconLabel
         anchors.verticalCenter: parent.verticalCenter
-        type: Livery.typeCaptionPointer
         color: root.hovered ? root.look.textPrimary : root.look.textSecondary
         text: "Show less"
     }
     Icon {
         id: arrow
         anchors.right: parent.right
-        anchors.rightMargin: Spec.tilePadding
+        anchors.rightMargin: Spec.noteAir
         anchors.verticalCenter: parent.verticalCenter
         size: Kit.Spec.iconSmall
         name: "down"

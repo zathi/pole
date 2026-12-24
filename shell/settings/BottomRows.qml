@@ -9,7 +9,7 @@ Cards {
         at: "right"
         name: "cornerOff"
         label: "Right corner"
-        parts: [["apps", "Background apps", "Their number, and the ones you pinned"], ["bell", "Notifications", ""],
+        parts: [["apps", "Background apps", ""], ["bell", "Notifications", ""],
             ["network", "Network", ""], ["volume", "Volume", "The wheel over it changes it"], ["clock", "Time", ""], ["date", "Date", ""]]
     }
     Parts {

@@ -273,7 +273,6 @@ Scope {
                         anchors.fill: parent
                         gap: Spec.gap
                         fixed: window.act.sliding
-                        elevation: Spec.elevation(Livery.theme === "light")
                         tiles: [{ key: "field", x: 0, y: 0, width: desk.width, height: Spec.search }, ...window.act.rects]
                         onClosed: Qt.callLater(window.spent)
                     }
