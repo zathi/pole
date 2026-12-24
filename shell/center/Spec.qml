@@ -169,7 +169,10 @@ Singleton {
     // With the island off, what it would say: a card in the corner of the screen, as on
     // the same boards. It is taller only for what does not fit.
     readonly property int cornerEdge: 16
-    readonly property int cornerSlide: 24 // it comes in from this far
+    readonly property int cornerClose: 170 // before the others take the place of one that left
+    readonly property real rim: 0.45 // of the colour of an invite, or of what is critical
+    readonly property int glow: 18
+    readonly property real glowOpacity: 0.18
     readonly property int cornerShadow: 64 // room for its shadow
     readonly property int cardWidth: 380
     readonly property int cardHeight: 56

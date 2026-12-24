@@ -45,6 +45,7 @@ Singleton {
 
     // Moments
     readonly property int openHold: 5000
+    readonly property int cards: 3 // in the corner at once
     readonly property int heldMin: 2000 // a moment that was pushed aside comes back for at least this
 
     // Notification, board 02, tile 04

@@ -19,6 +19,10 @@ Singleton {
     property bool held: false // you opened something: moments wait
     property bool pinned: false // the pointer is on it, or you are answering
     readonly property var current: held ? null : list[0] ?? null
+    // On the island, one. In the corner a few cards, each with a clock of its own
+    // (center/Life.qml), and the volume or brightness beside them.
+    readonly property var shown: held ? [] : !Options.corner ? (current ? [current] : [])
+        : [...list.filter(m => m.kind !== "level").slice(0, Spec.cards), ...list.filter(m => m.kind === "level")]
 
     // Each is heard once, as it comes: also behind another card, which makes several at once
     // one sound. What came while they waited is heard as the first of it shows.
@@ -88,7 +92,7 @@ Singleton {
 
     function go(): void {
         const first = list[0];
-        if (!first || held || pinned || first.hold === 0)
+        if (!first || held || pinned || first.hold === 0 || Options.corner)
             return;
         // back from waiting: at least two seconds, never more than its own time
         if (first.key !== last)

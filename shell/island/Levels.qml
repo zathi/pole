@@ -23,7 +23,7 @@ Singleton {
         show("volume");
         if (!moved)
             pushes++;
-        else if (on && Moments.current?.kind === "level")
+        else if (on && Moments.shown.some(m => m.kind === "level"))
             Chimes.step(up && Audio.after(was, up, fine) >= Audio.limit);
     }
     function mute(): void {
