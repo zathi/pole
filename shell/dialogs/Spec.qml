@@ -11,21 +11,21 @@ Singleton {
     readonly property int radius: 28
     readonly property int padding: 20
     readonly property int gap: 16
-    readonly property int tile: 40
-    readonly property int tileRadius: 12
-    readonly property int tileIcon: 20
-    readonly property int tileGap: 14
-    readonly property int title: 15
+    // who asks: the design audit, G (2026-12-23)
+    readonly property int well: 52
+    readonly property int wellIcon: 22
+    readonly property int wellGap: 16
     readonly property int titleGap: 4
 
-    // the password: board 17, D1; the field is the lock's
+    // the password: board 17, D1, and the design audit, G
     readonly property real dims: 0.55
-    readonly property int fieldHeight: 48
+    readonly property int fieldHeight: 56
     readonly property int fieldPadding: 20
-    readonly property int submit: 36
-    readonly property int submitInset: 6
+    readonly property int submit: 40
+    readonly property int submitInset: 8
     readonly property int dot: 7
     readonly property int dotGap: 8
+    readonly property int sentence: 2 // lines, before Details opens by itself
     readonly property int flash: 600 // ours: how long the red rim stays
     readonly property int silent: 3 // ours: failures in a row that never asked for anything
 
@@ -43,6 +43,7 @@ Singleton {
     readonly property int pictureRadius: 12
     readonly property int pictureGap: 14
     readonly property int pictureLine: 2
+    readonly property int pictureGlyph: 20
     readonly property int pictureIcon: 40 // ours: until the picture arrives
     readonly property int shareTall: 450 // ours: three rows of windows, then it scrolls
 }

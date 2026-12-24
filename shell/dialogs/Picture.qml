@@ -53,7 +53,7 @@ Control {
         Icon {
             anchors.centerIn: parent
             name: root.glyph
-            size: Spec.tileIcon
+            size: Spec.pictureGlyph
             color: Livery.textTertiary
             visible: own.status !== Image.Ready && !picture.item?.ready
         }
