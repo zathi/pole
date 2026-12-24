@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Services.Notifications
 import qs
 import qs.kit
 import qs.kit as Kit
@@ -36,7 +37,8 @@ Sheet {
                 const rows = many && !root.unfolded[key] ? [{ note: all[0], key, more: all.length }]
                     : [...(many ? [{ open: all[0].appName, key, more: all.length }] : []), ...all.map(note => ({ note, key: "", more: 0 }))];
                 out[key] = { first: all[0] === here[0] && day === "earlier", rows: rows.map(same),
-                    same: all.every(n => n.summary === all[0].summary) };
+                    same: all.every(n => n.summary === all[0].summary),
+                    critical: all.some(n => n.urgency === NotificationUrgency.Critical) };
             }
         }
         return out;
@@ -235,7 +237,7 @@ Sheet {
                             id: part
 
                             required property string modelData
-                            readonly property var tile: root.tiles[modelData] ?? { first: false, rows: [], same: false }
+                            readonly property var tile: root.tiles[modelData] ?? { first: false, rows: [], same: false, critical: false }
                             readonly property var notes: tile.rows.filter(r => r.note)
                             readonly property bool folded: tile.rows.length === 1 && tile.rows[0].more > 0
                             // all of it goes at once
@@ -314,6 +316,7 @@ Sheet {
                                                         fresh: root.at(row.modelData.note) > root.since
                                                         more: row.modelData.more
                                                         same: part.tile.same
+                                                        critical: more > 0 ? part.tile.critical : note?.urgency === NotificationUrgency.Critical
                                                         torn: !part.torn && root.torn.includes(row.modelData.note)
                                                         interactive: !root.torn.includes(row.modelData.note)
                                                         focusItem: list

@@ -13,6 +13,7 @@ Control {
     property Notification note
     property string when
     property bool fresh: false // it came since the panel was last open
+    property bool critical: false // this one, or one of those folded here
     property int more: 0 // how many are folded here
     property bool same: false // all of those are from one person
     property bool torn: false // on its way out
@@ -53,7 +54,7 @@ Control {
                 id: icon
                 anchors.verticalCenter: parent.verticalCenter
                 note: root.note
-                flag: root.note?.urgency === NotificationUrgency.Critical ? Livery.signalCritical : root.fresh ? Livery.signalAsk : "transparent"
+                flag: root.critical ? Livery.signalCritical : root.fresh ? Livery.signalAsk : "transparent"
             }
             Column {
                 id: words
