@@ -18,7 +18,15 @@ Scope {
     readonly property var now: Island.Options.corner ? Island.Moments.current : null
     // over a game only what cannot wait, and what you just did
     readonly property bool playing: Island.Options.game(Niri.focusedWindow?.app_id ?? "") && Pills.Fullscreen.on(now?.output ?? "")
-    readonly property var moment: playing && !["critical", "level"].includes(now?.kind) ? null : now
+    readonly property bool waits: playing && now !== null && now.kind !== "level" && !Island.Notes.critical(now)
+    readonly property var moment: waits ? null : now
+    // it stays in the list, and does not hold back what comes after it
+    onWaitsChanged: if (waits) Qt.callLater(skip)
+    onNowChanged: if (waits) Qt.callLater(skip)
+    function skip(): void {
+        if (waits)
+            Island.Moments.end(now.key);
+    }
     property var kept // the card stays while it leaves
     property int came: 0 // cards that came in
     property bool over: false // the pointer is on it

@@ -4,6 +4,9 @@
 #   image <id> <width> <height>     and the picture is in $1/<id>.png
 # Passwords are never kept: wl-paste says "sensitive", and older managers only
 # leave their hint among the types.
+# What was copied is also on the standard input. Left unread, a large picture fills the
+# pipe, and a program that does one thing at a time, as wl-copy, never answers again.
+exec </dev/null
 [ "${CLIPBOARD_STATE:-data}" = data ] || exit 0
 types=$(wl-paste --list-types 2>/dev/null) || exit 0
 case $types in *x-kde-passwordManagerHint*) exit 0 ;; esac
