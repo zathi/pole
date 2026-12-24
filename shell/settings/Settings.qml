@@ -183,7 +183,7 @@ Scope {
                 // a field keeps what is in it when it loses the keyboard
                 function save(): void {
                     forceActiveFocus();
-                    Draft.save();
+                    Draft.save(null);
                 }
 
                 Keys.onPressed: event => {
