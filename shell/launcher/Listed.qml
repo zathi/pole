@@ -34,7 +34,7 @@ Item {
         if (!place)
             return;
         // the turn it waited for was that of another place
-        const early = made && rows.settled && pause.running && place.y !== spot.y;
+        const early = made && rows.settled && come.running && shown === 0 && place.y !== spot.y;
         spot = place;
         if (early)
             show(Motion.ms(Spec.rowWait));
