@@ -294,6 +294,8 @@ Singleton {
     // 330, 200 and 120
     readonly property int full: 660 // the theme, the wallpaper
     readonly property int sector: 90 // from one sector of the wallpaper to the next
+    readonly property real sectorShift: 140 / 1920 // the image starts this far to the left, of the screen's width
+    readonly property real wallpaperBack: 1.045 // its size while the panel is open
     readonly property int ringOut: 550 // the ring that leaves a notification
     readonly property int lead: Livery.durationContentDelay // the edge of a highlight that goes ahead
     readonly property int tail: 60 // the small delays
