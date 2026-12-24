@@ -74,7 +74,7 @@ FocusScope {
                 color: Livery.textTertiary
                 wrapMode: Text.Wrap
                 text: ({
-                    welcome: `Two choices and you're done. All of it is in settings later`,
+                    welcome: "A tap of Mod opens the panel. Two choices here, and all of it is in settings later",
                     island: "The island at the top of the screen changes as you pick",
                     theme: `The island, the ${Pages.bottom} and the windows of Pole all change together`
                 })[root.name] ?? ""

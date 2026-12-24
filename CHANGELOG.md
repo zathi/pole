@@ -2,6 +2,11 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## Next (not published yet)
+
+- **Panel:** it is on from the start, so a tap of Mod opens it. If you never touched its switch, it comes on with the update, and so does showing notifications in the corner, unless another program already does. The same happens if you had turned it on and off again: Pole kept no note of that until now. Turn it off in Settings, Panel, and it stays off. The island and the shelf are still off from the start.
+- **Fixed:** with the island off and the panel on, settings said reminders, the rain warning and how long a notification stays had no effect. They do.
+
 ## 0.13.0 (2026-12-24)
 
 It brings 0.12.0 with it, which was not published on its own.

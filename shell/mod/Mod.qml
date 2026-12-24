@@ -12,8 +12,8 @@ import qs.mod
 import qs.pills as Pills
 import qs.services
 
-// The panel that a tap of Mod opens and another closes. Off (Config, modPanel) until
-// it has its look: what is here is what it stands on.
+// The panel that a tap of Mod opens and another closes. On from the start, and
+// turned off in settings (Config, modPanel).
 Scope {
     id: root
 

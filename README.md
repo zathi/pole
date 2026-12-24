@@ -1,6 +1,6 @@
 # Pole
 
-A desktop shell for [Niri](https://github.com/niri-wm/niri) on NixOS. It starts as a launcher and nothing else. An island, a dock and the small things around them are there when you turn them on. Written in [Quickshell](https://quickshell.org) and built on [livery](https://github.com/zathi/livery).
+A desktop shell for [Niri](https://github.com/niri-wm/niri) on NixOS. It starts as a launcher and a panel that a tap of Mod opens. An island, a dock and the small things around them are there when you turn them on. Written in [Quickshell](https://quickshell.org) and built on [livery](https://github.com/zathi/livery).
 
 ![The desktop with everything turned on: the island at the top, the workspace map, the dock and the background apps along the bottom](docs/img/desktop.png)
 
@@ -23,11 +23,13 @@ A desktop shell for [Niri](https://github.com/niri-wm/niri) on NixOS. It starts 
 
 One field for apps, open windows, files, settings and actions, in the middle of the screen. `=` calculates, `>` lists actions, `/` searches files and `@` searches windows. The clipboard history has the same shape.
 
-It is all you see at first. Everything else is a switch in settings, which the launcher finds.
+With the panel, it is all there is at first. The rest is a switch in settings, which the launcher finds.
 
 ### The panel
 
-Off until you turn it on. A tap of Mod opens it in the middle of the screen: the time, what is playing, notifications, sound, network and Bluetooth, in one of three layouts. Start typing and it becomes the launcher.
+A tap of Mod opens it in the middle of the screen: the time, what is playing, notifications, sound, network and Bluetooth, in one of three layouts. Start typing and it becomes the launcher. While the island is off, notifications and the volume show on a card in the bottom right corner.
+
+With it on, apps no longer notice Mod pressed on its own. Turn it off in Settings, Panel.
 
 ### The island
 
@@ -91,7 +93,7 @@ inputs.pole = {
 
 Then import `inputs.pole.nixosModules.default` and set `programs.pole.enable = true;`.
 
-Pole takes no key by itself, and nothing opens without one. Give the launcher a key in the `binds` block of your Niri config:
+Tap Mod and the panel opens. Pole takes no other key by itself, so give the launcher one in the `binds` block of your Niri config:
 
 ```kdl
 Mod+Space { spawn "pole" "call" "launcher" "toggle"; }

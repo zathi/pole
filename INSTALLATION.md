@@ -81,12 +81,12 @@ Try it once by hand, from a terminal inside Niri:
 pole
 ```
 
-**Nothing shows, and that is right.** Pole starts as a launcher and stays out of sight until you call it. Give it a key first, as in [Shortcuts](#shortcuts), or try `pole call launcher toggle`. The rest is off until you turn it on: open the launcher, look for **settings**, and switch on
+**Nothing shows, and that is right.** Pole stays out of sight until you call it. Tap Mod to open the panel, and start typing for the launcher, which can have a key of its own, as in [Shortcuts](#shortcuts). The rest is off until you turn it on: look for **settings** there, and switch on
 
 - **Island**, for the pill at the top with the time, notifications, volume, music and recordings;
 - **Shelf**, for the minimap, the dock and the corner with the clock.
 
-While the island is off Pole does not show notifications, and leaves them to another program such as mako. Before you turn it on, stop that program: a session has only one. If you turn the island off again, restart Pole to give them back.
+Pole shows your notifications, in the corner of the screen or on the island. A session has only one program for them: if another one, such as mako, is running, it keeps them until you stop it. To leave them to another program, keep the island off, turn the panel off in Settings, Panel, and restart Pole.
 
 Happy with it? Let it start with your session:
 
@@ -106,7 +106,7 @@ Use one or the other, not both.
 
 ## Shortcuts
 
-Pole takes no keys by itself, and the first one here is how you reach everything else. Add the ones you want to `~/.config/niri/config.kdl`, inside the `binds` block you already have:
+Pole takes no keys by itself, except a tap of Mod for the panel. Add the ones you want to `~/.config/niri/config.kdl`, inside the `binds` block you already have:
 
 ```kdl
 binds {

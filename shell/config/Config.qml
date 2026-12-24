@@ -37,10 +37,11 @@ Singleton {
         // the panel that Mod opens
         panelLayout: { is: "mosaic", of: ["mosaic", "wide", "today"] },
 
-        // island and bar. Pole starts as a launcher and nothing else: these two bring the rest, each with everything it does
+        // What Pole starts with is the launcher and the panel. The island
+        // and the shelf are off, and each brings everything it does
         island: { is: false }, // also what it says by itself: notifications, volume, recording
         shelf: { is: false }, // the minimap, the dock and the corner
-        modPanel: { is: false }, // a tap of Mod opens a panel
+        modPanel: { is: true }, // a tap of Mod opens a panel, and with the island off its news comes in the corner
         islandShape: { is: "auto", of: ["auto", "island", "notch"] },
         topStrip: { is: "reserve", of: ["reserve", "auto"] },
         topReturns: { is: "over", of: ["over", "push"] },

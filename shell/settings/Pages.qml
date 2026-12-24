@@ -52,8 +52,8 @@ Singleton {
         bottomPills: { title: `For the ${bottom}`, text: "Keep a strip, or hide when a window reaches it",
             names: { reserve: "keep a strip", auto: "hide" }, of: ["reserve", "auto"] }, // off is the switch's
         showIdentity: { title: "Show user and host", text: "Beside the background apps, when nothing else needs saying" },
-        closeAfter: { title: "A notification stays", text: "On the island", names: { 3: "3 s", 5: "5 s", 8: "8 s" },
-            why: () => Draft.base.island ? "" : "The island is off" },
+        closeAfter: { title: "A notification stays", text: "On the island or in the corner", names: { 3: "3 s", 5: "5 s", 8: "8 s" },
+            why: () => silent },
         breakReminder: { title: "Break reminder", text: "A quiet nudge after this long at the computer",
             names: { 0: "off", 1: "1 h", 2: "2 h" } },
         levelFor: { title: "Volume and brightness", text: "How long they stay", names: { 1: "1 s", 1.5: "1.5 s", 3: "3 s" } },
@@ -109,13 +109,13 @@ Singleton {
         saverBelow: { says: true, title: "With little battery", text: "Power saver under this, and back once it charges",
             names: { 0: "never", 10: "10%", 20: "20%", 30: "30%" }, when: () => Power.available },
 
-        remindBefore: { title: "Remind me before", text: "On the island, once for each event",
+        remindBefore: { title: "Remind me before", text: "Once for each event",
             names: { 0: "never", 5: "5 min", 10: "10 min", 30: "30 min" },
-            why: () => Draft.base.island ? "" : "The island is off" },
+            why: () => silent },
         weather: { says: true, title: "Weather", text: "Of the city you pick, from Open-Meteo" },
         weatherUnit: { under: "weather", title: "Temperature", text: "How it is written", names: { celsius: "°C", fahrenheit: "°F" } },
-        rainWarning: { under: "weather", title: "Rain warning", text: "On the island, when it is likely within the hour",
-            why: () => !Draft.base.weather ? "The weather is off" : Draft.base.island ? "" : "The island is off" },
+        rainWarning: { under: "weather", title: "Rain warning", text: "When it is likely within the hour",
+            why: () => !Draft.base.weather ? "The weather is off" : silent },
         standby: { says: true, title: "Standby", text: "A black screen with a dim clock; any key or movement wakes it" },
         dimAfter: { title: "Dim the screen", text: "Darker, until you touch something",
             names: { 0: "never", 1: "1 min", 2: "2 min", 5: "5 min" } },
@@ -142,6 +142,8 @@ Singleton {
         privacyMode: { says: true, title: "Hide what is yours", text: "Sharing also counts a recording of the screen",
             names: { off: "never", sharing: "while sharing", on: "always" } }
     })
+    // what comes by itself comes on the island, or with the panel on in the corner
+    readonly property string silent: Draft.base.island || Draft.base.modPanel ? "" : "The island and the panel are off"
     readonly property string mute: Draft.base.sounds ? "" : "Pole sounds are off"
     readonly property string alone: Draft.base.lockByItself ? "" : "Lock by itself is off"
 
