@@ -37,19 +37,6 @@ Singleton {
         return Notes.critical(moment) ? 0 : order.indexOf(moment.kind);
     }
 
-    // Each is heard once, as it comes: also behind another card, which makes several at once
-    // one sound. What came while they waited is heard as the first of it shows.
-    function hear(moment: var): void {
-        moment.told = true;
-        const name = moment.silent ? "" : Notes.critical(moment) ? "critical"
-            : { notification: "arrive", finished: "finished", charging: "device" }[moment.kind] ?? "";
-        if (name !== "")
-            Chimes.play(name);
-    }
-    function rank(moment: var): int {
-        return Notes.critical(moment) ? 0 : order.indexOf(moment.kind);
-    }
-
     property string last // the one whose clock ran last
     property real since: 0
 
