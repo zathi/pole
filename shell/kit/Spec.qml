@@ -297,4 +297,12 @@ Singleton {
     readonly property int ringOut: 550 // the ring that leaves a notification
     readonly property int lead: Livery.durationContentDelay // the edge of a highlight that goes ahead
     readonly property int tail: 60 // the small delays
+
+    // the same animations: tiles that come out of a line, join and part
+    readonly property int pieceLine: 130
+    readonly property int pieceLineHeight: 2
+    readonly property int pieceGap: 12
+    readonly property real pieceSeam: 0.6 // two that touch overlap this much, so no seam shows
+    readonly property real pieceNear: 0.05 // under this split they are one
+    readonly property int pieceSlip: 150 // before the keys slip out from under the list
 }
