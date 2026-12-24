@@ -168,6 +168,12 @@ Tiles {
             Tile { anchors.fill: parent }
         }
     }
+    Highlight {
+        id: mark
+        place: root.spot
+        gliding: kept.settled
+        color: root.ringed ? "transparent" : root.view.chosen !== "" ? Livery.bgInverse : Livery.bgHover
+    }
     Answer {
         id: sheet
         width: parent.width
@@ -190,12 +196,6 @@ Tiles {
                 text: head.spot.title ?? ""
             }
         }
-    }
-    Highlight {
-        id: mark
-        place: root.spot
-        gliding: kept.settled
-        color: root.ringed ? "transparent" : root.view.chosen !== "" ? Livery.bgInverse : Livery.bgHover
     }
     // there can be many: each is made once it is near the view
     Repeater {
