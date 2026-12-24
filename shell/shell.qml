@@ -11,11 +11,13 @@ import qs.panels
 import qs.pills
 import qs.services
 import qs.settings
+import qs.theme
 import qs.wallpaper
 
 // Each surface lives in its own folder and declares its own IPC there, so this
 // file only lists them.
 ShellRoot {
+    Theme {}
     Wallpaper {}
     Fonts {}
     Island {}

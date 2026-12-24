@@ -112,6 +112,10 @@ Singleton {
     // typed before there was an heir: letters erased off the end (-1 is all), then more
     signal typed(int erased, string more)
 
+    // The button or row that is about to change the theme, which opens from its middle.
+    // Whoever changes it says so just before; without it, it comes from the bottom.
+    property Item themeFrom: null
+
     // something you waited for is ready: the island shows the chequer once
     signal finished(string text)
     // something is about to happen, an event or the rain: it stays longer. key: a new one
