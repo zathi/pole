@@ -2,6 +2,17 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
+## 0.13.0 (not published yet)
+
+- **Look:** the panels, the launcher in tiles and the cards share one surface, with a soft light from its corner. In the light theme the shadows are short and soft. What there is to read is at least 13 px.
+- **Quick settings:** a column of tiles, with your name on top. Only the circle of what is on lights up, and the circle is what switches it.
+- **Notifications:** a tile for each app and day, with the app's icon and the message first.
+- **Corner of the shelf:** apps, status and time in three groups, with the date beside the time. The volume's icon shows when it is low or muted.
+- **Island:** a large clock beside what comes next, and the cover of what plays fills it.
+- **Settings:** each theme is shown on its own ground. A row explains itself only where that prevents a mistake, and what depends on another goes under it.
+- **Password dialog:** it says who asks, and Details shows the program. It opens by itself when the program is not one of the system's.
+- **Empty lists:** they say so in larger letters.
+
 ## 0.12.0 (not published yet)
 
 - **Movement:** the panel opens from a line into its tiles, the same tiles become the launcher as you type, and all of it closes into what you chose. The wallpaper steps back meanwhile. Reduced motion turns it off.
