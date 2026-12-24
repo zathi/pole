@@ -41,12 +41,6 @@ Scope {
     }
 
     Binding {
-        target: Livery
-        property: "theme"
-        value: Config.now.theme
-    }
-
-    Binding {
         target: Dates
         property: "twelve"
         value: Config.now.clock === "12"

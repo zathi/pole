@@ -2,7 +2,7 @@
 
 What is new in each version, newest first. Small changes raise the third number and larger features the second; the launch raises the first.
 
-## 0.11.0 (not published yet)
+## 0.11.0 (2026-12-23)
 
 - **Panel:** a tap of Mod opens it in the middle of the screen, and another closes it. Time, music, notifications, volume, network, Bluetooth, Quiet and night light, in one of three layouts: Mosaic, Wide cover or Today. Start typing and the launcher takes over; delete it all and the panel is back. Off until you turn it on in Settings, Panel.
 - **Notifications without the island:** with the panel on and the island off, notifications, volume, brightness, battery, reminders and rain show on a card in the bottom right corner. Over a game only what is critical, and the volume you change.

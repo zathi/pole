@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import qs
 
 // Measures livery draws on its boards but does not publish as tokens, in px and
 // ms. Every line cites its board. When one becomes a token, delete it here.
@@ -288,4 +289,30 @@ Singleton {
 
     // scroll ends share the kerb; a wheel notch past the end holds it this long
     readonly property int kerbWheelHold: 120
+
+    // Pole's own times, from the animations. livery has
+    // 330, 200 and 120
+    readonly property int full: 660 // the theme, the wallpaper
+    readonly property int sector: 90 // from one sector of the wallpaper to the next
+    readonly property real sectorShift: 140 / 1920 // the image starts this far to the left, of the screen's width
+    readonly property real wallpaperBack: 1.045 // its size while the panel is open
+    readonly property int ringOut: 550 // the ring that leaves a notification
+    readonly property int lead: Livery.durationContentDelay // the edge of a highlight that goes ahead
+    readonly property int tail: 60 // the small delays
+
+    // the same animations: tiles that come out of a line, join and part
+    readonly property int pieceLine: 130
+    readonly property int pieceLineHeight: 2
+    readonly property int pieceGap: 12
+    readonly property real pieceSeam: 0.6 // two that touch overlap this much, so no seam shows
+    readonly property real pieceNear: 0.05 // under this split they are one
+    readonly property int pieceSlip: 150 // before the keys slip out from under the list
+
+    // the same animations: a card that opens from the screen's edge
+    readonly property int edge: 3
+    readonly property real edgeLit: 0.02 // it is a light until it opens
+    readonly property int edgeWait: 80 // what is on it leaves first
+    readonly property real ringOutOpacity: 0.7
+    readonly property int ringOutAcross: 6
+    readonly property real ringOutAlong: 0.3
 }
