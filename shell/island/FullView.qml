@@ -56,6 +56,7 @@ FocusScope {
         y: Spec.tabsTop
         model: ["Your space", "Now playing", "Calendar"]
         current: root.tab
+        ink: root.colours === Dark ? Dark.textPrimary : Livery.textSecondary
         activeFocusOnTab: false
         onChosen: i => root.go(root.tabs[i])
     }

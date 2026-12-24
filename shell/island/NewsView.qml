@@ -30,6 +30,7 @@ Item {
         Icon {
             anchors.verticalCenter: parent.verticalCenter
             name: "charging"
+            color: Livery.textPrimary
             visible: root.kind === "charging"
         }
         Words {
