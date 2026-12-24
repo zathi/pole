@@ -11,6 +11,7 @@ Column {
 
     property string text: "Simply lovely."
     property string action
+    property real room: parent?.width ?? 0 // it wraps in this, and is smaller where that is narrow
 
     signal acted
 
@@ -18,8 +19,11 @@ Column {
 
     Label {
         anchors.horizontalCenter: parent.horizontalCenter
-        font.pixelSize: Spec.emptyText * grow
-        color: root.look.textTertiary
+        width: Math.min(implicitWidth, root.room)
+        type: root.room < Spec.emptyNarrow ? Livery.typeSectionPointer : Livery.typeDisplaySPointer
+        color: root.look.textSecondary
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
         text: root.text
     }
     Button {

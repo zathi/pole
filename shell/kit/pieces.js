@@ -42,105 +42,157 @@ function mix(a, b, t) {
 
 const middle = r => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
 
-// how far apart two are, less what they share
-function far(a, b) {
-    const p = middle(a), q = middle(b);
-    const w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x), h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
-    return Math.hypot(p.x - q.x, p.y - q.y) - (w > 0 && h > 0 ? Math.sqrt(w * h) : 0);
-}
-
-// which of them stand in the same row, from the top
-function rows(list) {
-    const found = [];
-    list.map((r, i) => i).sort((a, b) => middle(list[a]).y - middle(list[b]).y).forEach(i => {
-        const row = found[found.length - 1], y = middle(list[i]).y;
-        if (row && y < row.end)
-            row.of.push(i);
+// The rows of a list, or its columns with "across": groups that a straight line parts.
+function lines(list, across) {
+    const from = across ? "x" : "y", side = across ? "width" : "height", found = [];
+    let end = -Infinity;
+    list.slice().sort((p, q) => p.shape[from] - q.shape[from]).forEach(p => {
+        if (p.shape[from] > end - 1)
+            found.push([p]);
         else
-            found.push({ of: [i], end: list[i].y + list[i].height });
+            found[found.length - 1].push(p);
+        end = Math.max(end, p.shape[from] + p.shape[side]);
     });
-    return found.map(r => r.of);
+    return found;
 }
 
-// one shape cut in slices that touch, in the rows of the ones it meets, each as large as
-// its share of them
-function slice(shape, others) {
-    const lines = rows(others);
-    if (lines.length === 1)
-        return cut(shape, others, true);
-    const slices = [];
-    cut(shape, lines.map(line => bounds(line.map(i => others[i]))), false).forEach((row, n) => {
-        cut(row, lines[n].map(i => others[i]), true).forEach((s, i) => slices[lines[n][i]] = s);
-    });
-    return slices;
-}
-
-function cut(shape, others, across) {
-    if (others.length === 1)
+// One shape cut across in slices that touch, or down with "across" false, as large as their
+// shares. The corners and edges of the cut are nobody's.
+function cut(shape, shares, across) {
+    if (shares.length === 1)
         return [shape];
-    const at = others.map(middle), side = across ? "width" : "height", from = across ? "x" : "y";
-    const order = others.map((o, i) => i).sort((a, b) => at[a][from] - at[b][from]);
-    const whole = others.reduce((sum, o) => sum + Math.max(1, o[side]), 0), slices = [];
+    const side = across ? "width" : "height", from = across ? "x" : "y";
+    const whole = shares.reduce((sum, n) => sum + Math.max(1, n), 0);
     let start = shape[from];
-    order.forEach((i, n) => {
-        const size = shape[side] * Math.max(1, others[i][side]) / whole, first = n === 0, last = n === order.length - 1;
-        // which corners and edges are the shape's own
+    return shares.map((share, n) => {
+        const size = shape[side] * Math.max(1, share) / whole, first = n === 0, last = n === shares.length - 1;
         const corners = across ? [first, last, last, first] : [first, first, last, last];
         const edges = across ? [first, true, last, true] : [true, first, true, last];
-        slices[i] = {
+        const slice = {
             x: shape.x, y: shape.y, width: shape.width, height: shape.height,
             round: shape.round.map((v, c) => corners[c] ? v : 0),
             outer: shape.outer.map((v, c) => corners[c] ? v : 0),
             inner: shape.inner.map((v, e) => edges[e] ? v : 0),
             joint: across ? [last ? shape.joint[0] : 1, shape.joint[1]] : [shape.joint[0], last ? shape.joint[1] : 1]
         };
-        slices[i][from] = start;
-        slices[i][side] = size;
+        slice[from] = start;
+        slice[side] = size;
         start += size;
+        return slice;
     });
-    return slices;
 }
 
-// which of the many goes with each of the few: every one of the few gets one, then the
-// others go to the nearest
-function share(many, few) {
-    const mine = few.map(() => []), free = new Set(many.map((m, i) => i)), open = new Set(few.map((f, i) => i));
-    const pairs = [];
-    many.forEach((m, i) => few.forEach((f, j) => pairs.push([m.key !== undefined && m.key === f.key ? -Infinity : far(m.shape, f.shape), i, j])));
-    pairs.sort((a, b) => a[0] === b[0] ? 0 : a[0] - b[0]);
-    for (const [, i, j] of pairs) {
-        if (free.has(i) && open.has(j)) {
-            mine[j].push(i);
-            free.delete(i);
-            open.delete(j);
+// Which of the more go with each of the fewer, both in order: neighbours stay neighbours, so
+// nothing crosses. Each of the fewer has at least one, and together they travel the least.
+function share(more, fewer) {
+    const n = more.length, m = fewer.length, far = [], from = [];
+    for (let i = 0; i < n; i++) {
+        far.push([]);
+        from.push([]);
+        for (let j = 0; j < m; j++) {
+            const stay = i > 0 ? far[i - 1][j] : j === 0 ? 0 : Infinity, step = i > 0 && j > 0 ? far[i - 1][j - 1] : Infinity;
+            far[i].push(Math.abs(more[i] - fewer[j]) + Math.min(stay, step));
+            from[i].push(step < stay);
         }
     }
-    for (const [, i, j] of pairs) {
-        if (free.has(i)) {
-            mine[j].push(i);
-            free.delete(i);
-        }
+    const mine = fewer.map(() => []);
+    for (let i = n - 1, j = m - 1; i >= 0; i--) {
+        mine[j].unshift(i);
+        if (from[i][j])
+            j--;
     }
     return mine;
 }
 
-// now: [{ key, shape }] as drawn at this moment. next: tiles. The result has no more parts
-// than the longer of the two, each from where it is. "group" is what holds them.
-function plan(now, next, group) {
+// a whole group cut by the same lines: a list of parts for each share
+function cutAll(list, shares, across) {
+    if (shares.length === 1)
+        return [list];
+    const from = across ? "x" : "y", side = across ? "width" : "height", all = bounds(list.map(p => p.shape));
+    const whole = shares.reduce((sum, n) => sum + n, 0), found = shares.map(() => []);
+    for (const p of list) {
+        let start = all[from];
+        const most = shares.map(n => {
+            const end = start + all[side] * n / whole;
+            const inside = Math.min(end, p.shape[from] + p.shape[side]) - Math.max(start, p.shape[from]);
+            start = end;
+            return inside;
+        });
+        const kept = most.map((n, i) => i).filter(i => most[i] >= 1);
+        const slices = cut(p.shape, kept.map(i => most[i]), across);
+        kept.forEach((i, n) => found[i].push(Object.assign({}, p, { shape: slices[n] })));
+    }
+    // none of it was there: the nearest is only a line
+    return found.map((of, i) => of.length ? of : [Object.assign({}, list[0], { shape: cut(Object.assign({}, list[0].shape, all), shares, across)[i] })]);
+}
+
+// One group becoming another: by rows, then by columns, and again inside each, cutting where
+// the other side has more. add(part of now, part of next).
+function meet(now, next, add) {
+    if (now.length === 1 && next.length === 1) {
+        add(now[0], next[0]);
+        return;
+    }
+    let across = false, a = lines(now, across), b = lines(next, across);
+    if (a.length === 1 && b.length === 1) {
+        across = true;
+        a = lines(now, across);
+        b = lines(next, across);
+    }
+    const middles = list => list.map(of => middle(bounds(of.map(p => p.shape))));
+    if (a.length === 1 && b.length === 1) { // they lie over each other, as when it was turned round
+        const one = list => list.map(p => [p]).sort((p, q) => middle(p[0].shape).x - middle(q[0].shape).x);
+        a = one(now);
+        b = one(next);
+    }
+    const at = list => middles(list).map(m => across ? m.x : m.y), size = of => bounds(of.map(p => p.shape))[across ? "width" : "height"];
+    const back = a.length < b.length, more = back ? b : a, fewer = back ? a : b;
+    share(at(more), at(fewer)).forEach((mine, j) => {
+        const slices = cutAll(fewer[j], mine.map(i => Math.max(1, size(more[i]))), across);
+        mine.forEach((i, n) => back ? meet(slices[n], more[i], add) : meet(more[i], slices[n], add));
+    });
+}
+
+// Slices of one tile that have met are that tile again, so that turning it round over and
+// over does not cut it ever finer. "most" parts at the end: past that also those still apart.
+function heal(now, most) {
+    const keys = [...new Set(now.map(p => p.key))], tight = now.length <= most;
+    return keys.map(key => now.filter(p => p.key === key)).reduce((all, of) => {
+        const shapes = of.map(p => p.shape), whole = bounds(shapes);
+        const filled = shapes.reduce((sum, r) => sum + r.width * r.height, 0) / Math.max(1, whole.width * whole.height);
+        if (of.length === 1 || (tight && filled < 0.97))
+            return all.concat(of);
+        const ends = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([right, below]) => shapes.reduce((best, r) => {
+            const away = t => Math.hypot(t.x + right * t.width - whole.x - right * whole.width, t.y + below * t.height - whole.y - below * whole.height);
+            return away(r) < away(best) ? r : best;
+        }));
+        return all.concat([{ key: of[0].key, shape: Object.assign(whole, {
+            round: ends.map((r, i) => r.round[i]), outer: ends.map((r, i) => r.outer[i]),
+            inner: [ends[0].inner[0], ends[0].inner[1], ends[2].inner[2], ends[2].inner[3]], joint: [0, 0]
+        }) }]);
+    }, []);
+}
+
+// drawn: [{ key, shape }] at this moment. next: tiles. group: what holds them. most: how
+// many parts are too many. The result is the parts of next, each from where it is.
+function plan(drawn, next, group, most) {
+    const now = heal(drawn, most);
     const ends = next.map(t => ({ key: t.key, shape: rest(t, group) }));
     if (!now.length || !ends.length)
         return ends.map(e => ({ was: undefined, key: e.key, from: e.shape, to: e.shape }));
-    const parts = [];
-    if (now.length >= ends.length) {
-        share(now, ends).forEach((mine, j) => {
-            const to = slice(ends[j].shape, mine.map(i => now[i].shape));
-            mine.forEach((i, n) => parts.push({ was: now[i].key, key: ends[j].key, from: now[i].shape, to: to[n] }));
-        });
-    } else {
-        share(ends, now).forEach((mine, j) => {
-            const from = slice(now[j].shape, mine.map(i => ends[i].shape));
-            mine.forEach((i, n) => parts.push({ was: now[j].key, key: ends[i].key, from: from[n], to: ends[i].shape }));
-        });
-    }
+    const part = (a, b) => ({ was: a.key, key: b.key, from: a.shape, to: b.shape });
+    // what is in both, like the field, is only itself
+    const both = ends.filter(e => now.filter(p => p.key === e.key).length === 1), kept = p => both.some(e => e.key === p.key);
+    const parts = both.map(e => part(now.find(p => p.key === e.key), e));
+    const old = now.filter(p => !kept(p)), fresh = ends.filter(e => !kept(e));
+    if (!old.length && !fresh.length)
+        return parts;
+    // with nothing on the other side they go behind the last that stays, or come from there
+    const behind = side => {
+        const last = parts[parts.length - 1][side], r = Math.min(last.width, last.height) / 2;
+        return Object.assign({}, last, { x: last.x + r, y: last.y + r / 2, width: Math.max(1, last.width - 2 * r), height: r, joint: [0, 0], inner: [0, 0, 0, 0] });
+    };
+    meet(old.length ? old : [{ key: undefined, shape: behind("from") }], fresh.length ? fresh : [{ key: undefined, shape: behind("to") }],
+        (p, q) => parts.push(part(p, q)));
     return parts;
 }

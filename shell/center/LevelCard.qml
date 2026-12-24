@@ -13,11 +13,33 @@ Item {
     property string what: "volume" // or brightness
     readonly property bool sound: what === "volume"
     readonly property bool off: sound && Audio.muted
+    readonly property real real: sound ? Audio.volume : Backlight.percent
+    property real drawn: 0 // the bar goes after it, and the number does not wait
+
+    function follow(at: bool): void {
+        gliding.stop();
+        if (at || slider.held) {
+            drawn = real;
+        } else {
+            gliding.to = real;
+            gliding.start();
+        }
+    }
+    onRealChanged: follow(false)
+    onWhatChanged: follow(true)
+    Component.onCompleted: follow(true)
+    Morph {
+        id: gliding
+        target: root
+        property: "drawn"
+        duration: Motion.delay
+    }
 
     Connections {
         target: Island.Levels
         enabled: root.visible
         function onPushesChanged(): void {
+            root.follow(true); // or it would ask for what is between
             slider.nudge(slider.value > 0 ? 1 : -1);
             release.restart();
         }
@@ -45,7 +67,8 @@ Item {
         round: true
         showValue: false
         ground: Livery.bgGroup
-        value: root.sound ? Audio.volume : Backlight.percent
+        value: root.drawn
+        text: root.real >= to ? "MAX" : String(Math.round(root.real))
         high: root.sound && !root.off ? Audio.loud : 100
         Accessible.name: `${root.sound ? "Volume" : "Brightness"} ${text}`
         onMoved: to => root.sound ? Audio.setVolume(to) : Backlight.set(to)

@@ -10,7 +10,7 @@ Item {
 
     property real radius: Livery.radiusCard
     property color color: root.look.bgPanel
-    property var elevation: Livery.elevationFloating
+    property var elevation: Spec.floating(look)
 
     Elevation {
         anchors.fill: parent

@@ -95,12 +95,13 @@ stdenvNoCC.mkDerivation {
           xdg-utils
         ]
       } --suffix PATH : ${lib.makeBinPath [ gpu-screen-recorder ]} \
-      --prefix NIXPKGS_QT6_QML_IMPORT_PATH : ${kdePackages.kpipewire}/lib/qt-6/qml \
+      --prefix NIXPKGS_QT6_QML_IMPORT_PATH : ${kdePackages.kpipewire}/lib/qt-6/qml:${kdePackages.qtmultimedia}/lib/qt-6/qml \
       --prefix QT_PLUGIN_PATH : ${kdePackages.qtimageformats}/lib/qt-6/plugins
     done
     # The recorder comes last: it has to match the helper NixOS installs with it
     # (programs.gpu-screen-recorder), so the system's own wins where there is one.
     # kpipewire: org.kde.pipewire draws a window's stream in the dock's previews.
+    # qtmultimedia: SoundEffect plays Pole's own sounds.
     # qtimageformats: WebP, which some wallpapers are whatever their name says.
 
     install -Dm644 share/systemd/pole.service $out/lib/systemd/user/pole.service

@@ -14,11 +14,28 @@ Singleton {
     // the others are yours to order, and one that is not here does not show
     readonly property var order: ["critical", "recording", ...Options.moments]
 
-    // { key, kind, what, output, hold, left }; hold 0 stays until something ends it
+    // { key, kind, what, output, hold, left, silent }; hold 0 stays until something ends it
     property var list: []
     property bool held: false // you opened something: moments wait
     property bool pinned: false // the pointer is on it, or you are answering
     readonly property var current: held ? null : list[0] ?? null
+    // On the island, one. In the corner a few cards, each with a clock of its own
+    // (center/Life.qml), and the volume or brightness beside them.
+    readonly property var shown: held ? [] : !Options.corner ? (current ? [current] : [])
+        : [...list.filter(m => m.kind !== "level").slice(0, Spec.cards), ...list.filter(m => m.kind === "level")]
+
+    // Each is heard once, as it comes: also behind another card, which makes several at once
+    // one sound. What came while they waited is heard as the first of it shows.
+    function hear(moment: var): void {
+        moment.told = true;
+        const name = moment.silent ? "" : Notes.critical(moment) ? "critical"
+            : { notification: "arrive", finished: "finished", charging: "device" }[moment.kind] ?? "";
+        if (name !== "")
+            Chimes.play(name);
+    }
+    function rank(moment: var): int {
+        return Notes.critical(moment) ? 0 : order.indexOf(moment.kind);
+    }
 
     property string last // the one whose clock ran last
     property real since: 0
@@ -41,19 +58,20 @@ Singleton {
 
     // Showing a key again keeps its place and gives it its full time back.
     function show(moment: var): void {
-        if (!order.includes(moment.kind))
+        if (!on || !order.includes(moment.kind)) // with nowhere to show, there is none
             return;
         stop();
         const next = Object.assign({ output: place(),
             hold: 0, what: null }, moment);
         next.left = next.hold;
+        if (!held)
+            hear(next);
         const at = list.findIndex(m => m.key === next.key);
         if (at >= 0) {
             next.output = list[at].output;
             list = list.map((m, i) => i === at ? next : m);
             return;
         }
-        const rank = m => order.indexOf(m.kind);
         const before = list.filter(m => rank(m) <= rank(next));
         list = [...before, next, ...list.slice(before.length)];
     }
@@ -74,7 +92,7 @@ Singleton {
 
     function go(): void {
         const first = list[0];
-        if (!first || held || pinned || first.hold === 0)
+        if (!first || held || pinned || first.hold === 0 || Options.corner)
             return;
         // back from waiting: at least two seconds, never more than its own time
         if (first.key !== last)
@@ -87,8 +105,7 @@ Singleton {
 
     onOrderChanged: {
         stop();
-        const rank = m => order.indexOf(m.kind);
-        list = list.filter(m => rank(m) >= 0).sort((a, b) => rank(a) - rank(b));
+        list = list.filter(m => order.includes(m.kind)).sort((a, b) => rank(a) - rank(b));
     }
     readonly property bool on: Options.speaks
     onOnChanged: {
@@ -104,6 +121,12 @@ Singleton {
             stop();
         last = "";
         go();
+        if (held)
+            return;
+        const news = list.filter(m => !m.told);
+        news.forEach(m => m.told = true);
+        if (news.length > 0)
+            hear(news[0]);
     }
 
     Timer {

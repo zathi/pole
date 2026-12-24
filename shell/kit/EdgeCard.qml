@@ -8,7 +8,7 @@ Item {
 
     property real full // its width when open
     property real radius: Livery.radiusCard
-    property var elevation: Livery.elevationFloating
+    property var elevation: Spec.tileElevation
     property color edge: "transparent" // the light it is, before it opens
     property bool ring: false // one leaves the edge as it comes
     default property alias content: inside.data
@@ -96,6 +96,8 @@ Item {
     }
     Item {
         anchors.fill: parent
+        // the cut is straight: a little inside, so that nothing passes the round corners
+        anchors.leftMargin: clip ? ground.radius * (1 - Math.SQRT1_2) : 0
         clip: root.grown < 1
 
         Item {

@@ -13,6 +13,7 @@ PanelWindow {
     id: root
 
     required property var modelData
+    property bool switched: false // the screen was there before it: someone turned the shelf on
 
     readonly property string output: modelData.name
     readonly property real k: Math.min(modelData.width, modelData.height) / Spec.design
@@ -26,17 +27,37 @@ PanelWindow {
         || (Shared.open === "launcher" && Shared.output === output)
         || (Over.open && Over.output === output)
         || (Previews.open && Previews.output === output)
-    readonly property bool up: allowed && wanted
+    readonly property bool up: allowed && wanted && drawn
+    property bool drawn: false // the first frame of a window takes a few to come: the pills move after it
+    onDrawnChanged: if (turning) turned.restart()
 
     // there is a dock here, also while it is hidden: what opens over it asks this
     readonly property bool there: allowed && !Fullscreen.on(output)
 
     onThereChanged: tell(there)
-    Component.onCompleted: tell(there)
+    Component.onCompleted: {
+        tell(there);
+        turning = switched && Shared.started && !Motion.reduced;
+    }
     Component.onDestruction: tell(false)
 
     function tell(there: bool): void {
         Shared.docks = Object.assign({}, Shared.docks, { [output]: there });
+    }
+
+    // turned on or off in the settings, and not only hidden
+    readonly property bool kept: Options.bottom !== "off" && !Options.off.includes(output)
+    property bool turning: false
+    onKeptChanged: {
+        if (!Shared.started || Motion.reduced)
+            return;
+        turning = true;
+        turned.restart();
+    }
+    Timer {
+        id: turned
+        interval: Motion.delay + Motion.morph
+        onTriggered: root.turning = false
     }
 
     property bool called: false // by the pointer
@@ -115,6 +136,10 @@ PanelWindow {
         scale: root.k
         transformOrigin: Item.TopLeft
 
+        Connections {
+            target: root.drawn ? null : page.Window.window
+            function onFrameSwapped(): void { root.drawn = true; }
+        }
         HoverHandler {
             id: pointer
             onHoveredChanged: {
@@ -173,18 +198,21 @@ PanelWindow {
             hanging: root.hanging
             used: Options.minimap && Niri.available
             up: root.up && used
+            turning: root.turning
         }
         Dock {
             id: dock
             output: root.output
             hanging: root.hanging
             up: root.up
+            turning: root.turning
         }
         Paddock {
             id: paddock
             output: root.output
             hanging: root.hanging
             up: root.up && used
+            turning: root.turning
             readonly property size taken: up ? Qt.size(touch.width * root.k, touch.height * root.k) : Qt.size(0, 0)
             onTakenChanged: Corner.tell(root.output, taken)
             Component.onDestruction: Corner.tell(root.output, Qt.size(0, 0))

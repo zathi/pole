@@ -17,13 +17,21 @@ Tile {
     readonly property string half: Dates.half(Agenda.now, Dates.twelve).trim()
 
     ClippingRectangle {
-        anchors.fill: parent
-        radius: Livery.radiusCard
+        // its corners are those of its piece, also while that grows
+        x: root.cut.x
+        y: root.cut.y
+        width: root.cut.width
+        height: root.cut.height
+        radius: Math.min(Livery.radiusCard, width / 2, height / 2)
         color: Dark.bgGroup
 
         Image {
             id: image
-            anchors.fill: parent
+            x: -root.cut.x
+            y: -root.cut.y
+            width: root.width
+            height: root.height
+            scale: Spec.zoom + (1 - Spec.zoom) * (root.act.stage?.pieces.split ?? 1)
             source: Players.cover || (Shared.wallpaper ? "file://" + Shared.wallpaper.split("/").map(encodeURIComponent).join("/") : "")
             sourceSize: Qt.size(2 * width, 2 * height)
             fillMode: Image.PreserveAspectCrop
@@ -31,8 +39,9 @@ Tile {
             retainWhileLoading: true
         }
         Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
+            x: -root.cut.x
+            y: root.height - root.cut.y - height
+            width: root.width
             height: Spec.shade
             visible: root.pictured && (root.music || root.wide)
             gradient: Gradient {

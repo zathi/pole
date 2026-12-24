@@ -1,49 +1,52 @@
 import QtQuick
 import Quickshell
-import Quickshell.Services.Notifications
 import Quickshell.Wayland
 import qs
 import qs.kit
+import qs.kit as Kit
 import qs.island as Island
 import qs.pills as Pills
 import qs.services
 import qs.center
 
-// With the island off, what it would say: one card at a time in the bottom right corner,
-// that leaves by itself. Which one, and for how long, is Moments.qml's, as on the island.
-// The pointer on it stops its clock.
+// With the island off, what it would say: cards in the bottom right corner, the newest at
+// the bottom, that leave by themselves. Which ones is Moments.qml's to say. Volume and
+// brightness come under them. The pointer on one stops the clock of all.
 Scope {
     id: root
 
-    readonly property var now: Island.Options.corner ? Island.Moments.current : null
     // over a game only what cannot wait, and what you just did
-    readonly property bool playing: Island.Options.game(Niri.focusedWindow?.app_id ?? "") && Pills.Fullscreen.on(now?.output ?? "")
-    readonly property bool waits: playing && now !== null && now.kind !== "level" && !Island.Notes.critical(now)
-    readonly property var moment: waits ? null : now
+    function waits(moment: var): bool {
+        return moment.kind !== "level" && !Island.Notes.critical(moment)
+            && Island.Options.game(Niri.focusedWindow?.app_id ?? "") && Pills.Fullscreen.on(moment.output);
+    }
+    readonly property var all: Island.Options.corner ? Island.Moments.shown : []
+    readonly property var now: all.filter(m => !waits(m))
+    readonly property var waiting: all.filter(m => waits(m))
+    readonly property var level: now.find(m => m.kind === "level") ?? null
     // it stays in the list, and does not hold back what comes after it
-    onWaitsChanged: if (waits) Qt.callLater(skip)
-    onNowChanged: if (waits) Qt.callLater(skip)
+    onWaitingChanged: if (waiting.length > 0) Qt.callLater(skip)
     function skip(): void {
-        if (waits)
-            Island.Moments.end(now.key);
+        waiting.forEach(m => Island.Moments.end(m.key));
     }
-    property var kept // the card stays while it leaves
-    property int came: 0 // cards that came in
-    property bool over: false // the pointer is on it
-    readonly property bool pinning: over && moment !== null
 
-    onPinningChanged: Island.Moments.pinned = pinning
-    onMomentChanged: {
-        if (!moment) {
-            leaving.restart();
-            return;
-        }
-        const same = !leaving.running && kept?.key === moment.key;
-        leaving.stop();
-        kept = moment;
-        if (!same)
-            came++;
+    // { key, output }, the oldest first. One stays here until it has left the screen
+    property var cards: []
+    property string levelOn // the screen of the last volume or brightness
+    onNowChanged: {
+        const fresh = now.filter(m => m.kind !== "level" && !cards.some(c => c.key === m.key));
+        if (fresh.length > 0)
+            cards = [...cards, ...fresh.map(m => ({ key: m.key, output: m.output }))];
+        levelOn = now.find(m => m.kind === "level")?.output ?? levelOn; // "level" is told after this
     }
+    function left(key: string): void {
+        if (!now.some(m => m.key === key))
+            cards = cards.filter(c => c.key !== key);
+    }
+
+    property int over: 0 // cards under the pointer
+    readonly property bool pinning: over > 0
+    onPinningChanged: Island.Moments.pinned = pinning
 
     // what came in while you looked at the panel, or at the list, you have seen
     property string opened
@@ -57,106 +60,131 @@ Scope {
             root.opened = Shared.open;
         }
     }
-    Timer {
-        id: leaving
-        interval: Motion.delay
-    }
 
-    LazyLoader {
-        active: root.moment !== null || leaving.running
+    Variants {
+        model: Quickshell.screens
 
-        PanelWindow {
-            id: window
+        LazyLoader {
+            id: loader
 
-            readonly property real k: screen ? Math.min(screen.width, screen.height) / Spec.design : 1
-            readonly property string kind: root.kept?.kind ?? ""
+            required property var modelData
+            readonly property var mine: root.cards.filter(c => c.output === modelData.name)
+            property bool levels: false // it is there, or still leaving
+            readonly property bool leveled: root.level !== null && root.levelOn === modelData.name
+            onLeveledChanged: if (leveled) levels = true
 
-            screen: Quickshell.screens.find(s => s.name === root.kept?.output) ?? Quickshell.screens[0]
-            anchors { bottom: true; right: true }
-            // over what keeps space at the bottom, as the shelf
-            exclusionMode: ExclusionMode.Normal
-            exclusiveZone: 0
-            implicitWidth: Math.ceil((Spec.cardWidth + Spec.cornerEdge + Spec.cornerShadow) * k)
-            implicitHeight: Math.ceil((card.height + Spec.cornerEdge + Spec.cornerShadow) * k)
-            color: "transparent"
-            WlrLayershell.namespace: "pole-corner"
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            mask: Region { item: root.moment ? card : null }
+            active: mine.length > 0 || levels
 
-            Item {
-                id: card
+            PanelWindow {
+                id: window
 
-                property real grown: 0
+                readonly property real k: Math.min(screen.width, screen.height) / Spec.design
 
-                readonly property bool level: window.kind === "level"
-                readonly property real needs: level ? 0 : note.visible ? note.needs : said.needs
+                screen: loader.modelData
+                // as tall as the screen, so that it never changes size while a card moves
+                anchors { top: true; bottom: true; right: true }
+                // over what keeps space at the bottom, as the shelf
+                exclusionMode: ExclusionMode.Normal
+                exclusiveZone: 0
+                implicitWidth: Math.ceil((Spec.cardWidth + Spec.cornerEdge + Spec.cornerShadow) * k)
+                color: "transparent"
+                WlrLayershell.namespace: "pole-corner"
+                WlrLayershell.layer: WlrLayer.Overlay
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                mask: Region { item: reach }
 
-                width: level ? Spec.levelCardWidth : Spec.cardWidth
-                height: Math.max(Spec.cardHeight, Math.ceil(needs) + 2 * Spec.cardLeft)
-                x: parent.width - (width + Spec.cornerEdge - Spec.cornerSlide * (1 - grown)) * window.k
-                y: parent.height - (height + Spec.cornerEdge) * window.k
-                scale: window.k
-                transformOrigin: Item.TopLeft
-                // a notification its app took back has nothing left to show
-                opacity: window.kind === "notification" && !root.kept.what ? 0 : root.moment ? grown : 0
-                Behavior on opacity {
-                    enabled: root.moment === null
-                    NumberAnimation { duration: Motion.delay }
-                }
+                Item {
+                    id: desk
+                    width: parent.width / window.k
+                    height: parent.height / window.k
+                    scale: window.k
+                    transformOrigin: Item.TopLeft
 
-                Connections {
-                    target: root
-                    function onCameChanged(): void { coming.restart(); }
-                }
-                Component.onCompleted: coming.restart()
-                Component.onDestruction: root.over = false
-                Morph {
-                    id: coming
-                    target: card
-                    property: "grown"
-                    from: 0
-                    to: 1
-                }
+                    readonly property real edge: width - Spec.cornerEdge
+                    readonly property real floor: height - Spec.cornerEdge
+                    // the cards make room for the volume, and take it back
+                    property real lift: loader.leveled ? Spec.cardHeight + Spec.gap : 0
+                    Behavior on lift {
+                        SequentialAnimation {
+                            PauseAnimation { duration: loader.leveled ? 0 : Motion.ms(Kit.Spec.edgeWait) }
+                            Morph {}
+                        }
+                    }
 
-                HoverHandler { onHoveredChanged: root.over = hovered }
-                Elevation {
-                    anchors.fill: parent
-                    elevation: Spec.elevation(Livery.theme === "light")
-                    radius: Livery.radiusCard
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Livery.radiusCard
-                    color: Livery.bgGroup
-                }
-                LevelCard {
-                    anchors.fill: parent
-                    what: visible ? root.kept.what : "volume"
-                    visible: card.level
-                }
-                NoteRow {
-                    id: note
-                    card: true
-                    anchors.fill: parent
-                    anchors.leftMargin: Spec.cardLeft
-                    anchors.rightMargin: Spec.cardRight
-                    note: visible ? root.kept.what : null
-                    alarm: root.kept?.what?.urgency === NotificationUrgency.Critical
-                    visible: window.kind === "notification"
-                    onDismissed: Island.Moments.end(root.kept.key)
-                    onUsed: Island.Moments.end(root.kept.key)
-                }
-                Said {
-                    id: said
-                    anchors.fill: parent
-                    anchors.leftMargin: Spec.cardLeft
-                    anchors.rightMargin: Spec.cardRight
-                    moment: visible ? root.kept : null
-                    visible: !["", "level", "notification"].includes(window.kind)
-                    onUsed: Island.Moments.end(root.kept.key)
+                    Item { // where the pointer finds them
+                        id: reach
+                        readonly property var there: Array.from({ length: cards.count }, (n, i) => cards.itemAt(i)).filter(c => c?.stands)
+                        readonly property real highest: Math.min(loader.leveled ? low.y : desk.floor, ...there.map(c => c.y))
+                        x: desk.edge - (there.length > 0 ? Spec.cardWidth : Spec.levelCardWidth)
+                        y: highest
+                        width: desk.edge - x
+                        height: desk.floor - y
+                    }
+
+                    Repeater {
+                        id: cards
+                        model: ScriptModel { values: loader.mine.map(c => c.key) }
+
+                        CornerCard {
+                            id: card
+
+                            required property string modelData
+                            required property int index
+
+                            moment: root.now.find(m => m.key === modelData) ?? null
+                            paused: root.pinning
+                            // over the ones that came after it
+                            rise: {
+                                let sum = 0;
+                                for (let i = index + 1; i < cards.count; i++) {
+                                    const under = cards.itemAt(i);
+                                    if (under?.stands)
+                                        sum += under.height + Spec.gap;
+                                }
+                                return sum;
+                            }
+                            anchors.right: parent.right
+                            anchors.rightMargin: Spec.cornerEdge
+                            y: desk.floor - desk.lift - height - risen
+                            onHoverChanged: root.over += hover ? 1 : -1
+                            Component.onDestruction: if (hover) root.over--
+                            onGone: root.left(modelData)
+                        }
+                    }
+
+                    EdgeCard {
+                        id: low
+
+                        property string what: "volume"
+                        property bool hover: false
+
+                        full: Spec.levelCardWidth
+                        height: Spec.cardHeight
+                        anchors.right: parent.right
+                        anchors.rightMargin: Spec.cornerEdge
+                        y: desk.floor - height
+                        elevation: Spec.elevation(Livery.theme === "light")
+
+                        readonly property bool here: loader.leveled
+                        onHereChanged: here ? open() : close()
+                        Component.onCompleted: if (here) open()
+                        onClosed: if (!here) loader.levels = false
+                        onHoverChanged: root.over += hover ? 1 : -1
+                        Component.onDestruction: if (hover) root.over--
+
+                        Binding on what { value: root.level?.what; when: root.level !== null; restoreMode: Binding.RestoreNone }
+                        HoverHandler { onHoveredChanged: low.hover = hovered }
+                        LevelCard {
+                            anchors.fill: parent
+                            what: low.what
+                        }
+                    }
                 }
             }
         }
+    }
+    Life {
+        moment: root.level
+        paused: root.pinning
     }
 }

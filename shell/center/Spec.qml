@@ -16,10 +16,8 @@ Singleton {
     readonly property int searchCaret: 4 // the caret, and air before the hint
     readonly property int searchText: 17
 
-    readonly property int opening: 260
-    readonly property int stagger: 30 // between one group of tiles and the next
-    readonly property int rise: 6
-    readonly property real from: 0.97
+    readonly property int after: 60 // what comes in the place of other tiles, after they go
+    readonly property real zoom: 1.13 // of the cover while the tiles are one, 1.92 to 1.7
     readonly property real scrim: 0.6
     readonly property real scrimLight: 0.35
 
@@ -30,48 +28,48 @@ Singleton {
             { x: 0, y: shadow.y, blur: shadow.blur, spread: 0, color: Qt.alpha(Dark.bgFloat, shadow.opacity) }];
     }
 
-    // Where each part goes: [x, y, width, height, group]. The search is on top, as wide as
+    // Where each part goes: [x, y, width, height]. The search is on top, as wide as
     // the panel; "part" is where a list opens, over what is there.
     readonly property var layouts: ({
         "mosaic": {
             width: 936, height: 530,
-            time: [0, 68, 304, 304, 0],
-            cover: [316, 68, 304, 304, 1],
-            notes: [632, 68, 304, 304, 2],
-            network: [0, 384, 146, 146, 3],
-            bluetooth: [158, 384, 146, 146, 3],
-            quiet: [316, 384, 146, 146, 3],
-            night: [474, 384, 146, 146, 3],
-            levels: [632, 384, 304, 146, 3],
-            part: [0, 68, 620, 304, 0],
+            time: [0, 68, 304, 304],
+            cover: [316, 68, 304, 304],
+            notes: [632, 68, 304, 304],
+            network: [0, 384, 146, 146],
+            bluetooth: [158, 384, 146, 146],
+            quiet: [316, 384, 146, 146],
+            night: [474, 384, 146, 146],
+            levels: [632, 384, 304, 146],
+            part: [0, 68, 620, 304],
             hides: ["time", "cover"]
         },
         "wide": {
             width: 900, height: 628,
-            cover: [0, 68, 900, 300, 0],
-            volume: [0, 380, 444, 72, 2],
-            brightness: [456, 380, 444, 72, 2],
-            alone: [0, 380, 900, 72, 2], // the volume, on a screen without brightness
-            network: [0, 464, 216, 80, 3],
-            bluetooth: [228, 464, 216, 80, 3],
-            quiet: [456, 464, 216, 80, 3],
-            night: [684, 464, 216, 80, 3],
-            notes: [0, 556, 900, 72, 4],
-            part: [0, 68, 900, 300, 0],
+            cover: [0, 68, 900, 300],
+            volume: [0, 380, 444, 72],
+            brightness: [456, 380, 444, 72],
+            alone: [0, 380, 900, 72], // the volume, on a screen without brightness
+            network: [0, 464, 216, 80],
+            bluetooth: [228, 464, 216, 80],
+            quiet: [456, 464, 216, 80],
+            night: [684, 464, 216, 80],
+            notes: [0, 556, 900, 72],
+            part: [0, 68, 900, 300],
             hides: ["cover"]
         },
         "today": {
             width: 900, height: 576,
-            time: [0, 68, 300, 164, 0],
-            cover: [0, 244, 300, 248, 1],
-            day: [312, 68, 336, 424, 1],
-            network: [660, 68, 114, 114, 2],
-            bluetooth: [786, 68, 114, 114, 2],
-            quiet: [660, 194, 114, 114, 2],
-            night: [786, 194, 114, 114, 2],
-            levels: [660, 320, 240, 172, 3],
-            notes: [0, 504, 900, 72, 4],
-            part: [312, 68, 336, 424, 0],
+            time: [0, 68, 300, 164],
+            cover: [0, 244, 300, 248],
+            day: [312, 68, 336, 424],
+            network: [660, 68, 114, 114],
+            bluetooth: [786, 68, 114, 114],
+            quiet: [660, 194, 114, 114],
+            night: [786, 194, 114, 114],
+            levels: [660, 320, 240, 172],
+            notes: [0, 504, 900, 72],
+            part: [312, 68, 336, 424],
             hides: ["day"]
         }
     })
@@ -171,7 +169,10 @@ Singleton {
     // With the island off, what it would say: a card in the corner of the screen, as on
     // the same boards. It is taller only for what does not fit.
     readonly property int cornerEdge: 16
-    readonly property int cornerSlide: 24 // it comes in from this far
+    readonly property int cornerClose: 170 // before the others take the place of one that left
+    readonly property real rim: 0.45 // of the colour of an invite, or of what is critical
+    readonly property int glow: 18
+    readonly property real glowOpacity: 0.18
     readonly property int cornerShadow: 64 // room for its shadow
     readonly property int cardWidth: 380
     readonly property int cardHeight: 56

@@ -28,6 +28,17 @@ Singleton {
             || (moment?.kind === "notification" && moment.what?.urgency === NotificationUrgency.Critical);
     }
 
+    // it asks you to say yes or no
+    function invites(note: Notification): bool {
+        return !!note && (/^call\.incoming|invit/.test(note.hints["category"] ?? "") || note.actions.some(a => /^(accept|rsvp)/i.test(a.identifier)));
+    }
+
+    // its app wants none, or plays its own
+    function silent(note: Notification): bool {
+        const hints = note.hints;
+        return !!hints["suppress-sound"] || !!hints["sound-file"] || !!hints["sound-name"];
+    }
+
     // one line of plain words, whatever the app sent
     function plain(text: string): string {
         return text.replace(/<br\s*\/?>/gi, " ").replace(/<\/?[a-z][^>]*>/gi, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
@@ -81,9 +92,9 @@ Singleton {
                 return;
             const app = "note " + Notifications.app(note);
             // not under the pointer, or while you answer it
-            const busy = Moments.pinned && Moments.current?.key === app && Moments.current.id !== note.id;
+            const busy = Moments.pinned && Moments.shown.some(m => m.key === app && m.id !== note.id);
             Moments.show({ key: busy ? `${app} ${note.id}` : app, kind: "notification",
-                what: note, id: note.id, hold: Options.closeAfter });
+                what: note, id: note.id, hold: Options.closeAfter, silent: silent(note) });
         }
         function onHereChanged(): void {
             const here = Notifications.here;

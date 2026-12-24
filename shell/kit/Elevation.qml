@@ -1,13 +1,14 @@
 import QtQuick
 import QtQuick.Effects
+import Quickshell
 import qs
 
 // livery's shadows, the hairline included. Put it before the surface it lifts,
-// with the same geometry: elevation: Livery.elevationFloating.
+// with the same geometry. With none given it is that of what floats, softer in light.
 Item {
     id: root
 
-    property var elevation: Livery.elevationFloating
+    property var elevation: Spec.floating(Look.of(QsWindow.window))
     property real radius: 0
 
     Repeater {

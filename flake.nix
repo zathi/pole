@@ -40,8 +40,8 @@
             (pkgs.callPackage ./nix/mod.nix { }) # a tap of Mod
             pkgs.nixfmt
           ];
-          # org.kde.pipewire and WebP, as in the package
-          NIXPKGS_QT6_QML_IMPORT_PATH = "${pkgs.kdePackages.kpipewire}/lib/qt-6/qml";
+          # org.kde.pipewire, Qt Multimedia and WebP, as in the package
+          NIXPKGS_QT6_QML_IMPORT_PATH = "${pkgs.kdePackages.kpipewire}/lib/qt-6/qml:${pkgs.kdePackages.qtmultimedia}/lib/qt-6/qml";
           QT_PLUGIN_PATH = "${pkgs.kdePackages.qtimageformats}/lib/qt-6/plugins";
         };
       });

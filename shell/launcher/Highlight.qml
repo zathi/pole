@@ -1,42 +1,28 @@
 import QtQuick
-import qs
+import qs.kit
 import qs.launcher
 
-// The one mark under the selected item. It slides when you move, each step from
-// where it is, and is simply there when what is listed changes.
-Rectangle {
+// The one mark under the selected item. It stretches from where it is to where that item
+// is going, and is simply there on a fresh opening.
+Stretch {
     id: root
 
-    property Item target
-    property Item within // what x and y are in
+    property var place: null // { x, y, width, height, radius }, or null
     property bool gliding: false
-    readonly property rect place: {
-        let x = 0, y = 0;
-        for (let item = target; item && item !== within; item = item.parent) {
-            x += item.x;
-            y += item.y;
-        }
-        return Qt.rect(x, y, target?.width ?? 0, target?.height ?? 0);
-    }
+    property bool there: false // it has a place to go from
 
-    // while the rows are made again it stays where it was
     function follow(): void {
-        if (!target || place.height === 0)
-            return;
-        x = place.x;
-        y = place.y;
-        width = place.width;
-        height = place.height;
-        radius = target.radius;
+        if (place) {
+            const to = Qt.rect(place.x, place.y, place.width, place.height);
+            if (there && gliding)
+                go(to, place.radius);
+            else
+                put(to, place.radius);
+        }
+        there = place !== null;
     }
     onPlaceChanged: follow()
-    onTargetChanged: follow()
+    Component.onCompleted: follow()
 
-    color: Livery.bgHover
-
-    Behavior on x { enabled: root.gliding; Glide {} }
-    Behavior on y { enabled: root.gliding; Glide {} }
-    Behavior on width { enabled: root.gliding; Glide {} }
-    Behavior on height { enabled: root.gliding; Glide {} }
-    Behavior on radius { enabled: root.gliding; Glide {} }
+    visible: place !== null
 }

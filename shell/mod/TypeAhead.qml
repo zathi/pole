@@ -13,8 +13,8 @@ TextInput {
     id: root
 
     required property string name // of the panel, in Shared
-    // The launcher is drawn in this same window, with this field as its own: what is typed
-    // is said as before, and the keyboard goes nowhere.
+    // The launcher is drawn in this same window, with this field as its own: the text stays
+    // here, and the keyboard goes nowhere.
     property bool stays: false
     property string sent
 
@@ -48,11 +48,14 @@ TextInput {
         const erased = sent.length - same;
         sent = text;
         Shared.struck();
+        if (stays) {
+            if (first)
+                Shared.show("launcher", "");
+            return;
+        }
         if (first) {
-            if (!stays) {
-                Shared.drawn = false;
-                Shared.handing = true;
-            }
+            Shared.drawn = false;
+            Shared.handing = true;
             Shared.typed(-1, "");
             Shared.show("launcher", "");
         }

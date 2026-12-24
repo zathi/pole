@@ -35,12 +35,15 @@ SettingRow {
     selected: Pages.found === name
     delta: typed ? "" : `${Pages.shown(name, usual)} → ${Pages.shown(name, value)}`
 
+    signal chose(to: var)
+
     function choose(to: var): void {
         if (profile === "")
             Draft.put({ [name]: to });
         else
             Draft.setProfile(profile, { set: { [name]: to } });
         Draft.show(name, "");
+        chose(to);
     }
 
     Loader {

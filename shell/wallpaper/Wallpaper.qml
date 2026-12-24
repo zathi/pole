@@ -32,13 +32,25 @@ Scope {
             WlrLayershell.layer: WlrLayer.Background
 
             Picture {
+                id: picture
+
                 // while the panel or the launcher is open on this screen it steps back
                 readonly property bool back: ["mod", "launcher"].includes(Shared.open) && Shared.output === window.modelData.name
                     && path !== "" && !Motion.reduced && !Pills.Fullscreen.on(window.modelData.name)
 
                 anchors.fill: parent
-                scale: back ? Spec.wallpaperBack : 1
-                Behavior on scale { Morph { duration: Motion.ms(Spec.full) } }
+                onBackChanged: {
+                    moving.stop();
+                    // after a choice it waits for what was not chosen to leave
+                    pause.duration = Motion.ms(!back && Shared.chosen ? Spec.lead : 0);
+                    step.to = back ? Spec.wallpaperBack : 1;
+                    moving.start();
+                }
+                SequentialAnimation {
+                    id: moving
+                    PauseAnimation { id: pause }
+                    Morph { id: step; target: picture; property: "scale"; duration: Motion.ms(Spec.full) }
+                }
                 path: Library.on(window.modelData.name)
                 fit: Options.fit
                 change: Options.change

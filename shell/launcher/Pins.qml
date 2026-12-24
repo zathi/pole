@@ -17,7 +17,7 @@ Column {
         return pins.itemAt(i);
     }
 
-    signal chosen(var app)
+    signal chosen(int i)
 
     spacing: Kit.Spec.menuGap
 
@@ -58,7 +58,7 @@ Column {
                 focused: false
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.name
-                onClicked: root.chosen(modelData)
+                onClicked: root.chosen(index)
 
                 Rectangle {
                     anchors.fill: parent

@@ -58,7 +58,10 @@ Panel {
         "light theme": {
             name: "Light theme", text: Livery.theme === "light" ? "On" : "Off",
             lit: Livery.theme === "light", able: true, acts: true, page: "",
-            act: () => Config.set("theme", Livery.theme === "light" ? "dark" : "light")
+            act: from => {
+                Shared.themeFrom = from;
+                Config.set("theme", Livery.theme === "light" ? "dark" : "light");
+            }
         },
         "colour picker": {
             name: "Colour picker", text: "Copies a colour",
@@ -283,7 +286,7 @@ Panel {
                             else if (page && fact.page)
                                 root.go(fact.page);
                             else if (fact.able && fact.acts)
-                                fact.act();
+                                fact.act(cells.itemAt([...Tiles.ids].sort().indexOf(Tiles.ids[i])));
                         }
 
                         width: parent.width
@@ -331,6 +334,7 @@ Panel {
                         }
 
                         Repeater {
+                            id: cells
                             // never reordered: what moves is where each one goes
                             model: ScriptModel { values: [...Tiles.ids].sort() }
 
@@ -363,7 +367,7 @@ Panel {
 
                                 onClicked: {
                                     tiles.index = at;
-                                    fact.act();
+                                    fact.act(tile);
                                 }
                                 onOpened: root.go(fact.page)
                                 onWidened: Tiles.widen(modelData)

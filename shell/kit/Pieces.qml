@@ -15,11 +15,12 @@ Item {
     // moves the tiles, or, with the group closed, is just there. A tile with "under" that
     // comes later slips out from behind the one above it.
     property var tiles: []
+    property bool fixed: false // a new list is just there
     property real grown: 0 // from the line to the full size
     property real split: 0 // from one piece to tiles
     property real gap: Spec.pieceGap
     property real radius: Livery.radiusCard
-    property var elevation: Livery.elevationFloating
+    property var elevation: Spec.tileElevation
     readonly property bool moving: growing.running || splitting.running || moves.running || slips.running || fades.running
 
     signal closed()
@@ -55,7 +56,7 @@ Item {
     property real moved: 1
     property real slipped: 1
     property real faded: 0
-    property int slots: 0 // they only grow in number, so that none is made on the way
+    property int slots: Spec.pieceSlots // more only when more are needed, so that few are made on the way
 
     // the whole now, for how flat the line is
     readonly property real wide: groupBefore.width + (group.width - groupBefore.width) * moved
@@ -113,6 +114,29 @@ Item {
         };
     }
 
+    // As they are drawn at this moment, and what the light of each falls on: the whole while
+    // it is one piece, then its tile. Once a frame for all of them
+    readonly property var places: moving ? parts.map(p => drawn(p)) : []
+    readonly property var lights: {
+        const at = places, of = parts;
+        if (at.length !== of.length || !at.length)
+            return [];
+        const now = {}, was = {}, add = (map, key, i) => (map[key] = map[key] ?? []).push(at[i]);
+        of.forEach((p, i) => {
+            add(now, p.key, i);
+            add(was, p.was, i);
+        });
+        for (const map of [now, was])
+            for (const key in map)
+                map[key] = Plan.bounds(map[key]);
+        const all = Plan.bounds(at.filter((p, i) => !of[i].under));
+        return of.map(p => {
+            const to = p.key === undefined ? was[p.was] : now[p.key], from = p.was === undefined ? to : was[p.was];
+            const mix = side => all[side] + (from[side] + (to[side] - from[side]) * moved - all[side]) * split;
+            return { x: mix("x"), y: mix("y"), width: mix("width"), height: mix("height") };
+        });
+    }
+
     function cover(list: var): rect {
         if (!list.length)
             return Qt.rect(0, 0, 0, 0);
@@ -130,11 +154,11 @@ Item {
         if (same(next, last))
             return;
         last = next;
-        const there = grown === 0 && !growing.running;
+        const there = fixed || grown === 0 && !growing.running;
         const whole = Plan.bounds(next), rest = t => Plan.rest(t, whole);
         const now = parts.filter(p => !p.under && !p.gone).map(p => ({ key: p.key, shape: shape(p) }));
         const unders = parts.filter(p => p.under && !p.gone);
-        const plan = Plan.plan(there ? [] : now, next.filter(t => !t.under), whole);
+        const plan = Plan.plan(there ? [] : now, next.filter(t => !t.under), whole, 2 * Spec.pieceSlots);
         let comes = false, goes = false, slides = false;
         for (const t of next.filter(t => t.under)) {
             const had = there ? undefined : unders.find(p => p.key === t.key);
@@ -212,7 +236,8 @@ Item {
             required property int index
             readonly property var part: root.parts[index]
             readonly property bool shown: root.moving && part !== undefined && (!part.late || root.slipped > 0)
-            readonly property var at: shown ? root.drawn(part) : { x: 0, y: 0, width: 0, height: 0, corners: [0, 0, 0, 0] }
+            readonly property var at: shown && root.places[index] || { x: 0, y: 0, width: 0, height: 0, corners: [0, 0, 0, 0] }
+            readonly property var lit: shown && root.lights[index] || at
             readonly property real fade: part?.gone ? 1 - root.faded : 1
 
             Elevation {
@@ -224,7 +249,8 @@ Item {
                 radius: Math.max(...piece.at.corners)
                 elevation: root.elevation.filter(l => l.blur > 0)
                 visible: piece.shown
-                opacity: piece.fade
+                // a line has none: whole, those of all the pieces would add up under it
+                opacity: piece.fade * root.grown
             }
             Repeater {
                 model: root.elevation.filter(l => l.blur === 0)
@@ -260,6 +286,7 @@ Item {
                 topRightRadius: piece.at.corners[1]
                 bottomRightRadius: piece.at.corners[2]
                 bottomLeftRadius: piece.at.corners[3]
+                whole: Qt.rect(piece.lit.x - x, piece.lit.y - y, piece.lit.width, piece.lit.height)
                 visible: piece.shown
                 opacity: piece.fade
             }
