@@ -247,11 +247,11 @@ Rectangle {
                 onClicked: { root.forceActiveFocus(); Draft.discard(); }
             }
             Button {
-                id: keep
+                id: saver
                 kind: "primary"
                 text: "Save"
                 width: Math.max(implicitWidth, Spec.footSave)
-                onClicked: { root.forceActiveFocus(); Draft.save(keep); }
+                onClicked: { root.forceActiveFocus(); Draft.save(saver); }
             }
         }
     }
