@@ -68,6 +68,7 @@ FocusScope {
         spacing: Livery.spaceControls
 
         Segmented {
+            onTile: false
             anchors.verticalCenter: parent.verticalCenter
             readonly property var names: ({ "music": "Now", "music/lyrics": "Lyrics", "music/week": "Week" })
             readonly property var pages: ["music"].concat(Lyrics.available ? ["music/lyrics"] : [], ["music/week"])

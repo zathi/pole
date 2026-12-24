@@ -8,6 +8,7 @@ Roving {
 
     property var model: []
     property int current: 0
+    property bool onTile: true // on the light its track is dark, with a line. False on black
     property int demoIndex: -1 // gallery only
     property string demo: ""
 
@@ -27,7 +28,10 @@ Roving {
     Rectangle {
         anchors.fill: parent
         radius: Livery.radiusControl
-        color: root.look.bgControl
+        readonly property bool sunk: root.onTile && Look.lit(root.look) // bgControl is the colour of the tile
+        color: sunk ? root.look.bgGround : root.look.bgControl
+        border.width: sunk ? Spec.line : 0
+        border.color: root.look.lineHairline
     }
 
     Row {
