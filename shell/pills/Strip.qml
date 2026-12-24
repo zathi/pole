@@ -13,6 +13,7 @@ PanelWindow {
     id: root
 
     required property var modelData
+    property bool switched: false // the screen was there before it: someone turned the shelf on
 
     readonly property string output: modelData.name
     readonly property real k: Math.min(modelData.width, modelData.height) / Spec.design
@@ -26,13 +27,18 @@ PanelWindow {
         || (Shared.open === "launcher" && Shared.output === output)
         || (Over.open && Over.output === output)
         || (Previews.open && Previews.output === output)
-    readonly property bool up: allowed && wanted
+    readonly property bool up: allowed && wanted && drawn
+    property bool drawn: false // the first frame of a window takes a few to come: the pills move after it
+    onDrawnChanged: if (turning) turned.restart()
 
     // there is a dock here, also while it is hidden: what opens over it asks this
     readonly property bool there: allowed && !Fullscreen.on(output)
 
     onThereChanged: tell(there)
-    Component.onCompleted: tell(there)
+    Component.onCompleted: {
+        tell(there);
+        turning = switched && Shared.started && !Motion.reduced;
+    }
     Component.onDestruction: tell(false)
 
     function tell(there: bool): void {
@@ -130,6 +136,10 @@ PanelWindow {
         scale: root.k
         transformOrigin: Item.TopLeft
 
+        Connections {
+            target: root.drawn ? null : page.Window.window
+            function onFrameSwapped(): void { root.drawn = true; }
+        }
         HoverHandler {
             id: pointer
             onHoveredChanged: {

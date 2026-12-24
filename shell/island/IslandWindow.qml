@@ -374,8 +374,14 @@ PanelWindow {
     }
 
     // ── the window ───────────────────────────────────────────────────────
+    // Where it does not rest it is one pixel: empty and as large as the screen, it costs
+    // as much as a full one. It never goes away, so that the first key is not lost.
+    readonly property bool needed: !off || wanted !== restView || !resting || turning || body.gone < 1
+
     screen: modelData
-    anchors { top: true; bottom: true; left: true; right: true }
+    anchors { top: true; bottom: root.needed; left: root.needed; right: root.needed }
+    implicitWidth: 1
+    implicitHeight: 1
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     mask: Region {
