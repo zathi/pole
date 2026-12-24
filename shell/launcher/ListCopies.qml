@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs
 import qs.kit
 import qs.kit as Kit
@@ -11,6 +12,7 @@ Item {
     required property var view // ClipboardView.qml
     readonly property alias slot: place // of the field
     readonly property alias clear: clear
+    readonly property bool onTile: QsWindow.window?.onTile ?? false // or on the island's black
 
     implicitHeight: column.implicitHeight
 
@@ -103,6 +105,7 @@ Item {
                         CopyRow {
                             width: parent.width
                             focusItem: root.view.field
+                            onTile: root.onTile
                             copy: slot.modelData
                             query: root.view.field.text.trim()
                             selected: slot.index === root.view.current
@@ -126,6 +129,7 @@ Item {
                 x: Livery.spacePanel
                 anchors.verticalCenter: parent.verticalCenter
                 copy: root.view.copy
+                room: (clear.visible ? clear.x - Livery.spaceControls : parent.width - Livery.spacePanel) - x
             }
             ClearButton {
                 id: clear

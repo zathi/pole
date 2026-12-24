@@ -232,14 +232,13 @@ PanelWindow {
         }
 
         // no window can be pointed at: niri does not say where they are
-        Rectangle {
+        TileSurface {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: tools.top
             anchors.bottomMargin: Livery.spaceControls
             width: Spec.shotList
             height: Math.min(names.contentHeight, 2 * Kit.Spec.menuPadding + Kit.Spec.menuVisible * (Kit.Spec.paletteRow + Kit.Spec.menuGap))
             radius: Spec.radius
-            color: Livery.bgFloat
             visible: root.here && root.shot.mode === "window"
 
             ScrollArea {
@@ -270,9 +269,11 @@ PanelWindow {
                             width: rows.width
                             radius: Spec.radius - Kit.Spec.menuPadding
                             focusItem: frame
+                            onTile: true
+                            marks: true
                             result: modelData
                             selected: index === root.shot.window
-                            onSelectedChanged: if (selected) names.show(this)
+                            onSelectedChanged: if (selected) index === 0 ? names.contentY = 0 : names.show(this) // the first with the room above it
                             onClicked: root.shot.window = index
                         }
                     }
@@ -280,7 +281,7 @@ PanelWindow {
             }
         }
 
-        Rectangle {
+        TileSurface {
             id: tools
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
@@ -288,7 +289,6 @@ PanelWindow {
             width: row.implicitWidth + 2 * Spec.shotPadding
             height: Spec.shotTools
             radius: height / 2
-            color: Livery.bgFloat
             visible: root.here
 
             MouseArea { anchors.fill: parent } // clicks on it stay on it
@@ -367,7 +367,7 @@ PanelWindow {
     }
 
     // the wait, gone before the picture is taken
-    Rectangle {
+    TileSurface {
         id: count
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
@@ -375,7 +375,6 @@ PanelWindow {
         width: wait.implicitWidth + 2 * Spec.shotPadding
         height: Spec.shotTools
         radius: height / 2
-        color: Livery.bgFloat
         visible: root.here && root.shot.stage === "waiting" && root.shot.left > 0
 
         Row {

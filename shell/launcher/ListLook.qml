@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs
 import qs.kit
 import qs.kit as Kit
@@ -12,6 +13,7 @@ Item {
     required property var view // View.qml
     readonly property alias slot: place // of the field
     property bool low: false
+    readonly property bool onTile: QsWindow.window?.onTile ?? false // or on the island's black
 
     readonly property real pinWide: (body.width - (Spec.pins - 1) * Spec.pinGap) / Spec.pins
     readonly property bool untold: view.nothing && !view.summing && view.query.trim() !== ""
@@ -188,12 +190,12 @@ Item {
                 }
             }
 
-            // under everything: the plates of the pinned apps, then the highlight
+            // under everything: the plates of the pinned apps, on the island's black, then the highlight
             Item {
                 x: body.x + pins.row.x
                 y: body.y + pins.row.y
                 opacity: pins.opacity
-                visible: pins.visible
+                visible: pins.visible && !root.onTile
 
                 Repeater {
                     model: Apps.pinned.length
@@ -209,6 +211,7 @@ Item {
                 }
             }
             Highlight {
+                onTile: root.onTile
                 place: root.view.summing ? null : root.spot
                 gliding: kept.settled
                 color: root.view.chosen !== "" && root.view.pin < 0 ? Livery.bgInverse : Livery.bgHover
@@ -226,6 +229,7 @@ Item {
                     opacity: root.view.pinning ? root.view.pin >= 0 ? 1 : root.view.others : 0
                     visible: opacity > 0
                     enabled: root.view.pinning
+                    onTile: root.onTile
                     numbers: root.view.ctrl
                     focusItem: root.view.field
                     onChosen: i => root.view.openPin(i)
@@ -293,6 +297,7 @@ Item {
 
                             sourceComponent: ResultRow {
                                 focusItem: root.view.field
+                                onTile: root.onTile
                                 result: slot.spot.result
                                 query: result.picture ? root.view.words.replace(/^wallpapers?\s*/i, "") : root.view.words
                                 selected: slot.selected

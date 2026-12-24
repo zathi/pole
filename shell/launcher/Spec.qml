@@ -35,6 +35,7 @@ Singleton {
     readonly property int pins: 5
     readonly property int pinHeight: 84
     readonly property int pinIcon: 36
+    readonly property int pinWellIcon: 28 // in its circle, where there is light: the design audit, L
     readonly property int pinRadius: Livery.radiusControlL
     readonly property int pinGap: 8
     // old board 25, L2, a setting's slider with its number

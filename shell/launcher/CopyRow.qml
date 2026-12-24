@@ -14,6 +14,7 @@ Control {
     property string query
     property bool selected: false
     property bool large: false // a row of a tile
+    property bool onTile: large // what it is on has light
     readonly property bool hidden: Privacy.hides("clipboard")
     readonly property bool picture: copy.kind === "image" && !hidden
 
@@ -25,11 +26,11 @@ Control {
     Accessible.selected: selected
 
     RowMark {
-        onTile: root.large
+        onTile: root.onTile
         anchors.fill: parent
         radius: root.radius
         color: root.selected && !root.held ? Livery.bgHover
-            : root.large && root.held ? Livery.bgControl : root.surface("transparent")
+            : root.onTile && root.held ? Livery.bgControl : root.surface("transparent")
     }
     ClippingRectangle {
         id: thumbnail
@@ -38,7 +39,7 @@ Control {
         width: !root.picture ? 0 : root.large ? Spec.tileImageWidth : Spec.imageWidth
         height: root.large ? Spec.tileImageHeight : Spec.imageHeight
         radius: root.large ? Livery.radiusControlS : Spec.imageRadius
-        color: root.large ? Livery.bgControl : Livery.bgGroup
+        color: root.onTile ? Livery.bgControl : Livery.bgGroup
         visible: root.picture
 
         Image {

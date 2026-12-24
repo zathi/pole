@@ -10,6 +10,7 @@ Column {
     id: root
 
     property bool numbers: false // ctrl is down
+    property bool onTile: false // no plates: each icon has a circle of its own
     property Item focusItem
     readonly property alias row: row
 
@@ -63,18 +64,25 @@ Column {
                 Rectangle {
                     anchors.fill: parent
                     radius: pin.radius
-                    color: Livery.bgGroup
+                    color: root.onTile ? Livery.bgControl : Livery.bgGroup
                     visible: pin.held
                 }
                 Column {
                     anchors.centerIn: parent
                     spacing: Livery.spaceIconLabel
 
-                    AppIcon {
+                    Item {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: Spec.pinIcon
-                        height: Spec.pinIcon
-                        name: pin.modelData.icon || "?"
+                        width: root.onTile ? Kit.Spec.well : Spec.pinIcon
+                        height: width
+
+                        IconWell { visible: root.onTile }
+                        AppIcon {
+                            anchors.centerIn: parent
+                            width: root.onTile ? Spec.pinWellIcon : Spec.pinIcon
+                            height: width
+                            name: pin.modelData.icon || "?"
+                        }
                     }
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
