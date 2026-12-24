@@ -3,19 +3,21 @@ import qs
 import qs.kit
 import qs.island
 
-// A player's button: play is chalk, the others sit on the group ground.
+// A player's button: a glyph, and a ground only under the pointer or when it is given one.
 Control {
     id: root
 
     property string glyph
     property string name
-    property bool primary: false
-    property bool quiet: false // no ground of its own
-    property bool lit: true // shuffle is on
+    property var colours: Livery // Dark on a cover
+    property bool lit: true
+    property bool dot: false // on, said without colour
     property real side: Spec.transport
+    property real iconSize: Spec.transportIcon
+    property color ground: "transparent"
+    property color over: colours.bgHover
 
-    readonly property color ink: !enabled ? Livery.textDisabled
-        : primary ? Livery.buttonPrimaryText : lit ? Livery.textPrimary : Livery.textTertiary
+    readonly property color ink: !enabled ? colours.textDisabled : lit ? colours.textPrimary : colours.textSecondary
 
     implicitWidth: side
     implicitHeight: side
@@ -25,12 +27,21 @@ Control {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.primary && root.enabled ? (root.hovered || root.held ? Livery.textBody : Livery.buttonPrimaryBg)
-            : root.hovered && !root.held ? Livery.bgHover : root.quiet ? "transparent" : Livery.bgGroup
+        color: root.enabled && root.hovered && !root.held ? root.over : root.ground
     }
     Icon {
         anchors.centerIn: parent
         name: root.glyph
+        size: root.iconSize
         color: root.ink
+    }
+    Rectangle {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        width: Spec.transportDot
+        height: width
+        radius: width / 2
+        color: root.ink
+        visible: root.dot
     }
 }

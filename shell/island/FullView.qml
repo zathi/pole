@@ -12,6 +12,7 @@ FocusScope {
 
     property string wanted: "space" // space, music, music/week, music/lyrics, calendar
     property string page: "space" // the one that is here
+    property var colours: Livery // Dark while the ground is a cover
     readonly property var tabs: ["space", "music", "calendar"]
     readonly property int tab: Math.max(0, tabs.indexOf(wanted.split("/")[0]))
 
@@ -74,15 +75,39 @@ FocusScope {
             onChosen: i => root.go(pages[i])
             visible: root.wanted.startsWith("music/")
         }
-        Mono {
+        Row {
             anchors.verticalCenter: parent.verticalCenter
-            text: Players.source
-            visible: root.wanted === "music" && text !== ""
+            visible: root.wanted === "music" && Players.available
+
+            component Word: Control {
+                id: word
+                property string text
+                implicitWidth: name.implicitWidth + 2 * Kit.Spec.fieldPadding
+                implicitHeight: Livery.sizeHeightDense
+                radius: Kit.Spec.tabRadius
+                Accessible.role: Accessible.Button
+                Accessible.name: text
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: word.radius
+                    color: word.hovered ? Qt.alpha(root.colours.textPrimary, Spec.playGround) : "transparent"
+                }
+                Words {
+                    id: name
+                    anchors.centerIn: parent
+                    color: root.colours.textPrimary
+                    text: word.text
+                }
+            }
+
+            Word { text: "Lyrics"; visible: Lyrics.available; onClicked: root.go("music/lyrics") }
+            Word { text: "Week"; onClicked: root.go("music/week") }
         }
         // a flag that came while this is open waits here
         Point {
             anchors.verticalCenter: parent.verticalCenter
-            flag: Moments.list.some(m => Notes.critical(m)) ? Livery.signalCritical : Livery.signalAsk
+            flag: Moments.list.some(m => Notes.critical(m)) ? root.colours.signalCritical : root.colours.signalAsk
             visible: Moments.list.length > 0
         }
     }
@@ -92,14 +117,14 @@ FocusScope {
         x: Spec.fullPadding
         y: Spec.pageTop
         width: parent.width - 2 * Spec.fullPadding
-        height: (root.page === "music" ? Spec.fullHeightNow : Spec.fullHeight) - y - Spec.fullPadding
+        height: Spec.fullHeightOf(root.page) - y - Spec.fullPadding
         focus: true
         sourceComponent: root.page === "music" ? music : root.page === "music/week" ? week
             : root.page === "music/lyrics" ? lyrics : root.page === "calendar" ? calendar : space
     }
 
     Component { id: space; SpacePage {} }
-    Component { id: music; MusicPage { onGo: page => root.go(page) } }
+    Component { id: music; MusicPage { colours: root.colours; onGo: page => root.go(page) } }
     Component { id: week; WeekPage {} }
     Component { id: lyrics; LyricsPage {} }
     Component { id: calendar; CalendarPage {} }

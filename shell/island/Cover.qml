@@ -8,13 +8,12 @@ ClippingRectangle {
     id: root
 
     property string source
-    property real side: Spec.cover
+    required property real side
     readonly property bool there: image.status === Image.Ready
 
     width: there ? side : 0
     height: side
     visible: there
-    radius: Spec.coverRadius
     color: "transparent"
 
     Image {

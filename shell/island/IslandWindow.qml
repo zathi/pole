@@ -105,15 +105,19 @@ PanelWindow {
         id: fullView
         key: "full"
         width: Spec.fullWidth
-        height: root.shown === fullView && inside.item?.page === "music" ? Spec.fullHeightNow : Spec.fullHeight
+        height: root.shown === fullView && inside.item?.page !== undefined ? Spec.fullHeightOf(inside.item.page) : Spec.fullHeight
         radius: Spec.fullRadius
         content: FullView {
             wanted: root.full ? Shared.page || Moments.page() : page
             onWantedChanged: if (root.full) Kept.set("page", wanted.split("/")[0])
             onGo: page => Shared.page = page
             onLeave: root.leave()
+            colours: root.covered ? Dark : Livery
         }
     }
+    // what plays stands on its cover, and so do the parts of the kit in the island
+    readonly property bool covered: shown === fullView && inside.item?.page === "music" && Players.available && body.there
+    readonly property bool dark: covered
     View {
         id: noteView
         key: "note " + (root.owner?.id ?? "")
@@ -576,6 +580,8 @@ PanelWindow {
                 onSlidChanged: if (slid === 0) root.grown = false
                 property real slid: root.away || root.unseen ? 1 : 0
                 Behavior on slid { NumberAnimation { duration: Motion.ms(Spec.hideFor) } }
+                picture: Players.cover
+                pictured: root.covered
                 saver: Power.profile === "power saver" && root.shown === restView
                 flag: root.shown.flag
                 alarm: Notes.critical(root.owner)

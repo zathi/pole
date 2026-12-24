@@ -20,6 +20,9 @@ Item {
     property point near: Qt.point(0, 0) // the point of the outline the pointer passes
     property bool passing: false
     property real trace: 0 // 0 to 1, a lap of the outline
+    property string picture // the cover of what plays
+    property bool pictured: false // it is the ground now
+    property bool there: false // it has loaded; the one before stays until the next has
 
     component Line: Outline {
         w: root.width
@@ -122,6 +125,56 @@ Item {
     }
 
     Layer { Line { fillColor: Livery.bgFloat } }
+    // the cover, cropped to its middle, under a shade that keeps what is on it readable
+    Item {
+        id: cover
+        x: -Spec.ear
+        width: root.width + 2 * Spec.ear
+        height: root.height
+        visible: opacity > 0
+        opacity: root.pictured ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Motion.fade } }
+        layer.enabled: visible
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: shape
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
+        }
+
+        Image {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Spec.fullWidth + 2 * Spec.ear
+            height: Spec.fullHeightNow
+            source: root.picture
+            sourceSize: Qt.size(2 * width, 2 * height)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            retainWhileLoading: true
+            onStatusChanged: if (status !== Image.Loading) root.there = status === Image.Ready
+        }
+        Rectangle {
+            width: parent.width
+            height: Spec.fullHeightNow
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.alpha(Dark.bgPanel, Spec.shadeTop) }
+                GradientStop { position: Spec.shadeTabs; color: Qt.alpha(Dark.bgPanel, Spec.shadeTop) }
+                GradientStop { position: Spec.shadeHigh; color: Qt.alpha(Dark.bgPanel, Spec.shadeHighOpacity) }
+                GradientStop { position: Spec.shadeLow; color: Qt.alpha(Dark.bgPanel, Spec.shadeLowOpacity) }
+                GradientStop { position: 1; color: Qt.alpha(Dark.bgPanel, Spec.shadeBottom) }
+            }
+        }
+    }
+    Item {
+        id: shape
+        x: cover.x
+        width: cover.width
+        height: cover.height
+        visible: false
+        layer.enabled: cover.visible
+
+        Layer { x: Spec.ear; Line { fillColor: Livery.bgInverse } }
+    }
     Fine {
         visible: root.hang < 1
         opacity: Livery.lineHairline.a * (1 - root.hang)

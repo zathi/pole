@@ -10,15 +10,20 @@ Item {
     id: root
 
     property var type: Livery.typeLabelPointer
+    property var after: type // the seconds, am and pm: beside a large time small, on its baseline
     property real size: type.size
     property int weight: type.weight
     property real tracking: type.tracking
     readonly property bool seconds: pointer.hovered
 
     implicitWidth: time.implicitWidth + tail.width + half.implicitWidth
-    implicitHeight: time.implicitHeight
+    implicitHeight: Math.round(type.lineHeight * size)
 
+    // a fixed line height hides where the baseline is, and the line is centred here
     component Part: Words {
+        y: (root.implicitHeight - implicitHeight) / 2
+        lineHeightMode: Text.ProportionalHeight
+        lineHeight: 1
         type: root.type
         font.pixelSize: root.size
         font.weight: root.weight
@@ -30,7 +35,14 @@ Item {
         id: time
         text: Dates.digits(clock.date, Dates.twelve)
     }
-    Part {
+    component After: Part {
+        y: time.y + time.baselineOffset - baselineOffset
+        type: root.after
+        font.pixelSize: type === root.type ? root.size : type.size
+        font.weight: type === root.type ? root.weight : type.weight
+        font.letterSpacing: type === root.type ? root.tracking * root.size : type.tracking * type.size
+    }
+    After {
         id: half
         x: tail.x + tail.width
         text: Dates.half(clock.date, Dates.twelve)
@@ -45,7 +57,7 @@ Item {
         Behavior on width { NumberAnimation { duration: Motion.fade; easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: Motion.fade } }
 
-        Part {
+        After {
             id: second
             text: ":" + Dates.two(clock.seconds)
         }

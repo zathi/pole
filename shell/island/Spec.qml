@@ -70,29 +70,47 @@ Singleton {
     readonly property int fullWidth: 640
     readonly property int fullHeight: 400
     readonly property int fullHeightNow: 300
+    readonly property int fullHeightSpace: 360
+    function fullHeightOf(page: string): int {
+        return page === "music" ? fullHeightNow : page === "space" ? fullHeightSpace : fullHeight;
+    }
     readonly property int fullRadius: 28
     readonly property int fullPadding: 24
     readonly property int tabsTop: 14
     readonly property int pageTop: 68 // under the tab row
     readonly property int leaveSlack: 24 // ours: the pointer may go this far out
     readonly property int leaveFor: 400 // ours: and come back within this long
-    readonly property int dateGap: 6
-    readonly property int rulerTop: 108 // these four from the top of the page
-    readonly property int hoursTop: 126
-    readonly property int nextTop: 162
-    readonly property int actionsTop: 220
-    readonly property int nextLabel: 64
+
+    // Your space, design audit of 2026-12-23; these four from the top of the page
+    readonly property int timeTop: 30
+    readonly property int rulerTop: 140
+    readonly property int hoursTop: 158
+    readonly property int actionsTop: 196
+    readonly property int next: 224
+    readonly property int nextPadding: 14
+    readonly property int nextSide: 16
+    readonly property int action: 72
+    readonly property int actionPadding: 12
+    readonly property int actionIcon: 18
     readonly property int markTall: 16 // ours: an important event, taller than the 12 px ticks
     readonly property int markLine: 2
     readonly property int markLineGap: 3 // ours: a focus block runs under the ticks
 
-    // Now playing; the places are ours
-    readonly property int cover: 150
-    readonly property int coverRadius: 16
+    // Now playing, and the design audit: on its cover
+    readonly property real shadeTop: 0.78 // the tabs are there
+    readonly property real shadeTabs: 0.15 // ours: as dark until under them, for 4.5:1 on a white cover
+    readonly property real shadeHigh: 0.34 // of the height
+    readonly property real shadeHighOpacity: 0.32
+    readonly property real shadeLow: 0.6
+    readonly property real shadeLowOpacity: 0.62
+    readonly property real shadeBottom: 0.92
+    readonly property int transportIcon: 18
+    readonly property int transportDot: 4
+    readonly property int play: 44
+    readonly property real playGround: 0.16 // of its own ink
+    readonly property int alongGap: 16
     readonly property int coverGap: 24
-    readonly property int trackTitle: 22
     readonly property int transport: 36
-    readonly property int controlsTop: 174
     readonly property int bars: 96
     readonly property int barWidth: 20
     readonly property int smallCover: 32
@@ -124,6 +142,7 @@ Singleton {
     readonly property int recordingWidth: 200
     readonly property int timer: 12
     readonly property int besideNote: 280 // ours: a notification beside it, at most
+    readonly property int besidePoint: 5
     readonly property int besideLevel: 200 // ours
     readonly property int privacyRing: 10 // ours: hollow, while Pole hides what is yours
     readonly property int recordingHold: 3000

@@ -5,10 +5,12 @@ import qs.kit as Kit
 import qs.services
 import qs.island
 
-// Now playing: the track and its controls.
+// Now playing: the track and its controls, along the bottom of its cover. The cover is the
+// island's own ground, so it is drawn with the shape (Body).
 Item {
     id: root
 
+    property var colours: Livery // Dark on a cover
     readonly property var player: Players.current
     signal go(string page)
 
@@ -36,107 +38,101 @@ Item {
         visible: !Players.available
     }
 
+    // a stream has no length, so it has no bar
     Item {
-        anchors.fill: parent
+        id: along
+        anchors.bottom: parent.bottom
+        width: parent.width
+        height: visible ? passed.height : 0
+        visible: Players.available && Players.length > 0
+
+        component Time: Mono {
+            font.pixelSize: Math.max(Livery.typeBodyPointer.size, Spec.typeMin / k)
+            color: root.colours.textBody
+        }
+
+        Time {
+            id: passed
+            text: root.clock(Players.position)
+        }
+        Sectors {
+            x: passed.width + Livery.spaceControls
+            width: parent.width - passed.width - whole.width - 2 * Livery.spaceControls
+            anchors.verticalCenter: parent.verticalCenter
+            lit: root.colours.textPrimary
+            unlit: root.colours === Dark ? Qt.alpha(Dark.textPrimary, Spec.playGround) : Livery.lineDefault
+            value: Players.length > 0 ? Players.position / Players.length : 0
+        }
+        Time {
+            id: whole
+            anchors.right: parent.right
+            text: root.clock(Players.length)
+        }
+    }
+    Column {
+        anchors.bottom: controls.bottom
+        width: controls.x - Spec.coverGap
         visible: Players.available
 
-        Cover {
-            id: cover
-            source: Players.cover
+        Words {
+            width: parent.width
+            elide: Text.ElideRight
+            type: Livery.typeDisplaySPointer
+            color: root.colours.textPrimary
+            text: Players.title || Players.source
         }
-        Item {
-            id: side
-            x: cover.there ? cover.width + Spec.coverGap : 0
-            width: parent.width - x
-            height: Spec.cover
+        Words {
+            width: parent.width
+            elide: Text.ElideRight
+            type: Livery.typeBodyTouch
+            color: root.colours.textBody
+            text: [Players.artist, Players.album].filter(t => t).join(" · ") || (Players.title ? Players.source : "")
+            visible: text !== ""
+        }
+    }
+    Row {
+        id: controls
+        anchors.right: parent.right
+        anchors.bottom: along.top
+        anchors.bottomMargin: along.visible ? Spec.alongGap : 0
+        spacing: Livery.spaceIconLabel
+        visible: Players.available
 
-            Column {
-                width: parent.width
-                spacing: Livery.spaceChip
-
-                Words {
-                    width: parent.width
-                    elide: Text.ElideRight
-                    type: Livery.typeSectionTouch // Geist 500 22
-                    text: Players.title
-                }
-                Words {
-                    width: parent.width
-                    elide: Text.ElideRight
-                    color: Livery.textSecondary
-                    text: [Players.artist, Players.album].filter(t => t).join(" — ")
-                }
-            }
-            // a stream has no length, so it has no bar
-            Item {
-                anchors.bottom: parent.bottom
-                width: parent.width
-                height: passed.height
-                visible: Players.length > 0
-
-                Mono {
-                    id: passed
-                    text: root.clock(Players.position)
-                }
-                Sectors {
-                    x: passed.width + Livery.spaceControls
-                    width: parent.width - passed.width - whole.width - 2 * Livery.spaceControls
-                    anchors.verticalCenter: parent.verticalCenter
-                    value: Players.length > 0 ? Players.position / Players.length : 0
-                }
-                Mono {
-                    id: whole
-                    anchors.right: parent.right
-                    text: root.clock(Players.length)
-                }
-            }
+        component Key: Transport {
+            anchors.verticalCenter: parent.verticalCenter
+            radius: side / 2
+            colours: root.colours
+            over: Qt.alpha(root.colours.textPrimary, Spec.playGround)
         }
 
-        Row {
-            y: Spec.controlsTop
-            spacing: Livery.spaceIconLabel
-
-            Transport {
-                glyph: "shuffle"
-                name: "Shuffle"
-                enabled: (root.player?.shuffleSupported && root.player?.canControl) ?? false
-                lit: root.player?.shuffle ?? false
-                onClicked: root.player.shuffle = !root.player.shuffle
-            }
-            Transport {
-                glyph: "skipPrevious"
-                name: "Previous"
-                enabled: root.player?.canGoPrevious ?? false
-                onClicked: Players.previous()
-            }
-            Transport {
-                glyph: Players.playing ? "pause" : "play"
-                name: glyph
-                primary: true
-                enabled: root.player?.canTogglePlaying ?? false
-                onClicked: Players.toggle()
-            }
-            Transport {
-                glyph: "skipNext"
-                name: "Next"
-                enabled: root.player?.canGoNext ?? false
-                onClicked: Players.next()
-            }
+        Key {
+            glyph: "shuffle"
+            name: "Shuffle"
+            enabled: (root.player?.shuffleSupported && root.player?.canControl) ?? false
+            lit: root.player?.shuffle ?? false
+            dot: enabled && lit
+            onClicked: root.player.shuffle = !root.player.shuffle
         }
-        Row {
-            anchors.right: parent.right
-            y: Spec.controlsTop + (Spec.transport - Livery.sizeHeightDefault) / 2
-            spacing: Livery.spaceIconLabel
-
-            Button {
-                text: "Lyrics"
-                visible: Lyrics.available
-                onClicked: root.go("music/lyrics")
-            }
-            Button {
-                text: "Week"
-                onClicked: root.go("music/week")
-            }
+        Key {
+            glyph: "skipPrevious"
+            name: "Previous"
+            enabled: root.player?.canGoPrevious ?? false
+            onClicked: Players.previous()
+        }
+        Key {
+            glyph: Players.playing ? "pause" : "play"
+            name: Players.playing ? "Pause" : "Play"
+            side: Spec.play
+            ground: Qt.alpha(root.colours.textPrimary, Spec.playGround)
+            over: Qt.alpha(root.colours.textPrimary, 2 * Spec.playGround)
+            enabled: root.player?.canTogglePlaying ?? false
+            onClicked: Players.toggle()
+        }
+        Key {
+            glyph: "skipNext"
+            name: "Next"
+            enabled: root.player?.canGoNext ?? false
+            onClicked: Players.next()
         }
     }
 }

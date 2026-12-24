@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs
 import qs.kit
 import qs.config
@@ -10,7 +9,6 @@ import qs.island
 Item {
     id: root
 
-    readonly property var look: Look.of(QsWindow.window)
     property var moment
     property var kept: null
     onMomentChanged: if (moment) kept = moment
@@ -35,9 +33,9 @@ Item {
         Point {
             id: point
             anchors.verticalCenter: parent.verticalCenter
-            implicitWidth: Spec.notePoint
-            implicitHeight: Spec.notePoint
-            flag: Notes.critical(root.kept) ? root.look.signalCritical : root.look.signalAsk
+            implicitWidth: Spec.besidePoint
+            implicitHeight: Spec.besidePoint
+            flag: Notes.critical(root.kept) ? Livery.signalCritical : Livery.signalAsk
         }
         Mono {
             id: from

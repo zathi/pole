@@ -10,14 +10,61 @@ import qs.island
 Item {
     id: root
 
-    Column {
-        spacing: Spec.dateGap
+    Words {
+        color: Livery.textSecondary
+        text: `${Agenda.weekdays[Agenda.today.getDay()]} ${Agenda.today.getDate()} ${Dates.months[Agenda.today.getMonth()]}`
+    }
+    Clock {
+        id: time
+        y: Spec.timeTop
+        type: Livery.typeDisplayLPointer
+        after: Livery.typeSectionPointer
+    }
 
-        Words {
-            color: Livery.textSecondary
-            text: `${Agenda.weekdays[Agenda.today.getDay()]} ${Agenda.today.getDate()} ${Dates.months[Agenda.today.getMonth()]}`
+    Rectangle {
+        id: next
+        readonly property bool invite: Agenda.next?.kind === "invite"
+
+        anchors.right: parent.right
+        y: time.y + time.height - height
+        width: Spec.next
+        height: said.height + 2 * Spec.nextPadding
+        radius: Livery.radiusCard
+        color: Livery.bgControl
+
+        Column {
+            id: said
+            x: Spec.nextSide
+            y: Spec.nextPadding
+            width: parent.width - 2 * x
+            opacity: Agenda.next ? 1 : 0 // with nothing next it keeps its size
+
+            Words {
+                width: parent.width
+                elide: Text.ElideRight
+                color: Livery.textSecondary
+                text: Agenda.next ? Agenda.until(Agenda.next.start) : " "
+            }
+            Words {
+                width: parent.width
+                elide: Text.ElideRight
+                type: Livery.typeSectionPointer
+                text: !Agenda.next ? " " : Privacy.hides("calendar") ? "An event" : Agenda.next.title
+            }
+            Words {
+                width: parent.width
+                elide: Text.ElideRight
+                color: next.invite ? Livery.signalAsk : Livery.textSecondary
+                text: Agenda.next ? `${Agenda.time(Agenda.next.start)} to ${Agenda.time(Agenda.next.end)}` : " "
+            }
         }
-        Clock { type: Livery.typeDisplayMPointer }
+        Words {
+            x: Spec.nextSide
+            anchors.verticalCenter: parent.verticalCenter
+            color: Livery.textTertiary
+            text: "Nothing next"
+            visible: !Agenda.next
+        }
     }
 
     DayRuler {
@@ -37,66 +84,17 @@ Item {
         }
     }
 
-    Item {
-        y: Spec.nextTop
-        width: parent.width
-        height: Livery.sizeHeightDefault
-
-        Mono {
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Next up"
-        }
-        Words {
-            x: Spec.nextLabel
-            anchors.verticalCenter: parent.verticalCenter
-            color: Livery.textTertiary
-            text: "Nothing next"
-            visible: !Agenda.next
-        }
-        Row {
-            x: Spec.nextLabel
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Kit.Spec.fieldGap
-            visible: Agenda.next !== null
-
-            Point {
-                anchors.verticalCenter: parent.verticalCenter
-                flag: Agenda.next?.kind === "invite" ? Livery.signalAsk : Livery.textTertiary
-            }
-            Mono {
-                anchors.verticalCenter: parent.verticalCenter
-                color: Agenda.next?.kind === "invite" ? Livery.signalAsk : Livery.textPrimary
-                text: Agenda.next ? Agenda.time(Agenda.next.start) : ""
-            }
-            Words {
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, root.width / 2)
-                elide: Text.ElideRight
-                text: !Agenda.next ? "" : Privacy.hides("calendar") ? "An event" : Agenda.next.title
-            }
-        }
-        Words {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            type: Livery.typeCaptionPointer
-            color: Livery.textTertiary
-            text: Agenda.next ? Agenda.until(Agenda.next.start) : ""
-        }
-    }
-
     Row {
+        id: actions
         y: Spec.actionsTop
         spacing: Livery.spaceIconLabel
 
-        Button {
-            text: "Screenshot"
-            key: "S"
-            enabled: Actions.offers("screenshot")
-            onClicked: Actions.go("screenshot")
-        }
+        component Do: Action { width: (root.width - 3 * actions.spacing) / 4 }
+
+        Do { opens: "screenshot"; glyph: "screenshot"; name: "Screenshot"; key: "S" }
         // each lights up when the phase that builds it lands
-        Button { text: "Record"; key: "R"; enabled: Actions.offers("record"); onClicked: Actions.go("record") }
-        Button { text: "Clipboard"; key: "V"; enabled: Actions.offers("clipboard"); onClicked: Actions.go("clipboard") }
-        Button { text: "Settings"; key: ","; enabled: Actions.offers("settings"); onClicked: Actions.go("settings") }
+        Do { opens: "record"; glyph: "camera"; name: "Record"; key: "R" }
+        Do { opens: "clipboard"; glyph: "clipboard"; name: "Clipboard"; key: "V" }
+        Do { opens: "settings"; glyph: "settings"; name: "Settings"; key: "," }
     }
 }

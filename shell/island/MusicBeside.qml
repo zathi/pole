@@ -65,6 +65,6 @@ Item {
         side: Spec.satelliteButton
         radius: Livery.radiusControlS
         activeFocusOnTab: false
-        quiet: true
+        iconSize: Kit.Spec.icon
     }
 }
