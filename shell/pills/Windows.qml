@@ -22,7 +22,7 @@ LazyLoader {
         id: window
 
         readonly property real k: Math.min(screen.width, screen.height) / Spec.design
-        readonly property real hang: Shared.hanging[Previews.output] ? 0 : Spec.edge
+        readonly property real hang: Options.hangs(Previews.output) ? 0 : Spec.edge
 
         screen: Quickshell.screens.find(s => s.name === Previews.output) ?? Quickshell.screens[0]
         anchors { left: true; right: true; bottom: true }

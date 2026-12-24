@@ -5,6 +5,7 @@ import qs
 import qs.kit
 import qs.kit as Kit
 import qs.launcher
+import qs.pills as Pills
 
 // One screen while a picture is being taken: a still of it, the frame, the tools.
 PanelWindow {
@@ -16,7 +17,7 @@ PanelWindow {
     readonly property real scale: view.implicitWidth > 0 ? view.implicitWidth / width : 1 // px per unit
     // clear of the shelf, which is as large as the screen makes it
     readonly property real edge: !Shared.docks[screen?.name] ? Spec.shotEdge
-        : ((Shared.hanging[screen.name] ? 0 : Spec.dockEdge) + Spec.dockHeight) * Math.min(width, height) / Spec.design + Spec.shotAir
+        : ((Pills.Options.hangs(screen.name) ? 0 : Spec.dockEdge) + Spec.dockHeight) * Math.min(width, height) / Spec.design + Spec.shotAir
     readonly property rect region: shot.mode === "screen" ? Qt.rect(0, 0, width, height) : shot.region
 
     function crop(done: var): void {

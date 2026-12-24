@@ -17,7 +17,7 @@ PanelWindow {
 
     readonly property string output: modelData.name
     readonly property real k: Math.min(modelData.width, modelData.height) / Spec.design
-    readonly property bool hanging: Shared.hanging[output] ?? false
+    readonly property bool hanging: Options.hangs(output)
     readonly property bool hides: Options.bottom === "auto"
 
     // after the start, and never while this screen is being shared
@@ -85,9 +85,9 @@ PanelWindow {
     readonly property real gap: !Niri.available || inView.some(c => c.width >= modelData.width
         && c.tiles[0].layout.tile_size[1] < modelData.height) ? 0 : Niri.gap
     // the dock hangs whenever windows are beside it, so that is the one they keep clear
-    // of, also before it does: none moves when it changes shape. With the island set to
-    // always float (Shared.floats, for Phase 8) it is the floating one
-    readonly property real tallest: Shared.floats ? Spec.edge + Spec.dockHeight : Spec.dockHeight
+    // of, also before it does: none moves when it changes shape. When the island or the
+    // shelf always floats it is the floating one
+    readonly property real tallest: Options.floats || Shared.floats ? Spec.edge + Spec.dockHeight : Spec.dockHeight
 
     screen: modelData
     color: "transparent"
