@@ -128,9 +128,6 @@ Singleton {
     readonly property int levelReach: 8 // the arrow goes this far into the padding
 
     // the notifications
-    readonly property int noteIcon: 40
-    readonly property int noteGlyph: 18
-    readonly property int noteImage: 24
     readonly property int noteBottom: 10
     readonly property int noteRows: 3
     readonly property int noteStripLeft: 16
@@ -171,7 +168,6 @@ Singleton {
     readonly property int cardHeight: 56
     readonly property int cardLeft: 8 // and over and under what is on it
     readonly property int cardRight: 20
-    readonly property int cardText: 14
     readonly property int cardLines: 2 // under the name
     readonly property int levelCardWidth: 320
     readonly property int levelCardPadding: 20

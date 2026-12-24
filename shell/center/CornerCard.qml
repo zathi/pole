@@ -96,7 +96,6 @@ EdgeCard {
         anchors.leftMargin: Spec.cardLeft
         anchors.rightMargin: Spec.cardRight
         note: visible ? root.kept.what : null
-        alarm: root.critical
         visible: root.kind === "notification"
         // its app may take it back, and then there is nothing left to show
         opacity: note ? 1 : 0

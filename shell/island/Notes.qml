@@ -45,6 +45,31 @@ Singleton {
             .replace(/&quot;/g, "\"").replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
     }
 
+    // The words of one: the message first, then its app and the rest. Pole's three places
+    // that show one read the same.
+    function said(note: Notification): var {
+        const app = plain(note?.appName ?? "");
+        if (Privacy.hides("notifications"))
+            return { title: "New notification", under: app, app, from: "" };
+        const from = plain(note?.summary ?? ""), body = plain(note?.body ?? "");
+        const lone = !from || from === app && body !== ""; // the app says only its name
+        const title = lone ? body || app : from;
+        return { title, under: [title === app ? "" : app, lone ? "" : body].filter(t => t).join(" · "), app, from: lone ? "" : from };
+    }
+    // who and what on one line
+    function whole(note: Notification): string {
+        const words = said(note);
+        return Privacy.hides("notifications") || !words.from ? words.title
+            : [words.from, plain(note?.body ?? "")].filter(t => t).join(": ");
+    }
+    // for an app without an icon, by the category it gives
+    function glyph(note: Notification): string {
+        const category = Privacy.hides("notifications") ? "" : note?.hints["category"] ?? "";
+        const found = [["transfer.complete", "done"], ["transfer", "download"], ["email", "mail"], ["im", "user"],
+            ["call", "user"], ["network", "web"]].find(([start]) => category.startsWith(start));
+        return found?.[1] ?? "notifications";
+    }
+
     // "now", then how long ago, for one that waited behind something
     function when(note: Notification): string {
         const minutes = Math.floor((Date.now() - (Notifications.times[note?.id] ?? Date.now())) / 60000);

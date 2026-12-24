@@ -47,10 +47,18 @@ Singleton {
     readonly property int editInset: 6
 
     // board 05, notification centre
-    readonly property int noteGap: 4
+    readonly property int noteTile: 6 // over and under the rows of a tile
+    readonly property int noteSide: 16
+    readonly property int noteAir: 8 // of those, inside a row, so its focus ring clears the icon
+    readonly property int noteInset: 12
+    readonly property int noteText: 14 // from the icon
+    readonly property int noteGap: 8
+    readonly property int notesHead: 14
+    readonly property int count: 22
+    readonly property int countPadding: 6
     readonly property int stack: 2 // more than these from one app fold into one
     readonly property int stackEdge: 8 // what shows of the ones under it
-    readonly property int stackInset: 10
+    readonly property int stackInset: 14
     readonly property int bodyLines: 2
     readonly property int groupHead: 28 // ours: the row that folds an open group
 

@@ -29,7 +29,7 @@ Item {
         anchors.fill: parent
         onClicked: root.used()
     }
-    NoteIcon {
+    Island.NoteIcon {
         id: icon
         anchors.verticalCenter: parent.verticalCenter
         glyph: root.kind === "charging" ? "charging" : root.key === "battery" ? "battery" : root.critical ? "folder"
@@ -46,7 +46,6 @@ Item {
         height: implicitHeight
         title: root.title
         text: root.kind === "charging" ? `${root.moment.what.percent}%` : root.words
-        card: true
     }
     Row {
         id: end
