@@ -47,8 +47,9 @@ Control {
                 return root.look.bgHover;
             return root.surface(root.kind === "ghost" ? "transparent" : root.look.buttonSecondaryBg);
         }
-        border.width: root.error ? Spec.line : 0
-        border.color: root.look.signalCaution
+        // on the light of a tile its colour is the ground's, and the line tells it apart
+        border.width: root.error || !root.primary && root.kind !== "ghost" && Look.lit(root.look) ? Spec.line : 0
+        border.color: root.error ? root.look.signalCaution : root.look.lineHairline
     }
 
     Row {

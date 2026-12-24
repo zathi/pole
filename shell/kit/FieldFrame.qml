@@ -49,8 +49,9 @@ Item {
         height: root.boxHeight
         radius: Livery.radiusControl
         color: root.readOnly ? "transparent" : root.held ? root.look.bgGroup : root.hovered ? root.look.bgHover : root.look.bgControl
-        border.width: root.readOnly || root.problem !== "" ? Spec.line : 0
-        border.color: root.problem !== "" ? root.look.signalCaution : root.look.lineDefault
+        // on the light of a tile its colour is the ground's, and the line tells it apart
+        border.width: root.readOnly || root.problem !== "" || Look.lit(root.look) ? Spec.line : 0
+        border.color: root.problem !== "" ? root.look.signalCaution : root.readOnly ? root.look.lineDefault : root.look.lineHairline
 
         FocusRing {
             on: root.ringed
