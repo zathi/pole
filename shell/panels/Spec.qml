@@ -62,7 +62,12 @@ Singleton {
     readonly property int bodyLines: 2
     readonly property int groupHead: 28 // ours: the row that folds an open group
 
+    // the power menu, the design audit's second part
+    readonly property int powerTile: 72
+    readonly property int powerPadding: 14
+
     // board 05, calendar
+    readonly property int monthArrow: 36
     readonly property int dayHeight: 40
     readonly property int dayCircle: 28
     readonly property int dayDot: 4
