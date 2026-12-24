@@ -75,7 +75,20 @@ PanelWindow {
         if (wanted === restView)
             hover.moved = false;
         changing = true;
+        // You may be typing already, so a field is there before the next key: with no words
+        // to wait for, or for a question from the system, whose answer nothing else may get.
+        if (guest?.keyboard && (guest.holds || !shown.content)) {
+            change.stop();
+            inside.opacity = 0;
+            root.swap();
+        }
         change.restart();
+    }
+    function swap(): void {
+        replying = false;
+        host = guest;
+        moment = owner;
+        shown = wanted;
     }
 
     View { id: restView; key: "rest" }
@@ -164,12 +177,7 @@ PanelWindow {
             duration: inside.opacity > 0 && root.shown.content ? Motion.delay : 0
         }
         ScriptAction {
-            script: {
-                root.replying = false;
-                root.host = root.guest;
-                root.moment = root.owner;
-                root.shown = root.wanted;
-            }
+            script: root.swap()
         }
         PauseAnimation { duration: Motion.delay }
         NumberAnimation { target: inside; property: "opacity"; to: 1; duration: Motion.fade }
@@ -396,7 +404,18 @@ PanelWindow {
     WlrLayershell.layer: Shared.output === output && Shared.panels.includes(Shared.open)
         || under.fullscreen && (guest !== null || notice?.kind === "level" || notice?.kind === "critical" || under.game)
         ? WlrLayer.Overlay : WlrLayer.Top
-    WlrLayershell.keyboardFocus: guest?.keyboard || replying || full ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // A question from the system comes while you may be typing: it takes the keys once it
+    // has a field for them, or keeps them from the one before. What you opened takes them
+    // at once.
+    readonly property bool typed: guest ? guest.keyboard && (!guest.holds || (host?.keyboard ?? false) && inside.item !== null) : replying || full
+    WlrLayershell.keyboardFocus: typed ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // niri sends keys here a moment before Qt takes the window as the one in use, and with
+    // nothing in focus Qt drops them. So the field has the focus first.
+    onTypedChanged: {
+        const page = all.Window.window?.contentItem;
+        if (page)
+            page.focus = typed;
+    }
 
     Item {
         id: all
