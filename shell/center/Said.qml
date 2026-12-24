@@ -15,6 +15,11 @@ Item {
     readonly property bool critical: kind === "critical"
     readonly property string title: kind === "charging" ? "Charging" : kind === "break" ? "Break reminder"
         : key === "battery" ? "Low battery" : critical ? "Disk" : key === "reminder" ? "Reminder" : key === "rain" ? "Rain" : "Done"
+    // on the island the sentence is alone; here its first word is in the title already
+    readonly property string words: {
+        const text = moment?.what?.text ?? "";
+        return key === "battery" ? text.replace(/^Battery /, "") : key === "rain" ? text.replace(/^Rain /, "") : text;
+    }
     readonly property real needs: lines.implicitHeight
     readonly property string value: moment?.what?.value ?? ""
 
@@ -40,7 +45,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         height: implicitHeight
         title: root.title
-        text: root.kind === "charging" ? `${root.moment.what.percent}%` : root.moment?.what?.text ?? ""
+        text: root.kind === "charging" ? `${root.moment.what.percent}%` : root.words
         card: true
     }
     Row {
