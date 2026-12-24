@@ -123,6 +123,14 @@ Scope {
                         radius: card.radius
                         color: Livery.bgFloat
                     }
+                    // the light comes in over the black of the island
+                    Ground {
+                        anchors.fill: parent
+                        radius: card.radius
+                        look: Livery
+                        opacity: card.out
+                        visible: opacity > 0
+                    }
                     Item {
                         anchors.fill: parent
                         clip: true

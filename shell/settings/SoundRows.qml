@@ -49,7 +49,7 @@ Cards {
             Slider {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Spec.levelWidth
-                ground: look.bgGroup
+                ground: Spec.card
                 value: Audio.sourceVolume
                 enabled: !Audio.sourceMuted
                 onMoved: to => Audio.setSourceVolume(to)

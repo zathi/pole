@@ -39,7 +39,7 @@ Card {
         Slider {
             anchors.verticalCenter: parent.verticalCenter
             width: Spec.levelWidth
-            ground: look.bgGroup
+            ground: Spec.card
             step: 5
             value: Draft.base.soundVolume
             enabled: root.on

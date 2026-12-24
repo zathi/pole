@@ -46,6 +46,7 @@ Item {
         icon: Pills.Spec.icons[root.view.dockIcons]
         grows: root.view.dockGrows
         shows: root.view.dockShows
+        lit: root.view.shelfLit
         pointed: root.points ? keys[Math.floor(keys.length / 2)] ?? "" : ""
     }
     // as pills/Paddock.qml: the apps, then the notifications and the computer, then the clock
@@ -72,6 +73,7 @@ Item {
         }
 
         ink: Ink.shell
+        lit: root.view.shelfLit
         side: Qt.AlignRight
         hanging: root.hangs
         up: root.there && row.width > 0

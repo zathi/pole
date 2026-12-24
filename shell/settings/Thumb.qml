@@ -25,7 +25,14 @@ Control {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.surface(root.inside ? root.look.bgControl : root.look.bgGroup)
+        color: root.surface(root.look.bgControl)
+        visible: root.inside
+    }
+    Lit {
+        anchors.fill: parent
+        radius: root.radius
+        color: root.surface("transparent")
+        visible: !root.inside
     }
     ClippingRectangle {
         id: picture

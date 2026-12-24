@@ -47,7 +47,7 @@ Hero {
         later.stop();
         hide.stop();
         peek = true;
-        windowed = kind === "pills";
+        windowed = kind === "pills" && name !== "shelfLit"; // they hang under a window, and are plain there
         if (name === "islandShape" && view.islandShape === "auto") {
             windowed = true;
             later.restart();
@@ -208,6 +208,8 @@ Hero {
         : low && ["windowPreviews", "previewAfter"].includes(Draft.touched) ? view.windowPreviews
             ? `The windows of an app show after ${Pages.say("previewAfter", view.previewAfter)}` : "No window previews"
         : low && Draft.touched === "dockShows" ? { all: "Every open app", screen: "The pinned, and what is open on this screen", pinned: "Only the pinned" }[view.dockShows]
+        : low && Draft.touched === "shelfLit" ? !view.shelfLit ? "The dock and the corner are plain"
+            : hangs ? "Plain while they hang from the edge" : "Light while they float, plain where a window makes them hang"
         : low && Draft.touched === "pillsLinger" ? `Hides ${Pages.say("pillsLinger", view.pillsLinger)} after the pointer leaves`
         : low && view.pillsOff.includes(output) ? `No ${Pages.bottom} on ${output}`
         : low ? { reserve: "Windows stop above it", auto: "Away from a window, back when the pointer rests on the edge",

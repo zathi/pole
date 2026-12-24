@@ -5,7 +5,7 @@ import qs.kit
 import qs.settings
 
 // Settings that belong together: a small name on top, and a SettingRow each.
-Rectangle {
+Item {
     id: root
 
     readonly property var look: Look.of(QsWindow.window)
@@ -19,8 +19,6 @@ Rectangle {
 
     width: parent?.width ?? 0
     implicitHeight: column.y + column.implicitHeight
-    radius: Livery.radiusCard
-    color: look.bgGroup
 
     component Small: Label {
         anchors.verticalCenter: parent.verticalCenter
@@ -30,6 +28,7 @@ Rectangle {
         color: root.look.textTertiary
     }
 
+    Lit { anchors.fill: parent }
     Item {
         id: top
         x: Livery.spacePanel

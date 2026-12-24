@@ -40,7 +40,7 @@ Roving {
                 Accessible.checked: chosen
                 onClicked: Power.setProfile(modelData)
 
-                Rectangle {
+                RowMark {
                     anchors.fill: parent
                     radius: item.radius
                     color: item.chosen && !item.held ? item.look.bgHover : item.surface("transparent")

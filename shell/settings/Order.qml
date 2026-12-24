@@ -60,7 +60,7 @@ Item {
                 color: Livery.lineSubtle
                 visible: !row.held && row.index > 0
             }
-            Rectangle {
+            RowMark {
                 anchors.fill: parent
                 anchors.margins: Spec.bleed
                 radius: Livery.radiusControlL
