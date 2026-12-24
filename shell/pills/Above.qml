@@ -37,7 +37,7 @@ Scope {
             readonly property string output: root.output
             readonly property real k: Math.min(screen.width, screen.height) / Spec.design
             readonly property bool shelf: Options.bottom !== "off"
-            readonly property real hang: !shelf ? Spec.panelGap : Shared.hanging[output] ? 0 : Spec.edge
+            readonly property real hang: !shelf ? Spec.panelGap : Options.hangs(output) ? 0 : Spec.edge
 
             screen: Quickshell.screens.find(s => s.name === output) ?? Quickshell.screens[0]
             anchors { top: true; bottom: true; left: true; right: true }

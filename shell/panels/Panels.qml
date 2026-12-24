@@ -50,7 +50,7 @@ Scope {
             readonly property real k: Math.min(screen.width, screen.height) / Pills.Spec.design
             readonly property bool hanging: Shared.hanging[Shared.output] ?? false
             readonly property bool shelf: Pills.Options.bottom !== "off"
-            readonly property real side: (!shelf ? Pills.Spec.panelGap : hanging ? 0 : Pills.Spec.edge) * k
+            readonly property real side: (!shelf ? Pills.Spec.panelGap : Pills.Options.hangs(Shared.output) ? 0 : Pills.Spec.edge) * k
             // above the paddock, and under the island; without them, near the edge
             readonly property real low: !shelf ? side : side + (Pills.Spec.paddockHeight + Pills.Spec.panelGap) * k
             readonly property real high: (!Config.now.island ? Pills.Spec.panelGap
