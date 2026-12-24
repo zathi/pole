@@ -121,10 +121,11 @@ Singleton {
         running: true
     }
 
-    // nothing is loaded with the sounds off
+    // Nothing is loaded with the sounds off, nor before there is an output, as at login: Qt
+    // would complain once for each
     LazyLoader {
         id: voices
-        active: Config.now.sounds
+        active: Config.now.sounds && Audio.available
         source: "Voices.qml"
         onItemChanged: if (item) item.style = Qt.binding(() => Config.now.soundStyle)
     }
