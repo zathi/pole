@@ -305,4 +305,12 @@ Singleton {
     readonly property real pieceSeam: 0.6 // two that touch overlap this much, so no seam shows
     readonly property real pieceNear: 0.05 // under this split they are one
     readonly property int pieceSlip: 150 // before the keys slip out from under the list
+
+    // the same animations: a card that opens from the screen's edge
+    readonly property int edge: 3
+    readonly property real edgeLit: 0.02 // it is a light until it opens
+    readonly property int edgeWait: 80 // what is on it leaves first
+    readonly property real ringOutOpacity: 0.7
+    readonly property int ringOutAcross: 6
+    readonly property real ringOutAlong: 0.3
 }
