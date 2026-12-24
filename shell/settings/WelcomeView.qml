@@ -132,7 +132,10 @@ FocusScope {
                 model: values.map(v => Pages.shown("theme", v))
                 current: values.indexOf(Config.now.theme)
                 Accessible.name: "Theme"
-                onChosen: i => Config.set("theme", values[i])
+                onChosen: i => {
+                    Shared.themeFrom = themes;
+                    Config.set("theme", values[i]);
+                }
                 onPicked: root.next()
             }
         }

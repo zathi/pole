@@ -74,10 +74,11 @@ Item {
                     onClicked: { root.leave(); Draft.discard(); }
                 }
                 Button {
+                    id: keep
                     width: (parent.width - parent.spacing) / 2
                     kind: "primary"
                     text: "Save"
-                    onClicked: { root.leave(); Draft.save(); }
+                    onClicked: { root.leave(); Draft.save(keep); }
                 }
             }
         }
@@ -87,12 +88,13 @@ Item {
             visible: root.icons
 
             Button {
+                id: tick
                 width: parent.width
                 size: Livery.sizeHeightField
                 kind: "primary"
                 icon: "done"
                 tip: `Save ${root.words}`
-                onClicked: { root.leave(); Draft.save(); }
+                onClicked: { root.leave(); Draft.save(tick); }
             }
             Button {
                 width: parent.width

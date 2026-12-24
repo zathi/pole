@@ -183,12 +183,14 @@ Singleton {
         from = {};
         last = { page: "", name: "", about: "" };
     }
-    function save(): void {
+    // from: the button, which a new theme opens from
+    function save(from: Item): void {
         const [values, profiles, pictures] = [edits, written, picks];
-        discard();
+        Shared.themeFrom = from;
         for (const name in profiles)
             Profiles.edit(name, profiles[name]);
         Config.put(values);
+        discard(); // after it: the button leaves with the change, and the theme asks where it is
         for (const screen in pictures)
             screen === "" ? Shared.setWallpaper(pictures[screen]) : Wallpapers.Library.chooseOn(screen, pictures[screen]);
     }

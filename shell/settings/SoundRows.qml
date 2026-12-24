@@ -62,6 +62,7 @@ Cards {
             }
         }
     }
+    Tones { at: "right" }
     AppVolumes { at: "right" }
     Parts {
         at: "right"
