@@ -7,6 +7,7 @@ Roving {
 
     property var model: []
     property int current: 0
+    property color ink: root.look.textSecondary // of the ones not chosen, for a ground that is not the theme's
     property int demoIndex: -1 // gallery only
     property string demo: ""
 
@@ -58,7 +59,7 @@ Roving {
                     anchors.centerIn: parent
                     color: !item.enabled ? root.look.textDisabled
                         : item.chosen ? root.look.textInverse
-                        : item.hovered || item.held || item.ringed ? root.look.textPrimary : root.look.textSecondary
+                        : item.hovered || item.held || item.ringed ? root.look.textPrimary : root.ink
                     text: item.modelData
                 }
             }

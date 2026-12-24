@@ -8,7 +8,7 @@ import Quickshell
 // player's five and charging are not on any board yet: Lucide's, redrawn to the grid as board 07
 // says, until livery has its own. The last eight, seven for
 // the pages of the settings and the grip of a row that is dragged, are ours, drawn to
-// the same grid; livery has none of them yet.
+// the same grid; so are volumeLow, volumeOff and dropper. livery has none of them yet.
 Singleton {
     readonly property var paths: ({
         "search": ["M3.5 9a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0zM13 13l4 4", ""],
@@ -33,6 +33,7 @@ Singleton {
         "clock": ["M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0zM10 6v4l2.5 2", ""],
         "display": ["M4.5 3.5h11a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zM7 17h6M10 13.5V17", ""],
         "screenshot": ["M3 7V5a2 2 0 0 1 2-2h2M13 3h2a2 2 0 0 1 2 2v2M17 13v2a2 2 0 0 1-2 2h-2M7 17H5a2 2 0 0 1-2-2v-2", "M8.5 10a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z"],
+        "dropper": ["M11 6.5l-7 7V16h2.5l7-7M9.5 5l5.5 5.5M11 6.5l2.5-2.5a1.77 1.77 0 0 1 2.5 2.5l-2.5 2.5", ""],
         "clipboard": ["M6.5 4h7a2 2 0 0 1 2 2v9.5a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-9.5a2 2 0 0 1 2 -2zM8.5 2.5h3a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-1a1 1 0 0 1 1 -1z", ""],
         "permission": ["M10 2.5l6 2.5v4.5c0 4-2.7 6.7-6 8-3.3-1.3-6-4-6-8V5z", ""],
         "download": ["M10 3v9M6 8.5l4 4 4-4M4 16.5h12", ""],
