@@ -19,12 +19,21 @@ shrink() {
     fi
 }
 
+# The name of a small copy is of its picture, when that changed and the size. This runs
+# often, so it is one stat and one md5sum for them all.
 declare -A kept
-missing=()
-for picture; do
-    changed=$(stat -L -c '%Y %s' -- "$picture" 2> /dev/null) || continue
-    name=$(printf '%s\n' "$picture" "$changed" "$width $height" | md5sum)
-    small=$folder/${name%% *}.png
+missing=() pictures=()
+keys=$(mktemp -d) || exit 1
+trap 'rm -rf "$keys"' EXIT
+while read -r changed bytes picture; do
+    printf '%s\n' "$picture" "$changed $bytes" "$width $height" > "$keys/${#pictures[@]}"
+    pictures+=("$picture")
+done < <(stat -L -c '%Y %s %n' -- "$@" 2> /dev/null)
+names=()
+[ ${#pictures[@]} -eq 0 ] || mapfile -t names < <(cd "$keys" && eval "md5sum {0..$((${#pictures[@]} - 1))}")
+for i in "${!pictures[@]}"; do
+    picture=${pictures[i]}
+    small=$folder/${names[i]%% *}.png
     kept[$small]=1
     if [ -s "$small" ]; then
         printf '%s %s\n' "$small" "$picture"

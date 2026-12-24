@@ -76,6 +76,7 @@ Singleton {
     readonly property int wallpaperLetters: 4 // of the word, to show some
     readonly property int fileWait: 30 // fd itself takes about 7
     readonly property int filesFound: 200
+    readonly property int thumbsWait: 1000 // after opening, for it to be still
 
     // The launcher and the clipboard in tiles, boards K1 to K6 of the canvas "Pole · the
     // Mod panel". They take the panel's place: as wide, and with the field where its
