@@ -5,6 +5,7 @@ import qs
 import qs.kit
 import qs.center as Center
 import qs.launcher
+import qs.pills as Pills
 
 // The launcher and the clipboard in a shape of their own, when they do not grow
 // from the island. "dock": over the dock, rising from there, and the field stays put
@@ -92,7 +93,7 @@ Scope {
                     property real head // of the centred one: in the middle with what it opened with
 
                     // from the screen's bottom, what is under it
-                    readonly property real under: (Shared.hanging[window.screen?.name] ? 0 : Spec.dockEdge) + Spec.dockHeight + Spec.dockGap
+                    readonly property real under: (Pills.Options.hangs(window.screen?.name ?? "") ? 0 : Spec.dockEdge) + Spec.dockHeight + Spec.dockGap
                     readonly property real rest: Math.max(Spec.centreEdge, Math.min(head, room - tall - Spec.centreEdge))
 
                     // the window has no height yet when this is made

@@ -42,6 +42,7 @@ Singleton {
         island: { is: false }, // also what it says by itself: notifications, volume, recording
         shelf: { is: false }, // the minimap, the dock and the corner
         shelfLit: { is: false }, // the dock and the corner have the light of a tile, and not black
+        shelfFloats: { is: false }, // the shelf never hangs from the edge, whatever the island does
         modPanel: { is: true }, // a tap of Mod opens a panel, and with the island off its news comes in the corner
         islandShape: { is: "auto", of: ["auto", "island", "notch"] },
         topStrip: { is: "reserve", of: ["reserve", "auto"] },
