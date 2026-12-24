@@ -4,23 +4,23 @@ import qs.kit
 import qs.kit as Kit
 import qs.panels
 
-// One quick setting. Lit is chalk. The arrow at its side opens its page. While
-// the tiles are edited it shows a grip, its width and a way out instead.
+// One quick setting. Only its circle switches, and only the circle turns chalk. The arrow
+// opens its page. While the tiles are edited it shows a grip, its width and a way out instead.
 Control {
     id: root
 
+    property string icon
     property string name
     property string text
     property bool lit: false
-    property bool ok: false // a green point: it is connected, with nothing to switch
+    property bool acts: true // there is something to switch
     property bool opens: false
     property bool editing: false
     property bool wide: false
     property bool lifted: false // being dragged
+    readonly property alias well: circle
 
-    readonly property color ink: !enabled ? root.look.textDisabled : lit ? root.look.textInverse : root.look.textPrimary
-    readonly property color faint: !enabled ? root.look.textDisabled : lit ? root.look.textInverse : root.look.textTertiary
-
+    signal used
     signal opened
     signal widened
     signal removed
@@ -29,53 +29,65 @@ Control {
     signal dropped
 
     implicitHeight: Spec.tile
-    radius: Livery.radiusControlL
+    radius: Livery.radiusCard
+    interactive: false
     Accessible.role: editing ? Accessible.ListItem : Accessible.CheckBox
     Accessible.name: name
     Accessible.description: text
     Accessible.checked: lit
+    Accessible.onPressAction: if (enabled && acts && !editing) used()
 
-    Rectangle {
-        anchors.fill: parent
-        radius: root.radius
-        color: !root.enabled ? root.look.bgGroup
-            : root.lit ? (root.hovered || root.held ? root.look.textBody : root.look.bgInverse)
-            : root.interactive ? root.surface(root.look.bgControl) : root.look.bgControl
+    TileSurface { anchors.fill: parent }
+
+    Control {
+        id: circle
+        x: Spec.tilePadding
+        y: Spec.tilePadding
+        implicitWidth: well.size
+        implicitHeight: well.size
+        radius: height / 2
+        interactive: root.acts && !root.editing
+        focusItem: root.focusItem // the tile has the ring
+        focused: false
+        Accessible.ignored: true
+        onClicked: root.used()
+
+        IconWell {
+            id: well
+            readonly property color rest: Livery.theme === "light" || Livery.theme === "high-contrast" ? Livery.lineDefault : Livery.bgHover
+            icon: root.icon
+            on: root.lit && root.enabled
+
+            Binding on color {
+                value: well.on ? Livery.textBody : well.rest
+                when: circle.hovered && circle.interactive
+            }
+        }
     }
     Column {
         x: Spec.tilePadding
-        anchors.verticalCenter: parent.verticalCenter
-        width: parent.width - x - (root.editing ? 2 * Spec.editButton + Livery.spaceChip + Spec.editInset
-            : root.opens ? Spec.tileSide + Spec.editInset : Spec.tilePadding)
-        spacing: Spec.tileTextGap
+        y: circle.y + circle.height + Spec.tileTextTop
+        width: parent.width - 2 * x
 
-        Row {
-            spacing: Livery.spaceIconLabel
-
-            Point {
-                anchors.verticalCenter: parent.verticalCenter
-                flag: root.look.signalOk
-                visible: root.ok
-            }
-            Label {
-                font.weight: Kit.Spec.partWeight
-                color: root.ink
-                text: root.name
-            }
+        Label {
+            width: parent.width
+            elide: Text.ElideRight
+            type: Livery.typeTitlePointer
+            color: root.enabled ? Livery.textPrimary : Livery.textDisabled
+            text: root.name
         }
         Label {
             width: parent.width
             elide: Text.ElideRight
-            type: Livery.typeCaptionPointer
-            color: root.faint
+            color: root.enabled ? Livery.textSecondary : Livery.textDisabled
             text: root.text
         }
     }
 
     Side {
         anchors.right: parent.right
-        anchors.rightMargin: Spec.editInset
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.rightMargin: Spec.sideInset
+        y: circle.y + (circle.height - height) / 2
         implicitWidth: Spec.tileSide
         implicitHeight: Spec.tileSide
         icon: "next"
@@ -86,8 +98,8 @@ Control {
 
     Row {
         anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: Spec.editInset
+        anchors.rightMargin: Spec.editInset
+        y: circle.y + circle.height - height
         spacing: Livery.spaceChip
         visible: root.editing
 
@@ -120,7 +132,7 @@ Control {
                     width: Spec.grip
                     height: Spec.grip
                     radius: height / 2
-                    color: root.faint
+                    color: Livery.textTertiary
                 }
             }
         }
@@ -150,13 +162,13 @@ Control {
         Rectangle {
             anchors.fill: parent
             radius: side.radius
-            color: side.hovered ? (root.lit ? root.look.textSecondary : root.look.lineDefault) : "transparent"
+            color: side.hovered ? Livery.lineDefault : "transparent"
         }
         Icon {
             anchors.centerIn: parent
             size: Kit.Spec.iconSmall
             name: side.icon
-            color: root.ink
+            color: root.enabled ? Livery.textSecondary : Livery.textDisabled
         }
         Tooltip {
             text: side.tip

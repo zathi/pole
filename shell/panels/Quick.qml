@@ -8,14 +8,15 @@ import qs.config
 import qs.services
 import qs.panels
 
-// Quick settings: the switches you keep, the power profile, brightness and
-// volume, and what is playing. Wi-fi and bluetooth are pages inside it. The
-// tiles are arranged right here.
-Panel {
+// Quick settings, a column of tiles: who you are, the switches you keep, the power
+// profile, brightness and volume, and what is playing. Wi-fi and bluetooth take the place
+// of all but the first. The switches are arranged right here.
+Sheet {
     id: root
 
     property real most: 0 // the height there is
     property bool editing: false
+    readonly property real goal: Math.min(most, body.height)
     readonly property string page: open ? Shared.page : kept
     property string kept // the page stays while the panel slides out
     property string dragged: ""
@@ -23,14 +24,16 @@ Panel {
     // what each tile says and does
     readonly property var facts: ({
         "network": {
-            name: Network.hasWifi ? "Wi-Fi" : "Network",
+            icon: Network.hasWifi ? "wifi" : "web",
+            name: Network.hasWifi ? "Wi-Fi" : "Wired",
             text: !Network.available ? "Not running" : Network.hasWifi && !Network.wifiOn && !Network.wired ? "Off"
-                : Network.connected && Privacy.hides("networks") ? "Connected" : Network.name || "Not connected",
-            lit: Network.wifiOn, able: Network.available, ok: !Network.hasWifi && Network.connected,
+                : Network.connected && (!Network.hasWifi || Privacy.hides("networks")) ? "Connected" : Network.name || "Not connected",
+            lit: Network.wifiOn || !Network.hasWifi && Network.connected, able: Network.available,
             acts: Network.hasWifi, page: Network.hasWifi ? "wi-fi" : "",
             act: () => Network.setWifi(!Network.wifiOn)
         },
         "bluetooth": {
+            icon: "bluetooth",
             name: "Bluetooth",
             text: !Bluetooth.available ? (Bluetooth.bluez ? "No adapter" : "Not running") : Bluetooth.blocked ? "Blocked"
                 : !Bluetooth.on ? "Off" : Bluetooth.mine.filter(d => d.connected).map(d => d.name).join(", ") || "On",
@@ -39,24 +42,26 @@ Panel {
             act: () => Bluetooth.set(!Bluetooth.on)
         },
         "microphone": {
+            icon: "microphone",
             name: "Microphone",
             text: !Audio.hasSource ? "None" : Audio.sourceMuted ? "Muted" : "On",
             lit: Audio.hasSource && Audio.sourceMuted, able: Audio.hasSource, acts: true, page: "",
             act: () => Audio.muteSource(!Audio.sourceMuted)
         },
         "record": {
+            icon: "camera",
             name: "Record",
             text: Shared.recording > 0 ? "Stop recording" : "Screen or area",
             lit: Shared.recording > 0, able: (Shared.offered.record ?? false) || Shared.recording > 0, acts: true, page: "",
             act: () => Shared.recording > 0 ? Shared.stopRecording() : Shared.show("record", "")
         },
         "screenshot": {
-            name: "Screenshot", text: "Area, window or screen",
+            icon: "screenshot", name: "Screenshot", text: "Area or window",
             lit: false, able: Shared.offered.screenshot ?? false, acts: true, page: "",
             act: () => Shared.show("screenshot", "")
         },
         "light theme": {
-            name: "Light theme", text: Livery.theme === "light" ? "On" : "Off",
+            icon: "appearance", name: "Light theme", text: Livery.theme === "light" ? "On" : "Off",
             lit: Livery.theme === "light", able: true, acts: true, page: "",
             act: from => {
                 Shared.themeFrom = from;
@@ -64,7 +69,7 @@ Panel {
             }
         },
         "colour picker": {
-            name: "Colour picker", text: "Copies a colour",
+            icon: "dropper", name: "Colour picker", text: "Copy a colour",
             lit: false, able: Niri.available, acts: true, page: "",
             act: () => {
                 Shared.hide("quick settings");
@@ -89,9 +94,8 @@ Panel {
         Tiles.save();
     }
 
-    edge: Qt.RightEdge
     width: Spec.width
-    height: Math.min(most, body.height + 2 * Livery.spacePanel)
+    height: goal
     onPageChanged: if (open) kept = page
     onOpenChanged: {
         if (open) {
@@ -116,8 +120,12 @@ Panel {
         Morph {}
     }
 
-    MouseArea { anchors.fill: parent } // clicks on it stay on it
-
+    FileView {
+        id: host
+        path: "/proc/sys/kernel/hostname"
+        blockLoading: true
+        printErrors: false
+    }
     FileView {
         id: uptime
         path: "/proc/uptime"
@@ -130,118 +138,146 @@ Panel {
         onDateChanged: uptime.reload()
     }
 
+    // larger than the panel, so the shadows are not cut; under it only as far as the gap
     Item {
         id: view
-        anchors.fill: parent
-        clip: true // while the height moves
+        x: -Spec.margin
+        y: -Spec.margin
+        width: root.width + 2 * Spec.margin
+        height: root.height + Spec.margin + Livery.spacePanel
+        clip: root.height !== root.goal // while the height moves
 
         ScrollArea { // a very short screen
-            anchors.fill: parent
-            contentHeight: body.height + 2 * Livery.spacePanel
-            clip: interactive
+            x: Spec.margin
+            y: Spec.margin
+            width: root.width
+            height: root.height
+            contentHeight: body.height
+            clip: root.goal === root.most
 
-            Item {
+            Column {
                 id: body
-                x: Livery.spacePanel
-                y: Livery.spacePanel
-                width: root.width - 2 * x
-                height: root.page === "" ? main.height : pages.height
+                width: root.width
+                spacing: Spec.gap
 
-                Loader {
-                    id: pages
+                TileSurface {
                     width: parent.width
-                    active: root.page !== ""
-                    sourceComponent: root.page === "wi-fi" ? wifi : root.page === "bluetooth" ? bluetooth : null
+                    height: Spec.head
+
+                    Avatar {
+                        id: avatar
+                        x: Spec.inset
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Spec.avatar
+                        height: Spec.avatar
+                        initials: (Quickshell.env("USER") ?? "").slice(0, 2)
+                        visible: !root.editing
+                    }
+                    Column {
+                        x: avatar.x + avatar.width + Kit.Spec.fieldGap
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: buttons.x - Livery.spaceIconLabel - x
+                        visible: !root.editing
+
+                        Label {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            type: Livery.typeTitlePointer
+                            text: Quickshell.env("USER") + "@" + host.text().trim()
+                        }
+                        Label {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            color: Livery.textSecondary
+                            text: {
+                                const minutes = Math.floor(parseFloat(uptime.text()) / 60) || 0;
+                                const d = Math.floor(minutes / 1440), h = Math.floor(minutes / 60) % 24;
+                                const up = [d ? `${d} d` : "", h ? `${h} h` : "", d ? "" : `${minutes % 60} min`].filter(t => t).join(" ");
+                                return `Up ${up}` + (Power.available ? ` · ${Power.percent}%` : "");
+                            }
+                        }
+                    }
+                    Label {
+                        x: Spec.inset
+                        anchors.verticalCenter: parent.verticalCenter
+                        type: Livery.typeTitlePointer
+                        text: "Edit tiles"
+                        visible: root.editing
+                    }
+                    Row {
+                        id: buttons
+                        anchors.right: parent.right
+                        anchors.rightMargin: Spec.headEnd
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: !root.editing
+
+                        Button {
+                            kind: "ghost"
+                            text: "Edit"
+                            visible: root.page === ""
+                            onClicked: root.edit(true)
+                        }
+                        Button {
+                            kind: "ghost"
+                            icon: "settings"
+                            tip: "Settings"
+                            enabled: Shared.offered.settings ?? false
+                            onClicked: Shared.show("settings", "")
+                        }
+                        Button {
+                            kind: "ghost"
+                            icon: "power"
+                            tip: "Power"
+                            onClicked: Shared.show("power", "")
+                        }
+                    }
+                    Row {
+                        anchors.right: parent.right
+                        anchors.rightMargin: Spec.inset
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: Kit.Spec.fieldLabelGap
+                        visible: root.editing
+
+                        Button {
+                            text: "Reset"
+                            onClicked: Tiles.reset()
+                        }
+                        Button {
+                            kind: "primary"
+                            text: "Done"
+                            onClicked: root.edit(false)
+                        }
+                    }
                 }
-                Component {
-                    id: wifi
-                    WifiPage { onBack: root.go("") }
-                }
-                Component {
-                    id: bluetooth
-                    BluetoothPage { onBack: root.go("") }
+
+                TileSurface {
+                    width: parent.width
+                    height: pages.height + 2 * Livery.spacePanel
+                    visible: root.page !== ""
+
+                    Loader {
+                        id: pages
+                        x: Livery.spacePanel
+                        y: Livery.spacePanel
+                        width: parent.width - 2 * x
+                        active: root.page !== ""
+                        sourceComponent: root.page === "wi-fi" ? wifi : root.page === "bluetooth" ? bluetooth : null
+                    }
+                    Component {
+                        id: wifi
+                        WifiPage { onBack: root.go("") }
+                    }
+                    Component {
+                        id: bluetooth
+                        BluetoothPage { onBack: root.go("") }
+                    }
                 }
 
                 Column {
                     id: main
                     width: parent.width
-                    spacing: Livery.spaceControls
+                    spacing: Spec.gap
                     visible: root.page === ""
-
-                    Item {
-                        width: parent.width
-                        height: Kit.Spec.avatarSizes[1]
-
-                        Avatar {
-                            id: avatar
-                            initials: (Quickshell.env("USER") ?? "").slice(0, 2)
-                            visible: !root.editing
-                        }
-                        Column {
-                            x: avatar.width + Kit.Spec.fieldGap
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: !root.editing
-
-                            Label {
-                                type: Livery.typeTitlePointer
-                                text: "Your space"
-                            }
-                            Label {
-                                type: Livery.typeLabelPointer
-                                font.letterSpacing: 0
-                                color: root.look.textTertiary
-                                text: {
-                                    const minutes = Math.floor(parseFloat(uptime.text()) / 60) || 0;
-                                    const d = Math.floor(minutes / 1440), h = Math.floor(minutes / 60) % 24;
-                                    const up = [d ? `${d} d` : "", h ? `${h} h` : "", d ? "" : `${minutes % 60} min`].filter(t => t).join(" ");
-                                    return `Up ${up}` + (Power.available ? ` · ${Power.percent}%` : "");
-                                }
-                            }
-                        }
-                        Label {
-                            anchors.verticalCenter: parent.verticalCenter
-                            type: Livery.typeTitlePointer
-                            text: "Edit tiles"
-                            visible: root.editing
-                        }
-                        Row {
-                            anchors.right: parent.right
-                            spacing: Kit.Spec.fieldLabelGap
-                            visible: !root.editing
-
-                            Button {
-                                kind: "ghost"
-                                text: "Edit"
-                                onClicked: root.edit(true)
-                            }
-                            Button {
-                                icon: "settings"
-                                tip: "Settings"
-                                enabled: Shared.offered.settings ?? false
-                                onClicked: Shared.show("settings", "")
-                            }
-                            Button {
-                                icon: "power"
-                                tip: "Power"
-                                onClicked: Shared.show("power", "")
-                            }
-                        }
-                        Row {
-                            anchors.right: parent.right
-                            spacing: Kit.Spec.fieldLabelGap
-                            visible: root.editing
-
-                            Button {
-                                text: "Reset"
-                                onClicked: Tiles.reset()
-                            }
-                            Button {
-                                kind: "primary"
-                                text: "Done"
-                                onClicked: root.edit(false)
-                            }
-                        }
-                    }
 
                     // One tab stop. Arrows move by where the tiles are, space
                     // switches, enter opens a page. While editing, shift and an
@@ -249,24 +285,23 @@ Panel {
                     Roving {
                         id: tiles
 
-                        readonly property real gap: Livery.spaceIconLabel
-                        readonly property real half: (width - gap) / 2
-                        // where each tile goes: a wide one starts a row
+                        readonly property real gap: Spec.gap
+                        readonly property real one: (width - (Spec.columns - 1) * gap) / Spec.columns
+                        // where each tile goes: a wide one takes two columns
                         readonly property var places: {
                             const out = {};
-                            let row = 0, right = false;
+                            let row = 0, column = 0;
                             for (const tile of Tiles.list) {
-                                if (tile.wide && right) {
+                                const takes = tile.wide ? 2 : 1;
+                                if (column + takes > Spec.columns) {
                                     row++;
-                                    right = false;
+                                    column = 0;
                                 }
-                                out[tile.id] = { x: right ? half + gap : 0, y: row * (Spec.tile + gap),
-                                    width: tile.wide ? width : half };
-                                if (tile.wide || right)
-                                    row++;
-                                right = !tile.wide && !right;
+                                out[tile.id] = { x: column * (one + gap), y: row * (Spec.tile + gap),
+                                    width: takes * one + (takes - 1) * gap };
+                                column += takes;
                             }
-                            out.rows = row + (right ? 1 : 0);
+                            out.rows = row + (column > 0 ? 1 : 0);
                             return out;
                         }
 
@@ -274,8 +309,9 @@ Panel {
                             const here = places[Tiles.ids[from]], by = (down ? 1 : -1) * (Spec.tile + gap);
                             for (let y = here.y + by; y >= 0 && y < height; y += by) {
                                 const row = Tiles.ids.filter(id => places[id].y === y && usable(Tiles.ids.indexOf(id)));
+                                const far = id => Math.abs(places[id].x - here.x);
                                 if (row.length > 0)
-                                    return Tiles.ids.indexOf(row.find(id => places[id].x === here.x) ?? row[0]);
+                                    return Tiles.ids.indexOf(row.reduce((best, id) => far(id) < far(best) ? id : best));
                             }
                             return -1;
                         }
@@ -286,7 +322,7 @@ Panel {
                             else if (page && fact.page)
                                 root.go(fact.page);
                             else if (fact.able && fact.acts)
-                                fact.act(cells.itemAt([...Tiles.ids].sort().indexOf(Tiles.ids[i])));
+                                fact.act(cells.itemAt([...Tiles.ids].sort().indexOf(Tiles.ids[i])).well);
                         }
 
                         width: parent.width
@@ -354,20 +390,20 @@ Panel {
                                 width: place.width
                                 name: fact.name
                                 text: fact.text
+                                icon: fact.icon
                                 lit: fact.lit
-                                ok: fact.ok ?? false
+                                acts: fact.acts
                                 opens: fact.page !== ""
                                 wide: Tiles.wide(modelData)
                                 editing: root.editing
                                 lifted: root.dragged === modelData
                                 enabled: root.editing || fact.able
-                                interactive: !root.editing && fact.acts
                                 focusItem: tiles
                                 focused: tiles.ringed && tiles.index === at
 
-                                onClicked: {
+                                onUsed: {
                                     tiles.index = at;
-                                    fact.act(tile);
+                                    fact.act(well);
                                 }
                                 onOpened: root.go(fact.page)
                                 onWidened: Tiles.widen(modelData)
@@ -399,54 +435,62 @@ Panel {
                         }
                     }
 
-                    SmallLabel {
-                        text: "Add"
-                        visible: root.editing && Tiles.spare.length > 0
-                    }
-                    Grid {
+                    TileSurface {
                         width: parent.width
-                        columns: 2
-                        spacing: tiles.gap
+                        height: more.height + 2 * Livery.spacePanel
                         visible: root.editing && Tiles.spare.length > 0
 
-                        Repeater {
-                            model: ScriptModel { values: Tiles.spare }
+                        Column {
+                            id: more
+                            x: Spec.inset
+                            y: Livery.spacePanel
+                            width: parent.width - 2 * x
+                            spacing: Livery.spaceIconLabel
 
-                            Button {
-                                required property string modelData
-                                width: tiles.half
-                                height: Livery.sizeHeightTouch
-                                icon: "add"
-                                iconSize: Kit.Spec.iconSmall
-                                text: root.facts[modelData].name
-                                onClicked: {
-                                    tiles.forceActiveFocus(); // this button leaves
-                                    Tiles.add(modelData);
+                            SmallLabel { text: "Add" }
+                            Grid {
+                                id: spare
+                                width: parent.width
+                                columns: 2
+                                spacing: Livery.spaceIconLabel
+
+                                Repeater {
+                                    model: ScriptModel { values: Tiles.spare }
+
+                                    Button {
+                                        required property string modelData
+                                        width: (spare.width - spare.spacing) / 2
+                                        height: Livery.sizeHeightTouch
+                                        icon: "add"
+                                        iconSize: Kit.Spec.iconSmall
+                                        text: root.facts[modelData].name
+                                        onClicked: {
+                                            tiles.forceActiveFocus(); // this button leaves
+                                            Tiles.add(modelData);
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
 
                     // the profile in force is named beside its ring
-                    Rectangle {
+                    TileSurface {
                         width: parent.width
-                        height: Livery.sizeHeightTouch
-                        radius: Livery.radiusControlL
-                        color: root.look.bgControl
+                        height: Spec.power
                         visible: Power.hasProfiles && !root.editing
 
                         Label {
-                            x: Spec.tilePadding
+                            x: Spec.inset
                             anchors.verticalCenter: parent.verticalCenter
-                            font.weight: Kit.Spec.partWeight
+                            type: Livery.typeTitlePointer
                             text: "Power"
                         }
                         Label {
                             anchors.right: rings.left
                             anchors.rightMargin: Livery.spaceControls
                             anchors.verticalCenter: parent.verticalCenter
-                            type: Livery.typeCaptionPointer
-                            color: root.look.textSecondary
+                            color: Livery.textSecondary
                             text: Power.title(Power.profile)
                         }
                         Roving {
@@ -489,13 +533,13 @@ Panel {
                                         Rectangle {
                                             anchors.fill: parent
                                             radius: profile.radius
-                                            color: profile.hovered ? root.look.bgHover : "transparent"
+                                            color: profile.hovered ? Livery.bgHover : "transparent"
                                         }
                                         Ring {
                                             anchors.centerIn: parent
                                             banded: profile.chosen
-                                            flag: ({ "performance": root.look.signalCritical,
-                                                "balanced": root.look.signalCaution })[profile.modelData] ?? root.look.textPrimary
+                                            flag: ({ "performance": Livery.signalCritical,
+                                                "balanced": Livery.signalCaution })[profile.modelData] ?? Livery.textPrimary
                                         }
                                         Tooltip {
                                             text: Power.title(profile.modelData)
@@ -507,23 +551,38 @@ Panel {
                         }
                     }
 
-                    Amount {
+                    TileSurface {
                         width: parent.width
-                        name: "Brightness"
-                        value: Backlight.percent
-                        step: Backlight.step
-                        enabled: !root.editing
-                        visible: Backlight.available
-                        onMoved: to => Backlight.set(to)
-                    }
-                    Amount {
-                        width: parent.width
-                        name: Audio.muted ? "Muted" : "Volume"
-                        value: Audio.volume
-                        high: Audio.muted ? 100 : Audio.loud
-                        step: Audio.step
-                        enabled: Audio.available && !root.editing
-                        onMoved: to => Audio.setVolume(to)
+                        height: levels.height + 2 * Spec.levelPadding
+
+                        Column {
+                            id: levels
+                            x: Spec.inset
+                            y: Spec.levelPadding
+                            width: parent.width - 2 * x
+
+                            Amount {
+                                width: parent.width
+                                icon: "brightness"
+                                name: "Brightness"
+                                value: Backlight.percent
+                                step: Backlight.step
+                                enabled: !root.editing
+                                visible: Backlight.available
+                                onMoved: to => Backlight.set(to)
+                            }
+                            Amount {
+                                width: parent.width
+                                icon: Audio.icon
+                                name: "Volume"
+                                word: Audio.available && Audio.muted ? "Muted" : ""
+                                value: Audio.volume
+                                high: Audio.muted ? 100 : Audio.loud
+                                step: Audio.step
+                                enabled: Audio.available && !root.editing
+                                onMoved: to => Audio.setVolume(to)
+                            }
+                        }
                     }
                     Media {
                         width: parent.width

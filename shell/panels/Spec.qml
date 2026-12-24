@@ -5,7 +5,7 @@ import Quickshell
 // The panels, for a 1080 px tall screen. "board 05" and
 // "board 24" are Panels and QuickEdit of the old Pole canvas, read through livery.
 Singleton {
-    readonly property int width: 380
+    readonly property int width: 384 // three tiles of 120 with 12 between them
     readonly property int rest: 300 // ours: how tall a list gets before it scrolls
     readonly property int ultrawide: 3000 // "Screens"
 
@@ -14,11 +14,27 @@ Singleton {
     readonly property int islandHeight: 36
 
     // board 05, quick settings
-    readonly property int tile: 60
-    readonly property int tilePadding: 14
-    readonly property int tileTextGap: 3
+    // the design audit of 2026-12-23: a column of tiles
+    readonly property int gap: 12
+    readonly property int margin: 56 // room for the shadows, where the panel is cut
+    readonly property int inset: 18 // inside a tile as wide as the panel
+    readonly property int head: 68
+    readonly property int avatar: 40
+    readonly property int headEnd: 10 // its buttons have air of their own
+    readonly property int columns: 3
+    readonly property int tile: 125
+    readonly property int tilePadding: 12
+    readonly property int tileTextTop: 16
     readonly property int tileSide: 28 // the part of a tile that opens its page
-    readonly property int level: 80 // the name before a slider
+    readonly property int sideInset: 7
+    readonly property int power: 48
+    readonly property int levelRow: 40
+    readonly property int levelPadding: 8
+    readonly property int levelIcon: 18
+    readonly property int levelGap: 14
+    readonly property int levelValue: 22
+    readonly property int levelText: 13
+
     readonly property int cover: 40
     readonly property int coverSource: 80
     readonly property int profile: 28

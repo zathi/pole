@@ -97,7 +97,7 @@ Singleton {
     readonly property int offlineAfter: 1000 // ours: the network takes a moment to answer at start
 
     // "Background apps panel"
-    readonly property int panelWidth: 380
+    readonly property int panelWidth: 384 // as the panels beside it
     readonly property int panelGap: 14
     readonly property int key: 52
     readonly property int columns: 5

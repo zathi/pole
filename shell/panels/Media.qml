@@ -6,17 +6,15 @@ import qs.services
 import qs.panels
 
 // What is playing, at the bottom of quick settings.
-Rectangle {
+TileSurface {
     id: root
 
     implicitHeight: Spec.cover + 2 * Livery.spaceControls
-    radius: Livery.radiusControlL
-    color: Livery.bgGroup
 
     ClippingRectangle {
         id: cover
         readonly property bool there: image.status === Image.Ready
-        x: Livery.spaceControls
+        x: Spec.inset
         anchors.verticalCenter: parent.verticalCenter
         width: there ? Spec.cover : 0 // never a grey square
         height: Spec.cover
@@ -44,21 +42,20 @@ Rectangle {
         Label {
             width: parent.width
             elide: Text.ElideRight
-            font.weight: Livery.typeTitlePointer.weight
+            type: Livery.typeTitlePointer
             text: Players.title || Players.source
         }
         Label {
             width: parent.width
             elide: Text.ElideRight
-            type: Livery.typeCaptionPointer
-            color: Livery.textTertiary
+            color: Livery.textSecondary
             text: [Players.artist, Players.title ? Players.source : ""].filter(t => t).join(" · ")
         }
     }
     Button {
         id: play
         anchors.right: parent.right
-        anchors.rightMargin: Livery.spaceControls
+        anchors.rightMargin: Spec.inset
         anchors.verticalCenter: parent.verticalCenter
         kind: "primary"
         icon: Players.playing ? "pause" : "play"
