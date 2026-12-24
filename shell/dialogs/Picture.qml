@@ -53,7 +53,7 @@ Control {
         Icon {
             anchors.centerIn: parent
             name: root.glyph
-            size: Spec.tileIcon
+            size: Spec.pictureGlyph
             color: Livery.textTertiary
             visible: own.status !== Image.Ready && !picture.item?.ready
         }
@@ -101,8 +101,6 @@ Control {
         Label {
             width: parent.width
             elide: Text.ElideRight
-            type: Livery.typeLabelPointer
-            font.letterSpacing: 0
             color: Livery.textTertiary
             text: root.detail
         }

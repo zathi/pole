@@ -14,6 +14,9 @@ PanelWindow {
     readonly property bool here: shot.output === screen?.name
     readonly property bool picking: shot.stage === "picking"
     readonly property real scale: view.implicitWidth > 0 ? view.implicitWidth / width : 1 // px per unit
+    // clear of the shelf, which is as large as the screen makes it
+    readonly property real edge: !Shared.docks[screen?.name] ? Spec.shotEdge
+        : ((Shared.hanging[screen.name] ? 0 : Spec.dockEdge) + Spec.dockHeight) * Math.min(width, height) / Spec.design + Spec.shotAir
     readonly property rect region: shot.mode === "screen" ? Qt.rect(0, 0, width, height) : shot.region
 
     function crop(done: var): void {
@@ -281,7 +284,7 @@ PanelWindow {
             id: tools
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Spec.shotEdge
+            anchors.bottomMargin: root.edge
             width: row.implicitWidth + 2 * Spec.shotPadding
             height: Spec.shotTools
             radius: height / 2
@@ -331,14 +334,12 @@ PanelWindow {
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    type: Livery.typeCaptionPointer
                     color: Livery.textTertiary
                     text: "Asks for your password"
                     visible: root.shot.video && root.shot.recorder.asks && root.shot.mode !== "window" && root.shot.problem === ""
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    type: Livery.typeCaptionPointer
                     color: Livery.signalCaution
                     text: root.shot.video && !root.shot.recorder.found ? "It needs gpu-screen-recorder"
                         : root.shot.video || root.shot.mode === "window" ? root.shot.problem : root.shot.blind || root.shot.problem
@@ -370,7 +371,7 @@ PanelWindow {
         id: count
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Spec.shotEdge
+        anchors.bottomMargin: root.edge
         width: wait.implicitWidth + 2 * Spec.shotPadding
         height: Spec.shotTools
         radius: height / 2

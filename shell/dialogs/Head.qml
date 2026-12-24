@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import qs
 import qs.kit
-import qs.kit as Kit
 import qs.dialogs
 
 // Who asks, and what for.
@@ -13,46 +12,42 @@ Item {
     property string picture // the app's own icon, in place of ours
     property string title
     property string text
+    readonly property alias lines: words.lineCount // of the text
 
-    implicitHeight: Math.max(tile.height, words.implicitHeight)
+    implicitHeight: Math.max(well.height, column.implicitHeight)
 
-    Rectangle {
-        id: tile
-        width: Spec.tile
-        height: Spec.tile
-        radius: Spec.tileRadius
-        color: Livery.bgControl
+    IconWell {
+        id: well
+        anchors.verticalCenter: parent.verticalCenter
+        size: Spec.well
+        iconSize: Spec.wellIcon
+        icon: image.status === Image.Ready ? "" : root.icon
 
-        Icon {
-            anchors.centerIn: parent
-            name: root.icon
-            size: Spec.tileIcon
-            visible: image.status !== Image.Ready
-        }
         Image {
             id: image
             anchors.centerIn: parent
-            width: Spec.tileIcon
-            height: Spec.tileIcon
+            width: Spec.wellIcon
+            height: Spec.wellIcon
             sourceSize: Qt.size(2 * width, 2 * height)
             source: root.picture === "" ? "" : Quickshell.iconPath(root.picture, true)
         }
     }
     Column {
-        id: words
-        anchors.left: tile.right
+        id: column
+        anchors.left: well.right
         anchors.right: parent.right
-        anchors.leftMargin: Spec.tileGap
+        anchors.leftMargin: Spec.wellGap
+        anchors.verticalCenter: parent.verticalCenter
         spacing: Spec.titleGap
 
         Label {
             width: parent.width
-            font.pixelSize: Spec.title
-            font.weight: Kit.Spec.partWeight
+            type: Livery.typeSectionPointer
             wrapMode: Text.Wrap
             text: root.title
         }
         Label {
+            id: words
             width: parent.width
             color: Livery.textSecondary
             wrapMode: Text.Wrap

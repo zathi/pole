@@ -11,7 +11,7 @@ Scope {
     required property var flow // Quickshell's AuthFlow, or null
 
     // what the island says; it stays while the dialog folds, when flow is gone
-    property var ask: ({ name: "", text: "", action: "", who: "" })
+    property var ask: ({ name: "", text: "", whole: "", action: "", who: "", odd: false })
     property int turn: 0 // one more for each request
     property bool checking: false
     property string problem
@@ -23,9 +23,33 @@ Scope {
     property bool choosing: false
     property int silent: 0
 
+    // pkexec says which program, and what it was given
+    function pathIn(message: string): string {
+        return message.match(/[`'"“‘«](\/[^\s`'"”’»]+)/)?.[1] ?? "";
+    }
+    // Where only an administrator puts programs. From any other place, the whole path is said.
+    function usual(path: string): bool {
+        return /^\/(run\/current-system|run\/wrappers|nix\/store)\//.test(path);
+    }
+    // What may not be left for you to look for. In doubt, it is.
+    function odd(flow: var): bool {
+        const path = pathIn(flow.message), pkexec = flow.actionId === "org.freedesktop.policykit.exec";
+        return (path === "" ? pkexec : !usual(path))
+            || pkexec && / \.\.\. |\/\.\.\//.test(flow.message) // pkexec shortens a long command itself; and a path may lead out of its folder
+            || /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/.test(flow.message); // reads as something else
+    }
+    // One sentence. Only pkexec's own words are made shorter, and only as we know them.
+    function said(flow: var): string {
+        const command = flow.actionId !== "org.freedesktop.policykit.exec" ? undefined
+            : flow.message.match(/^Authentication is needed to run `(\/[\s\S]*)' as the super user$/)?.[1];
+        if (command === undefined)
+            return flow.message;
+        const given = command.replace(/^\S+\s?/, "");
+        return given === "" ? "Runs as administrator" : `Runs “${given}” as administrator`;
+    }
     // the program is named first
     function named(flow: var): string {
-        const path = flow.message.match(/[`'"“‘«](\/[^\s`'"”’»]+)/)?.[1]; // pkexec says which one, and what it was given
+        const path = pathIn(flow.message);
         if (path)
             return path.split("/").pop();
         if (/^org\.freedesktop\.[a-z]+1\./.test(flow.actionId))
@@ -37,7 +61,6 @@ Scope {
         checking = false;
         problem = "";
         silent = 0;
-        turn++;
         // your own password when it is enough, not the first administrator's
         const mine = Array.from(flow.identities).find(i => !i.isGroup && i.string === Quickshell.env("USER"));
         if (mine && mine !== flow.selectedIdentity) {
@@ -45,7 +68,9 @@ Scope {
             flow.selectedIdentity = mine;
             choosing = false;
         }
-        ask = { name: named(flow), text: flow.message, action: flow.actionId, who: flow.selectedIdentity?.string ?? "" };
+        ask = { name: named(flow), text: said(flow), whole: flow.message, action: flow.actionId,
+            who: flow.selectedIdentity?.string ?? "", odd: odd(flow) };
+        turn++;
     }
     function answer(text: string): void {
         if (!flow?.isResponseRequired)

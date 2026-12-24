@@ -33,7 +33,7 @@ FocusScope {
     Rectangle {
         id: box
         anchors.fill: parent
-        radius: Livery.radiusControlL
+        radius: Livery.radiusCard
         color: hover.hovered && !input.activeFocus ? Livery.bgHover : Livery.bgControl
 
         HoverHandler {
