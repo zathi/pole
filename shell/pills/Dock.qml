@@ -17,7 +17,8 @@ Base {
     readonly property var keys: Apps.on(output, shows)
     readonly property int at: grows ? keys.indexOf(pointed) : -1
 
-    implicitWidth: row.width + 2 * Spec.dockPadding
+    readonly property real full: row.width + 2 * Spec.dockPadding // where it is going
+    implicitWidth: full
     implicitHeight: Spec.dockHeight
 
     Behavior on implicitWidth {

@@ -80,8 +80,16 @@ Singleton {
 
     // "Paddock"; the measures are from the board
     readonly property int paddockHeight: tall
-    readonly property int paddockPadding: 14
-    readonly property int paddockGap: 10
+    // the design audit, 2026-12-23: three groups, with a line between each two
+    readonly property int paddockPadding: 18
+    readonly property int paddockEnd: 20 // the padding on the right, after the time
+    readonly property int paddockGap: 12 // inside a group
+    readonly property int paddockLineGap: 14 // on each side of a line
+    readonly property int paddockDate: 8 // between the time and the date
+    readonly property int paddockClear: 12 // ours: nearer than this to the dock, the date hides
+    readonly property int well: 22 // the number of apps
+    readonly property int wellPadding: 6
+    readonly property int valueText: 13 // ours, until livery has a type for a value
     readonly property int paddockIcon: 16
     readonly property int bellPoint: 6 // ours: something waits in the notifications
     readonly property int paddockTickBelow: 6
@@ -89,7 +97,7 @@ Singleton {
     readonly property int offlineAfter: 1000 // ours: the network takes a moment to answer at start
 
     // "Background apps panel"
-    readonly property int panelWidth: 380
+    readonly property int panelWidth: 384 // as the panels beside it
     readonly property int panelGap: 14
     readonly property int key: 52
     readonly property int columns: 5

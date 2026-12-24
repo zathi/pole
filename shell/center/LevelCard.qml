@@ -54,7 +54,7 @@ Item {
         id: icon
         x: Spec.levelCardPadding
         anchors.verticalCenter: parent.verticalCenter
-        name: root.what
+        name: root.sound ? Audio.icon : root.what
         size: Spec.levelIconWide
         color: root.off ? Livery.textDisabled : Livery.textPrimary
     }

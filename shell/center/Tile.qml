@@ -43,15 +43,8 @@ FocusScope {
     }
 
     MouseArea { anchors.fill: parent }
-    Elevation {
+    TileSurface {
         anchors.fill: parent
-        elevation: Spec.elevation(Livery.theme === "light")
-        radius: Livery.radiusCard
-        visible: root.still && root.act.here
-    }
-    Ground {
-        anchors.fill: parent
-        radius: Livery.radiusCard
         visible: root.still && root.act.here
     }
     Item {

@@ -21,13 +21,6 @@ Singleton {
     readonly property real scrim: 0.6
     readonly property real scrimLight: 0.35
 
-    // the line around a tile is livery's; the shadow is the boards', softer in light
-    function elevation(light: bool): var {
-        const shadow = light ? { y: 6, blur: 18, opacity: 0.14 } : { y: 16, blur: 40, opacity: 0.35 };
-        return [...Livery.elevationFloating.filter(l => l.blur === 0),
-            { x: 0, y: shadow.y, blur: shadow.blur, spread: 0, color: Qt.alpha(Dark.bgFloat, shadow.opacity) }];
-    }
-
     // Where each part goes: [x, y, width, height]. The search is on top, as wide as
     // the panel; "part" is where a list opens, over what is there.
     readonly property var layouts: ({
@@ -135,9 +128,6 @@ Singleton {
     readonly property int levelReach: 8 // the arrow goes this far into the padding
 
     // the notifications
-    readonly property int noteIcon: 40
-    readonly property int noteGlyph: 18
-    readonly property int noteImage: 24
     readonly property int noteBottom: 10
     readonly property int noteRows: 3
     readonly property int noteStripLeft: 16
@@ -178,7 +168,6 @@ Singleton {
     readonly property int cardHeight: 56
     readonly property int cardLeft: 8 // and over and under what is on it
     readonly property int cardRight: 20
-    readonly property int cardText: 14
     readonly property int cardLines: 2 // under the name
     readonly property int levelCardWidth: 320
     readonly property int levelCardPadding: 20

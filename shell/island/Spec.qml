@@ -50,10 +50,14 @@ Singleton {
 
     // Notification, board 02, tile 04
     readonly property int notePadding: 18
-    readonly property int noteHead: 14
-    readonly property int noteTitle: 36
-    readonly property int noteHint: 58
-    readonly property int notePoint: 5
+    // the design audit, 2026-12-23: the same face here, in the corner and in both panels
+    readonly property int noteIcon: 40
+    readonly property int noteImage: 24
+    readonly property int notePoint: 10 // the cut around it included
+    readonly property int notePointCut: 2
+    readonly property int notePointOut: 3 // past the corner of the icon
+    readonly property int noteGap: 14
+    readonly property int noteLines: 2 // under the title
 
     // Volume, board 02, tile 05
     readonly property int glancePadding: 16

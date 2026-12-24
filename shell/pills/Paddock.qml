@@ -13,6 +13,7 @@ Base {
     id: root
 
     property string output
+    property real room: Infinity // up to the dock
 
     readonly property var weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     readonly property bool sharing: Sharing.on
@@ -24,9 +25,18 @@ Base {
     }
     used: has("bell") || status.there || has("clock") || has("date") || named || sharing || has("apps") && Tray.items.length > 0
 
+    // the date hides first where it would come too near the dock. What is in the row is
+    // summed without the clock, or its width would ask for itself
+    readonly property bool dated: {
+        const others = row.children.filter(c => c !== clock && c.visible && c.width > 0);
+        const whole = others.reduce((sum, c) => sum + c.width + Spec.paddockGap, 0)
+            + (has("clock") ? time.implicitWidth + Spec.paddockDate : 0) + date.implicitWidth;
+        return has("date") && whole + Spec.paddockPadding + Spec.paddockEnd <= room;
+    }
+
     cut: true
     side: Qt.AlignRight
-    implicitWidth: row.width + 2 * Spec.paddockPadding
+    implicitWidth: row.width + Spec.paddockPadding + Spec.paddockEnd
     implicitHeight: Spec.paddockHeight
 
     Behavior on implicitWidth {
@@ -67,7 +77,7 @@ Base {
     Row {
         id: row
         anchors.right: parent.right
-        anchors.rightMargin: Spec.paddockPadding
+        anchors.rightMargin: Spec.paddockEnd
         height: parent.height
         spacing: Spec.paddockGap
 
@@ -76,8 +86,9 @@ Base {
             flag: Livery.signalCritical
             visible: root.sharing
         }
-        Mono {
+        Label {
             anchors.verticalCenter: parent.verticalCenter
+            color: Livery.textTertiary
             text: Quickshell.env("USER") + "@" + host.text().trim()
             visible: root.named
         }
@@ -95,23 +106,24 @@ Base {
         Spot {
             id: apps
             opens: "background apps"
-            quiet: Livery.textTertiary
             visible: Tray.items.length > 0 && root.has("apps")
             Accessible.name: `Background apps, ${Tray.items.length}`
 
-            Mono {
+            IconWell {
                 anchors.verticalCenter: parent.verticalCenter
-                color: apps.ink
-                text: Tray.items.length
+                size: Spec.well
+                width: Math.max(size, number.implicitWidth + 2 * Spec.wellPadding)
+                radius: Livery.radiusControlS
+
+                Label {
+                    id: number
+                    anchors.centerIn: parent
+                    font.weight: Kit.Spec.partWeight
+                    text: Tray.items.length
+                }
             }
         }
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: Spec.hairline
-            height: Spec.paddockLine
-            color: Livery.lineHairline
-            visible: apps.visible && (root.has("bell") || status.there || clock.visible)
-        }
+        Line { visible: (apps.visible || root.sharing || root.named) && (bell.visible || status.visible || clock.visible) }
 
         Spot {
             id: bell
@@ -158,7 +170,7 @@ Base {
                 flag: Livery.signalCaution
                 visible: status.net && root.offline
             }
-            Mono {
+            Label {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Livery.textBody
                 text: "Offline"
@@ -167,7 +179,7 @@ Base {
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
                 size: Spec.paddockIcon
-                name: "volume"
+                name: Audio.icon
                 color: Audio.muted ? Livery.textTertiary : status.ink
                 visible: status.sound
             }
@@ -176,8 +188,9 @@ Base {
                 high: Audio.loud / 100
                 visible: status.sound && !Audio.muted
             }
-            Mono {
+            Label {
                 anchors.verticalCenter: parent.verticalCenter
+                color: Livery.textTertiary
                 text: "Muted"
                 visible: status.sound && Audio.muted
             }
@@ -192,37 +205,43 @@ Base {
                 value: Power.percent / 100
                 visible: Power.available
             }
-            Mono {
+            Label {
                 anchors.verticalCenter: parent.verticalCenter
+                type: Livery.typeLabelPointer
+                font.pixelSize: Spec.valueText * grow
+                font.letterSpacing: 0
                 color: Livery.textBody
                 text: Power.percent
                 visible: Power.available
             }
         }
+        Line { visible: (bell.visible || status.visible) && clock.visible }
         Spot {
             id: clock
             opens: "calendar"
             corner: true
-            visible: root.has("clock") || root.has("date")
+            visible: root.has("clock") || root.dated
+            spacing: Spec.paddockDate
             Accessible.name: `${time.text}, ${date.text}`
 
-            Column {
+            Label {
+                id: time
                 anchors.verticalCenter: parent.verticalCenter
-
-                Label {
-                    id: time
-                    font.weight: Kit.Spec.partWeight
-                    color: Livery.textPrimary
-                    text: Dates.time(now.date)
-                    visible: root.has("clock")
-                }
-                Label {
-                    id: date
-                    type: Livery.typeCaptionPointer
-                    color: clock.ink
-                    text: `${root.weekdays[now.date.getDay()]} ${now.date.getDate()} ${Dates.months[now.date.getMonth()].slice(0, 3)}`
-                    visible: root.has("date")
-                }
+                type: Livery.typeSectionPointer
+                lineHeightMode: Text.ProportionalHeight // a fixed one hides where the baseline is
+                lineHeight: 1
+                font.features: ({ tnum: 1 })
+                text: Dates.time(now.date)
+                visible: root.has("clock")
+            }
+            Label {
+                id: date
+                y: time.visible ? time.y + time.baselineOffset - baselineOffset : (parent.height - height) / 2
+                lineHeightMode: Text.ProportionalHeight
+                lineHeight: 1
+                color: clock.ink
+                text: `${root.weekdays[now.date.getDay()]} ${now.date.getDate()} ${Dates.months[now.date.getMonth()].slice(0, 3)}`
+                visible: root.dated
             }
         }
     }
@@ -241,7 +260,7 @@ Base {
         signal scrolled(bool up)
 
         height: parent.height
-        spacing: Livery.spaceIconLabel
+        spacing: Spec.paddockGap
         Accessible.role: Accessible.Button
 
         MouseArea {
@@ -278,9 +297,16 @@ Base {
         lit: Livery.textPrimary
         unlit: Livery.lineDefault
     }
-    component Mono: Label {
-        type: Livery.typeLabelPointer
-        font.letterSpacing: 0
-        color: Livery.textTertiary
+    component Line: Item {
+        anchors.verticalCenter: parent?.verticalCenter
+        width: Spec.hairline + 2 * (Spec.paddockLineGap - Spec.paddockGap) // the row adds its gap
+        height: Spec.paddockLine
+
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Spec.hairline
+            height: parent.height
+            color: Livery.lineDefault
+        }
     }
 }
