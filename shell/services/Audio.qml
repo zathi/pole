@@ -29,6 +29,9 @@ Singleton {
     readonly property list<PwNode> sinks: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioSink)
     readonly property list<PwNode> sources: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioSource)
 
+    // the glyph that shows the value, wherever it stands beside one
+    readonly property string icon: muted || volume === 0 ? "volumeOff" : volume <= 33 ? "volumeLow" : "volume"
+
     // What apps play. Pole's own sounds have a stream that is always there (Voices.qml),
     // and Qt gives it no name but the program's
     readonly property list<PwNode> streams: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioOutStream && n.name !== "quickshell")

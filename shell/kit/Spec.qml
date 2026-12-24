@@ -221,8 +221,8 @@ Singleton {
     readonly property int dialogWidth: 360
     readonly property real scrim: 0.6 // 09b Drawer, 09f
 
-    // 09, Empty state
-    readonly property int emptyText: 14
+    // the design audit, 2026-12-23: under this width an empty state is smaller
+    readonly property int emptyNarrow: 320
 
     // 09, Keycap
     readonly property int keyPadding: 6
